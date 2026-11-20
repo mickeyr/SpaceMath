@@ -1,0 +1,46 @@
+npm notice run test
+npm notice run node --test
+✔ 47 + 38 end to end (1.916802ms)
+✔ 347 + 285 needs both trades (0.219876ms)
+✔ addition moves build-a to build-b to work (0.24793ms)
+✔ circle of nine (0.210797ms)
+✔ circle across two columns (0.129053ms)
+✔ dropped in wrong column (0.122824ms)
+✔ hundreds cannot be bundled upward (0.186592ms)
+✔ mixed columns is reported before not-ten and wrong-column (0.11706ms)
+✔ wrong build names the highest differing column (0.195727ms)
+✔ build-b checks against b (0.210754ms)
+✔ addDisk stops at nine and removeDisk stops at zero (0.291428ms)
+✔ 52 - 38 end to end (0.291379ms)
+✔ total before taking away (0.121468ms)
+✔ 400 - 123 breaks a hundred then a ten (0.181266ms)
+✔ unbundle and takeDisk refusals (1.060195ms)
+✔ operations in the wrong phase are refused (0.137786ms)
+✔ operation does not belong to the other operator (0.102586ms)
+✔ done table accepts nothing (0.126803ms)
+✔ refusals leave the table unchanged (0.277531ms)
+✔ successful moves return a new table without mutating the old (0.182025ms)
+✔ newLine starts at a with no hops (4.913431ms)
+✔ isHopSize accepts single places only (0.234643ms)
+✔ tens then ones (0.212835ms)
+✔ other valid path: +3 +30 +5 (0.165279ms)
+✔ whole second number in one hop is refused (0.181723ms)
+✔ wrong landing (0.129773ms)
+✔ overshoot (0.11128ms)
+✔ junk sizes (0.145905ms)
+✔ subtraction hops backward (0.193584ms)
+✔ subtraction overshoot (0.28253ms)
+✔ refusal leaves the line unchanged (0.321562ms)
+✔ success does not mutate the previous line (0.167548ms)
+✔ countRegroups (0.76582ms)
+✔ digits (0.525008ms)
+✔ every level and operation obeys its rules (8.005098ms)
+✔ rejects unknown level or operation (0.529852ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.242705
