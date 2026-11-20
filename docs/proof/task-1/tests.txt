@@ -1,0 +1,14 @@
+npm notice run test
+npm notice run node --test
+✔ countRegroups (0.819471ms)
+✔ digits (0.556232ms)
+✔ every level and operation obeys its rules (9.08126ms)
+✔ rejects unknown level or operation (0.512475ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.532272
