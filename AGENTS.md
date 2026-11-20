@@ -4,6 +4,10 @@ A single-page browser game for practising second-grade addition and
 subtraction. Static files, no build step, no dependencies. Game rules are in
 `src/*.js`, views in `src/ui/`, styles in `style.css`, tests in `tests/`.
 
+The game's design is `docs/design/2026-11-19-math-game-design.md`: who it is
+for, its goals and anti-goals, and how each tool and mode should behave. Read
+it before changing what the game does.
+
 ## Setup
 
 A fresh checkout needs nothing installed beyond Node (for the tests) and
