@@ -29,6 +29,8 @@ export function createKeypad({ onSubmit, maxDigits = 3 }) {
   back.setAttribute('aria-label', 'Delete');
   const submit = key('✓', 'key-submit', () => {
     if (value === '') return;
+    // ✓ disables itself below, and browsers disagree on when a disabled button drops focus, so focus moves to 1 first.
+    if (document.activeElement === submit) keys.querySelector('.key-digit').focus();
     const n = Number(value);
     value = '';
     update();

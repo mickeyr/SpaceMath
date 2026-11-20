@@ -196,10 +196,13 @@ export function mountNumberLine(el, problem, { onSolved }) {
         : pending !== null ? `Hop ${signOf(dir)}${pending}. Where do you land?`
           : `How big is your ${signOf(dir)} hop?`;
     if (prompt.textContent !== text) prompt.textContent = text;
+    // Every redraw builds a new keypad, so a keyboard user who pressed ✓ is put back on its 1 instead of the page.
+    const keepFocus = keypad !== null && keypad.contains(document.activeElement);
     keypad?.remove();
     keypad = createKeypad({ onSubmit: (n) => (askingTotal ? giveTotal(n) : pending !== null ? land(n) : chooseSize(n)) });
     keypad.inert = done;
     pad.append(keypad);
+    if (keepFocus && !done) keypad.querySelector('.key-digit').focus();
   }
 
   render();
