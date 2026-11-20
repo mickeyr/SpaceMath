@@ -1,5 +1,6 @@
-import { solve } from './problems.js';
+import { solve, digits } from './problems.js';
 import { isDone, isLanded } from './numberline.js';
+import { unbundle, takeDisk } from './disks.js';
 import { isDone as isTreeDone } from './breakapart.js';
 import { COLUMNS } from './messages.js';
 import { LESSONS } from './world.js';
@@ -67,6 +68,18 @@ export const LESSON_DATA = deepFreeze({
       count: () => 'Now count the disks. Tap Count it.',
       type: () => 'Type how many in all, then tap ✓.',
       done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
+    },
+  },
+  'disks:-': {
+    tool: 'disks',
+    problem: { a: 32, b: 15, op: '-' },
+    lines: {
+      'build-a': ({ a }) => `Make ${a}. Then tap Built it.`,
+      unbundle: ({ from, to }) => `Drag a disk from the ${from} to the ${to}.`,
+      take: ({ from, toTake }) => `Take away ${toTake} from the ${from}. Tap a disk.`,
+      count: () => 'Now count what is left. Tap Count it.',
+      type: () => 'Type how many are left, then tap ✓.',
+      done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
     },
   },
   'breakapart:+': {
@@ -139,11 +152,33 @@ export function countUpStep(problem, { line, dir, pending }) {
 
 const PLACES = ['ones', 'tens', 'hundreds'];
 
+// Taking away asks the rules which break and which take they accept, so the line never names a move the table refuses.
+// A break comes before any take: while a column is short, breaking a ten is what the lesson is there to show.
+function takeAwayStep(problem, { table, counting }) {
+  const short = [1, 2].find((col) => unbundle(table, col, col - 1).ok);
+  const open = [0, 1, 2].find((col) => takeDisk(table, col).ok);
+  const step = table.phase === 'done' ? 'done'
+    : table.phase === 'build-a' ? 'build-a'
+      : short !== undefined ? 'unbundle'
+        : open !== undefined ? 'take'
+          : counting ? 'type'
+            : 'count';
+  const breaking = step === 'unbundle';
+  const taking = step === 'take';
+  return {
+    step,
+    a: problem.a,
+    b: problem.b,
+    answer: solve(problem),
+    from: breaking ? PLACES[short] : taking ? PLACES[open] : null,
+    to: breaking ? PLACES[short - 1] : null,
+    toTake: taking ? digits(problem.b)[open] - table.taken[open] : null,
+  };
+}
+
 // The total is refused while any column holds ten or more, so bundling comes before counting even with the keypad open.
 export function diskStep(problem, { table, counting }) {
-  if (problem.op !== '+') {
-    throw new RangeError(`diskStep reads adding tables only, but ${problem.a} ${problem.op} ${problem.b} is taking away.`);
-  }
+  if (problem.op === '-') return takeAwayStep(problem, { table, counting });
   const full = table.cols.findIndex((n) => n >= 10);
   const step = table.phase === 'done' ? 'done'
     : table.phase === 'build-a' ? 'build-a'

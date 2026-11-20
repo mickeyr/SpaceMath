@@ -7,7 +7,7 @@ import {
 import { newLine, tryHop, submitTotal, isHopSize, isDone, isLanded } from '../src/numberline.js';
 import { newTree, tryFill } from '../src/breakapart.js';
 import {
-  newTable, addDisk, removeDisk, confirmBuild, bundle, submitTotal as submitDiskTotal,
+  newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal as submitDiskTotal,
 } from '../src/disks.js';
 import { LESSONS } from '../src/world.js';
 import { cantShow } from '../src/mine.js';
@@ -17,10 +17,12 @@ import { seeded } from './rng.js';
 
 const STEPS = ['done', 'past', 'wrong-way', 'land', 'land-back', 'first', 'next'];
 const DISK_STEPS = ['build-a', 'build-b', 'bundle', 'count', 'type', 'done'];
+const DISK_TAKE_STEPS = ['build-a', 'unbundle', 'take', 'count', 'type', 'done'];
+// The disk table names different steps for each op, so its lessons are checked against the list for their own op.
 const READERS = new Map([
   [numberLineStep, STEPS],
   [countUpStep, [...STEPS, 'total']],
-  [diskStep, DISK_STEPS],
+  [diskStep, { '+': DISK_STEPS, '-': DISK_TAKE_STEPS }],
   [breakApartStep, ['split-a', 'split-b', 'place', 'total', 'done']],
 ]);
 // Each tool reports its own kind of state, so each opens its lessons from its own starting state.
@@ -67,7 +69,8 @@ test('every lesson id is listed, its tool has a reader, its problem can be shown
     assert.ok(Object.hasOwn(OPENINGS, lesson.tool), `${id} has an opening state for ${lesson.tool}`);
     const opened = read(lesson.problem, OPENINGS[lesson.tool](lesson));
     assert.equal(typeof opened.step, 'string', `${id} reads its own opening state`);
-    for (const step of READERS.get(read)) {
+    const listed = READERS.get(read);
+    for (const step of Array.isArray(listed) ? listed : listed[lesson.problem.op]) {
       assert.equal(typeof lesson.lines[step], 'function', `${id} ${step}`);
       const values = { ...opened, step, at: 34, pending: 20, toGo: 25, hop: 20, from: 'ones', to: 'tens' };
       const sentence = lesson.lines[step](values);
@@ -265,11 +268,11 @@ test('numberLineStep throws on a count-up line, which is why the number line hid
   assert.throws(() => lessonLine('numberline:x', start), /Unknown lesson "numberline:x"/);
 });
 
-test('lessonFor finds the number line adding and taking away lessons, by mode the count-up lesson, the disk table adding lesson, and none for number bonds', () => {
+test('lessonFor finds the number line adding and taking away lessons, by mode the count-up lesson, both disk table lessons, and none for number bonds', () => {
   assert.equal(lessonFor('numberline', '+'), 'numberline:+');
   assert.equal(lessonFor('numberline', '-'), 'numberline:-');
   assert.equal(lessonFor('disks', '+'), 'disks:+');
-  assert.equal(lessonFor('disks', '-'), null);
+  assert.equal(lessonFor('disks', '-'), 'disks:-');
   assert.equal(lessonFor('bonds', '+'), null);
   assert.equal(lessonFor('numberline', '-', 'count-up'), 'numberline:countup');
   assert.equal(lessonFor('numberline', '+', 'count-up'), null);
@@ -662,7 +665,7 @@ test('diskStep asks for a second bundle when the first one fills the tens: 59 + 
   });
 });
 
-test('diskStep reads a deep-frozen state, and throws on taking away', () => {
+test('diskStep reads a deep-frozen state', () => {
   const state = { table: sumWork(), counting: true };
   const before = structuredClone(state);
   assert.deepEqual(diskStep(sum, deepFreeze(structuredClone(state))), {
@@ -670,8 +673,6 @@ test('diskStep reads a deep-frozen state, and throws on taking away', () => {
   });
   diskStep(sum, state);
   assert.deepEqual(state, before);
-  const p = { a: 52, b: 17, op: '-' };
-  assert.throws(() => diskStep(p, { table: newTable(p), counting: false }), { name: 'RangeError', message: /52 - 17/ });
 });
 
 test('seeded random walks on the disk table: every state has a line, the closing line exactly when done, and no 5 or 6 before it', () => {
@@ -722,11 +723,11 @@ test('seeded random walks on the disk table: every state has a line, the closing
   }
 });
 
-test('lessonToStart starts the disk table adding lesson once, never for taking away, and finishing it survives a save', () => {
+test('lessonToStart starts the disk table adding lesson once, for adding only, and finishing it survives a save', () => {
   const adding = { a: 45, b: 38, op: '+' };
   assert.equal(lessonToStart(FRESH, 'disks', adding), DISKS);
   assert.equal(lessonToStart({ ...FRESH, lessons: [DISKS] }, 'disks', adding), null);
-  assert.equal(lessonToStart(FRESH, 'disks', { a: 45, b: 38, op: '-' }), null);
+  assert.equal(lessonToStart({ ...FRESH, lessons: [DISKS] }, 'disks', { a: 45, b: 38, op: '-' }), 'disks:-');
 
   const done = finishLesson(FRESH, DISKS);
   assert.deepEqual(done.lessons, [DISKS]);
@@ -734,4 +735,162 @@ test('lessonToStart starts the disk table adding lesson once, never for taking a
   const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
   assert.ok(save(storage, done));
   assert.deepEqual(load(storage).progress.lessons, [DISKS]);
+});
+
+const TAKE = 'disks:-';
+const diff = LESSON_DATA[TAKE].problem;
+const takeLine = (table, counting = false) => lessonLine(TAKE, { table, counting });
+const takeStepOf = (table, counting = false) => diskStep(diff, { table, counting }).step;
+const TAKE_BUILD = 'Make 32. Then tap Built it.';
+const TAKE_BREAK = 'Drag a disk from the tens to the ones.';
+const takeAway = (n, place) => `Take away ${n} from the ${place}. Tap a disk.`;
+const TAKE_COUNT = 'Now count what is left. Tap Count it.';
+const TAKE_TYPE = 'Type how many are left, then tap ✓.';
+const TAKE_DONE = 'You did it! 32 − 15 = 17.';
+const diffWork = () => took(confirmBuild(built(newTable(diff), [2, 3, 0])));
+
+test('disk table take away lesson on script: 32 − 15 walks build-a → unbundle → take → count → type → done', () => {
+  let t = newTable(diff);
+  assert.equal(takeStepOf(t), 'build-a');
+  assert.equal(takeLine(t), TAKE_BUILD);
+  t = built(t, [2, 1, 0]);
+  assert.equal(takeLine(t), TAKE_BUILD);
+  const wrong = built(t, [1, 1, 0]);
+  assert.equal(confirmBuild(wrong).reason, 'wrong-build');
+  assert.equal(takeLine(wrong), TAKE_BUILD);
+  t = took(confirmBuild(built(t, [0, 2, 0])));
+  assert.equal(t.phase, 'work');
+  assert.deepEqual(t.cols, [2, 3, 0]);
+  assert.equal(takeStepOf(t), 'unbundle');
+  assert.equal(takeLine(t), TAKE_BREAK);
+  assert.equal(takeLine(t, true), TAKE_BREAK);
+  assert.equal(submitDiskTotal(t, 17).reason, 'take-first');
+  assert.equal(takeLine(t, true), TAKE_BREAK);
+  t = took(unbundle(t, 1, 0));
+  assert.deepEqual(t.cols, [12, 2, 0]);
+  for (let left = 5; left > 0; left--) {
+    assert.equal(takeStepOf(t), 'take');
+    assert.equal(takeLine(t), takeAway(left, 'ones'));
+    t = took(takeDisk(t, 0));
+  }
+  assert.equal(takeLine(t), takeAway(1, 'tens'));
+  t = took(takeDisk(t, 1));
+  assert.deepEqual(t.cols, [7, 1, 0]);
+  assert.equal(takeStepOf(t), 'count');
+  assert.equal(takeLine(t), TAKE_COUNT);
+  assert.equal(takeStepOf(t, true), 'type');
+  assert.equal(takeLine(t, true), TAKE_TYPE);
+  assert.equal(submitDiskTotal(t, 16).reason, 'wrong-total');
+  assert.equal(takeLine(t, true), TAKE_TYPE);
+  assert.equal(takeLine(t, false), TAKE_COUNT);
+  t = took(submitDiskTotal(t, 17));
+  assert.equal(takeStepOf(t), 'done');
+  assert.equal(takeLine(t), TAKE_DONE);
+});
+
+test('disk table take away lesson off script: taking the ten before breaking one still asks for the break', () => {
+  const t = took(takeDisk(diffWork(), 1));
+  assert.deepEqual(t.cols, [2, 2, 0]);
+  assert.equal(takeLine(t), TAKE_BREAK);
+  const broken = took(unbundle(t, 1, 0));
+  assert.equal(takeLine(broken), takeAway(5, 'ones'));
+});
+
+test('disk table take away lesson off script: taking the two ones before breaking still asks for the break, then for the 3 ones left', () => {
+  const t = took(takeDisk(took(takeDisk(diffWork(), 0)), 0));
+  assert.deepEqual(t.cols, [0, 3, 0]);
+  assert.equal(takeLine(t), TAKE_BREAK);
+  const broken = took(unbundle(t, 1, 0));
+  assert.deepEqual(broken.cols, [10, 2, 0]);
+  assert.equal(takeLine(broken), takeAway(3, 'ones'));
+});
+
+test('disk table take away lesson off script: once the ten is broken, a second break is refused and never asked for', () => {
+  let t = took(unbundle(diffWork(), 1, 0));
+  for (const col of [0, 0, 0, 0, 0, 1]) {
+    assert.equal(unbundle(t, 1, 0).reason, 'not-needed');
+    assert.notEqual(takeLine(t), TAKE_BREAK);
+    assert.notEqual(takeLine(t, true), TAKE_BREAK);
+    t = took(takeDisk(t, col));
+  }
+  assert.equal(unbundle(t, 1, 0).reason, 'not-needed');
+  assert.equal(takeLine(t), TAKE_COUNT);
+});
+
+test('diskStep for taking away names the break and the take with the places and what is left to take', () => {
+  const work = diffWork();
+  assert.deepEqual(diskStep(diff, { table: work, counting: false }), {
+    step: 'unbundle', a: 32, b: 15, answer: 17, from: 'tens', to: 'ones', toTake: null,
+  });
+  const state = { table: took(takeDisk(took(unbundle(work, 1, 0)), 0)), counting: true };
+  const before = structuredClone(state);
+  assert.deepEqual(diskStep(diff, deepFreeze(structuredClone(state))), {
+    step: 'take', a: 32, b: 15, answer: 17, from: 'ones', to: null, toTake: 4,
+  });
+  diskStep(diff, state);
+  assert.deepEqual(state, before);
+});
+
+test('seeded random walks on the take away disk table: every line names a move the rules accept, the closing line exactly when done, and no 17 before it', () => {
+  const want = [2, 3, 0];
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const rng = seeded(seed);
+    const pick = (n) => Math.floor(rng() * n);
+    const tryTo = (result, fallback) => (result.ok ? result.table : fallback);
+    let s = { table: newTable(diff), counting: false };
+    let seen = 0;
+    for (let i = 0; i < 600; i++) {
+      const { table, counting } = s;
+      const sentence = lessonLine(TAKE, deepFreeze(structuredClone(s)));
+      const { step, from } = diskStep(diff, s);
+      const where = `seed ${seed} step ${i} in ${table.phase} at ${table.cols} took ${table.taken}: ${sentence}`;
+      assert.ok(sentence.length > 0, where);
+      assert.equal(sentence === TAKE_DONE, table.phase === 'done', where);
+      if (table.phase === 'done') {
+        seen++;
+        s = { table: newTable(diff), counting: false };
+        continue;
+      }
+      assert.doesNotMatch(sentence, /17/, where);
+      const col = ['ones', 'tens', 'hundreds'].indexOf(from);
+      if (step === 'unbundle') assert.ok(unbundle(table, col, col - 1).ok, where);
+      if (step === 'take') assert.ok(takeDisk(table, col).ok, where);
+      if (step === 'type' || step === 'count') assert.deepEqual(table.taken, [5, 1, 0], where);
+      const roll = rng();
+      if (table.phase === 'build-a') {
+        const off = table.rowA.findIndex((n, c) => n !== want[c]);
+        // Half the taps head for the right build, so walks also get past building instead of only wandering.
+        if (roll < 0.5 && off !== -1) {
+          const toward = table.rowA[off] < want[off] ? addDisk : removeDisk;
+          s = { ...s, table: took(toward(table, off)) };
+        } else if (roll < 0.65) s = { ...s, table: tryTo(addDisk(table, pick(3)), table) };
+        else if (roll < 0.8) s = { ...s, table: tryTo(removeDisk(table, pick(3)), table) };
+        else s = { ...s, table: tryTo(confirmBuild(table), table) };
+      } else if (roll < 0.15) {
+        s = { ...s, counting: !counting };
+      } else if (roll < 0.5) {
+        s = { ...s, table: tryTo(takeDisk(table, pick(3)), table) };
+      } else if (roll < 0.7) {
+        s = { ...s, table: tryTo(unbundle(table, pick(3), pick(3)), table) };
+      } else if (counting) {
+        const r = submitDiskTotal(table, roll < 0.85 ? 17 : 10 + pick(10));
+        if (r.ok) s = { table: r.table, counting: false };
+      }
+    }
+    assert.ok(seen > 0, `seed ${seed} finished at least once`);
+  }
+});
+
+test('lessonToStart starts the disk table take away lesson once, apart from the adding one, and finishing it survives a save', () => {
+  const takingAway = { a: 45, b: 38, op: '-' };
+  assert.equal(lessonToStart(FRESH, 'disks', takingAway), TAKE);
+  assert.equal(lessonToStart({ ...FRESH, lessons: [TAKE] }, 'disks', takingAway), null);
+  assert.equal(lessonToStart({ ...FRESH, lessons: [TAKE] }, 'disks', { a: 45, b: 38, op: '+' }), DISKS);
+
+  const done = finishLesson(FRESH, TAKE);
+  assert.deepEqual(done.lessons, [TAKE]);
+  const map = new Map();
+  const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
+  assert.ok(save(storage, done));
+  assert.deepEqual(load(storage).progress.lessons, [TAKE]);
 });
