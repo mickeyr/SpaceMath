@@ -56,7 +56,7 @@ export function bundle(table, cols, dropCol) {
 export function unbundle(table, col, dropCol) {
   if (table.phase !== 'work' || table.problem.op !== '-') return refuse('wrong-phase');
   if (table.cols[col] === 0) return refuse('nothing-there');
-  if (dropCol !== col - 1) return refuse('wrong-column');
+  if (col === 0 || dropCol !== col - 1) return refuse('wrong-column');
   return ok({ ...table, cols: withCol(withCol(table.cols, col, -1), dropCol, 10) });
 }
 

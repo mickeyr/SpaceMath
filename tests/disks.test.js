@@ -129,6 +129,11 @@ test('unbundle and takeDisk refusals', () => {
   assert.equal(takeDisk(t, 0).reason, 'nothing-there');
 });
 
+test('cannot break a disk below the ones column', () => {
+  const t = sub(52, 38);
+  assert.equal(unbundle(t, 0, -1).reason, 'wrong-column');
+});
+
 test('operations in the wrong phase are refused', () => {
   const building = newTable({ a: 47, b: 38, op: '+' });
   assert.equal(bundle(building, Array(10).fill(0), 1).reason, 'wrong-phase');
