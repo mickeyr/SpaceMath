@@ -3,6 +3,7 @@ export const PLACES = Object.freeze([
   'moon', 'mars', 'psyche', 'europa', 'titan', 'pluto', 'proxima-b', 'trappist-1e', 'andromeda',
 ]);
 export const SHIPS = Object.freeze(['scout', 'hauler', 'cruiser', 'starship', 'megaship']);
+export const ORES = Object.freeze(['iron', 'ice', 'methane']);
 export const MODULES = Object.freeze(['pad', 'dome', 'mine']);
 export const SUITS = Object.freeze(['starter']);
 export const HELPERS = Object.freeze([]);
@@ -13,3 +14,47 @@ export const LESSONS = Object.freeze([
 
 export const START_PLACE = 'moon';
 export const FREE_SUIT = 'starter';
+
+const deepFreeze = (value) => {
+  if (typeof value === 'object' && value !== null) {
+    Object.values(value).forEach(deepFreeze);
+    Object.freeze(value);
+  }
+  return value;
+};
+
+// Only these ids have data so far; every other id above stays a plain id. Each fact keeps the address of the NASA
+// or ESA page that plainly states it, so anyone can check it.
+export const ORE_DATA = deepFreeze({
+  iron: { name: 'Iron' },
+  ice: { name: 'Ice' },
+});
+
+const MOON_PAGE = 'https://spaceplace.nasa.gov/all-about-the-moon/en/';
+const MARS_PAGE = 'https://spaceplace.nasa.gov/all-about-mars/en/';
+
+export const PLACE_DATA = deepFreeze({
+  moon: {
+    name: 'Moon',
+    ore: 'iron',
+    facts: [
+      { text: 'The Moon does not shine on its own. It reflects light from the Sun.', source: MOON_PAGE },
+      { text: "The Moon has only about one-sixth of Earth's gravity.", source: MOON_PAGE },
+      { text: 'In 1969, Neil Armstrong and Buzz Aldrin were the first people to walk on the Moon.', source: MOON_PAGE },
+    ],
+  },
+  mars: {
+    name: 'Mars',
+    ore: 'ice',
+    facts: [
+      { text: 'Mars is red because of rusty iron in the ground.', source: MARS_PAGE },
+      { text: 'Like Earth, Mars has ice caps at its poles.', source: MARS_PAGE },
+      { text: 'Mars has two moons, named Phobos and Deimos.', source: MARS_PAGE },
+    ],
+  },
+});
+
+// 200 iron is about 11 to 20 solves, roughly one sitting.
+export const SHIP_DATA = deepFreeze({
+  scout: { name: 'Scout', cost: { iron: 200 }, reaches: ['mars'] },
+});

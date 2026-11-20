@@ -1,4 +1,5 @@
 import { FREE_SUIT, START_PLACE } from './world.js';
+import { oreAt } from './universe.js';
 
 const { freeze } = Object;
 
@@ -22,21 +23,24 @@ export const FRESH = freeze({
 const MIN_LEVEL = 1;
 const MAX_LEVEL = 5;
 const clamp = (level) => Math.min(MAX_LEVEL, Math.max(MIN_LEVEL, level));
+const pay = (progress, earned) => {
+  const kind = oreAt(progress.at);
+  return { ...progress.ore, [kind]: progress.ore[kind] + earned };
+};
 
 export function recordSolve(progress, { firstTry }) {
   if (firstTry) {
     const streak = progress.streak + 1;
     const earned = 10 + 2 * Math.min(streak, 5);
     const level = streak % 3 === 0 ? clamp(progress.level + 1) : progress.level;
-    const ore = { ...progress.ore, iron: progress.ore.iron + earned };
-    return { progress: { ...progress, ore, level, streak, slips: 0 }, earned };
+    return { progress: { ...progress, ore: pay(progress, earned), level, streak, slips: 0 }, earned };
   }
   const slipped = progress.slips + 1;
   const levelsDown = slipped >= 2;
   return {
     progress: {
       ...progress,
-      ore: { ...progress.ore, iron: progress.ore.iron + 10 },
+      ore: pay(progress, 10),
       level: levelsDown ? clamp(progress.level - 1) : progress.level,
       streak: 0,
       slips: levelsDown ? 0 : slipped,

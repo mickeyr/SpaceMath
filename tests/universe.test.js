@@ -1,0 +1,99 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { canAfford, buildShip, reachable, shipFor, fly, oreAt } from '../src/universe.js';
+import { PLACES } from '../src/world.js';
+import { FRESH, recordSolve } from '../src/progress.js';
+import { seeded } from './rng.js';
+
+const withIron = (iron) => ({ ...FRESH, ore: { iron, ice: 5, methane: 2 } });
+const withScout = { ...withIron(30), ships: ['scout'] };
+
+test('canAfford at exactly the cost, one below it, and from a fresh game', () => {
+  assert.equal(canAfford(withIron(200), 'scout'), true);
+  assert.equal(canAfford(withIron(199), 'scout'), false);
+  assert.equal(canAfford(FRESH, 'scout'), false);
+});
+
+test('buildShip spends exactly the cost and adds the ship', () => {
+  const r = buildShip(withIron(200), 'scout');
+  assert.deepEqual(r, { ok: true, progress: { ...FRESH, ore: { iron: 0, ice: 5, methane: 2 }, ships: ['scout'] } });
+});
+
+test('buildShip refuses a ship he has or cannot afford, and changes nothing', () => {
+  const cases = [
+    [{ ...withIron(500), ships: ['scout'] }, 'already-built'],
+    [withIron(199), 'cannot-afford'],
+    [withScout, 'already-built'],
+  ];
+  for (const [progress, reason] of cases) {
+    const before = structuredClone(progress);
+    assert.deepEqual(buildShip(progress, 'scout'), { ok: false, reason });
+    assert.deepEqual(progress, before);
+  }
+});
+
+test('reachable grows with the ships he owns', () => {
+  assert.deepEqual(reachable(FRESH), ['moon']);
+  assert.deepEqual(reachable(withScout), ['moon', 'mars']);
+  assert.ok(reachable({ ...withScout, at: 'mars', reached: ['moon', 'mars'] }).includes('moon'));
+  assert.deepEqual(reachable({ ...FRESH, ships: ['hauler'] }), ['moon']);
+});
+
+test('shipFor names the ship a place needs', () => {
+  assert.equal(shipFor('mars'), 'scout');
+  assert.equal(shipFor('psyche'), null);
+  assert.equal(shipFor('moon'), null);
+});
+
+test('fly goes only where his ships reach, and spends nothing', () => {
+  assert.deepEqual(fly(FRESH, 'mars'), { ok: false, reason: 'out-of-reach' });
+  const there = fly(withScout, 'mars');
+  assert.deepEqual(there, { ok: true, progress: { ...withScout, at: 'mars', reached: ['moon', 'mars'] } });
+  const again = fly(there.progress, 'mars');
+  assert.deepEqual(again.progress.reached, ['moon', 'mars']);
+  const home = fly(there.progress, 'moon');
+  assert.deepEqual(home, { ok: true, progress: { ...withScout, at: 'moon', reached: ['moon', 'mars'] } });
+  for (const r of [there, again, home]) assert.deepEqual(r.progress.ore, withScout.ore);
+});
+
+test('oreAt names the ore a place pays, iron where there is no data yet', () => {
+  assert.equal(oreAt('moon'), 'iron');
+  assert.equal(oreAt('mars'), 'ice');
+  assert.equal(oreAt('psyche'), 'iron');
+});
+
+test('a ship with no data is a mistake to build or price', () => {
+  for (const call of [() => canAfford(FRESH, 'hauler'), () => buildShip(FRESH, 'hauler')]) {
+    assert.throws(call, (e) => e instanceof Error
+      && e.message.includes('"hauler"') && e.message.includes('SHIP_DATA in src/world.js') && e.message.includes('has data'));
+  }
+});
+
+// Any order of solving, building and flying keeps the ore whole and never negative, never loses a ship or a place,
+// never duplicates one, and never changes the progress it was given.
+test('a seeded random walk keeps progress sound', () => {
+  const rng = seeded(21);
+  const pick = (list) => list[Math.floor(rng() * list.length)];
+  const steps = [
+    (p) => recordSolve(p, { firstTry: true }).progress,
+    (p) => recordSolve(p, { firstTry: false }).progress,
+    (p) => { const r = buildShip(p, 'scout'); return r.ok ? r.progress : p; },
+    (p) => { const r = fly(p, pick(PLACES)); return r.ok ? r.progress : p; },
+  ];
+  let progress = FRESH;
+  const seen = { built: false, flown: false };
+  for (let i = 0; i < 1000; i++) {
+    const before = structuredClone(progress);
+    const next = pick(steps)(progress);
+    assert.deepEqual(progress, before, `step ${i} changed its input`);
+    for (const n of Object.values(next.ore)) assert.ok(Number.isInteger(n) && n >= 0, `step ${i}: ore ${n}`);
+    for (const key of ['ships', 'reached']) {
+      for (const id of before[key]) assert.ok(next[key].includes(id), `step ${i} lost ${id}`);
+      assert.equal(new Set(next[key]).size, next[key].length, `step ${i} duplicated ${key}`);
+    }
+    seen.built ||= next.ships.includes('scout');
+    seen.flown ||= next.at === 'mars';
+    progress = next;
+  }
+  assert.deepEqual(seen, { built: true, flown: true });
+});

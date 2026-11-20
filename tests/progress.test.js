@@ -61,14 +61,26 @@ test('recordSolve does not mutate its input', () => {
   assert.deepEqual(FRESH, before);
 });
 
-test('recordSolve pays iron only and leaves ice, methane and the new fields as they were', () => {
+test('recordSolve pays the ore where he is and leaves the other ores and the new fields as they were', () => {
+  const onMoon = { ...built, at: 'moon' };
   for (const outcome of [good, slip]) {
-    const { progress, earned } = recordSolve(built, outcome);
-    assert.deepEqual(progress.ore, { iron: 40 + earned, ice: 7, methane: 3 });
-    const { ore, level, streak, slips } = built;
-    assert.deepEqual({ ...progress, ore, level, streak, slips }, built);
+    const moon = recordSolve(onMoon, outcome);
+    assert.deepEqual(moon.progress.ore, { iron: 40 + moon.earned, ice: 7, methane: 3 });
+    const mars = recordSolve(built, outcome);
+    assert.deepEqual(mars.progress.ore, { iron: 40, ice: 7 + mars.earned, methane: 3 });
+    for (const [before, { progress }] of [[onMoon, moon], [built, mars]]) {
+      const { ore, level, streak, slips } = before;
+      assert.deepEqual({ ...progress, ore, level, streak, slips }, before);
+    }
   }
   assert.deepEqual(built.ore, { iron: 40, ice: 7, methane: 3 });
+});
+
+test('recordSolve at a place with no data yet pays iron', () => {
+  for (const outcome of [good, slip]) {
+    const { progress, earned } = recordSolve({ ...built, at: 'psyche' }, outcome);
+    assert.deepEqual(progress.ore, { iron: 40 + earned, ice: 7, methane: 3 });
+  }
 });
 
 test('FRESH cannot be changed', () => {
