@@ -1,5 +1,7 @@
 import { solve } from './problems.js';
 import { isDone, isLanded } from './numberline.js';
+import { isDone as isTreeDone } from './breakapart.js';
+import { COLUMNS } from './messages.js';
 import { LESSONS } from './world.js';
 
 const deepFreeze = (value) => {
@@ -64,6 +66,17 @@ export const LESSON_DATA = deepFreeze({
       bundle: ({ from, to }) => `Circle 10 ${from}. Drag them to the ${to}.`,
       count: () => 'Now count the disks. Tap Count it.',
       type: () => 'Type how many in all, then tap ✓.',
+      done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
+    },
+  },
+  'breakapart:+': {
+    tool: 'breakapart',
+    problem: { a: 43, b: 25, op: '+' },
+    lines: {
+      'split-a': ({ a, place }) => `Split ${a} into tens and ones. Type the ${place} part.`,
+      'split-b': ({ b, place }) => `Now split ${b} into tens and ones. Type the ${place} part.`,
+      place: ({ place }) => `Add the ${place} together.`,
+      total: () => 'Now add the parts together.',
       done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
     },
   },
@@ -149,8 +162,20 @@ export function diskStep(problem, { table, counting }) {
   };
 }
 
+// The tree's own step kinds are the lesson steps, and a wrong entry leaves the tree as it was, so the line stays.
+export function breakApartStep(problem, { tree }) {
+  const step = isTreeDone(tree) ? null : tree.steps[tree.filled.length];
+  return {
+    step: step ? step.kind : 'done',
+    a: problem.a,
+    b: problem.b,
+    answer: solve(problem),
+    place: step && step.kind !== 'total' ? COLUMNS[step.place] : null,
+  };
+}
+
 // Each tool reports its own state, so a new tool adds its reader here and calls onStep from its view.
-export const STEP_READERS = { numberline: numberLineStep, disks: diskStep };
+export const STEP_READERS = { numberline: numberLineStep, disks: diskStep, breakapart: breakApartStep };
 
 export function lessonLine(id, state) {
   if (!Object.hasOwn(LESSON_DATA, id)) {

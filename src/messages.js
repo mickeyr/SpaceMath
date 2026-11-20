@@ -1,4 +1,4 @@
-const COLUMNS = ['ones', 'tens', 'hundreds'];
+export const COLUMNS = ['ones', 'tens', 'hundreds'];
 export const ROUND_NAMES = { 10: 'ten', 100: 'hundred' };
 
 const SENTENCES = {

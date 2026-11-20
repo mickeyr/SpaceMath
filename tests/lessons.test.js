@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LESSON_DATA, STEP_READERS, lessonFor, numberLineStep, countUpStep, diskStep, lessonLine, lessonToStart, finishLesson,
+  LESSON_DATA, STEP_READERS, lessonFor, numberLineStep, countUpStep, diskStep, breakApartStep, lessonLine,
+  lessonToStart, finishLesson,
 } from '../src/lessons.js';
 import { newLine, tryHop, submitTotal, isHopSize, isDone, isLanded } from '../src/numberline.js';
+import { newTree, tryFill } from '../src/breakapart.js';
 import {
   newTable, addDisk, removeDisk, confirmBuild, bundle, submitTotal as submitDiskTotal,
 } from '../src/disks.js';
@@ -15,11 +17,17 @@ import { seeded } from './rng.js';
 
 const STEPS = ['done', 'past', 'wrong-way', 'land', 'land-back', 'first', 'next'];
 const DISK_STEPS = ['build-a', 'build-b', 'bundle', 'count', 'type', 'done'];
-const READERS = new Map([[numberLineStep, STEPS], [countUpStep, [...STEPS, 'total']], [diskStep, DISK_STEPS]]);
+const READERS = new Map([
+  [numberLineStep, STEPS],
+  [countUpStep, [...STEPS, 'total']],
+  [diskStep, DISK_STEPS],
+  [breakApartStep, ['split-a', 'split-b', 'place', 'total', 'done']],
+]);
 // Each tool reports its own kind of state, so each opens its lessons from its own starting state.
 const OPENINGS = {
   numberline: (lesson) => ({ line: newLine(lesson.problem, lesson.mode ?? 'direct'), dir: 1, pending: null }),
   disks: (lesson) => ({ table: newTable(lesson.problem), counting: false }),
+  breakapart: (lesson) => ({ tree: newTree(lesson.problem) }),
 };
 const ID = 'numberline:+';
 const { problem } = LESSON_DATA[ID];
@@ -56,6 +64,7 @@ test('every lesson id is listed, its tool has a reader, its problem can be shown
     assert.equal(cantShow(lesson.tool, lesson.problem), null, id);
     const read = lesson.mode === 'count-up' ? countUpStep : STEP_READERS[lesson.tool];
     assert.ok(READERS.has(read), `${id} is read by a reader with a known list of steps`);
+    assert.ok(Object.hasOwn(OPENINGS, lesson.tool), `${id} has an opening state for ${lesson.tool}`);
     const opened = read(lesson.problem, OPENINGS[lesson.tool](lesson));
     assert.equal(typeof opened.step, 'string', `${id} reads its own opening state`);
     for (const step of READERS.get(read)) {
@@ -256,7 +265,7 @@ test('numberLineStep throws on a count-up line, which is why the number line hid
   assert.throws(() => lessonLine('numberline:x', start), /Unknown lesson "numberline:x"/);
 });
 
-test('lessonFor finds the number line adding and taking away lessons, by mode the count-up lesson, the disk table adding lesson, and none for the rest', () => {
+test('lessonFor finds the number line adding and taking away lessons, by mode the count-up lesson, the disk table adding lesson, and none for number bonds', () => {
   assert.equal(lessonFor('numberline', '+'), 'numberline:+');
   assert.equal(lessonFor('numberline', '-'), 'numberline:-');
   assert.equal(lessonFor('disks', '+'), 'disks:+');
@@ -455,6 +464,98 @@ test('finishing the count-up lesson survives a save', () => {
   const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
   assert.ok(save(storage, done));
   assert.deepEqual(load(storage).progress.lessons, [UP]);
+});
+
+const BA = 'breakapart:+';
+const baProblem = LESSON_DATA[BA].problem;
+const BA_LINES = [
+  'Split 43 into tens and ones. Type the tens part.',
+  'Split 43 into tens and ones. Type the ones part.',
+  'Now split 25 into tens and ones. Type the tens part.',
+  'Now split 25 into tens and ones. Type the ones part.',
+  'Add the tens together.',
+  'Add the ones together.',
+  'Now add the parts together.',
+  'You did it! 43 + 25 = 68.',
+];
+const BA_STEPS = ['split-a', 'split-a', 'split-b', 'split-b', 'place', 'place', 'total', 'done'];
+
+// Every tree on the way through 43 + 25, from empty to solved, filling the right number each time.
+function baTrees() {
+  const trees = [newTree(baProblem)];
+  for (const { want } of trees[0].steps) {
+    const r = tryFill(trees.at(-1), want);
+    assert.ok(r.ok, `fill ${want}`);
+    trees.push(r.tree);
+  }
+  return trees;
+}
+
+test('break apart lesson data is frozen all the way down', () => {
+  assert.ok(Object.isFrozen(LESSON_DATA[BA]));
+  assert.ok(Object.isFrozen(LESSON_DATA[BA].problem));
+  assert.ok(Object.isFrozen(LESSON_DATA[BA].lines));
+  assert.deepEqual(LESSON_DATA[BA].problem, { a: 43, b: 25, op: '+' });
+  assert.equal(LESSON_DATA[BA].tool, 'breakapart');
+  assert.equal(LESSON_DATA[BA].mode, undefined);
+});
+
+test('break apart on script: 43 + 25 fills 40, 3, 20, 5, 60, 8, 68 with one line at each count', () => {
+  const trees = baTrees();
+  assert.deepEqual(trees.at(-1).filled, [40, 3, 20, 5, 60, 8, 68]);
+  assert.equal(trees.length, 8);
+  trees.forEach((tree, i) => {
+    assert.equal(breakApartStep(baProblem, { tree }).step, BA_STEPS[i], `after ${i} fills`);
+    assert.equal(lessonLine(BA, { tree }), BA_LINES[i], `after ${i} fills`);
+  });
+});
+
+test('break apart: a wrong entry at every step leaves the line where it was', () => {
+  for (const tree of baTrees().slice(0, -1)) {
+    const before = lessonLine(BA, { tree });
+    const want = tree.steps[tree.filled.length].want;
+    const r = tryFill(tree, want + 1);
+    assert.equal(r.ok, false, `${want + 1} instead of ${want}`);
+    assert.equal(lessonLine(BA, { tree }), before);
+  }
+});
+
+test('break apart lines never give the number to type, and only the closing line holds the sum', () => {
+  const trees = baTrees();
+  trees.slice(0, -1).forEach((tree) => {
+    const { want } = tree.steps[tree.filled.length];
+    const sentence = lessonLine(BA, { tree });
+    assert.doesNotMatch(sentence, new RegExp(`\\b${want}\\b`), `${sentence} gives ${want}`);
+  });
+  const withSum = trees.map((tree) => lessonLine(BA, { tree })).filter((sentence) => /\b68\b/.test(sentence));
+  assert.deepEqual(withSum, ['You did it! 43 + 25 = 68.']);
+});
+
+test('breakApartStep reads the empty tree and leaves a frozen state alone', () => {
+  const state = deepFreeze({ tree: newTree(baProblem) });
+  assert.deepEqual(breakApartStep(baProblem, state), { step: 'split-a', a: 43, b: 25, answer: 68, place: 'tens' });
+  assert.deepEqual(state, { tree: newTree(baProblem) });
+});
+
+test('lessonFor finds the break apart adding lesson and no break apart taking away lesson', () => {
+  assert.equal(lessonFor('breakapart', '+'), BA);
+  assert.equal(lessonFor('breakapart', '-'), null);
+});
+
+test('lessonToStart starts the break apart lesson once, and only for adding', () => {
+  const adding = { a: 31, b: 46, op: '+' };
+  assert.equal(lessonToStart(FRESH, 'breakapart', adding), BA);
+  assert.equal(lessonToStart({ ...FRESH, lessons: [BA] }, 'breakapart', adding), null);
+  assert.equal(lessonToStart(FRESH, 'breakapart', { a: 46, b: 31, op: '-' }), null);
+});
+
+test('finishing the break apart lesson survives a save', () => {
+  const done = finishLesson(FRESH, BA);
+  assert.deepEqual(done.lessons, [BA]);
+  const map = new Map();
+  const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
+  assert.ok(save(storage, done));
+  assert.deepEqual(load(storage).progress.lessons, [BA]);
 });
 
 const DISKS = 'disks:+';

@@ -13,7 +13,7 @@ const TOTAL = 520;
 const PLACE_NAMES = ['ones', 'tens', 'hundreds'];
 const sign = (op) => (op === '+' ? '+' : '−');
 
-export function mountBreakApart(el, problem, { onSolved }) {
+export function mountBreakApart(el, problem, { onSolved, onStep }) {
   const borrows = problem.op === '-' && countRegroups(problem) > 0;
   let tree = newTree(problem);
   let firstTry = true;
@@ -119,6 +119,7 @@ export function mountBreakApart(el, problem, { onSolved }) {
     pad.append(prompt, keypad);
 
     root.replaceChildren(drawing(), msg, pad);
+    onStep?.({ tree });
   }
 
   render();
