@@ -6,13 +6,14 @@ import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
 import { mountBreakApart } from './ui/breakapart-view.js';
 import { mountBonds } from './ui/bonds-view.js';
-import { fits } from './bonds.js';
+import { cantShow, dealProblem } from './mine.js';
+import { say } from './messages.js';
 
 const TOOLS = {
   numberline: { label: 'Number line', mount: mountNumberLine },
   disks: { label: 'Disk table', mount: mountDiskTable },
   breakapart: { label: 'Break apart', mount: mountBreakApart },
-  bonds: { label: 'Number bonds', mount: mountBonds, fits },
+  bonds: { label: 'Number bonds', mount: mountBonds },
 };
 
 const OPS = { '+': '+', '-': '−' };
@@ -75,7 +76,7 @@ function choice(title, options, isOn, pick) {
 }
 
 // A new screen is one function that draws it through show, plus one entry here.
-const MISSION_BUTTONS = [['Shipyard', showShipyard], ['Practice', showPractice]];
+const MISSION_BUTTONS = [['Mine', showMine], ['Shipyard', showShipyard], ['Practice', showPractice]];
 
 function showMission() {
   const mission = h('div', 'home');
@@ -84,6 +85,28 @@ function showMission() {
   if (notice) mission.append(h('p', 'notice', notice));
   for (const [label, screen] of MISSION_BUTTONS) mission.append(button(label, screen, 'start'));
   show(mission);
+}
+
+function showMine() {
+  const problem = dealProblem(progress.level);
+  const mine = h('div', 'home');
+  mine.append(button('Home', showMission, 'home-button'), h('p', 'problem', `${problem.a} ${OPS[problem.op]} ${problem.b} = ?`));
+  if (notice) mine.append(h('p', 'notice', notice));
+  const why = h('p', 'notice');
+  why.setAttribute('aria-live', 'polite');
+  const methods = h('section', 'choice');
+  methods.append(h('h2', '', 'How will you solve it?'));
+  const row = h('div', 'choice-row');
+  for (const [id, { label }] of Object.entries(TOOLS)) {
+    row.append(button(label, () => {
+      const refusal = cantShow(id, problem);
+      if (refusal) why.textContent = say(refusal);
+      else play(id, problem, showMine);
+    }));
+  }
+  methods.append(row);
+  mine.append(methods, why);
+  show(mine);
 }
 
 function showShipyard() {
@@ -131,18 +154,31 @@ function showPractice() {
     }),
     button('Start', () => {
       notice = save(storage, progress) ? '' : UNSAVED;
-      play();
+      practise();
     }, 'start'),
   );
   show(practice);
 }
 
-function play() {
+function practise() {
+  play(tool, drawProblem(), practise);
+}
+
+// Practice picks the tool first, so draw until it can show the problem; tests/bonds.test.js shows that never takes long.
+function drawProblem() {
+  for (let i = 0; i < 500; i++) {
+    const problem = generateProblem(progress.level, op);
+    if (cantShow(tool, problem) === null) return problem;
+  }
+  throw new Error(`${TOOLS[tool].label} found no problem it can show in 500 tries at level ${progress.level} for ${op}: every level should have plenty.`);
+}
+
+// Mine and Practice share this screen; each says what the banner's Next does.
+function play(toolId, problem, next) {
   const screen = h('div', 'play');
   const bar = h('header', 'bar');
-  const problemText = h('p', 'problem');
   const stats = h('p', 'stats');
-  bar.append(button('Home', showMission, 'home-button'), problemText, stats);
+  bar.append(button('Home', showMission, 'home-button'), h('p', 'problem', `${problem.a} ${OPS[problem.op]} ${problem.b}`), stats);
   const area = h('div', 'tool');
   screen.append(bar);
   if (notice) screen.append(h('p', 'notice', notice));
@@ -156,25 +192,6 @@ function play() {
     stats.textContent = `Level ${progress.level} · ${here.name} ${here.amount}`;
   }
 
-  function next() {
-    unmount();
-    area.replaceChildren();
-    const problem = drawProblem();
-    problemText.textContent = `${problem.a} ${OPS[problem.op]} ${problem.b}`;
-    showStats();
-    unmount = TOOLS[tool].mount(area, problem, { onSolved: solved });
-  }
-
-  // Some tools only work on some problems, so draw until one fits; tests/bonds.test.js shows that never takes long.
-  function drawProblem() {
-    const { fits = () => true, label } = TOOLS[tool];
-    for (let i = 0; i < 500; i++) {
-      const problem = generateProblem(progress.level, op);
-      if (fits(problem)) return problem;
-    }
-    throw new Error(`${label} found no problem it can show in 500 tries at level ${progress.level} for ${op}: every level should have plenty.`);
-  }
-
   function solved({ firstTry }) {
     const result = recordSolve(progress, { firstTry });
     progress = result.progress;
@@ -186,7 +203,8 @@ function play() {
     area.append(banner);
   }
 
-  next();
+  showStats();
+  unmount = TOOLS[toolId].mount(area, problem, { onSolved: solved });
 }
 
 showMission();

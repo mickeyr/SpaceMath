@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fits, newBond, tryFill, isDone } from '../src/bonds.js';
+import { bondRefusal, fits, newBond, tryFill, isDone } from '../src/bonds.js';
 import { generateProblem } from '../src/problems.js';
 import { seeded } from './rng.js';
 
@@ -59,6 +59,18 @@ test('problems that do not fit', () => {
   assert.equal(fits({ a: 50, b: 47, op: '-' }), false, '50 equals a: nothing left for the other part');
   assert.equal(fits({ a: 73, b: 40, op: '-' }), false, '40 is a round ten: 100 is more than 73');
   assert.equal(fits({ a: 500, b: 300, op: '-' }), false, '300 is a round hundred');
+});
+
+test('bondRefusal says why a problem does not fit', () => {
+  assert.equal(bondRefusal({ a: 47, b: 38, op: '+' }), null);
+  assert.equal(bondRefusal({ a: 73, b: 47, op: '-' }), null);
+  assert.deepEqual(bondRefusal({ a: 300, b: 145, op: '+' }), { reason: 'bond-round-hundred', n: 300 });
+  assert.deepEqual(bondRefusal({ a: 500, b: 300, op: '-' }), { reason: 'bond-round-hundred', n: 300 });
+  assert.deepEqual(bondRefusal({ a: 47, b: 3, op: '+' }), { reason: 'bond-too-small', a: 47, b: 3, round: 50 });
+  assert.deepEqual(bondRefusal({ a: 40, b: 38, op: '+' }), { reason: 'bond-too-small', a: 40, b: 38, round: 100 });
+  assert.deepEqual(bondRefusal({ a: 47, b: 43, op: '-' }), { reason: 'bond-round-too-big', a: 47, b: 43, round: 50 });
+  assert.deepEqual(bondRefusal({ a: 50, b: 47, op: '-' }), { reason: 'bond-round-too-big', a: 50, b: 47, round: 50 });
+  assert.deepEqual(bondRefusal({ a: 73, b: 40, op: '-' }), { reason: 'bond-round-too-big', a: 73, b: 40, round: 100 });
 });
 
 test('newBond refuses a problem that does not fit', () =>

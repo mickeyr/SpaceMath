@@ -6,7 +6,7 @@ const REASONS = [
   'bad-size', 'mixed-places', 'off-line', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
   'mixed-columns', 'not-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total', 'needed-here', 'not-needed',
   'wrong-part', 'needs-regroup', 'needs-give', 'wrong-place', 'wrong-combine', 'wrong-hop-total',
-  'wrong-gap', 'wrong-round', 'wrong-rest',
+  'wrong-gap', 'wrong-round', 'wrong-rest', 'bond-round-hundred', 'bond-too-small', 'bond-round-too-big',
 ];
 
 test('every refusal reason has a sentence', () => {
@@ -53,6 +53,12 @@ test('number bond sentences', () => {
   assert.equal(say({ ok: false, reason: 'wrong-round', after: 47, unit: 10 }), 'Not quite. Which ten comes just after 47?');
   assert.equal(say({ ok: false, reason: 'wrong-round', after: 90, unit: 100 }), 'Not quite. Which hundred comes just after 90?');
   assert.equal(say({ ok: false, reason: 'wrong-rest', whole: 38, part: 3 }), '38 is 3 and what? Try again.');
+});
+
+test('why number bonds cannot show a problem', () => {
+  assert.equal(say({ reason: 'bond-round-hundred', n: 300 }), '300 is already a round hundred. Try another way.');
+  assert.equal(say({ reason: 'bond-too-small', a: 47, b: 3, round: 50 }), '47 + 3 does not go past 50. Try another way.');
+  assert.equal(say({ reason: 'bond-round-too-big', a: 73, b: 40, round: 100 }), '40 rounds up to 100, and 73 is not bigger. Try another way.');
 });
 
 test('unknown reason throws', () => {

@@ -4,11 +4,15 @@ function roundAbove(n) {
   return { unit, round: (Math.floor(n / unit) + 1) * unit };
 }
 
-export function fits({ a, b, op }) {
-  const r = roundAbove(op === '+' ? a : b);
-  if (!r) return false;
-  return op === '+' ? r.round - a < b : r.round < a;
+export function bondRefusal({ a, b, op }) {
+  const n = op === '+' ? a : b;
+  const r = roundAbove(n);
+  if (!r) return { reason: 'bond-round-hundred', n };
+  if (op === '+') return r.round - a < b ? null : { reason: 'bond-too-small', a, b, round: r.round };
+  return r.round < a ? null : { reason: 'bond-round-too-big', a, b, round: r.round };
 }
+
+export const fits = (problem) => bondRefusal(problem) === null;
 
 export function newBond(problem) {
   const { a, b, op } = problem;

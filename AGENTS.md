@@ -5,6 +5,8 @@ subtraction. Static files, no build step, no dependencies. Game rules are in
 `src/*.js`, views in `src/ui/`, styles in `style.css`, tests in `tests/`.
 Screens live in `src/main.js`: a new screen is one screen function that draws
 through `show` plus one entry in the Mission button list, `MISSION_BUTTONS`.
+Mine deals through `dealProblem`, and which method can show a problem is
+decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 
 The game's design is `docs/design/2026-11-19-math-game-design.md`: who it is
 for, its goals and anti-goals, and how each tool and mode should behave. Read

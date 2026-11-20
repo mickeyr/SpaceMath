@@ -27,6 +27,9 @@ const SENTENCES = {
   'wrong-gap': ({ from, unit }) => `Not quite. Count up from ${from} to the next ${ROUND_NAMES[unit]}.`,
   'wrong-round': ({ after, unit }) => `Not quite. Which ${ROUND_NAMES[unit]} comes just after ${after}?`,
   'wrong-rest': ({ whole, part }) => `${whole} is ${part} and what? Try again.`,
+  'bond-round-hundred': ({ n }) => `${n} is already a round hundred. Try another way.`,
+  'bond-too-small': ({ a, b, round }) => `${a} + ${b} does not go past ${round}. Try another way.`,
+  'bond-round-too-big': ({ a, b, round }) => `${b} rounds up to ${round}, and ${a} is not bigger. Try another way.`,
 };
 
 export function say(refusal) {
