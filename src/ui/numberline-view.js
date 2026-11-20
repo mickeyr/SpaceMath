@@ -16,7 +16,7 @@ function button(label, onClick) {
   return b;
 }
 
-export function mountNumberLine(el, problem, { onSolved }) {
+export function mountNumberLine(el, problem, { onSolved, onStep }) {
   const answer = solve(problem);
   const signOf = (d) => (d > 0 ? '+' : '−');
   let x;
@@ -203,6 +203,7 @@ export function mountNumberLine(el, problem, { onSolved }) {
     keypad.inert = done;
     pad.append(keypad);
     if (keepFocus && !done) keypad.querySelector('.key-digit').focus();
+    onStep?.({ line, dir, pending });
   }
 
   render();

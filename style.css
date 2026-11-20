@@ -106,6 +106,11 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .stats { margin: 0; font-size: 20px; color: var(--gold); text-align: right; }
 .home-button { font-size: 20px; }
 
+/* The lesson row sits above the tool, outside the solved banner. Two lines stay reserved so the tool never moves when a line wraps. */
+.lesson { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 720px); align-self: center; padding: 0 12px 8px; }
+.lesson-line { flex: 1; margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; color: var(--gold); text-wrap: balance; }
+.lesson button { font-size: 18px; }
+
 .tool {
   flex: 1;
   min-height: 0;
@@ -363,6 +368,13 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .keypad-keys { gap: 6px; }
   .key { font-size: 24px; }
   .nl-prompt { font-size: 16px; }
+  /* The keypad column already fills the height, so the lesson row moves up beside the bar instead of taking height from it. */
+  .play:has(.lesson) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+  .play:has(.lesson) > .bar { grid-area: 1 / 1; }
+  .play:has(.lesson) > .lesson { grid-area: 1 / 2; padding: 4px 12px 4px 0; }
+  .play:has(.lesson) > .notice { grid-area: 2 / 1 / 3 / -1; }
+  .play:has(.lesson) > .tool { grid-area: 3 / 1 / 4 / -1; }
+  .lesson-line { font-size: 16px; min-height: 0; }
 }
 
 @media (max-width: 500px) {

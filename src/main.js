@@ -8,6 +8,7 @@ import { mountBreakApart } from './ui/breakapart-view.js';
 import { mountBonds } from './ui/bonds-view.js';
 import { cantShow, dealProblem } from './mine.js';
 import { say } from './messages.js';
+import { LESSON_DATA, lessonFor, lessonLine, lessonToStart, finishLesson } from './lessons.js';
 
 const TOOLS = {
   numberline: { label: 'Number line', mount: mountNumberLine },
@@ -101,7 +102,7 @@ function showMine() {
     row.append(button(label, () => {
       const refusal = cantShow(id, problem);
       if (refusal) why.textContent = say(refusal);
-      else play(id, problem, showMine);
+      else play(id, problem, showMine, lessonToStart(progress, id, problem));
     }));
   }
   methods.append(row);
@@ -212,15 +213,44 @@ function drawProblem() {
   throw new Error(`${TOOLS[tool].label} found no problem it can show in 500 tries at level ${progress.level} for ${op}: every level should have plenty.`);
 }
 
-// Mine and Practice share this screen; each says what the banner's Next does.
-function play(toolId, problem, next) {
+// Mine and Practice share this screen; each says what the banner's Next does. A lesson sets the problem aside and
+// teaches on its own one; Skip comes back to the problem set aside.
+function play(toolId, problem, next, lesson = null) {
+  const shown = lesson ? LESSON_DATA[lesson].problem : problem;
   const screen = h('div', 'play');
   const bar = h('header', 'bar');
   const stats = h('p', 'stats');
-  bar.append(button('Home', showMission, 'home-button'), h('p', 'problem', `${problem.a} ${OPS[problem.op]} ${problem.b}`), stats);
+  bar.append(button('Home', showMission, 'home-button'), h('p', 'problem', `${shown.a} ${OPS[shown.op]} ${shown.b}`), stats);
   const area = h('div', 'tool');
   screen.append(bar);
   if (notice) screen.append(h('p', 'notice', notice));
+
+  // The row sits outside the tool so the solved banner, which covers the tool, leaves the closing line in view.
+  const offered = lessonFor(toolId, problem.op);
+  let onStep;
+  let skip = null;
+  if (lesson) {
+    // A live region, made once per screen with only its text rewritten, because a screen reader misses one that is re-inserted.
+    const instruction = h('p', 'lesson-line');
+    instruction.setAttribute('aria-live', 'polite');
+    instruction.setAttribute('aria-atomic', 'true');
+    skip = button('Skip', () => {
+      progress = finishLesson(progress, lesson);
+      notice = save(storage, progress) ? '' : UNSAVED;
+      play(toolId, problem, next);
+    });
+    const row = h('div', 'lesson');
+    row.append(instruction, skip);
+    screen.append(row);
+    onStep = (state) => {
+      const text = lessonLine(lesson, state);
+      if (instruction.textContent !== text) instruction.textContent = text;
+    };
+  } else if (offered !== null) {
+    const row = h('div', 'lesson');
+    row.append(button('Show me how', () => play(toolId, problem, next, offered)));
+    screen.append(row);
+  }
   screen.append(area);
 
   let unmount = () => {};
@@ -233,7 +263,9 @@ function play(toolId, problem, next) {
 
   function solved({ firstTry }) {
     const result = recordSolve(progress, { firstTry });
-    progress = result.progress;
+    progress = lesson ? finishLesson(result.progress, lesson) : result.progress;
+    // The lesson is over, so there is nothing left to skip.
+    skip?.remove();
     showStats();
     const banner = h('div', 'banner');
     banner.append(h('p', 'earned', `+${result.earned} ${oreHere(progress).name}!`));
@@ -243,7 +275,7 @@ function play(toolId, problem, next) {
   }
 
   showStats();
-  unmount = TOOLS[toolId].mount(area, problem, { onSolved: solved });
+  unmount = TOOLS[toolId].mount(area, shown, { onSolved: solved, onStep });
 }
 
 showMission();

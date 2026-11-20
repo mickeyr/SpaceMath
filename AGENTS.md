@@ -8,6 +8,12 @@ through `show` plus one entry in the Mission button list, `MISSION_BUTTONS`.
 Mine deals through `dealProblem`, and which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 
+Lessons live in `src/lessons.js`. A new lesson is one `LESSON_DATA` entry (its
+id must be in `LESSONS` in `src/world.js`) plus its wording, one line per step.
+A new tool adds its step reader to `STEP_READERS` and calls `onStep` from its
+view. `play()` in `src/main.js` shows the instruction line, Skip and Show me
+how.
+
 The game's design is `docs/design/2026-11-19-math-game-design.md`: who it is
 for, its goals and anti-goals, and how each tool and mode should behave. Read
 it before changing what the game does.
