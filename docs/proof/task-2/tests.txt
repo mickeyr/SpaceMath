@@ -1,0 +1,26 @@
+npm notice run test
+npm notice run node --test
+✔ newLine starts at a with no hops (1.756847ms)
+✔ isHopSize accepts single places only (0.283779ms)
+✔ tens then ones (0.239749ms)
+✔ other valid path: +3 +30 +5 (0.170792ms)
+✔ whole second number in one hop is refused (0.172427ms)
+✔ wrong landing (0.128772ms)
+✔ overshoot (0.109522ms)
+✔ junk sizes (0.130663ms)
+✔ subtraction hops backward (0.14841ms)
+✔ subtraction overshoot (0.231793ms)
+✔ refusal leaves the line unchanged (0.172213ms)
+✔ success does not mutate the previous line (0.127424ms)
+✔ countRegroups (0.799534ms)
+✔ digits (0.549072ms)
+✔ every level and operation obeys its rules (10.633612ms)
+✔ rejects unknown level or operation (0.45669ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.721396
