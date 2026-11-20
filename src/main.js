@@ -66,7 +66,7 @@ function choice(title, options, isOn, pick) {
 
 function showHome() {
   const home = h('div', 'home');
-  home.append(h('h1', '', 'Space Math'), h('p', 'ore', `Ore: ${progress.ore}`));
+  home.append(h('h1', '', 'Space Math'), h('p', 'ore', `Ore: ${progress.ore.iron}`));
   if (notice) home.append(h('p', 'notice', notice));
   home.append(
     choice('Add or take away?', Object.entries(OPS), (v) => v === op, (v) => { op = v; }),
@@ -106,7 +106,7 @@ function play() {
     area.replaceChildren();
     const problem = drawProblem();
     problemText.textContent = `${problem.a} ${OPS[problem.op]} ${problem.b}`;
-    stats.textContent = `Level ${progress.level} · Ore ${progress.ore}`;
+    stats.textContent = `Level ${progress.level} · Ore ${progress.ore.iron}`;
     unmount = TOOLS[tool].mount(area, problem, { onSolved: solved });
   }
 
@@ -123,7 +123,7 @@ function play() {
   function solved({ firstTry }) {
     const result = recordSolve(progress, { firstTry });
     progress = result.progress;
-    stats.textContent = `Level ${progress.level} · Ore ${progress.ore}`;
+    stats.textContent = `Level ${progress.level} · Ore ${progress.ore.iron}`;
     const banner = h('div', 'banner');
     banner.append(h('p', 'earned', `+${result.earned} ore!`));
     if (!save(storage, progress)) banner.append(h('p', 'notice', UNSAVED));

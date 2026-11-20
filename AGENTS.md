@@ -8,6 +8,8 @@ The game's design is `docs/design/2026-11-19-math-game-design.md`: who it is
 for, its goals and anti-goals, and how each tool and mode should behave. Read
 it before changing what the game does.
 
+The ids of places, ships, base modules, suits, helpers and lessons live in `src/world.js`, and the save loader drops any id not listed there, so add new ids there.
+
 ## Setup
 
 A fresh checkout needs nothing installed beyond Node (for the tests) and

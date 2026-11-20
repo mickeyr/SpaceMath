@@ -9,29 +9,136 @@ function fake(text) {
   return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
 }
 
-test('nothing saved → new', () =>
-  assert.deepEqual(load(fake()), { progress: FRESH, status: 'new' }));
+const stored = (progress) => fake(JSON.stringify(progress));
+const loaded = (progress) => load(stored({ ...FRESH, ...progress }));
 
-test('round trip', () => {
+test('nothing saved → new, with the documented fresh game', () => {
+  assert.deepEqual(load(fake()), { progress: FRESH, status: 'new' });
+  assert.deepEqual(FRESH, {
+    version: 2, ore: { iron: 0, ice: 0, methane: 0 }, level: 1, streak: 0, slips: 0,
+    ships: [], at: 'moon', reached: ['moon'], bases: {}, suits: ['starter'], wearing: 'starter',
+    helpers: [], lessons: [],
+  });
+});
+
+test('a version 1 save upgrades with nothing lost', () =>
+  assert.deepEqual(load(fake('{"version":1,"ore":87,"level":3,"streak":2,"slips":1}')), {
+    progress: { ...FRESH, version: 2, ore: { iron: 87, ice: 0, methane: 0 }, level: 3, streak: 2, slips: 1 },
+    status: 'loaded',
+  }));
+
+test('round trip of a version 2 save with every field set', () => {
   const storage = fake();
-  const progress = { version: 1, ore: 87, level: 3, streak: 2, slips: 1 };
+  const progress = {
+    version: 2,
+    ore: { iron: 87, ice: 12, methane: 5 },
+    level: 3,
+    streak: 2,
+    slips: 1,
+    ships: ['scout', 'hauler'],
+    at: 'mars',
+    reached: ['moon', 'mars', 'psyche'],
+    bases: { moon: ['pad', 'dome', 'mine'], mars: ['pad'] },
+    suits: ['starter'],
+    wearing: 'starter',
+    helpers: [],
+    lessons: ['numberline:countup', 'disks:+', 'bonds:-'],
+  };
   assert.equal(save(storage, progress), true);
   assert.deepEqual(load(storage), { progress, status: 'loaded' });
 });
 
-test('garbage text → recovered', () =>
-  assert.deepEqual(load(fake('{nope')), { progress: FRESH, status: 'recovered' }));
+test('unknown ids are dropped and the known ones beside them kept', () => {
+  for (const [field, saved, kept] of [
+    ['ships', ['scout', 'warpdrive', 'cruiser'], ['scout', 'cruiser']],
+    ['reached', ['moon', 'vulcan', 'mars'], ['moon', 'mars']],
+    ['suits', ['starter', 'jetpack'], ['starter']],
+    ['helpers', ['robot'], []],
+    ['lessons', ['bonds:+', 'abacus:+', 'disks:-'], ['disks:-', 'bonds:+']],
+  ]) {
+    const { progress, status } = loaded({ ore: { iron: 40, ice: 3, methane: 1 }, [field]: saved });
+    assert.equal(status, 'loaded', field);
+    assert.deepEqual(progress[field], kept, field);
+    assert.deepEqual(progress.ore, { iron: 40, ice: 3, methane: 1 }, field);
+  }
+});
+
+test('an unknown bases place is dropped and known places kept', () =>
+  assert.deepEqual(loaded({ bases: { vulcan: ['pad'], moon: ['pad', 'dome'] } }),
+    { progress: { ...FRESH, bases: { moon: ['pad', 'dome'] } }, status: 'loaded' }));
+
+test('an unknown bases module is dropped and known modules kept', () =>
+  assert.deepEqual(loaded({ bases: { moon: ['pad', 'laser'], mars: ['laser'], europa: 'pad' } }),
+    { progress: { ...FRESH, bases: { moon: ['pad'] } }, status: 'loaded' }));
+
+test('a repeated id is kept once', () =>
+  assert.deepEqual(loaded({ ships: ['scout', 'scout', 'hauler', 'scout'], bases: { moon: ['pad', 'pad'] } }),
+    { progress: { ...FRESH, ships: ['scout', 'hauler'], bases: { moon: ['pad'] } }, status: 'loaded' }));
+
+test('an unknown place to be at falls back to the moon', () =>
+  assert.deepEqual(loaded({ at: 'vulcan', reached: ['moon', 'mars'] }),
+    { progress: { ...FRESH, at: 'moon', reached: ['moon', 'mars'] }, status: 'loaded' }));
+
+test('places reached always include the moon and where he is', () => {
+  assert.deepEqual(loaded({ at: 'mars', reached: ['mars'] }).progress.reached, ['moon', 'mars']);
+  assert.deepEqual(loaded({ at: 'europa', reached: ['moon', 'titan'] }).progress.reached,
+    ['moon', 'europa', 'titan']);
+});
+
+test('suits owned always include the free suit', () =>
+  assert.deepEqual(loaded({ suits: [] }), { progress: FRESH, status: 'loaded' }));
+
+test('a suit worn that is unknown or not owned falls back to the free suit', () => {
+  for (const wearing of ['jetpack', 7, null]) {
+    assert.deepEqual(loaded({ wearing }), { progress: FRESH, status: 'loaded' }, String(wearing));
+  }
+});
+
+test('a missing or wrong-typed new field takes its fresh value and keeps the ore', () => {
+  const ore = { iron: 55, ice: 2, methane: 9 };
+  for (const [field, value] of [
+    ['ships', 'scout'], ['at', 4], ['reached', 'moon'], ['bases', []], ['bases', null], ['bases', 'moon'],
+    ['suits', {}], ['wearing', ['starter']], ['helpers', 3], ['lessons', undefined],
+  ]) {
+    const saved = { ...FRESH, ore, ships: ['scout'], lessons: ['bonds:+'], [field]: value };
+    if (value === undefined) delete saved[field];
+    const { progress, status } = load(stored(saved));
+    assert.equal(status, 'loaded', `${field}: ${JSON.stringify(value)}`);
+    assert.deepEqual(progress[field], FRESH[field], `${field}: ${JSON.stringify(value)}`);
+    assert.deepEqual(progress.ore, ore, `${field}: ${JSON.stringify(value)}`);
+  }
+});
+
+test('unknown top-level fields are not copied', () =>
+  assert.deepEqual(loaded({ cheats: true }), { progress: FRESH, status: 'loaded' }));
 
 test('wrong shape → recovered', () => {
   for (const bad of [
+    'null',
+    '[]',
+    '7',
     '{}',
+    '{"ore":5,"level":1,"streak":0,"slips":0}',
+    '{"version":0,"ore":5,"level":1,"streak":0,"slips":0}',
+    '{"version":3,"ore":5,"level":1,"streak":0,"slips":0}',
+    '{"version":"1","ore":5,"level":1,"streak":0,"slips":0}',
     '{"version":1,"ore":-5,"level":1,"streak":0,"slips":0}',
     '{"version":1,"ore":1,"level":9,"streak":0,"slips":0}',
     '{"version":1,"ore":1.5,"level":1,"streak":0,"slips":0}',
     '{"version":1,"ore":"7","level":1,"streak":0,"slips":0}',
-    'null',
+    '{"version":1,"ore":{"iron":5,"ice":0,"methane":0},"level":1,"streak":0,"slips":0}',
+    '{"version":2,"ore":5,"level":1,"streak":0,"slips":0}',
+    '{"version":2,"ore":{"iron":5,"ice":-1,"methane":0},"level":1,"streak":0,"slips":0}',
+    '{"version":2,"ore":{"iron":5,"ice":0},"level":1,"streak":0,"slips":0}',
+    '{"version":2,"ore":{"iron":5,"ice":0,"methane":0.5},"level":1,"streak":0,"slips":0}',
+    '{"version":2,"ore":{"iron":5,"ice":0,"methane":0},"level":9,"streak":0,"slips":0}',
+    '{"version":2,"ore":{"iron":5,"ice":0,"methane":0},"level":1,"streak":-1,"slips":0}',
+    '{"version":2,"ore":{"iron":5,"ice":0,"methane":0},"level":1,"streak":0}',
   ]) assert.deepEqual(load(fake(bad)), { progress: FRESH, status: 'recovered' }, bad);
 });
+
+test('garbage text → recovered', () =>
+  assert.deepEqual(load(fake('{nope')), { progress: FRESH, status: 'recovered' }));
 
 test('storage that throws on write → save returns false', () => {
   const storage = { getItem: () => null, setItem: () => { throw new Error('quota'); } };
@@ -41,4 +148,10 @@ test('storage that throws on write → save returns false', () => {
 test('storage that throws on read → recovered', () => {
   const storage = { getItem: () => { throw new Error('denied'); }, setItem: () => {} };
   assert.deepEqual(load(storage), { progress: FRESH, status: 'recovered' });
+});
+
+test('load never writes', () => {
+  const storage = { getItem: () => '{"version":1,"ore":87,"level":3,"streak":2,"slips":1}',
+    setItem: () => { throw new Error('load wrote'); } };
+  assert.equal(load(storage).status, 'loaded');
 });

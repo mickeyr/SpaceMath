@@ -1,4 +1,23 @@
-export const FRESH = { version: 1, ore: 0, level: 1, streak: 0, slips: 0 };
+import { FREE_SUIT, START_PLACE } from './world.js';
+
+const { freeze } = Object;
+
+// Frozen all the way down so no caller can change the next fresh game.
+export const FRESH = freeze({
+  version: 2,
+  ore: freeze({ iron: 0, ice: 0, methane: 0 }),
+  level: 1,
+  streak: 0,
+  slips: 0,
+  ships: freeze([]),
+  at: START_PLACE,
+  reached: freeze([START_PLACE]),
+  bases: freeze({}),
+  suits: freeze([FREE_SUIT]),
+  wearing: FREE_SUIT,
+  helpers: freeze([]),
+  lessons: freeze([]),
+});
 
 const MIN_LEVEL = 1;
 const MAX_LEVEL = 5;
@@ -9,14 +28,15 @@ export function recordSolve(progress, { firstTry }) {
     const streak = progress.streak + 1;
     const earned = 10 + 2 * Math.min(streak, 5);
     const level = streak % 3 === 0 ? clamp(progress.level + 1) : progress.level;
-    return { progress: { ...progress, ore: progress.ore + earned, level, streak, slips: 0 }, earned };
+    const ore = { ...progress.ore, iron: progress.ore.iron + earned };
+    return { progress: { ...progress, ore, level, streak, slips: 0 }, earned };
   }
   const slipped = progress.slips + 1;
   const levelsDown = slipped >= 2;
   return {
     progress: {
       ...progress,
-      ore: progress.ore + 10,
+      ore: { ...progress.ore, iron: progress.ore.iron + 10 },
       level: levelsDown ? clamp(progress.level - 1) : progress.level,
       streak: 0,
       slips: levelsDown ? 0 : slipped,

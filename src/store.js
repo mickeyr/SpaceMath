@@ -1,13 +1,60 @@
 import { FRESH } from './progress.js';
+import { FREE_SUIT, HELPERS, LESSONS, MODULES, PLACES, SHIPS, START_PLACE, SUITS } from './world.js';
 
 export const KEY = 'space-math-v1';
 
 const isCount = (n) => Number.isInteger(n) && n >= 0;
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
-function isValid(p) {
-  return p !== null && typeof p === 'object'
-    && isCount(p.version) && isCount(p.ore) && isCount(p.streak) && isCount(p.slips)
-    && Number.isInteger(p.level) && p.level >= 1 && p.level <= 5;
+const hasCore = (p) => isCount(p.streak) && isCount(p.slips)
+  && Number.isInteger(p.level) && p.level >= 1 && p.level <= 5;
+
+const isOre = (ore) => isObject(ore) && isCount(ore.iron) && isCount(ore.ice) && isCount(ore.methane);
+
+// Known ids only, each once, in world order. A saved value that isn't a list
+// counts as empty, so a damaged list never costs him the rest of the save.
+const known = (list, saved, ...always) =>
+  list.filter((id) => always.includes(id) || (Array.isArray(saved) && saved.includes(id)));
+
+function knownBases(saved) {
+  const bases = {};
+  if (!isObject(saved)) return bases;
+  for (const place of PLACES) {
+    const modules = Object.hasOwn(saved, place) ? known(MODULES, saved[place]) : [];
+    if (modules.length > 0) bases[place] = modules;
+  }
+  return bases;
+}
+
+function fromVersion1({ ore, level, streak, slips }) {
+  return { ...FRESH, ore: { iron: ore, ice: 0, methane: 0 }, level, streak, slips };
+}
+
+function fromVersion2(p) {
+  const at = PLACES.includes(p.at) ? p.at : START_PLACE;
+  const suits = known(SUITS, p.suits, FREE_SUIT);
+  return {
+    version: 2,
+    ore: { iron: p.ore.iron, ice: p.ore.ice, methane: p.ore.methane },
+    level: p.level,
+    streak: p.streak,
+    slips: p.slips,
+    ships: known(SHIPS, p.ships),
+    at,
+    reached: known(PLACES, p.reached, START_PLACE, at),
+    bases: knownBases(p.bases),
+    suits,
+    wearing: suits.includes(p.wearing) ? p.wearing : FREE_SUIT,
+    helpers: known(HELPERS, p.helpers),
+    lessons: known(LESSONS, p.lessons),
+  };
+}
+
+function upgrade(p) {
+  if (!isObject(p) || !hasCore(p)) return null;
+  if (p.version === 1 && isCount(p.ore)) return fromVersion1(p);
+  if (p.version === 2 && isOre(p.ore)) return fromVersion2(p);
+  return null;
 }
 
 export function load(storage) {
@@ -18,16 +65,14 @@ export function load(storage) {
     return { progress: FRESH, status: 'recovered' };
   }
   if (text === null) return { progress: FRESH, status: 'new' };
+  let data;
   try {
-    const p = JSON.parse(text);
-    if (isValid(p)) {
-      const { version, ore, level, streak, slips } = p;
-      return { progress: { version, ore, level, streak, slips }, status: 'loaded' };
-    }
+    data = JSON.parse(text);
   } catch {
-    // unparseable text falls through to recovery
+    return { progress: FRESH, status: 'recovered' };
   }
-  return { progress: FRESH, status: 'recovered' };
+  const progress = upgrade(data);
+  return progress ? { progress, status: 'loaded' } : { progress: FRESH, status: 'recovered' };
 }
 
 export function save(storage, progress) {
