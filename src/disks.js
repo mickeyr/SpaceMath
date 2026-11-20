@@ -49,18 +49,20 @@ export function bundle(table, cols, dropCol) {
   const col = cols[0];
   if (cols.some((c) => c !== col)) return refuse('mixed-columns');
   if (cols.length !== 10) return refuse('not-ten', { count: cols.length });
-  if (col === 2 || dropCol !== col + 1) return refuse('wrong-column');
+  if (col === 2 || dropCol !== col + 1) return refuse('wrong-column', { to: 'left' });
   return ok({ ...table, cols: withCol(withCol(table.cols, col, -10), dropCol, 1) });
 }
 
 export function unbundle(table, col, dropCol) {
   if (table.phase !== 'work' || table.problem.op !== '-') return refuse('wrong-phase');
   if (table.cols[col] === 0) return refuse('nothing-there');
-  if (col === 0 || dropCol !== col - 1) return refuse('wrong-column');
-  // A break must leave this column and those above it enough to cover what is still to be taken, or the problem dead-ends.
+  if (col === 0 || dropCol !== col - 1) return refuse('wrong-column', { to: 'right' });
   const left = digits(table.problem.b).map((d, i) => d - table.taken[i]);
-  const spare = [2, 1, 0].filter((i) => i >= col).reduce((s, i) => s * 10 + table.cols[i] - left[i], 0);
-  if (spare < 1) return refuse('needed-here');
+  const spare = (cols) => cols.reduce((s, i) => s * 10 + table.cols[i] - left[i], 0);
+  // An unbundle must leave this column and those above it enough to cover what is still to be taken, or the problem dead-ends.
+  if (spare([2, 1, 0].filter((i) => i >= col)) < 1) return refuse('needed-here');
+  // Only a column that has too few may be given more, or the renamed numbers in the written form stop adding up.
+  if (spare([1, 0].filter((i) => i < col)) >= 0) return refuse('not-needed');
   return ok({ ...table, cols: withCol(withCol(table.cols, col, -1), dropCol, 10) });
 }
 

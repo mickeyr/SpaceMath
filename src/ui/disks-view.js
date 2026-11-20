@@ -29,7 +29,7 @@ const colAt = (x) => 2 - Math.max(0, Math.min(2, Math.floor((x + GAP / 2) / (CW 
 // Disks fill two side-by-side files in ten-frames of 2 × 5, so 19 fit as one full ten and nine more.
 function spot(col, i, n, frame0 = 0) {
   const x = colX(col) + PAD + P / 2 + (i % 2) * P;
-  // Breaking a disk twice can push a column past 20; squeeze rather than spill out of the column.
+  // Unbundling twice into one column can push it past 20; squeeze rather than spill out of the column.
   const y = n > 20
     ? Math.floor(i / 2) * ((2 * FRAME + FG - P) / (Math.ceil(n / 2) - 1))
     : (frame0 + Math.floor(i / 10)) * (FRAME + FG) + Math.floor((i % 10) / 2) * P;
@@ -164,7 +164,8 @@ export function mountDiskTable(el, problem, { onSolved }) {
   }
 
   function dropDisk(col, dropCol) {
-    if (dropCol === col) return;
+    // A ones disk can never be unbundled, so dragging one anywhere just snaps it back.
+    if (dropCol === col || col === 0) return;
     if (apply(unbundle(table, col, dropCol))) fresh = { col: dropCol, from: table.cols[dropCol] - 10 };
   }
 

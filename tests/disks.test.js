@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { digits } from '../src/problems.js';
+import { digits, generateProblem } from '../src/problems.js';
+import { writtenForm } from '../src/written.js';
+import { seeded } from './rng.js';
 import { newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal } from '../src/disks.js';
 
 function build(table, n) {
@@ -55,7 +57,7 @@ test('circle across two columns', () => {
 });
 
 test('dropped in wrong column', () => {
-  assert.equal(bundle(t15, Array(10).fill(0), 2).reason, 'wrong-column');
+  assert.deepEqual(bundle(t15, Array(10).fill(0), 2), { ok: false, reason: 'wrong-column', to: 'left' });
 });
 
 test('hundreds cannot be bundled upward', () => {
@@ -124,21 +126,64 @@ test('400 - 123 breaks a hundred then a ten', () => {
 test('unbundle and takeDisk refusals', () => {
   const t = sub(400, 123);
   assert.equal(unbundle(t, 0, -1).reason, 'nothing-there');
-  assert.equal(unbundle(t, 2, 2).reason, 'wrong-column');
-  assert.equal(unbundle(sub(52, 38), 1, 2).reason, 'wrong-column');
+  assert.deepEqual(unbundle(t, 2, 2), { ok: false, reason: 'wrong-column', to: 'right' });
+  assert.deepEqual(unbundle(sub(52, 38), 1, 2), { ok: false, reason: 'wrong-column', to: 'right' });
   assert.equal(takeDisk(t, 0).reason, 'nothing-there');
 });
 
-test('52 - 38 refuses a third break of a ten that is still needed', () => {
-  let t = sub(52, 38);
-  t = unbundle(t, 1, 0).table;
-  t = unbundle(t, 1, 0).table;
+test('54 - 52 refuses to unbundle a ten that is still needed', () => {
+  const t = sub(54, 52);
   const before = structuredClone(t);
   assert.deepEqual(unbundle(t, 1, 0), { ok: false, reason: 'needed-here' });
   assert.deepEqual(t, before);
 });
 
-test('512 - 123 may break the only ten first, then a hundred', () => {
+test('52 - 38 unbundles one ten, then refuses a second nobody needs', () => {
+  const t = unbundle(sub(52, 38), 1, 0).table;
+  const before = structuredClone(t);
+  assert.deepEqual(unbundle(t, 1, 0), { ok: false, reason: 'not-needed' });
+  assert.deepEqual(t, before);
+});
+
+test('87 - 23 needs no unbundling and refuses any', () => {
+  const t = sub(87, 23);
+  const before = structuredClone(t);
+  assert.deepEqual(unbundle(t, 1, 0), { ok: false, reason: 'not-needed' });
+  assert.deepEqual(unbundle(takeDisk(t, 0).table, 1, 0), { ok: false, reason: 'not-needed' });
+  assert.deepEqual(t, before);
+});
+
+test('73 - 47 may unbundle after the ones run out', () => {
+  const t = times(sub(73, 47), 3, (x) => takeDisk(x, 0));
+  assert.deepEqual(t.cols, [0, 7, 0]);
+  const next = unbundle(t, 1, 0);
+  assert.equal(next.ok, true);
+  assert.deepEqual(next.table.cols, [10, 6, 0]);
+});
+
+test('512 - 123 may unbundle a hundred first, then a ten', () => {
+  let t = sub(512, 123);
+  t = unbundle(t, 2, 1).table;
+  t = unbundle(t, 1, 0).table;
+  assert.deepEqual(t.cols, [12, 10, 4]);
+  t = times(t, 3, (x) => takeDisk(x, 0));
+  t = times(t, 2, (x) => takeDisk(x, 1));
+  t = times(t, 1, (x) => takeDisk(x, 2));
+  assert.equal(submitTotal(t, 389).table.phase, 'done');
+});
+
+test('302 - 105 unbundles a hundred into tens, then a ten into ones', () => {
+  let t = sub(302, 105);
+  t = unbundle(t, 2, 1).table;
+  assert.deepEqual(t.cols, [2, 10, 2]);
+  t = unbundle(t, 1, 0).table;
+  assert.deepEqual(t.cols, [12, 9, 2]);
+  t = times(t, 5, (x) => takeDisk(x, 0));
+  t = times(t, 1, (x) => takeDisk(x, 2));
+  assert.equal(submitTotal(t, 197).table.phase, 'done');
+});
+
+test('512 - 123 may unbundle the only ten first, then a hundred', () => {
   let t = sub(512, 123);
   t = unbundle(t, 1, 0).table;
   t = unbundle(t, 2, 1).table;
@@ -196,4 +241,34 @@ test('successful moves return a new table without mutating the old', () => {
   const next = bundle(t15, Array(10).fill(0), 1).table;
   assert.notEqual(next, t15);
   assert.deepEqual(t15, before);
+});
+
+// Every order of moves the rules allow, for a seeded sample across all levels: none dead-ends, and every finished
+// written form is honest column by column (renamed or original digit, minus the bottom digit, is the answer digit).
+// Moves only ever add unbundles or take-aways, so the state graph has no cycles: with no dead ends every path finishes.
+// No cap is needed: the full search visits at most about 1,500 states per problem.
+test('every allowed order of unbundles and take-aways reaches an honest written answer', () => {
+  const rng = seeded(2026);
+  for (let k = 0; k < 300; k++) {
+    const problem = generateProblem(1 + (k % 5), '-', rng);
+    const answer = digits(problem.a - problem.b);
+    const seen = new Set();
+    const visit = (t) => {
+      const key = `${t.cols}|${t.taken}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const done = submitTotal(t, problem.a - problem.b);
+      const moves = [unbundle(t, 1, 0), unbundle(t, 2, 1), takeDisk(t, 0), takeDisk(t, 1), takeDisk(t, 2)].filter((r) => r.ok);
+      assert.ok(done.ok || moves.length > 0, `dead end in ${problem.a} - ${problem.b} at ${key}`);
+      if (done.ok) {
+        assert.equal(moves.length, 0, `moves still allowed after all is taken in ${problem.a} - ${problem.b}`);
+        const w = writtenForm(done.table);
+        for (const c of [0, 1, 2]) {
+          assert.equal((w.renamed[c] ?? w.top[c]) - w.bottom[c], answer[c], `${problem.a} - ${problem.b} column ${c} at ${key}`);
+        }
+      }
+      for (const r of moves) visit(r.table);
+    };
+    visit(sub(problem.a, problem.b));
+  }
 });

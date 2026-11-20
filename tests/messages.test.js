@@ -4,14 +4,14 @@ import { say } from '../src/messages.js';
 
 const REASONS = [
   'bad-size', 'mixed-places', 'off-line', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
-  'mixed-columns', 'not-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total', 'needed-here',
+  'mixed-columns', 'not-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total', 'needed-here', 'not-needed',
   'wrong-part', 'needs-regroup', 'needs-give', 'wrong-place', 'wrong-combine', 'wrong-hop-total',
   'wrong-gap', 'wrong-round', 'wrong-rest',
 ];
 
 test('every refusal reason has a sentence', () => {
   for (const reason of REASONS) {
-    assert.ok(say({ ok: false, reason, at: 47, size: 30, col: 0, want: 7, count: 9, b: 38 }).length > 0, reason);
+    assert.ok(say({ ok: false, reason, at: 47, size: 30, col: 0, want: 7, count: 9, b: 38, to: 'left' }).length > 0, reason);
   }
 });
 
@@ -29,6 +29,9 @@ test('names the column and the count wanted', () => {
 test('fixed sentences', () => {
   assert.equal(say({ ok: false, reason: 'mixed-places' }), 'That hop mixes places. Hop one place at a time.');
   assert.equal(say({ ok: false, reason: 'needed-here' }), 'You still need those to take away.');
+  assert.equal(say({ ok: false, reason: 'not-needed' }), 'That column already has enough. Take away first.');
+  assert.equal(say({ ok: false, reason: 'wrong-column', to: 'left' }), 'Drag it one column to the left.');
+  assert.equal(say({ ok: false, reason: 'wrong-column', to: 'right' }), 'Drag it one column to the right.');
   assert.equal(say({ ok: false, reason: 'wrong-hop-total' }), 'Add up your hops again.');
 });
 
