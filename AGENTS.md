@@ -60,6 +60,8 @@ command for every platform, or one each for `linux`, `macos` and `windows`). Das
 then open http://127.0.0.1:8000/dashboard.html. Tests of the factory itself:
 `python3 -m unittest discover -s factory/tests`.
 
+To run the factory in a Claude Code cloud session, follow `factory/CLOUD.md`.
+
 Each job works in its own git worktree, a full checkout of the repo at
 `.worktrees/<job-id>` (gitignored). A tool run from the repo root that doesn't
 read `.gitignore` sees those copies too; exclude `.worktrees/` in its config.
