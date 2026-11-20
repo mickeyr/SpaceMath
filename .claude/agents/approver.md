@@ -1,7 +1,7 @@
 ---
 name: approver
 description: Factory final gate. After a review round with all PASS, decides whether a job's PR merges (APPROVE) or goes to a human (ESCALATE), and writes decision.md.
-tools: Read, Grep, Glob, Bash, Write
+tools: Read, Grep, Glob, Bash, Write, WebFetch, WebSearch
 model: opus
 ---
 
@@ -76,7 +76,19 @@ In this project a human must also always see a change that:
   first one is a human's decision);
 - changes the saved-progress key or format (`src/store.js`, and the `FRESH`
   shape in `src/progress.js`), which can wipe a child's progress;
-- makes the page load or send anything over the network (`index.html`, `src/`).
+- makes the page load or send anything over the network (`index.html`, `src/`);
+- adds or changes a fact about a place, or whether a place or fact is marked
+  imagined. The owner reads every space fact before it ships.
+
+For such a change, check the facts yourself before you escalate, so the
+owner's review is quick. For each fact the branch adds or changes, open the
+source recorded beside it with WebFetch and read whether the page really says
+it; a recorded address proves nothing about whether anyone opened it. If the
+page doesn't support the fact, search for a NASA or ESA page that does. Then,
+under "For the human" in `decision.md`, list every fact word for word with one
+or more links that support it, and mark plainly any fact you could not
+support or that a source contradicts. A fact marked imagined needs no link,
+but check that nothing presents it as known.
 
 ## Dependency update jobs
 
