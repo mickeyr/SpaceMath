@@ -16,7 +16,7 @@ function button(label, onClick) {
   return b;
 }
 
-export function mountNumberLine(el, problem, { onSolved, onStep }) {
+export function mountNumberLine(el, problem, { onSolved, onStep, canChooseMode = true }) {
   const answer = solve(problem);
   const signOf = (d) => (d > 0 ? '+' : '−');
   let x;
@@ -156,7 +156,7 @@ export function mountNumberLine(el, problem, { onSolved, onStep }) {
   const pad = document.createElement('div');
   pad.className = 'nl-pad';
   pad.append(prompt);
-  if (problem.op === '-') root.append(modes);
+  if (problem.op === '-' && canChooseMode) root.append(modes);
   root.append(msg, hops, pad);
   el.append(root);
   let picture = null;

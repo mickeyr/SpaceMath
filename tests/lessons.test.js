@@ -17,6 +17,12 @@ const start = { line: newLine(problem), dir: 1, pending: null };
 const lineAt = (state) => lessonLine(ID, state);
 const stepOf = (state) => numberLineStep(problem, state).step;
 
+const BACK = 'numberline:-';
+const backProblem = LESSON_DATA[BACK].problem;
+const backStart = { line: newLine(backProblem), dir: -1, pending: null };
+const backLineAt = (state) => lessonLine(BACK, state);
+const backStepOf = (state) => numberLineStep(backProblem, state).step;
+
 function hop(state, size, landing) {
   const r = tryHop(state.line, state.dir * size, landing);
   assert.ok(r.ok, `hop ${state.dir * size} from ${state.line.at} to ${landing}`);
@@ -129,21 +135,21 @@ test('numberLineStep reads a count back line by the direction of take away', () 
   assert.equal(numberLineStep(p, { line: past, dir: 1, pending: 3 }).step, 'land-back');
 });
 
-test('seeded random walks: every state has a line, and it is the closing line exactly when the line is done', () => {
-  const closing = 'You did it! 34 + 25 = 59.';
+function randomWalks(id, begin, closing) {
   const places = [1, 10, 100];
+  const p = LESSON_DATA[id].problem;
   for (const seed of [1, 2, 3, 4, 5, 6]) {
     const rng = seeded(seed);
     const pick = (n) => Math.floor(rng() * n);
-    let s = start;
+    let s = begin;
     let seen = 0;
     for (let i = 0; i < 400; i++) {
-      const sentence = lineAt(deepFreeze({ line: structuredClone(s.line), dir: s.dir, pending: s.pending }));
+      const sentence = lessonLine(id, deepFreeze({ line: structuredClone(s.line), dir: s.dir, pending: s.pending }));
       assert.ok(sentence.length > 0);
-      assert.equal(sentence === closing, isDone(s.line), `seed ${seed} step ${i} at ${s.line.at}: ${sentence}`);
+      assert.equal(sentence === closing, isDone(s.line), `${id} seed ${seed} step ${i} at ${s.line.at}: ${sentence}`);
       if (isDone(s.line)) {
         seen++;
-        s = start;
+        s = begin;
         continue;
       }
       const roll = rng();
@@ -151,35 +157,108 @@ test('seeded random walks: every state has a line, and it is the closing line ex
         s = flip(s);
       } else if (s.pending === null) {
         // Half the sizes follow the hint, so walks also reach the answer instead of only wandering the line.
-        const size = roll < 0.55 ? numberLineStep(problem, s).hop : (1 + pick(9)) * places[pick(3)];
+        const size = roll < 0.55 ? numberLineStep(p, s).hop : (1 + pick(9)) * places[pick(3)];
         assert.ok(isHopSize(size));
         if (tryHop(s.line, s.dir * size, NaN).reason === 'wrong-landing') s = { ...s, pending: size };
       } else {
         s = hop(s, s.pending, s.line.at + s.dir * s.pending);
       }
     }
-    assert.ok(seen > 0, `seed ${seed} finished at least once`);
+    assert.ok(seen > 0, `${id} seed ${seed} finished at least once`);
   }
+}
+
+test('seeded random walks: every state has a line, and it is the closing line exactly when the line is done', () => {
+  randomWalks(ID, start, 'You did it! 34 + 25 = 59.');
 });
 
-test('numberLineStep throws on a count-up line, and lessonLine throws on an unknown id', () => {
+test('take away: 68 − 25 walks first → land −20 → next → land −5 → done', () => {
+  let s = backStart;
+  assert.equal(backStepOf(s), 'first');
+  assert.equal(backLineAt(s), 'Hop the tens of 25 first. Type 20.');
+  s = { ...s, pending: 20 };
+  assert.equal(backStepOf(s), 'land');
+  assert.equal(backLineAt(s), 'Count back 20 from 68. Type where you land.');
+  s = hop(s, 20, 48);
+  assert.equal(backStepOf(s), 'next');
+  assert.equal(backLineAt(s), 'Now hop 5.');
+  s = { ...s, pending: 5 };
+  assert.equal(backStepOf(s), 'land');
+  assert.equal(backLineAt(s), 'Count back 5 from 48. Type where you land.');
+  s = hop(s, 5, 43);
+  assert.equal(backStepOf(s), 'done');
+  assert.equal(backLineAt(s), 'You did it! 68 − 25 = 43.');
+});
+
+test('take away off script: flip at the start says hop left, and flipping back gives the first line again', () => {
+  const flipped = flip(backStart);
+  assert.equal(backStepOf(flipped), 'wrong-way');
+  assert.equal(backLineAt(flipped), 'To take away, hop to the left. Tap Flip.');
+  assert.equal(backLineAt(flip(flipped)), 'Hop the tens of 25 first. Type 20.');
+});
+
+test('take away off script: flip with a size typed says hop left', () => {
+  assert.equal(backLineAt({ ...backStart, dir: 1, pending: 20 }), 'To take away, hop to the left. Tap Flip.');
+  assert.equal(backLineAt(flip({ ...backStart, pending: 20 })), 'To take away, hop to the left. Tap Flip.');
+});
+
+test('take away off script: a smaller hop first asks for the rest of the tens', () => {
+  const s = hop(backStart, 10, 58);
+  assert.equal(backStepOf(s), 'next');
+  assert.equal(backLineAt(s), 'Now hop 10.');
+});
+
+test('take away off script: the ones first asks for the tens', () => {
+  assert.equal(backLineAt(hop(backStart, 5, 63)), 'Now hop 20.');
+});
+
+test('take away off script: a hop past the answer, then Flip, then a typed 5 counts on', () => {
+  let s = hop(backStart, 30, 38);
+  assert.equal(backStepOf(s), 'past');
+  assert.equal(backLineAt(s), 'You hopped too far. Tap Flip to hop back.');
+  s = flip(s);
+  assert.equal(backStepOf(s), 'next');
+  assert.equal(backLineAt(s), 'Now hop 5.');
+  s = { ...s, pending: 5 };
+  assert.equal(backStepOf(s), 'land-back');
+  assert.equal(backLineAt(s), 'Count on 5 from 38. Type where you land.');
+  s = hop(s, 5, 43);
+  assert.equal(backLineAt(s), 'You did it! 68 − 25 = 43.');
+});
+
+test('take away off script: a hop right from the start says hop left', () => {
+  const s = hop(flip(backStart), 10, 78);
+  assert.equal(backStepOf(s), 'wrong-way');
+  assert.equal(backLineAt(s), 'To take away, hop to the left. Tap Flip.');
+});
+
+test('take away seeded random walks: every state has a line, and it is the closing line exactly when the line is done', () => {
+  randomWalks(BACK, backStart, 'You did it! 68 − 25 = 43.');
+});
+
+test('numberLineStep throws on a count-up line, which is why the number line hides its mode buttons during a lesson, and lessonLine throws on an unknown id', () => {
   const p = { a: 52, b: 17, op: '-' };
   assert.throws(() => numberLineStep(p, { line: newLine(p, 'count-up'), dir: 1, pending: null }), /52 - 17.*count-up/);
   assert.throws(() => lessonLine('numberline:x', start), /Unknown lesson "numberline:x"/);
 });
 
-test('lessonFor finds the number line adding lesson and nothing else yet', () => {
+test('lessonFor finds the number line adding and taking away lessons, and none for the other tools', () => {
   assert.equal(lessonFor('numberline', '+'), 'numberline:+');
-  assert.equal(lessonFor('numberline', '-'), null);
+  assert.equal(lessonFor('numberline', '-'), 'numberline:-');
   assert.equal(lessonFor('disks', '+'), null);
+  assert.equal(lessonFor('disks', '-'), null);
   assert.equal(lessonFor('bonds', '+'), null);
 });
 
-test('lessonToStart starts the lesson once, and only for adding on the number line', () => {
+test('lessonToStart starts each number line lesson once, for its own operation', () => {
   const adding = { a: 12, b: 7, op: '+' };
+  const takingAway = { a: 12, b: 7, op: '-' };
   assert.equal(lessonToStart(FRESH, 'numberline', adding), 'numberline:+');
   assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:+'] }, 'numberline', adding), null);
-  assert.equal(lessonToStart(FRESH, 'numberline', { a: 12, b: 7, op: '-' }), null);
+  assert.equal(lessonToStart(FRESH, 'numberline', takingAway), 'numberline:-');
+  assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:-'] }, 'numberline', takingAway), null);
+  assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:+'] }, 'numberline', takingAway), 'numberline:-');
+  assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:-'] }, 'numberline', adding), 'numberline:+');
 });
 
 test('finishLesson adds once, leaves its input alone, refuses unknown ids, and survives a save', () => {
@@ -194,4 +273,7 @@ test('finishLesson adds once, leaves its input alone, refuses unknown ids, and s
   assert.ok(save(storage, once));
   assert.ok(map.has(KEY));
   assert.deepEqual(load(storage).progress.lessons, ['numberline:+']);
+
+  assert.ok(save(storage, finishLesson(FRESH, 'numberline:-')));
+  assert.deepEqual(load(storage).progress.lessons, ['numberline:-']);
 });

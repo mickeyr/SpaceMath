@@ -275,7 +275,8 @@ function play(toolId, problem, next, lesson = null) {
   }
 
   showStats();
-  unmount = TOOLS[toolId].mount(area, shown, { onSolved: solved, onStep });
+  // A lesson teaches one method, so the number line may not switch to another during it.
+  unmount = TOOLS[toolId].mount(area, shown, { onSolved: solved, onStep, canChooseMode: lesson === null });
 }
 
 showMission();

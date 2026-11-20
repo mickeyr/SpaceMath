@@ -26,6 +26,19 @@ export const LESSON_DATA = deepFreeze({
       done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
     },
   },
+  'numberline:-': {
+    tool: 'numberline',
+    problem: { a: 68, b: 25, op: '-' },
+    lines: {
+      first: ({ b, hop }) => `Hop the tens of ${b} first. Type ${hop}.`,
+      land: ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
+      'land-back': ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
+      next: ({ hop }) => `Now hop ${hop}.`,
+      'wrong-way': () => 'To take away, hop to the left. Tap Flip.',
+      past: () => 'You hopped too far. Tap Flip to hop back.',
+      done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
+    },
+  },
 });
 
 export function lessonFor(toolId, op) {
