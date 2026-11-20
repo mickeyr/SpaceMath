@@ -171,11 +171,13 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   display: grid;
   gap: 8px 16px;
   padding: 0 12px 12px;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  /* The table takes what is left, so the written problem never costs the disks any size. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 340px);
   grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "table wf panel";
 }
 
-.dk-table { min-height: 0; min-width: 0; }
+.dk-table { grid-area: table; min-height: 0; min-width: 0; }
 .dk-table svg { width: 100%; height: 100%; display: block; }
 .dk-table text { pointer-events: none; text-anchor: middle; font-weight: 800; }
 .dk-col { fill: var(--panel); }
@@ -201,18 +203,61 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 @keyframes dk-pop { from { transform: scale(0.2); opacity: 0; } }
 @keyframes dk-fade { to { opacity: 0; } }
 
-.dk-panel { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+/* Read like his paper: digits in place-value columns, new groups and renamed numbers small, the answer in gold. */
+.wf { grid-area: wf; align-self: center; display: grid; justify-content: center; font-variant-numeric: tabular-nums; column-gap: 10px; justify-items: center; align-items: end; font-weight: 800; }
+.wf > span { line-height: 1.15; min-height: 1.15em; }
+.wf-head { font-size: 18px; color: var(--muted); }
+.wf-num { font-size: 40px; }
+.wf-small { font-size: 24px; color: var(--gold); }
+.wf-answer { color: var(--gold); }
+.wf s { text-decoration-thickness: 4px; text-decoration-color: var(--warn); color: var(--muted); opacity: 0.6; }
+.wf .wf-bar { grid-column: 1 / -1; justify-self: stretch; min-height: 0; height: 0; border-top: 4px solid var(--text); margin: 2px 0 4px; }
+
+.dk-panel { grid-area: panel; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .dk-info { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .dk-prompt { margin: 0; font-size: 24px; font-weight: 700; text-align: center; }
 .dk-actions button { min-height: 64px; font-size: 28px; }
 .keypad[hidden] { display: none; }
 
+@media (orientation: portrait) and (min-width: 601px) {
+  .dk {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "table wf" "table panel";
+  }
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  .wf { column-gap: 6px; }
+  .wf-head { font-size: 13px; }
+  .wf-num { font-size: 26px; }
+  .wf-small { font-size: 16px; }
+  .wf s { text-decoration-thickness: 3px; }
+  .wf .wf-bar { border-top-width: 3px; }
+}
+
 @media (max-width: 600px) {
+  /* Every line of the panel becomes its own grid cell, so the written problem can sit beside the message and button
+     (the height they already took) and move above the prompt while the keypad is up. Either way the disks keep their size. */
   .dk {
     --key: 56px;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "table table" "prompt prompt" "wf msg" "wf actions";
   }
+  .dk:has(.keypad:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+    grid-template-areas: "table table" "wf pad" "prompt pad" "msg pad" "actions pad";
+  }
+  .dk-panel, .dk-info { display: contents; }
+  .dk-prompt { grid-area: prompt; }
+  .dk-actions { grid-area: actions; justify-self: center; }
+  .dk .keypad { grid-area: pad; align-self: end; }
+  .wf > span { line-height: 1; min-height: 1em; }
+  .wf-head { font-size: 12px; }
+  .wf-num { font-size: 22px; }
+  .wf-small { font-size: 14px; }
 }
 
 @media (max-width: 600px), (max-height: 500px) {
@@ -277,16 +322,16 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 .earned { margin: 0; font-size: 56px; font-weight: 800; color: var(--gold); }
 
-/* The finished tree is his worked answer, so the reward sits in a strip below it instead of covering it. */
-.tool:has(.ba, .nb) { display: flex; flex-direction: column; }
-.tool:has(.ba, .nb) :is(.ba, .nb) { flex: 1; height: auto; min-height: 0; }
-.tool:has(.ba, .nb) .banner { position: static; flex-direction: row; padding: 12px; }
-.tool:has(.ba, .nb) .earned { font-size: 40px; }
+/* The finished tree or written problem is his worked answer, so the reward sits in a strip below it instead of covering it. */
+.tool:has(.ba, .nb, .dk) { display: flex; flex-direction: column; }
+.tool:has(.ba, .nb, .dk) :is(.ba, .nb, .dk) { flex: 1; height: auto; min-height: 0; }
+.tool:has(.ba, .nb, .dk) .banner { position: static; flex-direction: row; padding: 12px; }
+.tool:has(.ba, .nb, .dk) .earned { font-size: 40px; }
 
 @media (max-height: 500px) {
-  .tool:has(.ba, .nb) .banner { padding: 6px; }
-  .tool:has(.ba, .nb) .earned { font-size: 30px; }
-  .tool:has(.ba, .nb) .banner .start { min-height: 48px; font-size: 24px; }
+  .tool:has(.ba, .nb, .dk) .banner { padding: 6px; }
+  .tool:has(.ba, .nb, .dk) .earned { font-size: 30px; }
+  .tool:has(.ba, .nb, .dk) .banner .start { min-height: 48px; font-size: 24px; }
 }
 
 @media (max-height: 500px) {

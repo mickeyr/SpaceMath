@@ -2,6 +2,7 @@ import { newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk
 import { digits } from '../problems.js';
 import { enclosed } from '../lasso.js';
 import { say } from '../messages.js';
+import { writtenForm } from '../written.js';
 import { createKeypad } from './keypad.js';
 
 const P = 52;
@@ -18,6 +19,8 @@ const H = BOTTOM + 60;
 const TAP = 10;
 const LABELS = ['1s', '10s', '100s'];
 const VALUES = [1, 10, 100];
+const HEADS = ['O', 'T', 'H'];
+const SIGNS = { '+': '+', '-': '−' };
 
 // Hundreds sit on the left, as on a paper place-value chart.
 const colX = (col) => (2 - col) * (CW + GAP);
@@ -31,6 +34,27 @@ function spot(col, i, n, frame0 = 0) {
     ? Math.floor(i / 2) * ((2 * FRAME + FG - P) / (Math.ceil(n / 2) - 1))
     : (frame0 + Math.floor(i / 10)) * (FRAME + FG) + Math.floor((i % 10) / 2) * P;
   return { x, y: TOP + P / 2 + y };
+}
+
+// Zeros in front of a number are not written: 47 is "47", not "047".
+const leading = (ds, col) => col > 0 && ds.slice(col).every((d) => d === 0);
+
+function writtenHtml(w) {
+  const row = (cls, sign, cell) => `<span class="${cls}">${sign}</span>`
+    + w.places.map((c) => `<span class="${cls}">${cell(c)}</span>`).join('');
+  const parts = [row('wf-head', '', (c) => HEADS[c])];
+  if (w.op === '-') parts.push(row('wf-small', '', (c) => w.renamed[c] ?? ''));
+  parts.push(
+    row('wf-num', '', (c) => {
+      if (leading(w.top, c)) return '';
+      return w.renamed[c] === null ? w.top[c] : `<s>${w.top[c]}</s>`;
+    }),
+    row('wf-num', SIGNS[w.op], (c) => (leading(w.bottom, c) ? '' : w.bottom[c])),
+    '<span class="wf-bar"></span>',
+  );
+  if (w.op === '+') parts.push(row('wf-small', '', (c) => w.newGroups[c] || ''));
+  parts.push(row('wf-num wf-answer', '', (c) => (w.answer === null || leading(w.answer, c) ? '' : w.answer[c])));
+  return parts.join('');
 }
 
 function button(label, onClick) {
@@ -87,10 +111,14 @@ export function mountDiskTable(el, problem, { onSolved }) {
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   svg.setAttribute('role', 'img');
   holder.append(svg);
+  const written = document.createElement('div');
+  written.className = 'wf';
+  written.setAttribute('role', 'group');
+  written.setAttribute('aria-label', 'Written problem');
   const panel = document.createElement('div');
   panel.className = 'dk-panel';
   const keypad = createKeypad({ onSubmit: count });
-  root.append(holder, panel);
+  root.append(holder, written, panel);
   el.append(root);
 
   const at = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
@@ -267,6 +295,9 @@ export function mountDiskTable(el, problem, { onSolved }) {
 
   function render() {
     renderTable();
+    const w = writtenForm(table);
+    written.style.gridTemplateColumns = `repeat(${w.places.length + 1}, auto)`;
+    written.innerHTML = writtenHtml(w);
 
     const lead = document.createElement('p');
     lead.className = 'dk-prompt';
