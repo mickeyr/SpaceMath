@@ -1,0 +1,50 @@
+npm notice run test
+npm notice run node --test
+✔ 47 + 38 end to end (1.650104ms)
+✔ 347 + 285 needs both trades (0.185163ms)
+✔ addition moves build-a to build-b to work (0.135464ms)
+✔ circle of nine (0.180031ms)
+✔ circle across two columns (0.140151ms)
+✔ dropped in wrong column (0.192592ms)
+✔ hundreds cannot be bundled upward (0.163713ms)
+✔ mixed columns is reported before not-ten and wrong-column (0.137044ms)
+✔ wrong build names the highest differing column (0.287493ms)
+✔ build-b checks against b (0.362612ms)
+✔ addDisk stops at nine and removeDisk stops at zero (0.275773ms)
+✔ 52 - 38 end to end (0.414217ms)
+✔ total before taking away (0.155551ms)
+✔ 400 - 123 breaks a hundred then a ten (0.181474ms)
+✔ unbundle and takeDisk refusals (0.893613ms)
+✔ operations in the wrong phase are refused (0.162504ms)
+✔ operation does not belong to the other operator (0.160793ms)
+✔ done table accepts nothing (0.170914ms)
+✔ refusals leave the table unchanged (0.225153ms)
+✔ successful moves return a new table without mutating the old (0.129366ms)
+✔ inside and outside (1.19992ms)
+✔ open loop is closed for him (0.139731ms)
+✔ C-shaped path does not catch a point in its mouth (0.125555ms)
+✔ a tap or a line encloses nothing (0.713391ms)
+✔ newLine starts at a with no hops (5.106372ms)
+✔ isHopSize accepts single places only (0.361756ms)
+✔ tens then ones (0.423133ms)
+✔ other valid path: +3 +30 +5 (0.219794ms)
+✔ whole second number in one hop is refused (0.176365ms)
+✔ wrong landing (0.207276ms)
+✔ overshoot (0.214627ms)
+✔ junk sizes (0.175091ms)
+✔ subtraction hops backward (0.269516ms)
+✔ subtraction overshoot (0.377176ms)
+✔ refusal leaves the line unchanged (0.290806ms)
+✔ success does not mutate the previous line (0.153538ms)
+✔ countRegroups (0.844743ms)
+✔ digits (0.520464ms)
+✔ every level and operation obeys its rules (12.277902ms)
+✔ rejects unknown level or operation (0.580834ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.521635
