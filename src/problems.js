@@ -36,7 +36,7 @@ export function generateProblem(level, op, rng = Math.random) {
   for (;;) {
     const a = draw(rng, rule.a);
     const b = draw(rng, rule.b);
-    const fits = op === '+' ? a + b <= 999 : a >= b;
+    const fits = op === '+' ? a + b <= 999 : a > b;
     if (fits && rule.regroups(countRegroups({ a, b, op }))) return { a, b, op };
   }
 }

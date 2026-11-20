@@ -48,6 +48,8 @@ button {
 
 button[aria-pressed="true"] { background: var(--gold); color: var(--sky); }
 button:disabled { opacity: 0.35; }
+/* A locked choice must still read as the one he picked. */
+button[aria-pressed="true"]:disabled { opacity: 1; }
 
 #app {
   height: 100vh;
