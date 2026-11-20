@@ -73,7 +73,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 .home h1 { margin: 0; font-size: 44px; color: var(--gold); }
-.ore { margin: 0; font-size: 26px; }
+.home > .home-button { align-self: flex-start; }
+.place, .ore { margin: 0; font-size: 26px; }
 .notice { margin: 0; color: var(--warn); font-size: 20px; }
 .choice h2 { margin: 4px 0 8px; font-size: 20px; color: var(--muted); font-weight: 600; }
 .choice-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

@@ -1,6 +1,7 @@
 import { generateProblem } from './problems.js';
 import { recordSolve, setLevel } from './progress.js';
 import { load, save } from './store.js';
+import { placeName, oreHeld, oreHere } from './universe.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
 import { mountBreakApart } from './ui/breakapart-view.js';
@@ -34,6 +35,15 @@ let tool = Object.keys(TOOLS)[0];
 const app = document.getElementById('app');
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
+// The screen being left gets to clean up (the play screen unmounts its tool) before the next one is drawn.
+let leave = () => {};
+
+function show(screen, cleanup = () => {}) {
+  leave();
+  leave = cleanup;
+  app.replaceChildren(screen);
+}
+
 function h(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -55,7 +65,7 @@ function choice(title, options, isOn, pick) {
   for (const [value, label] of options) {
     const b = button(label, () => {
       pick(value);
-      showHome();
+      showPractice();
     });
     b.setAttribute('aria-pressed', String(isOn(value)));
     row.append(b);
@@ -64,11 +74,23 @@ function choice(title, options, isOn, pick) {
   return group;
 }
 
-function showHome() {
-  const home = h('div', 'home');
-  home.append(h('h1', '', 'Space Math'), h('p', 'ore', `Ore: ${progress.ore.iron}`));
-  if (notice) home.append(h('p', 'notice', notice));
-  home.append(
+// A new screen is one function that draws it through show, plus one entry here.
+const MISSION_BUTTONS = [['Practice', showPractice]];
+
+function showMission() {
+  const mission = h('div', 'home');
+  mission.append(h('h1', '', 'Space Math'), h('p', 'place', `You are at: ${placeName(progress.at)}`));
+  for (const { name, amount } of oreHeld(progress)) mission.append(h('p', 'ore', `${name} ${amount}`));
+  if (notice) mission.append(h('p', 'notice', notice));
+  for (const [label, screen] of MISSION_BUTTONS) mission.append(button(label, screen, 'start'));
+  show(mission);
+}
+
+function showPractice() {
+  const practice = h('div', 'home');
+  practice.append(button('Home', showMission, 'home-button'), h('h1', '', 'Space Math'));
+  if (notice) practice.append(h('p', 'notice', notice));
+  practice.append(
     choice('Add or take away?', Object.entries(OPS), (v) => v === op, (v) => { op = v; }),
     choice('Tool', Object.entries(TOOLS).map(([k, t]) => [k, t.label]), (v) => v === tool, (v) => { tool = v; }),
     choice('Level', [1, 2, 3, 4, 5].map((n) => [n, String(n)]), (v) => v === progress.level, (v) => {
@@ -79,7 +101,7 @@ function showHome() {
       play();
     }, 'start'),
   );
-  app.replaceChildren(home);
+  show(practice);
 }
 
 function play() {
@@ -87,18 +109,18 @@ function play() {
   const bar = h('header', 'bar');
   const problemText = h('p', 'problem');
   const stats = h('p', 'stats');
-  bar.append(button('Home', goHome, 'home-button'), problemText, stats);
+  bar.append(button('Home', showMission, 'home-button'), problemText, stats);
   const area = h('div', 'tool');
   screen.append(bar);
   if (notice) screen.append(h('p', 'notice', notice));
   screen.append(area);
-  app.replaceChildren(screen);
 
   let unmount = () => {};
+  show(screen, () => unmount());
 
-  function goHome() {
-    unmount();
-    showHome();
+  function showStats() {
+    const here = oreHere(progress);
+    stats.textContent = `Level ${progress.level} · ${here.name} ${here.amount}`;
   }
 
   function next() {
@@ -106,7 +128,7 @@ function play() {
     area.replaceChildren();
     const problem = drawProblem();
     problemText.textContent = `${problem.a} ${OPS[problem.op]} ${problem.b}`;
-    stats.textContent = `Level ${progress.level} · Ore ${progress.ore.iron}`;
+    showStats();
     unmount = TOOLS[tool].mount(area, problem, { onSolved: solved });
   }
 
@@ -123,9 +145,9 @@ function play() {
   function solved({ firstTry }) {
     const result = recordSolve(progress, { firstTry });
     progress = result.progress;
-    stats.textContent = `Level ${progress.level} · Ore ${progress.ore.iron}`;
+    showStats();
     const banner = h('div', 'banner');
-    banner.append(h('p', 'earned', `+${result.earned} ore!`));
+    banner.append(h('p', 'earned', `+${result.earned} ${oreHere(progress).name}!`));
     if (!save(storage, progress)) banner.append(h('p', 'notice', UNSAVED));
     banner.append(button('Next', next, 'start'));
     area.append(banner);
@@ -134,4 +156,4 @@ function play() {
   next();
 }
 
-showHome();
+showMission();

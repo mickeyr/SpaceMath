@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canAfford, buildShip, reachable, shipFor, fly, oreAt } from '../src/universe.js';
+import { canAfford, buildShip, reachable, shipFor, fly, oreAt, placeName, oreHeld, oreHere } from '../src/universe.js';
 import { PLACES } from '../src/world.js';
 import { FRESH, recordSolve } from '../src/progress.js';
 import { seeded } from './rng.js';
@@ -60,6 +60,25 @@ test('oreAt names the ore a place pays, iron where there is no data yet', () => 
   assert.equal(oreAt('moon'), 'iron');
   assert.equal(oreAt('mars'), 'ice');
   assert.equal(oreAt('psyche'), 'iron');
+});
+
+test('placeName names the place, the Moon where there is no data yet', () => {
+  assert.equal(placeName('moon'), 'Moon');
+  assert.equal(placeName('mars'), 'Mars');
+  assert.equal(placeName('psyche'), 'Moon');
+});
+
+test('oreHeld lists every ore with data in order, zeros included, and nothing without data', () => {
+  assert.deepEqual(oreHeld(FRESH), [{ kind: 'iron', name: 'Iron', amount: 0 }, { kind: 'ice', name: 'Ice', amount: 0 }]);
+  assert.deepEqual(oreHeld({ ...FRESH, ore: { iron: 40, ice: 7, methane: 3 } }),
+    [{ kind: 'iron', name: 'Iron', amount: 40 }, { kind: 'ice', name: 'Ice', amount: 7 }]);
+});
+
+test('oreHere is the ore the place he is at pays, iron where there is no data yet', () => {
+  const ore = { iron: 40, ice: 7, methane: 3 };
+  assert.deepEqual(oreHere({ ...FRESH, ore, at: 'moon' }), { kind: 'iron', name: 'Iron', amount: 40 });
+  assert.deepEqual(oreHere({ ...FRESH, ore, at: 'mars' }), { kind: 'ice', name: 'Ice', amount: 7 });
+  assert.deepEqual(oreHere({ ...FRESH, ore, at: 'psyche' }), { kind: 'iron', name: 'Iron', amount: 40 });
 });
 
 test('a ship with no data is a mistake to build or price', () => {

@@ -1,4 +1,4 @@
-import { PLACES, SHIPS, START_PLACE, PLACE_DATA, SHIP_DATA } from './world.js';
+import { PLACES, SHIPS, ORES, START_PLACE, ORE_DATA, PLACE_DATA, SHIP_DATA } from './world.js';
 
 function shipData(shipId) {
   if (!Object.hasOwn(SHIP_DATA, shipId)) throw new Error(`Ship "${shipId}" has no data: add it to SHIP_DATA in src/world.js or pass a ship that has data.`);
@@ -36,6 +36,18 @@ export function fly(progress, placeId) {
   return { ok: true, progress: { ...progress, at: placeId, reached } };
 }
 
-// A place with no data yet (say, a saved Psyche) pays what the start place pays, so a solve always pays something.
-export const oreAt = (placeId) =>
-  (Object.hasOwn(PLACE_DATA, placeId) ? PLACE_DATA[placeId] : PLACE_DATA[START_PLACE]).ore;
+// A place with no data yet (say, a saved Psyche) counts as the start place, so a solve always pays something and the
+// screen names the place that pays.
+const placeData = (placeId) => (Object.hasOwn(PLACE_DATA, placeId) ? PLACE_DATA[placeId] : PLACE_DATA[START_PLACE]);
+
+export const oreAt = (placeId) => placeData(placeId).ore;
+
+export const placeName = (placeId) => placeData(placeId).name;
+
+const oreEntry = (progress, kind) => ({ kind, name: ORE_DATA[kind].name, amount: progress.ore[kind] });
+
+// Only ores with data are shown, so a kind he can't find anywhere yet (methane) stays off the screen.
+export const oreHeld = (progress) =>
+  ORES.filter((kind) => Object.hasOwn(ORE_DATA, kind)).map((kind) => oreEntry(progress, kind));
+
+export const oreHere = (progress) => oreEntry(progress, oreAt(progress.at));

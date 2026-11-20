@@ -19,6 +19,10 @@ test('places, costs and reaches name listed ores and places', () => {
   }
 });
 
+test('every ore a place pays has a name', () => {
+  for (const place of Object.values(PLACE_DATA)) assert.ok(Object.hasOwn(ORE_DATA, place.ore), `${place.name} pays ${place.ore}`);
+});
+
 test('the ore kinds are the ores a fresh game holds', () =>
   assert.deepEqual(ORES, Object.keys(FRESH.ore)));
 

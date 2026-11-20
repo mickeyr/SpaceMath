@@ -3,6 +3,8 @@
 A single-page browser game for practising second-grade addition and
 subtraction. Static files, no build step, no dependencies. Game rules are in
 `src/*.js`, views in `src/ui/`, styles in `style.css`, tests in `tests/`.
+Screens live in `src/main.js`: a new screen is one screen function that draws
+through `show` plus one entry in the Mission button list, `MISSION_BUTTONS`.
 
 The game's design is `docs/design/2026-11-19-math-game-design.md`: who it is
 for, its goals and anti-goals, and how each tool and mode should behave. Read
