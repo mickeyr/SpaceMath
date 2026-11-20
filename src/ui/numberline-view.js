@@ -17,13 +17,11 @@ function button(label, onClick) {
 }
 
 export function mountNumberLine(el, problem, { onSolved }) {
-  const dir = problem.op === '+' ? 1 : -1;
-  const sign = problem.op === '+' ? '+' : '−';
   const answer = solve(problem);
-  const lo = Math.min(problem.a, answer);
-  const span = Math.abs(answer - problem.a);
-  const pad = span * 0.08;
-  const x = (v) => ((v - lo + pad) / (span + 2 * pad)) * W;
+  const signOf = (d) => (d > 0 ? '+' : '−');
+  let x;
+
+  let dir = problem.op === '+' ? 1 : -1;
 
   let line = newLine(problem);
   let firstTry = true;
@@ -40,7 +38,7 @@ export function mountNumberLine(el, problem, { onSolved }) {
   const chooseSize = (size) => {
     askingSize = false;
     // An impossible landing makes tryHop check the size alone, so a bad hop is refused before the child is asked where it lands.
-    const probe = tryHop(line, size, NaN);
+    const probe = tryHop(line, dir * size, NaN);
     if (probe.reason === 'wrong-landing') {
       pending = size;
       message = '';
@@ -53,7 +51,7 @@ export function mountNumberLine(el, problem, { onSolved }) {
   };
 
   const land = (landing) => {
-    const result = tryHop(line, pending, landing);
+    const result = tryHop(line, dir * pending, landing);
     if (!result.ok) {
       refuse(result);
       render();
@@ -77,9 +75,17 @@ export function mountNumberLine(el, problem, { onSolved }) {
   };
 
   const drawing = () => {
+    // The line stretches to hold a hop that passes the answer; the answer's own spot is never marked.
+    const reach = [problem.a, answer, line.at, ...line.hops.map((hop) => hop.to)];
+    if (pending !== null) reach.push(line.at + dir * pending);
+    const lo = Math.min(...reach);
+    const span = Math.max(...reach) - lo;
+    const pad = span * 0.08;
+    x = (v) => ((v - lo + pad) / (span + 2 * pad)) * W;
+
     const parts = [`<line class="nl-axis" x1="0" y1="${BASE}" x2="${W}" y2="${BASE}"/>`];
-    for (const hop of line.hops) parts.push(arc(hop.from, hop.to, `${sign}${hop.size}`, 'nl-hop'));
-    if (pending !== null) parts.push(arc(line.at, line.at + dir * pending, `${sign}${pending}`, 'nl-pending'));
+    for (const hop of line.hops) parts.push(arc(hop.from, hop.to, `${signOf(hop.to - hop.from)}${hop.size}`, 'nl-hop'));
+    if (pending !== null) parts.push(arc(line.at, line.at + dir * pending, `${signOf(dir)}${pending}`, 'nl-pending'));
 
     // Newest first, so the current spot is always labelled and older crowded labels are the ones dropped.
     const labelled = [];
@@ -114,8 +120,16 @@ export function mountNumberLine(el, problem, { onSolved }) {
 
     const hops = document.createElement('div');
     hops.className = 'nl-hops';
+    hops.append(button('Flip ⇄', () => {
+      dir = -dir;
+      chosen = null;
+      pending = null;
+      askingSize = false;
+      message = '';
+      render();
+    }));
     for (const size of [100, 10, 1]) {
-      const b = button(`${sign}${size}`, () => {
+      const b = button(`${signOf(dir)}${size}`, () => {
         chosen = size;
         chooseSize(size);
       });
@@ -136,8 +150,8 @@ export function mountNumberLine(el, problem, { onSolved }) {
     const prompt = document.createElement('p');
     prompt.className = 'nl-prompt';
     prompt.textContent = done ? 'Landed!'
-      : askingSize ? 'How big is your hop?'
-        : pending !== null ? `Hop ${sign}${pending}. Where do you land?`
+      : askingSize ? `How big is your ${signOf(dir)} hop?`
+        : pending !== null ? `Hop ${signOf(dir)}${pending}. Where do you land?`
           : 'Pick a hop.';
     const keypad = createKeypad({ onSubmit: (n) => (askingSize ? chooseSize(n) : land(n)) });
     keypad.inert = done || (!askingSize && pending === null);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { say } from '../src/messages.js';
 
 const REASONS = [
-  'bad-size', 'mixed-places', 'overshoot', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
+  'bad-size', 'mixed-places', 'off-line', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
   'mixed-columns', 'not-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total', 'needed-here',
 ];
 

@@ -35,25 +35,47 @@ test('whole second number in one hop is refused', () =>
 test('wrong landing', () =>
   assert.deepEqual(tryHop(newLine(p), 30, 78), { ok: false, reason: 'wrong-landing', at: 47, size: 30 }));
 
-test('overshoot', () => assert.equal(tryHop(newLine(p), 40, 87).reason, 'overshoot'));
+test('hop past the answer, then hop back: 47 + 38 as +40 −2', () => {
+  let r = tryHop(newLine(p), 40, 87); assert.ok(r.ok);
+  assert.ok(!isDone(r.line));
+  r = tryHop(r.line, -2, 85); assert.ok(isDone(r.line));
+  assert.deepEqual(r.line.hops, [{ size: 40, from: 47, to: 87 }, { size: 2, from: 87, to: 85 }]);
+});
 
 test('junk sizes', () => {
-  for (const s of [0, -10, 2.5, NaN]) assert.equal(tryHop(newLine(p), s, 47).reason, 'bad-size');
+  for (const s of [0, 2.5, -2.5, NaN]) assert.equal(tryHop(newLine(p), s, 47).reason, 'bad-size');
 });
 
-test('subtraction hops backward', () => {
-  let r = tryHop(newLine({ a: 52, b: 38, op: '-' }), 30, 22); assert.ok(r.ok);
-  r = tryHop(r.line, 8, 14); assert.ok(isDone(r.line));
+test('mixed places are refused in either direction', () => {
+  assert.equal(tryHop(newLine(p), -38, 9).reason, 'mixed-places');
+  assert.equal(tryHop(newLine({ a: 300, b: 120, op: '+' }), 250, 550).reason, 'mixed-places');
 });
 
-test('subtraction overshoot', () =>
-  assert.equal(tryHop(newLine({ a: 52, b: 38, op: '-' }), 40, 12).reason, 'overshoot'));
+test('big jumps backward: 87 − 23 as −20 −3', () => {
+  let r = tryHop(newLine({ a: 87, b: 23, op: '-' }), -20, 67); assert.ok(r.ok);
+  r = tryHop(r.line, -3, 64); assert.ok(isDone(r.line));
+});
+
+test('jump back too far, then add back: 73 − 47 as −50 +3', () => {
+  let r = tryHop(newLine({ a: 73, b: 47, op: '-' }), -50, 23); assert.ok(r.ok);
+  assert.ok(!isDone(r.line));
+  r = tryHop(r.line, 3, 26); assert.ok(isDone(r.line));
+});
+
+test('wrong landing going backward', () =>
+  assert.deepEqual(tryHop(newLine({ a: 73, b: 47, op: '-' }), -50, 33),
+    { ok: false, reason: 'wrong-landing', at: 73, size: 50 }));
+
+test('hops cannot leave the 0 to 999 line', () => {
+  assert.equal(tryHop(newLine({ a: 73, b: 47, op: '-' }), -100, -27).reason, 'off-line');
+  assert.equal(tryHop(newLine({ a: 950, b: 20, op: '+' }), 100, 1050).reason, 'off-line');
+});
 
 test('refusal leaves the line unchanged', () => {
   const line = newLine(p);
   const before = structuredClone(line);
   assert.equal(tryHop(line, 30, 78).ok, false);
-  assert.equal(tryHop(line, 40, 87).ok, false);
+  assert.equal(tryHop(line, 38, 85).ok, false);
   assert.deepEqual(line, before);
 });
 
