@@ -55,6 +55,18 @@ export const LESSON_DATA = deepFreeze({
       done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
     },
   },
+  'disks:+': {
+    tool: 'disks',
+    problem: { a: 38, b: 27, op: '+' },
+    lines: {
+      'build-a': ({ a }) => `Make ${a} on top. Then tap Built it.`,
+      'build-b': ({ b }) => `Make ${b} under it. Then tap Built it.`,
+      bundle: ({ from, to }) => `Circle 10 ${from}. Drag them to the ${to}.`,
+      count: () => 'Now count the disks. Tap Count it.',
+      type: () => 'Type how many in all, then tap ✓.',
+      done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
+    },
+  },
 });
 
 export function lessonFor(toolId, op, mode = 'direct') {
@@ -112,8 +124,33 @@ export function countUpStep(problem, { line, dir, pending }) {
   return { step, ...values };
 }
 
+const PLACES = ['ones', 'tens', 'hundreds'];
+
+// The total is refused while any column holds ten or more, so bundling comes before counting even with the keypad open.
+export function diskStep(problem, { table, counting }) {
+  if (problem.op !== '+') {
+    throw new RangeError(`diskStep reads adding tables only, but ${problem.a} ${problem.op} ${problem.b} is taking away.`);
+  }
+  const full = table.cols.findIndex((n) => n >= 10);
+  const step = table.phase === 'done' ? 'done'
+    : table.phase === 'build-a' ? 'build-a'
+      : table.phase === 'build-b' ? 'build-b'
+        : full !== -1 ? 'bundle'
+          : counting ? 'type'
+            : 'count';
+  const bundling = step === 'bundle';
+  return {
+    step,
+    a: problem.a,
+    b: problem.b,
+    answer: solve(problem),
+    from: bundling ? PLACES[full] : null,
+    to: bundling ? PLACES[full + 1] : null,
+  };
+}
+
 // Each tool reports its own state, so a new tool adds its reader here and calls onStep from its view.
-export const STEP_READERS = { numberline: numberLineStep };
+export const STEP_READERS = { numberline: numberLineStep, disks: diskStep };
 
 export function lessonLine(id, state) {
   if (!Object.hasOwn(LESSON_DATA, id)) {

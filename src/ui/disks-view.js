@@ -65,7 +65,7 @@ function button(label, onClick) {
   return b;
 }
 
-export function mountDiskTable(el, problem, { onSolved }) {
+export function mountDiskTable(el, problem, { onSolved, onStep }) {
   const adding = problem.op === '+';
   const want = digits(problem.b);
 
@@ -327,6 +327,7 @@ export function mountDiskTable(el, problem, { onSolved }) {
     info.append(lead, msg, actions);
     keypad.hidden = !(counting && table.phase === 'work');
     panel.replaceChildren(info, keypad);
+    onStep?.({ table, counting });
   }
 
   render();
