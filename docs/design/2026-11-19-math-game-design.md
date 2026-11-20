@@ -166,13 +166,19 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
   three for three-digit. A place a number doesn't have is a `0` bubble.
 - Addition uses the same tree with `+` throughout, and works with or without
   regrouping (`47 + 38` → `70` and `15` → `85`).
-- Subtraction with borrowing is supported by splitting the first number so
-  every place can be subtracted: `73 − 47` splits `73` into `60` and `13`,
-  then `60 − 40 = 20`, `13 − 7 = 6`, `20 + 6 = 26`. School has not taught
-  this yet; the owner expects it soon. It only comes up at the regrouping
-  levels, so the no-regrouping levels stay as the worksheet has it today.
-- If he enters the plain part (`70`) on a problem that needs the regrouped
-  one, the game says he can't take `7` from `3` and to move one over, without
+- Subtraction first uses the plain split, as the worksheet has it: `87 − 23`
+  splits into `80` and `7`, `20` and `3`, then `80 − 20 = 60`, `7 − 3 = 4`,
+  `60 + 4 = 64`. Its lesson teaches that split only.
+- Taking away with regrouping splits the first number so every place can be
+  subtracted: `52 − 17` splits `52` into `40` and `12`, then `40 − 10 = 30`,
+  `12 − 7 = 5`, `30 + 5 = 35`. It unlocks once Mars has been reached, with
+  its own lesson on `52 − 17`.
+- Before then break apart turns a take-away that needs regrouping down with
+  "Break apart can't split this one yet. Try another way.", so he picks
+  another tool. In Practice it draws take-aways of the same size that need
+  no regrouping instead, and the level stays as it is.
+- If he enters the plain part (`70` in `73 − 47`) on a problem that needs
+  the regrouped one, the game says he can't take `7` from `3` and to move one over, without
   giving the numbers. *(My call.)*
 
 ### Number line: count up to subtract — *from curriculum research; details my call*

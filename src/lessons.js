@@ -1,4 +1,4 @@
-import { solve, digits } from './problems.js';
+import { solve, digits, countRegroups } from './problems.js';
 import { isDone, isLanded } from './numberline.js';
 import { unbundle, takeDisk } from './disks.js';
 import { isDone as isTreeDone } from './breakapart.js';
@@ -16,6 +16,8 @@ const deepFreeze = (value) => {
 
 // A new lesson is one entry here, keyed by an id listed in LESSONS, with a line for every step its reader gives.
 // An entry may name the number line mode it is taught in; one without a mode is 'direct'.
+// An entry may say with `regroups` whether it teaches problems that regroup; one that says nothing teaches any problem
+// of its operation.
 // The lines suggest a hop size but never the landing or the answer, so he still does every step himself.
 export const LESSON_DATA = deepFreeze({
   'numberline:+': {
@@ -96,6 +98,19 @@ export const LESSON_DATA = deepFreeze({
   },
   'breakapart:-': {
     tool: 'breakapart',
+    regroups: false,
+    problem: { a: 87, b: 23, op: '-' },
+    lines: {
+      'split-a': ({ a, place }) => `Split ${a} into tens and ones. Type the ${place} part.`,
+      'split-b': ({ b, place }) => `Now split ${b} into tens and ones. Type the ${place} part.`,
+      place: ({ place }) => `Take away the ${place}.`,
+      total: () => 'Now add the parts together.',
+      done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
+    },
+  },
+  'breakapart:regroup': {
+    tool: 'breakapart',
+    regroups: true,
     problem: { a: 52, b: 17, op: '-' },
     lines: {
       'split-a-lend': ({ a, place }) => `${a} has too few ones. Move one ten to the ones. Type the ${place} part.`,
@@ -130,9 +145,11 @@ export const LESSON_DATA = deepFreeze({
   },
 });
 
-export function lessonFor(toolId, op, mode = 'direct') {
+export function lessonFor(toolId, problem, mode = 'direct') {
+  const regroups = countRegroups(problem) > 0;
   const found = Object.entries(LESSON_DATA)
-    .find(([, lesson]) => lesson.tool === toolId && lesson.problem.op === op && (lesson.mode ?? 'direct') === mode);
+    .find(([, lesson]) => lesson.tool === toolId && lesson.problem.op === problem.op && (lesson.mode ?? 'direct') === mode
+      && (lesson.regroups ?? regroups) === regroups);
   return found ? found[0] : null;
 }
 
@@ -279,7 +296,7 @@ export function lessonLine(id, state) {
 }
 
 export function lessonToStart(progress, toolId, problem, mode = 'direct') {
-  const id = lessonFor(toolId, problem.op, mode);
+  const id = lessonFor(toolId, problem, mode);
   return id !== null && !progress.lessons.includes(id) ? id : null;
 }
 

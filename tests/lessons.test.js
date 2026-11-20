@@ -19,18 +19,29 @@ import { seeded } from './rng.js';
 const STEPS = ['done', 'past', 'wrong-way', 'land', 'land-back', 'first', 'next'];
 const DISK_STEPS = ['build-a', 'build-b', 'bundle', 'count', 'type', 'done'];
 const DISK_TAKE_STEPS = ['build-a', 'unbundle', 'take', 'count', 'type', 'done'];
-const BREAKAPART_STEPS = ['split-a', 'split-b', 'place', 'total', 'done'];
-const BREAKAPART_TAKE_STEPS = ['split-a-lend', 'split-a-short', 'split-b', 'place', 'total', 'done'];
 const BOND_STEPS = ['gap', 'rest', 'make-ten', 'add-rest', 'done'];
 const BOND_TAKE_STEPS = ['round', 'rest', 'take-from-ten', 'add-rest', 'done'];
-// The disk table, break apart and number bonds name different steps for each op, so their lessons are checked against the list for their own op.
+// Break apart names the lending and short places only when taking away regroups, so its steps are the ones its own
+// problem reaches on the way through the tree.
+function breakApartSteps(problem) {
+  let tree = newTree(problem);
+  const reached = new Set([breakApartStep(problem, { tree }).step]);
+  for (const { want } of tree.steps) {
+    tree = tryFill(tree, want).tree;
+    reached.add(breakApartStep(problem, { tree }).step);
+  }
+  return [...reached];
+}
+// Each lesson is checked against the steps its own problem reaches: the disk table and number bonds name different
+// steps for each op, and break apart for whether the problem regroups.
 const READERS = new Map([
-  [numberLineStep, STEPS],
-  [countUpStep, [...STEPS, 'total']],
-  [diskStep, { '+': DISK_STEPS, '-': DISK_TAKE_STEPS }],
-  [breakApartStep, { '+': BREAKAPART_STEPS, '-': BREAKAPART_TAKE_STEPS }],
-  [bondStep, { '+': BOND_STEPS, '-': BOND_TAKE_STEPS }],
+  [numberLineStep, () => STEPS],
+  [countUpStep, () => [...STEPS, 'total']],
+  [diskStep, ({ op }) => ({ '+': DISK_STEPS, '-': DISK_TAKE_STEPS })[op]],
+  [breakApartStep, breakApartSteps],
+  [bondStep, ({ op }) => ({ '+': BOND_STEPS, '-': BOND_TAKE_STEPS })[op]],
 ]);
+const ON_MARS = { ...FRESH, at: 'mars', reached: ['moon', 'mars'] };
 // Each tool reports its own kind of state, so each opens its lessons from its own starting state.
 const OPENINGS = {
   numberline: (lesson) => ({ line: newLine(lesson.problem, lesson.mode ?? 'direct'), dir: 1, pending: null }),
@@ -70,20 +81,24 @@ test('every lesson id is listed, its tool has a reader, its problem can be shown
   for (const [id, lesson] of Object.entries(LESSON_DATA)) {
     assert.ok(LESSONS.includes(id), id);
     assert.ok(Object.hasOwn(STEP_READERS, lesson.tool), `${id} uses ${lesson.tool}`);
-    assert.equal(cantShow(lesson.tool, lesson.problem), null, id);
+    assert.equal(cantShow(lesson.tool, lesson.problem, ON_MARS), null, id);
     const read = lesson.mode === 'count-up' ? countUpStep : STEP_READERS[lesson.tool];
     assert.ok(READERS.has(read), `${id} is read by a reader with a known list of steps`);
     assert.ok(Object.hasOwn(OPENINGS, lesson.tool), `${id} has an opening state for ${lesson.tool}`);
     const opened = read(lesson.problem, OPENINGS[lesson.tool](lesson));
     assert.equal(typeof opened.step, 'string', `${id} reads its own opening state`);
-    const listed = READERS.get(read);
-    for (const step of Array.isArray(listed) ? listed : listed[lesson.problem.op]) {
+    for (const step of READERS.get(read)(lesson.problem)) {
       assert.equal(typeof lesson.lines[step], 'function', `${id} ${step}`);
       const values = { ...opened, step, at: 34, pending: 20, toGo: 25, hop: 20, from: 'ones', to: 'tens' };
       const sentence = lesson.lines[step](values);
       assert.ok(typeof sentence === 'string' && sentence.length > 0, `${id} ${step}`);
     }
   }
+});
+
+test('before Mars break apart can show the plain taking away lesson but not the regrouped one', () => {
+  assert.equal(cantShow('breakapart', LESSON_DATA['breakapart:-'].problem, FRESH), null);
+  assert.deepEqual(cantShow('breakapart', LESSON_DATA['breakapart:regroup'].problem, FRESH), { reason: 'breakapart-not-yet' });
 });
 
 test('lesson data is frozen all the way down', () => {
@@ -276,14 +291,20 @@ test('numberLineStep throws on a count-up line, which is why the number line hid
 });
 
 test('lessonFor finds the number line adding and taking away lessons, by mode the count-up lesson, and both disk table lessons', () => {
-  assert.equal(lessonFor('numberline', '+'), 'numberline:+');
-  assert.equal(lessonFor('numberline', '-'), 'numberline:-');
-  assert.equal(lessonFor('disks', '+'), 'disks:+');
-  assert.equal(lessonFor('disks', '-'), 'disks:-');
-  assert.equal(lessonFor('numberline', '-', 'count-up'), 'numberline:countup');
-  assert.equal(lessonFor('numberline', '+', 'count-up'), null);
-  assert.notEqual(lessonFor('numberline', '-'), 'numberline:countup');
-  assert.notEqual(lessonFor('numberline', '-', 'direct'), 'numberline:countup');
+  const adding = { a: 34, b: 25, op: '+' };
+  const takingAway = { a: 68, b: 25, op: '-' };
+  const regrouping = { a: 52, b: 17, op: '-' };
+  assert.equal(lessonFor('numberline', adding), 'numberline:+');
+  assert.equal(lessonFor('numberline', takingAway), 'numberline:-');
+  assert.equal(lessonFor('numberline', regrouping), 'numberline:-');
+  assert.equal(lessonFor('disks', adding), 'disks:+');
+  assert.equal(lessonFor('disks', takingAway), 'disks:-');
+  assert.equal(lessonFor('disks', regrouping), 'disks:-');
+  assert.equal(lessonFor('numberline', regrouping, 'count-up'), 'numberline:countup');
+  assert.equal(lessonFor('numberline', takingAway, 'count-up'), 'numberline:countup');
+  assert.equal(lessonFor('numberline', adding, 'count-up'), null);
+  assert.notEqual(lessonFor('numberline', regrouping), 'numberline:countup');
+  assert.notEqual(lessonFor('numberline', regrouping, 'direct'), 'numberline:countup');
 });
 
 test('lessonToStart starts each number line lesson once, for its own operation', () => {
@@ -492,6 +513,20 @@ const BA_STEPS = ['split-a', 'split-a', 'split-b', 'split-b', 'place', 'place', 
 const BA_TAKE = 'breakapart:-';
 const baTakeProblem = LESSON_DATA[BA_TAKE].problem;
 const BA_TAKE_LINES = [
+  'Split 87 into tens and ones. Type the tens part.',
+  'Split 87 into tens and ones. Type the ones part.',
+  'Now split 23 into tens and ones. Type the tens part.',
+  'Now split 23 into tens and ones. Type the ones part.',
+  'Take away the tens.',
+  'Take away the ones.',
+  'Now add the parts together.',
+  'You did it! 87 − 23 = 64.',
+];
+const BA_TAKE_STEPS = ['split-a', 'split-a', 'split-b', 'split-b', 'place', 'place', 'total', 'done'];
+
+const BA_REGROUP = 'breakapart:regroup';
+const baRegroupProblem = LESSON_DATA[BA_REGROUP].problem;
+const BA_REGROUP_LINES = [
   '52 has too few ones. Move one ten to the ones. Type the tens part.',
   'Add that ten to the ones, so you can take away. Type the ones part.',
   'Now split 17 into tens and ones. Type the tens part.',
@@ -501,7 +536,7 @@ const BA_TAKE_LINES = [
   'Now add the parts together.',
   'You did it! 52 − 17 = 35.',
 ];
-const BA_TAKE_STEPS = ['split-a-lend', 'split-a-short', 'split-b', 'split-b', 'place', 'place', 'total', 'done'];
+const BA_REGROUP_STEPS = ['split-a-lend', 'split-a-short', 'split-b', 'split-b', 'place', 'place', 'total', 'done'];
 
 // Every tree on the way through the problem (43 + 25 unless named), from empty to solved, filling the right number each time.
 function baTrees(problem = baProblem) {
@@ -560,20 +595,40 @@ test('breakApartStep reads the empty tree and leaves a frozen state alone', () =
   assert.deepEqual(state, { tree: newTree(baProblem) });
 });
 
-test('lessonFor finds the break apart adding and taking away lessons', () => {
-  assert.equal(lessonFor('breakapart', '+'), BA);
-  assert.equal(lessonFor('breakapart', '-'), BA_TAKE);
+test('lessonFor finds the break apart adding lesson, the plain taking away lesson, and the regrouped one by whether the problem regroups', () => {
+  assert.equal(lessonFor('breakapart', { a: 31, b: 46, op: '+' }), BA);
+  assert.equal(lessonFor('breakapart', { a: 47, b: 38, op: '+' }), BA);
+  assert.equal(lessonFor('breakapart', { a: 46, b: 31, op: '-' }), BA_TAKE);
+  assert.equal(lessonFor('breakapart', { a: 73, b: 47, op: '-' }), BA_REGROUP);
+  assert.equal(lessonFor('breakapart', baTakeProblem), BA_TAKE);
+  assert.equal(lessonFor('breakapart', baRegroupProblem), BA_REGROUP);
 });
 
-test('lessonToStart starts each break apart lesson once, for its own operation', () => {
+test('lessonToStart starts each break apart lesson once and independently: adding, plain taking away and regrouped taking away', () => {
   const adding = { a: 31, b: 46, op: '+' };
   const takingAway = { a: 46, b: 31, op: '-' };
+  const regrouping = { a: 73, b: 47, op: '-' };
   assert.equal(lessonToStart(FRESH, 'breakapart', adding), BA);
   assert.equal(lessonToStart({ ...FRESH, lessons: [BA] }, 'breakapart', adding), null);
   assert.equal(lessonToStart(FRESH, 'breakapart', takingAway), BA_TAKE);
   assert.equal(lessonToStart({ ...FRESH, lessons: [BA_TAKE] }, 'breakapart', takingAway), null);
   assert.equal(lessonToStart({ ...FRESH, lessons: [BA] }, 'breakapart', takingAway), BA_TAKE);
   assert.equal(lessonToStart({ ...FRESH, lessons: [BA_TAKE] }, 'breakapart', adding), BA);
+  assert.equal(lessonToStart(FRESH, 'breakapart', regrouping), BA_REGROUP);
+  assert.equal(lessonToStart({ ...FRESH, lessons: [BA_REGROUP] }, 'breakapart', regrouping), null);
+  assert.equal(lessonToStart({ ...FRESH, lessons: [BA_REGROUP] }, 'breakapart', takingAway), BA_TAKE);
+  assert.equal(lessonToStart({ ...FRESH, lessons: [BA, BA_REGROUP] }, 'breakapart', adding), null);
+});
+
+test('a save that holds only the plain taking away lesson still starts the regrouped one, and not the plain one again', () => {
+  const done = finishLesson(FRESH, BA_TAKE);
+  const map = new Map();
+  const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
+  assert.ok(save(storage, done));
+  const loaded = load(storage).progress;
+  assert.deepEqual(loaded.lessons, [BA_TAKE]);
+  assert.equal(lessonToStart(loaded, 'breakapart', { a: 46, b: 31, op: '-' }), null);
+  assert.equal(lessonToStart(loaded, 'breakapart', { a: 73, b: 47, op: '-' }), BA_REGROUP);
 });
 
 test('finishing the break apart lesson survives a save', () => {
@@ -585,26 +640,100 @@ test('finishing the break apart lesson survives a save', () => {
   assert.deepEqual(load(storage).progress.lessons, [BA]);
 });
 
-test('break apart taking away lesson data is frozen all the way down', () => {
-  assert.ok(Object.isFrozen(LESSON_DATA[BA_TAKE]));
-  assert.ok(Object.isFrozen(LESSON_DATA[BA_TAKE].problem));
-  assert.ok(Object.isFrozen(LESSON_DATA[BA_TAKE].lines));
-  assert.deepEqual(LESSON_DATA[BA_TAKE].problem, { a: 52, b: 17, op: '-' });
-  assert.equal(LESSON_DATA[BA_TAKE].tool, 'breakapart');
-  assert.equal(LESSON_DATA[BA_TAKE].mode, undefined);
+test('break apart regrouped taking away lesson data is frozen all the way down', () => {
+  assert.ok(Object.isFrozen(LESSON_DATA[BA_REGROUP]));
+  assert.ok(Object.isFrozen(LESSON_DATA[BA_REGROUP].problem));
+  assert.ok(Object.isFrozen(LESSON_DATA[BA_REGROUP].lines));
+  assert.deepEqual(LESSON_DATA[BA_REGROUP].problem, { a: 52, b: 17, op: '-' });
+  assert.equal(LESSON_DATA[BA_REGROUP].tool, 'breakapart');
+  assert.equal(LESSON_DATA[BA_REGROUP].mode, undefined);
+  assert.equal(LESSON_DATA[BA_REGROUP].regroups, true);
 });
 
-test('break apart take away on script: 52 − 17 splits 52 into 40 and 12, with one line at each count', () => {
-  const trees = baTrees(baTakeProblem);
+test('break apart regrouped take away on script: 52 − 17 splits 52 into 40 and 12, with one line at each count', () => {
+  const trees = baTrees(baRegroupProblem);
   assert.deepEqual(trees.at(-1).filled, [40, 12, 10, 7, 30, 5, 35]);
   assert.equal(trees.length, 8);
   trees.forEach((tree, i) => {
-    assert.equal(breakApartStep(baTakeProblem, { tree }).step, BA_TAKE_STEPS[i], `after ${i} fills`);
-    assert.equal(lessonLine(BA_TAKE, { tree }), BA_TAKE_LINES[i], `after ${i} fills`);
+    assert.equal(breakApartStep(baRegroupProblem, { tree }).step, BA_REGROUP_STEPS[i], `after ${i} fills`);
+    assert.equal(lessonLine(BA_REGROUP, { tree }), BA_REGROUP_LINES[i], `after ${i} fills`);
   });
 });
 
-test('break apart take away: a wrong entry at every step leaves the line where it was', () => {
+test('break apart regrouped take away: a wrong entry at every step leaves the line where it was', () => {
+  for (const tree of baTrees(baRegroupProblem).slice(0, -1)) {
+    const before = lessonLine(BA_REGROUP, { tree });
+    const want = tree.steps[tree.filled.length].want;
+    const r = tryFill(tree, want + 1);
+    assert.equal(r.ok, false, `${want + 1} instead of ${want}`);
+    assert.equal(lessonLine(BA_REGROUP, { tree }), before);
+  }
+});
+
+test('break apart regrouped take away: the plain parts 50 and 2 are refused, and the line stays on that split', () => {
+  const [empty, afterTens] = baTrees(baRegroupProblem);
+  const fifty = tryFill(empty, 50);
+  assert.equal(fifty.ok, false);
+  assert.equal(fifty.reason, 'needs-give');
+  assert.equal(lessonLine(BA_REGROUP, { tree: empty }), BA_REGROUP_LINES[0]);
+  const two = tryFill(afterTens, 2);
+  assert.equal(two.ok, false);
+  assert.equal(two.reason, 'needs-regroup');
+  assert.equal(lessonLine(BA_REGROUP, { tree: afterTens }), BA_REGROUP_LINES[1]);
+});
+
+test('break apart regrouped take away lines never give the number to type, and only the closing line holds the answer', () => {
+  const trees = baTrees(baRegroupProblem);
+  trees.slice(0, -1).forEach((tree) => {
+    const { want } = tree.steps[tree.filled.length];
+    const sentence = lessonLine(BA_REGROUP, { tree });
+    assert.doesNotMatch(sentence, new RegExp(`\\b${want}\\b`), `${sentence} gives ${want}`);
+  });
+  const withAnswer = trees.map((tree) => lessonLine(BA_REGROUP, { tree })).filter((sentence) => sentence.includes('35'));
+  assert.deepEqual(withAnswer, ['You did it! 52 − 17 = 35.']);
+});
+
+test('breakApartStep names the lending and short places when taking away borrows, and plain split-a when it does not', () => {
+  const state = deepFreeze({ tree: newTree(baRegroupProblem) });
+  assert.deepEqual(breakApartStep(baRegroupProblem, state), {
+    step: 'split-a-lend', a: 52, b: 17, answer: 35, place: 'tens',
+  });
+  assert.deepEqual(state, { tree: newTree(baRegroupProblem) });
+  const noBorrow = { a: 46, b: 31, op: '-' };
+  assert.equal(breakApartStep(noBorrow, { tree: newTree(noBorrow) }).step, 'split-a');
+});
+
+test('finishing the break apart regrouped taking away lesson survives a save and load', () => {
+  const done = finishLesson(FRESH, BA_REGROUP);
+  assert.deepEqual(done.lessons, [BA_REGROUP]);
+  const map = new Map();
+  const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
+  assert.ok(save(storage, done));
+  assert.deepEqual(load(storage).progress.lessons, [BA_REGROUP]);
+});
+
+test('break apart plain taking away lesson data is frozen, on 87 − 23, and has lines for the plain split only', () => {
+  assert.ok(Object.isFrozen(LESSON_DATA[BA_TAKE]));
+  assert.ok(Object.isFrozen(LESSON_DATA[BA_TAKE].problem));
+  assert.ok(Object.isFrozen(LESSON_DATA[BA_TAKE].lines));
+  assert.deepEqual(LESSON_DATA[BA_TAKE].problem, { a: 87, b: 23, op: '-' });
+  assert.equal(LESSON_DATA[BA_TAKE].tool, 'breakapart');
+  assert.equal(LESSON_DATA[BA_TAKE].mode, undefined);
+  assert.equal(LESSON_DATA[BA_TAKE].regroups, false);
+  assert.deepEqual(Object.keys(LESSON_DATA[BA_TAKE].lines).sort(), ['done', 'place', 'split-a', 'split-b', 'total']);
+});
+
+test('break apart plain take away on script: 87 − 23 fills 80, 7, 20, 3, 60, 4, 64 with exactly its eight lines', () => {
+  const trees = baTrees(baTakeProblem);
+  assert.deepEqual(trees.at(-1).filled, [80, 7, 20, 3, 60, 4, 64]);
+  assert.equal(trees.length, 8);
+  trees.forEach((tree, i) => {
+    assert.equal(breakApartStep(baTakeProblem, { tree }).step, BA_TAKE_STEPS[i], `after ${i} fills`);
+  });
+  assert.deepEqual(trees.map((tree) => lessonLine(BA_TAKE, { tree })), BA_TAKE_LINES);
+});
+
+test('break apart plain take away: a wrong entry at every step leaves the line where it was', () => {
   for (const tree of baTrees(baTakeProblem).slice(0, -1)) {
     const before = lessonLine(BA_TAKE, { tree });
     const want = tree.steps[tree.filled.length].want;
@@ -614,46 +743,16 @@ test('break apart take away: a wrong entry at every step leaves the line where i
   }
 });
 
-test('break apart take away: the plain parts 50 and 2 are refused, and the line stays on that split', () => {
-  const [empty, afterTens] = baTrees(baTakeProblem);
-  const fifty = tryFill(empty, 50);
-  assert.equal(fifty.ok, false);
-  assert.equal(fifty.reason, 'needs-give');
-  assert.equal(lessonLine(BA_TAKE, { tree: empty }), BA_TAKE_LINES[0]);
-  const two = tryFill(afterTens, 2);
-  assert.equal(two.ok, false);
-  assert.equal(two.reason, 'needs-regroup');
-  assert.equal(lessonLine(BA_TAKE, { tree: afterTens }), BA_TAKE_LINES[1]);
-});
-
-test('break apart take away lines never give the number to type, and only the closing line holds the answer', () => {
+test('break apart plain take away lines never give the number to type or move a ten, and only the closing line holds the answer', () => {
   const trees = baTrees(baTakeProblem);
   trees.slice(0, -1).forEach((tree) => {
     const { want } = tree.steps[tree.filled.length];
     const sentence = lessonLine(BA_TAKE, { tree });
     assert.doesNotMatch(sentence, new RegExp(`\\b${want}\\b`), `${sentence} gives ${want}`);
   });
-  const withAnswer = trees.map((tree) => lessonLine(BA_TAKE, { tree })).filter((sentence) => sentence.includes('35'));
-  assert.deepEqual(withAnswer, ['You did it! 52 − 17 = 35.']);
-});
-
-test('breakApartStep names the lending and short places when taking away borrows, and plain split-a when it does not', () => {
-  const state = deepFreeze({ tree: newTree(baTakeProblem) });
-  assert.deepEqual(breakApartStep(baTakeProblem, state), {
-    step: 'split-a-lend', a: 52, b: 17, answer: 35, place: 'tens',
-  });
-  assert.deepEqual(state, { tree: newTree(baTakeProblem) });
-  const noBorrow = { a: 46, b: 31, op: '-' };
-  assert.equal(breakApartStep(noBorrow, { tree: newTree(noBorrow) }).step, 'split-a');
-});
-
-test('finishing the break apart taking away lesson survives a save', () => {
-  const done = finishLesson(FRESH, BA_TAKE);
-  assert.deepEqual(done.lessons, [BA_TAKE]);
-  const map = new Map();
-  const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
-  assert.ok(save(storage, done));
-  assert.deepEqual(load(storage).progress.lessons, [BA_TAKE]);
+  const all = trees.map((tree) => lessonLine(BA_TAKE, { tree }));
+  for (const sentence of all) assert.doesNotMatch(sentence, /move/i);
+  assert.deepEqual(all.filter((sentence) => /\b64\b/.test(sentence)), ['You did it! 87 − 23 = 64.']);
 });
 
 const NB = 'bonds:+';
@@ -754,8 +853,9 @@ test('bondStep reads the empty bond and leaves a frozen state alone', () => {
 });
 
 test('lessonFor finds the number bonds adding and taking away lessons', () => {
-  assert.equal(lessonFor('bonds', '+'), NB);
-  assert.equal(lessonFor('bonds', '-'), NB_TAKE);
+  assert.equal(lessonFor('bonds', { a: 47, b: 38, op: '+' }), NB);
+  assert.equal(lessonFor('bonds', { a: 73, b: 47, op: '-' }), NB_TAKE);
+  assert.equal(lessonFor('bonds', { a: 78, b: 25, op: '-' }), NB_TAKE);
 });
 
 test('lessonToStart starts each number bonds lesson once, for its own operation', () => {

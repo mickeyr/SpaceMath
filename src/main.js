@@ -1,4 +1,3 @@
-import { generateProblem } from './problems.js';
 import { recordSolve, setLevel } from './progress.js';
 import { load, save } from './store.js';
 import { placeName, oreHeld, oreHere, shipyard, buildShip, spaceMap, factCard, fly } from './universe.js';
@@ -6,7 +5,7 @@ import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
 import { mountBreakApart } from './ui/breakapart-view.js';
 import { mountBonds } from './ui/bonds-view.js';
-import { cantShow, dealProblem } from './mine.js';
+import { cantShow, dealProblem, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, lessonToStart, finishLesson } from './lessons.js';
 
@@ -100,7 +99,7 @@ function showMine() {
   const row = h('div', 'choice-row');
   for (const [id, { label }] of Object.entries(TOOLS)) {
     row.append(button(label, () => {
-      const refusal = cantShow(id, problem);
+      const refusal = cantShow(id, problem, progress);
       if (refusal) why.textContent = say(refusal);
       else play(id, problem, showMine, { lesson: lessonToStart(progress, id, problem), mine: true });
     }));
@@ -201,16 +200,7 @@ function showPractice() {
 }
 
 function practise() {
-  play(tool, drawProblem(), practise);
-}
-
-// Practice picks the tool first, so draw until it can show the problem; tests/bonds.test.js shows that never takes long.
-function drawProblem() {
-  for (let i = 0; i < 500; i++) {
-    const problem = generateProblem(progress.level, op);
-    if (cantShow(tool, problem) === null) return problem;
-  }
-  throw new Error(`${TOOLS[tool].label} found no problem it can show in 500 tries at level ${progress.level} for ${op}: every level should have plenty.`);
+  play(tool, practiceProblem(progress.level, op, tool, progress), practise);
 }
 
 // Mine and Practice share this screen; each says what the banner's Next does. A lesson sets the problem aside and
@@ -253,7 +243,7 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
     // Which lesson Show me how replays depends on the mode he is in, so the row follows every switch.
     const row = h('div', 'lesson');
     const offer = (current) => {
-      const offered = lessonFor(toolId, problem.op, current);
+      const offered = lessonFor(toolId, problem, current);
       if (offered === null) {
         row.remove();
         return;

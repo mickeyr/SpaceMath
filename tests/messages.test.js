@@ -6,7 +6,7 @@ const REASONS = [
   'bad-size', 'mixed-places', 'off-line', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
   'mixed-columns', 'not-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total', 'needed-here', 'not-needed',
   'wrong-part', 'needs-regroup', 'needs-give', 'wrong-place', 'wrong-combine', 'wrong-hop-total',
-  'wrong-gap', 'wrong-round', 'wrong-rest', 'bond-round-hundred', 'bond-too-small', 'bond-round-too-big',
+  'wrong-gap', 'wrong-round', 'wrong-rest', 'bond-round-hundred', 'bond-too-small', 'bond-round-too-big', 'breakapart-not-yet',
 ];
 
 test('every refusal reason has a sentence', () => {
@@ -60,6 +60,9 @@ test('why number bonds cannot show a problem', () => {
   assert.equal(say({ reason: 'bond-too-small', a: 47, b: 3, round: 50 }), '47 + 3 does not go past 50. Try another way.');
   assert.equal(say({ reason: 'bond-round-too-big', a: 73, b: 40, round: 100 }), '40 rounds up to 100, and 73 is not bigger. Try another way.');
 });
+
+test('why break apart cannot split a take-away yet', () =>
+  assert.equal(say({ reason: 'breakapart-not-yet' }), "Break apart can't split this one yet. Try another way."));
 
 test('unknown reason throws', () => {
   assert.throws(() => say({ ok: false, reason: 'nope' }));

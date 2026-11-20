@@ -9,7 +9,7 @@ export const SUITS = Object.freeze(['starter']);
 export const HELPERS = Object.freeze([]);
 export const LESSONS = Object.freeze([
   'numberline:+', 'numberline:-', 'numberline:countup',
-  'disks:+', 'disks:-', 'breakapart:+', 'breakapart:-', 'bonds:+', 'bonds:-',
+  'disks:+', 'disks:-', 'breakapart:+', 'breakapart:-', 'breakapart:regroup', 'bonds:+', 'bonds:-',
 ]);
 
 export const START_PLACE = 'moon';

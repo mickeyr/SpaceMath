@@ -14,6 +14,8 @@ A new tool adds its step reader to `STEP_READERS` and calls `onStep` from its
 view. `play()` in `src/main.js` shows the instruction line, Skip and Show me
 how. During a lesson the number line hides its Count back / Count up choice
 (`canChooseMode`), because a lesson teaches one method.
+A lesson is chosen by tool, operation, mode and, where the entry says so with
+`regroups`, whether the problem regroups (`lessonFor` in `src/lessons.js`).
 
 The game's design is `docs/design/2026-11-19-math-game-design.md`: who it is
 for, its goals and anti-goals, and how each tool and mode should behave. Read
