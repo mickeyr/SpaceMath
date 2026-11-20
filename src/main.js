@@ -2,9 +2,11 @@ import { generateProblem } from './problems.js';
 import { recordSolve, setLevel } from './progress.js';
 import { load, save } from './store.js';
 import { mountNumberLine } from './ui/numberline-view.js';
+import { mountDiskTable } from './ui/disks-view.js';
 
 const TOOLS = {
   numberline: { label: 'Number line', mount: mountNumberLine },
+  disks: { label: 'Disk table', mount: mountDiskTable },
 };
 
 const OPS = { '+': '+', '-': '−' };

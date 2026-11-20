@@ -148,6 +148,62 @@ button:disabled { opacity: 0.35; }
 .key { width: var(--key); height: var(--key); padding: 0; font-size: 32px; background: var(--panel); }
 .key-submit { background: var(--go); color: var(--sky); }
 
+.dk {
+  height: 100%;
+  display: grid;
+  gap: 8px 16px;
+  padding: 0 12px 12px;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.dk-table { min-height: 0; min-width: 0; }
+.dk-table svg { width: 100%; height: 100%; display: block; }
+.dk-table text { pointer-events: none; text-anchor: middle; font-weight: 800; }
+.dk-col { fill: var(--panel); }
+.dk-label { fill: var(--muted); font-size: 30px; }
+.dk-split { stroke: var(--panel-hi); stroke-width: 3; stroke-dasharray: 8 8; }
+.dk-split-on { stroke: var(--muted); }
+.dk-tally { fill: var(--gold); font-size: 22px; }
+.dk-tally-done { fill: var(--go); }
+
+.dk-disk circle { stroke: var(--sky); stroke-width: 2; }
+.dk-disk text { fill: var(--sky); font-size: 18px; }
+.dk-v0 circle { fill: var(--go); }
+.dk-v1 circle { fill: var(--hop); }
+.dk-v2 circle { fill: var(--warn); }
+.dk-locked { opacity: 0.4; }
+.dk-second circle { stroke: var(--text); stroke-width: 4; }
+.dk-picked circle { stroke: var(--gold); stroke-width: 6; }
+.dk-dragging { opacity: 0.85; }
+.dk-new { animation: dk-pop 0.5s ease-out; transform-box: fill-box; transform-origin: center; }
+.dk-fade { pointer-events: none; animation: dk-fade 0.6s ease-out forwards; }
+.dk-loop { fill: rgba(255, 204, 51, 0.15); stroke: var(--gold); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+
+@keyframes dk-pop { from { transform: scale(0.2); opacity: 0; } }
+@keyframes dk-fade { to { opacity: 0; } }
+
+.dk-panel { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.dk-info { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dk-prompt { margin: 0; font-size: 24px; font-weight: 700; text-align: center; }
+.dk-actions button { min-height: 64px; font-size: 28px; }
+.keypad[hidden] { display: none; }
+
+@media (max-width: 600px) {
+  .dk {
+    --key: 56px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  .dk-panel { flex-direction: row; }
+  .dk-info { flex: 1; min-width: 0; }
+  .dk-prompt { font-size: 18px; }
+  .dk-actions button { min-height: 48px; font-size: 22px; }
+}
+
 .banner {
   position: absolute;
   inset: 0;
