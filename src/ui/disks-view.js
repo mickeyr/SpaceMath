@@ -108,7 +108,7 @@ export function mountDiskTable(el, problem, { onSolved }) {
   function tap(g) {
     const building = table.phase === 'build-a' || table.phase === 'build-b';
     if (building && g.kind === 'edit') apply(removeDisk(table, g.col));
-    else if (building && g.kind === 'column') apply(addDisk(table, g.col));
+    else if (building && (g.kind === 'column' || g.kind === 'locked')) apply(addDisk(table, g.col));
     else if (g.kind === 'disk') {
       const n = table.cols[g.col];
       if (apply(takeDisk(table, g.col))) fading = { col: g.col, ...spot(g.col, n - 1, n) };
@@ -117,10 +117,11 @@ export function mountDiskTable(el, problem, { onSolved }) {
 
   function circled(path) {
     const hits = enclosed(disks().map((d) => ({ id: `${d.col}:${d.i}`, x: d.x, y: d.y })), path);
+    picked = null;
     if (hits.length === 0) return;
     const cols = hits.map((id) => Number(id.split(':')[0]));
-    if (cols.some((c) => c !== cols[0])) {
-      // Nothing has been dropped yet; bundle refuses mixed columns before it looks at the drop column.
+    if (cols.length !== 10 || cols.some((c) => c !== cols[0])) {
+      // Nothing has been dropped yet; bundle refuses mixed columns and not-ten before it looks at the drop column.
       apply(bundle(table, cols, cols[0]));
       return;
     }
@@ -128,6 +129,7 @@ export function mountDiskTable(el, problem, { onSolved }) {
   }
 
   function dropGroup(dropCol) {
+    if (dropCol === picked.col) return;
     const cols = [...picked.idx].map(() => picked.col);
     picked = null;
     if (apply(bundle(table, cols, dropCol))) fresh = { col: dropCol, from: table.cols[dropCol] - 1 };

@@ -57,6 +57,10 @@ export function unbundle(table, col, dropCol) {
   if (table.phase !== 'work' || table.problem.op !== '-') return refuse('wrong-phase');
   if (table.cols[col] === 0) return refuse('nothing-there');
   if (col === 0 || dropCol !== col - 1) return refuse('wrong-column');
+  // A break must leave this column and those above it enough to cover what is still to be taken, or the problem dead-ends.
+  const left = digits(table.problem.b).map((d, i) => d - table.taken[i]);
+  const spare = [2, 1, 0].filter((i) => i >= col).reduce((s, i) => s * 10 + table.cols[i] - left[i], 0);
+  if (spare < 1) return refuse('needed-here');
   return ok({ ...table, cols: withCol(withCol(table.cols, col, -1), dropCol, 10) });
 }
 

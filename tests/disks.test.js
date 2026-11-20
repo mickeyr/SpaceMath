@@ -129,6 +129,26 @@ test('unbundle and takeDisk refusals', () => {
   assert.equal(takeDisk(t, 0).reason, 'nothing-there');
 });
 
+test('52 - 38 refuses a third break of a ten that is still needed', () => {
+  let t = sub(52, 38);
+  t = unbundle(t, 1, 0).table;
+  t = unbundle(t, 1, 0).table;
+  const before = structuredClone(t);
+  assert.deepEqual(unbundle(t, 1, 0), { ok: false, reason: 'needed-here' });
+  assert.deepEqual(t, before);
+});
+
+test('512 - 123 may break the only ten first, then a hundred', () => {
+  let t = sub(512, 123);
+  t = unbundle(t, 1, 0).table;
+  t = unbundle(t, 2, 1).table;
+  assert.deepEqual(t.cols, [12, 10, 4]);
+  t = times(t, 3, (x) => takeDisk(x, 0));
+  t = times(t, 2, (x) => takeDisk(x, 1));
+  t = times(t, 1, (x) => takeDisk(x, 2));
+  assert.equal(submitTotal(t, 389).table.phase, 'done');
+});
+
 test('cannot break a disk below the ones column', () => {
   const t = sub(52, 38);
   assert.equal(unbundle(t, 0, -1).reason, 'wrong-column');

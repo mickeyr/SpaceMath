@@ -10,6 +10,7 @@ const TOOLS = {
 };
 
 const OPS = { '+': '+', '-': '−' };
+const UNSAVED = "Progress can't be saved on this device right now.";
 
 let storage;
 try {
@@ -66,10 +67,10 @@ function showHome() {
     choice('Add or take away?', Object.entries(OPS), (v) => v === op, (v) => { op = v; }),
     choice('Tool', Object.entries(TOOLS).map(([k, t]) => [k, t.label]), (v) => v === tool, (v) => { tool = v; }),
     choice('Level', [1, 2, 3, 4, 5].map((n) => [n, String(n)]), (v) => v === progress.level, (v) => {
-      progress = setLevel(progress, v);
+      if (v !== progress.level) progress = setLevel(progress, v);
     }),
     button('Start', () => {
-      notice = '';
+      notice = save(storage, progress) ? '' : UNSAVED;
       play();
     }, 'start'),
   );
@@ -83,7 +84,9 @@ function play() {
   const stats = h('p', 'stats');
   bar.append(button('Home', goHome, 'home-button'), problemText, stats);
   const area = h('div', 'tool');
-  screen.append(bar, area);
+  screen.append(bar);
+  if (notice) screen.append(h('p', 'notice', notice));
+  screen.append(area);
   app.replaceChildren(screen);
 
   let unmount = () => {};
@@ -108,7 +111,7 @@ function play() {
     stats.textContent = `Level ${progress.level} · Ore ${progress.ore}`;
     const banner = h('div', 'banner');
     banner.append(h('p', 'earned', `+${result.earned} ore!`));
-    if (!save(storage, progress)) banner.append(h('p', 'notice', "Progress can't be saved on this device right now."));
+    if (!save(storage, progress)) banner.append(h('p', 'notice', UNSAVED));
     banner.append(button('Next', next, 'start'));
     area.append(banner);
   }

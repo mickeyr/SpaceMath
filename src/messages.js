@@ -2,7 +2,7 @@ const COLUMNS = ['ones', 'tens', 'hundreds'];
 
 const SENTENCES = {
   'bad-size': () => 'Pick a hop bigger than zero.',
-  'mixed-places': () => 'That hop mixes tens and ones. Hop the tens, then the ones.',
+  'mixed-places': () => 'That hop mixes places. Hop one place at a time.',
   'overshoot': () => 'That hop goes too far. Try a smaller one.',
   'wrong-landing': ({ at, size }) => `Not quite. Start at ${at} and hop ${size}. Where do you land?`,
   'column-full': () => 'That column is full for this number.',
@@ -15,6 +15,7 @@ const SENTENCES = {
   'regroup-first': () => 'A column has 10 or more. Circle 10 and trade them first.',
   'take-first': ({ b }) => `Take away ${b} before you count.`,
   'wrong-total': () => 'Count the disks again.',
+  'needed-here': () => 'You still need those to take away.',
 };
 
 export function say(refusal) {

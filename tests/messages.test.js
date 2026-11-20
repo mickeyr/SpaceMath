@@ -4,7 +4,7 @@ import { say } from '../src/messages.js';
 
 const REASONS = [
   'bad-size', 'mixed-places', 'overshoot', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
-  'mixed-columns', 'not-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total',
+  'mixed-columns', 'not-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total', 'needed-here',
 ];
 
 test('every refusal reason has a sentence', () => {
@@ -22,6 +22,11 @@ test('names the column and the count wanted', () => {
   assert.equal(say({ ok: false, reason: 'wrong-build', col: 2, want: 0 }), 'Check the hundreds column. It needs 0.');
   assert.equal(say({ ok: false, reason: 'not-ten', count: 9 }), 'You circled 9. Circle exactly 10.');
   assert.equal(say({ ok: false, reason: 'take-first', b: 38 }), 'Take away 38 before you count.');
+});
+
+test('fixed sentences', () => {
+  assert.equal(say({ ok: false, reason: 'mixed-places' }), 'That hop mixes places. Hop one place at a time.');
+  assert.equal(say({ ok: false, reason: 'needed-here' }), 'You still need those to take away.');
 });
 
 test('unknown reason throws', () => {
