@@ -141,19 +141,38 @@ export function mountNumberLine(el, problem, { onSolved }) {
 
   const root = document.createElement('div');
   root.className = 'nl';
+  const modes = document.createElement('div');
+  modes.className = 'nl-modes';
+  // The message and the prompt are live regions, and a screen reader misses a live region that is inserted or re-inserted, so they are made once and render() only rewrites their text.
+  const msg = document.createElement('p');
+  msg.className = 'message';
+  msg.setAttribute('role', 'status');
+  const hops = document.createElement('div');
+  hops.className = 'nl-hops';
+  const prompt = document.createElement('p');
+  prompt.className = 'nl-prompt';
+  prompt.setAttribute('aria-live', 'polite');
+  prompt.setAttribute('aria-atomic', 'true');
+  const pad = document.createElement('div');
+  pad.className = 'nl-pad';
+  pad.append(prompt);
+  if (problem.op === '-') root.append(modes);
+  root.append(msg, hops, pad);
   el.append(root);
+  let picture = null;
+  let keypad = null;
 
   function render() {
     const done = isDone(line);
     const askingTotal = isLanded(line) && !done;
 
-    const msg = document.createElement('p');
-    msg.className = 'message';
-    msg.setAttribute('role', 'status');
-    msg.textContent = message;
+    picture?.remove();
+    picture = drawing();
+    root.prepend(picture);
 
-    const hops = document.createElement('div');
-    hops.className = 'nl-hops';
+    // The message holds text only right after a refusal, so a repeated refusal is written again and read again, and an empty message is written only to clear one.
+    if (message || msg.textContent) msg.textContent = message;
+
     const flip = button('Flip ⇄', () => {
       dir = -dir;
       pending = null;
@@ -161,11 +180,10 @@ export function mountNumberLine(el, problem, { onSolved }) {
       render();
     });
     flip.disabled = done || askingTotal;
-    hops.append(flip);
+    hops.replaceChildren(flip);
 
     // The method is his to pick only until the first hop; the picked one stays lit so he can see which he is doing.
-    const modes = document.createElement('div');
-    modes.className = 'nl-modes';
+    modes.replaceChildren();
     for (const [mode, label] of [['direct', `Count back from ${problem.a}`], ['count-up', `Count up from ${problem.b}`]]) {
       const b = button(label, () => chooseMode(mode));
       b.setAttribute('aria-pressed', String((line.mode ?? 'direct') === mode));
@@ -173,20 +191,15 @@ export function mountNumberLine(el, problem, { onSolved }) {
       modes.append(b);
     }
 
-    const prompt = document.createElement('p');
-    prompt.className = 'nl-prompt';
-    prompt.textContent = done ? (countingUp() ? `You hopped ${line.total} in all!` : 'Landed!')
+    const text = done ? (countingUp() ? `You hopped ${line.total} in all!` : 'Landed!')
       : askingTotal ? 'How far did you hop in all?'
         : pending !== null ? `Hop ${signOf(dir)}${pending}. Where do you land?`
           : `How big is your ${signOf(dir)} hop?`;
-    const keypad = createKeypad({ onSubmit: (n) => (askingTotal ? giveTotal(n) : pending !== null ? land(n) : chooseSize(n)) });
+    if (prompt.textContent !== text) prompt.textContent = text;
+    keypad?.remove();
+    keypad = createKeypad({ onSubmit: (n) => (askingTotal ? giveTotal(n) : pending !== null ? land(n) : chooseSize(n)) });
     keypad.inert = done;
-    const pad = document.createElement('div');
-    pad.className = 'nl-pad';
-    pad.append(prompt, keypad);
-
-    if (problem.op === '-') root.replaceChildren(drawing(), modes, msg, hops, pad);
-    else root.replaceChildren(drawing(), msg, hops, pad);
+    pad.append(keypad);
   }
 
   render();
