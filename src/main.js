@@ -1,7 +1,7 @@
 import { generateProblem } from './problems.js';
 import { recordSolve, setLevel } from './progress.js';
 import { load, save } from './store.js';
-import { placeName, oreHeld, oreHere, shipyard, buildShip } from './universe.js';
+import { placeName, oreHeld, oreHere, shipyard, buildShip, spaceMap, factCard, fly } from './universe.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
 import { mountBreakApart } from './ui/breakapart-view.js';
@@ -76,7 +76,7 @@ function choice(title, options, isOn, pick) {
 }
 
 // A new screen is one function that draws it through show, plus one entry here.
-const MISSION_BUTTONS = [['Mine', showMine], ['Shipyard', showShipyard], ['Practice', showPractice]];
+const MISSION_BUTTONS = [['Mine', showMine], ['Shipyard', showShipyard], ['Map', showMap], ['Practice', showPractice]];
 
 function showMission() {
   const mission = h('div', 'home');
@@ -140,6 +140,45 @@ function shipBlock({ id, name, built, canBuild, cost }) {
     }
   }
   return block;
+}
+
+function showMap() {
+  const map = h('div', 'home');
+  map.append(button('Home', showMission, 'home-button'), h('h1', '', 'Map'));
+  if (notice) map.append(h('p', 'notice', notice));
+  for (const place of spaceMap(progress)) map.append(placeBlock(place));
+  show(map);
+}
+
+function placeBlock({ id, name, here, canFly, needs }) {
+  const block = h('section', 'map-place');
+  block.append(h('h2', '', name));
+  if (here) block.append(h('p', 'map-here', 'You are here'));
+  if (canFly) {
+    block.append(button('Fly', () => {
+      const result = fly(progress, id);
+      if (!result.ok) {
+        showMap();
+        return;
+      }
+      progress = result.progress;
+      notice = save(storage, progress) ? '' : UNSAVED;
+      showFactCard(progress.at);
+    }, 'start'));
+  }
+  if (needs) block.append(h('p', 'map-needs', `Needs the ${needs}`));
+  return block;
+}
+
+function showFactCard(placeId) {
+  const { name, ore, facts } = factCard(placeId);
+  const card = h('div', 'home');
+  const list = h('ul', 'facts');
+  for (const fact of facts) list.append(h('li', '', fact));
+  card.append(h('h1', '', name), h('p', 'ore', `Ore: ${ore}`), list);
+  if (notice) card.append(h('p', 'notice', notice));
+  card.append(button('OK', showMission, 'start'));
+  show(card);
 }
 
 function showPractice() {

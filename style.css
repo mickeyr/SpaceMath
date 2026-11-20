@@ -90,6 +90,15 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .ship .ship-built { font-size: 30px; font-weight: 800; color: var(--go); }
 .ship .ship-short { color: var(--hop); font-weight: 700; }
 
+.map-place { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 420px); padding: 16px 24px; border-radius: 18px; background: var(--panel); }
+.map-place h2 { margin: 0; font-size: 34px; color: var(--gold); }
+.map-place p { margin: 0; font-size: 24px; }
+.map-place .map-here { font-weight: 800; color: var(--go); }
+.map-place .map-needs { color: var(--hop); font-weight: 700; }
+
+.facts { width: min(100%, 560px); margin: 0; padding: 16px 24px 16px 44px; border-radius: 18px; background: var(--panel); font-size: 24px; text-align: left; }
+.facts li + li { margin-top: 12px; }
+
 .play { height: 100%; display: flex; flex-direction: column; touch-action: none; }
 
 .bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }

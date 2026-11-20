@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canAfford, buildShip, reachable, shipFor, fly, oreAt, placeName, oreHeld, oreHere, shipyard } from '../src/universe.js';
-import { PLACES } from '../src/world.js';
+import {
+  canAfford, buildShip, reachable, shipFor, fly, oreAt, placeName, oreHeld, oreHere, shipyard, spaceMap, factCard,
+} from '../src/universe.js';
+import { PLACES, PLACE_DATA } from '../src/world.js';
 import { FRESH, recordSolve } from '../src/progress.js';
 import { seeded } from './rng.js';
 
@@ -105,6 +107,64 @@ test('shipyard leaves out a saved ship with no data and changes nothing', () => 
   const before = structuredClone(progress);
   assert.deepEqual(shipyard(progress).map((s) => s.id), ['scout']);
   assert.deepEqual(progress, before);
+});
+
+test('spaceMap on a fresh game: he is on the Moon and Mars needs the Scout', () => {
+  assert.deepEqual(spaceMap(FRESH), [
+    { id: 'moon', name: 'Moon', here: true, canFly: false, needs: null },
+    { id: 'mars', name: 'Mars', here: false, canFly: false, needs: 'Scout' },
+  ]);
+});
+
+test('spaceMap with the Scout on the Moon can fly to Mars', () => {
+  assert.deepEqual(spaceMap(withScout), [
+    { id: 'moon', name: 'Moon', here: true, canFly: false, needs: null },
+    { id: 'mars', name: 'Mars', here: false, canFly: true, needs: null },
+  ]);
+});
+
+test('spaceMap with the Scout on Mars can fly back to the Moon', () => {
+  assert.deepEqual(spaceMap({ ...withScout, at: 'mars', reached: ['moon', 'mars'] }), [
+    { id: 'moon', name: 'Moon', here: false, canFly: true, needs: null },
+    { id: 'mars', name: 'Mars', here: true, canFly: false, needs: null },
+  ]);
+});
+
+test('spaceMap lists only places with data', () => {
+  const ids = spaceMap(withScout).map((p) => p.id);
+  assert.deepEqual(ids, ['moon', 'mars']);
+  assert.ok(!ids.includes('psyche'));
+});
+
+test('spaceMap at a saved place with no data marks nothing here and can fly to the Moon', () => {
+  assert.deepEqual(spaceMap({ ...FRESH, at: 'psyche', reached: ['moon', 'psyche'] }), [
+    { id: 'moon', name: 'Moon', here: false, canFly: true, needs: null },
+    { id: 'mars', name: 'Mars', here: false, canFly: false, needs: 'Scout' },
+  ]);
+});
+
+test('spaceMap changes nothing', () => {
+  for (const progress of [FRESH, withScout, { ...withScout, at: 'mars', reached: ['moon', 'mars'] }]) {
+    const before = structuredClone(progress);
+    spaceMap(progress);
+    assert.deepEqual(progress, before);
+  }
+});
+
+test('factCard gives the name, ore name and every fact text in order', () => {
+  for (const [id, name, ore] of [['moon', 'Moon', 'Iron'], ['mars', 'Mars', 'Ice']]) {
+    assert.deepEqual(factCard(id), { name, ore, facts: PLACE_DATA[id].facts.map((f) => f.text) });
+  }
+  assert.deepEqual(factCard('mars').facts, [
+    'Mars is red because of rusty iron in the ground.',
+    'Like Earth, Mars has ice caps at its poles.',
+    'Mars has two moons, named Phobos and Deimos.',
+  ]);
+});
+
+test('factCard for a place with no data is a mistake', () => {
+  assert.throws(() => factCard('psyche'), (e) => e instanceof Error
+    && e.message.includes('"psyche"') && e.message.includes('PLACE_DATA in src/world.js'));
 });
 
 test('a ship with no data is a mistake to build or price', () => {

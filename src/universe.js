@@ -53,6 +53,29 @@ export function fly(progress, placeId) {
   return { ok: true, progress: { ...progress, at: placeId, reached } };
 }
 
+// Only places with data are listed, so a place with none yet (say, Psyche) stays off the map.
+export function spaceMap(progress) {
+  const open = reachable(progress);
+  return PLACES.filter((id) => Object.hasOwn(PLACE_DATA, id)).map((id) => {
+    const here = progress.at === id;
+    const ship = shipFor(id);
+    return {
+      id,
+      name: PLACE_DATA[id].name,
+      here,
+      canFly: open.includes(id) && !here,
+      needs: open.includes(id) || ship === null ? null : SHIP_DATA[ship].name,
+    };
+  });
+}
+
+// No fallback to the Moon here: showing the Moon's facts under another place's name would be false.
+export function factCard(placeId) {
+  if (!Object.hasOwn(PLACE_DATA, placeId)) throw new Error(`Place "${placeId}" has no data: add it to PLACE_DATA in src/world.js or pass a place that has data.`);
+  const { name, ore, facts } = PLACE_DATA[placeId];
+  return { name, ore: ORE_DATA[ore].name, facts: facts.map((f) => f.text) };
+}
+
 // A place with no data yet (say, a saved Psyche) counts as the start place, so a solve always pays something and the
 // screen names the place that pays.
 const placeData = (placeId) => (Object.hasOwn(PLACE_DATA, placeId) ? PLACE_DATA[placeId] : PLACE_DATA[START_PLACE]);
