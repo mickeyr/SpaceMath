@@ -1,0 +1,5 @@
+services:
+  space-math:
+    build: .
+    ports:
+      - "${SPACE_MATH_PORT:-8080}:80"

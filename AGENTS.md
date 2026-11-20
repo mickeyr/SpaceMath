@@ -19,6 +19,28 @@ Python 3 (to serve the files). There are no dependencies and no env files.
 `http://127.0.0.1:<port>/`. The page talks to no service, so there is no
 separate canned preview: progress is kept in the browser's localStorage.
 
+## Deployment
+
+Deploying needs Docker with the Compose plugin. Development and the tests do
+not.
+
+From the repo root, `docker compose up -d --build` builds the image and starts
+the game at `http://<host>:8080/`. `docker compose down` stops it. After
+pulling new code, run `docker compose up -d --build` again.
+
+The host port is `SPACE_MATH_PORT` (default `8080`). Set it inline,
+`SPACE_MATH_PORT=9000 docker compose up -d --build`, or in a `.env` file next
+to `docker-compose.yml`.
+
+Saved progress lives in the browser and belongs to the exact web address:
+scheme (http or https), host name and port. Pick the address before the player
+starts and never change it afterwards. Changing any part of it starts the
+player over with empty progress.
+
+The image holds only `index.html`, `style.css` and `src/`, served by a pinned
+stock nginx image (`Dockerfile`). The page itself loads nothing from the
+network.
+
 ## Validation
 
 `bash factory/checks.sh`, which runs `node --test "tests/*.test.js"`. There is
