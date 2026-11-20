@@ -374,3 +374,18 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .nl-hops, .nl-modes { gap: 6px; }
   .nl-modes button { font-size: 17px; }
 }
+
+/* On a short phone the drawing is the only row that can shrink, so the rows below it get smaller to keep a line to hop on
+   and the keypad on screen. Two lines stay reserved for the prompt and message so the keypad never moves. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 760px) {
+  .nl { --key: 56px; gap: 6px; padding-bottom: 8px; }
+  .nl .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
+  .nl-modes button { min-height: 44px; font-size: 16px; line-height: 1.15; padding: 2px 8px; }
+  .nl-hops button { min-height: 48px; font-size: 22px; }
+  .nl-pad { gap: 4px; }
+  .nl-prompt { font-size: 18px; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
+  .nl .keypad { gap: 6px; }
+  .nl .keypad-display { height: 44px; line-height: 44px; font-size: 32px; }
+  .nl .keypad-keys { gap: 6px; }
+  .nl .key { font-size: 26px; }
+}
