@@ -93,6 +93,18 @@ export const LESSON_DATA = deepFreeze({
       done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
     },
   },
+  'breakapart:-': {
+    tool: 'breakapart',
+    problem: { a: 52, b: 17, op: '-' },
+    lines: {
+      'split-a-lend': ({ a, place }) => `${a} has too few ones. Move one ten to the ones. Type the ${place} part.`,
+      'split-a-short': ({ place }) => `Add that ten to the ones, so you can take away. Type the ${place} part.`,
+      'split-b': ({ b, place }) => `Now split ${b} into tens and ones. Type the ${place} part.`,
+      place: ({ place }) => `Take away the ${place}.`,
+      total: () => 'Now add the parts together.',
+      done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
+    },
+  },
 });
 
 export function lessonFor(toolId, op, mode = 'direct') {
@@ -198,10 +210,16 @@ export function diskStep(problem, { table, counting }) {
 }
 
 // The tree's own step kinds are the lesson steps, and a wrong entry leaves the tree as it was, so the line stays.
+// When taking away borrows, a place that lends a ten wants less than its digit, and the place that gets it wants more.
 export function breakApartStep(problem, { tree }) {
   const step = isTreeDone(tree) ? null : tree.steps[tree.filled.length];
+  const plain = step && step.kind === 'split-a' ? digits(problem.a)[step.place] * 10 ** step.place : null;
+  const kind = !step ? 'done'
+    : plain === null || step.want === plain ? step.kind
+      : step.want < plain ? 'split-a-lend'
+        : 'split-a-short';
   return {
-    step: step ? step.kind : 'done',
+    step: kind,
     a: problem.a,
     b: problem.b,
     answer: solve(problem),

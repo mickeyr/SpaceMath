@@ -385,6 +385,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .message { font-size: 18px; }
   .nl-hops, .nl-modes { gap: 6px; }
   .nl-modes button { font-size: 17px; }
+  /* The longest lesson lines need three lines at 20px beside Skip, and a row that grows and shrinks moves the tool.
+     Two 16px lines are shorter than Skip, so the line keeps Skip's height for when Skip goes at the end. */
+  .lesson-line { font-size: 16px; min-height: 44px; }
 }
 
 /* On a short phone the drawing is the only row that can shrink, so the rows below it get smaller to keep a line to hop on
