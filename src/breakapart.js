@@ -41,11 +41,12 @@ export function newTree(problem) {
 
 export const isDone = (tree) => tree.filled.length === tree.steps.length;
 
-function needsRegroup({ a, b }) {
-  const da = digits(a);
-  const db = digits(b);
-  const i = [0, 1, 2].find((p) => da[p] < db[p]);
-  return { ok: false, reason: 'needs-regroup', have: da[i] * UNIT[i], take: db[i] * UNIT[i] };
+// A regrouped place either is too small for b's digit there, or only lends one to a place to its right.
+function plainPartRefusal({ a, b }, place) {
+  const have = digits(a)[place];
+  const take = digits(b)[place];
+  if (have < take) return { ok: false, reason: 'needs-regroup', have: have * UNIT[place], take: take * UNIT[place] };
+  return { ok: false, reason: 'needs-give' };
 }
 
 export function tryFill(tree, n) {
@@ -55,7 +56,7 @@ export function tryFill(tree, n) {
     const { problem } = tree;
     if (step.kind === 'split-a') {
       const plain = digits(problem.a)[step.place] * UNIT[step.place];
-      if (plain !== step.want && n === plain) return needsRegroup(problem);
+      if (plain !== step.want && n === plain) return plainPartRefusal(problem, step.place);
       return { ok: false, reason: 'wrong-part', whole: problem.a, place: step.place };
     }
     if (step.kind === 'split-b') return { ok: false, reason: 'wrong-part', whole: problem.b, place: step.place };

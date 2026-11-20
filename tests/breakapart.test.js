@@ -69,13 +69,32 @@ test('305 − 42 borrows across a zero', () =>
 test('a place both numbers lack still gets a branch when the borrow passes through it', () =>
   assert.deepEqual(wants({ a: 503, b: 104, op: '-' }), [400, 90, 13, 100, 0, 4, 300, 90, 9, 399]));
 
-test('every tree adds up to the answer', () => {
-  for (let a = 10; a <= 999; a += 7) {
-    for (let b = 10; b <= 999; b += 13) {
-      if (a + b <= 999) assert.equal(wants({ a, b, op: '+' }).at(-1), a + b);
-      if (a >= b) assert.equal(wants({ a, b, op: '-' }).at(-1), a - b);
-    }
+test('105 − 16: borrowing empties the hundreds', () =>
+  assert.deepEqual(wants({ a: 105, b: 16, op: '-' }), [0, 90, 15, 0, 10, 6, 0, 80, 9, 89]));
+
+test('200 − 199 borrows through two zeros', () =>
+  assert.deepEqual(wants({ a: 200, b: 199, op: '-' }), [100, 90, 10, 100, 90, 9, 0, 0, 1, 1]));
+
+function checkTree(problem) {
+  const { a, b, op } = problem;
+  const { steps } = newTree(problem);
+  const sum = (kind) => steps.filter((s) => s.kind === kind).reduce((t, s) => t + s.want, 0);
+  const label = `${a} ${op} ${b}`;
+  if (sum('split-a') !== a) assert.fail(`${label}: first-number parts sum to ${sum('split-a')}`);
+  if (sum('split-b') !== b) assert.fail(`${label}: second-number parts sum to ${sum('split-b')}`);
+  if (sum('place') !== (op === '+' ? a + b : a - b)) assert.fail(`${label}: place results sum to ${sum('place')}`);
+  for (const s of steps) {
+    if (s.want < 0) assert.fail(`${label}: ${s.kind} is negative`);
+    if (s.kind === 'place' && s.want !== (op === '+' ? s.x + s.y : s.x - s.y)) assert.fail(`${label}: place ${s.place} is not x ${op} y`);
   }
+}
+
+test('every subtraction tree splits and combines correctly', () => {
+  for (let a = 10; a <= 999; a++) for (let b = 10; b <= a; b++) checkTree({ a, b, op: '-' });
+});
+
+test('every addition tree splits and combines correctly', () => {
+  for (let a = 10; a <= 989; a++) for (let b = 10; a + b <= 999; b++) checkTree({ a, b, op: '+' });
 });
 
 test('wrong part names the whole and the place', () => {
@@ -86,13 +105,19 @@ test('wrong part names the whole and the place', () => {
   assert.deepEqual(tryFill(t, 2), { ok: false, reason: 'wrong-part', whole: 23, place: 1 });
 });
 
-test('the plain part on a borrow problem needs regrouping', () => {
+test('the plain part on a borrow problem: give one away, or take one in', () => {
   const tree = newTree({ a: 73, b: 47, op: '-' });
   const before = structuredClone(tree);
-  assert.deepEqual(tryFill(tree, 70), { ok: false, reason: 'needs-regroup', have: 3, take: 7 });
+  assert.deepEqual(tryFill(tree, 70), { ok: false, reason: 'needs-give' });
   assert.deepEqual(tryFill(tryFill(tree, 60).tree, 3), { ok: false, reason: 'needs-regroup', have: 3, take: 7 });
   assert.deepEqual(tryFill(tree, 50), { ok: false, reason: 'wrong-part', whole: 73, place: 1 });
   assert.deepEqual(tree, before);
+});
+
+test('512 − 123: hundreds only gives, tens gives and takes in', () => {
+  const tree = newTree({ a: 512, b: 123, op: '-' });
+  assert.deepEqual(tryFill(tree, 500), { ok: false, reason: 'needs-give' });
+  assert.deepEqual(tryFill(tryFill(tree, 400).tree, 10), { ok: false, reason: 'needs-regroup', have: 10, take: 20 });
 });
 
 test('wrong place result names the two parts and the operation', () => {

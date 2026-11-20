@@ -18,6 +18,7 @@ const SENTENCES = {
   'needed-here': () => 'You still need those to take away.',
   'wrong-part': ({ whole, place }) => `Not quite. What is the ${COLUMNS[place]} part of ${whole}?`,
   'needs-regroup': ({ have, take }) => `You can't take ${take} from ${have}. Move one from the next place over to make it bigger.`,
+  'needs-give': () => 'A place to the right needs more. Give it one from here.',
   'wrong-place': ({ x, y, op }) => `Check ${x} ${op === '+' ? '+' : '−'} ${y} again.`,
   'wrong-combine': () => 'Add your parts together again.',
 };

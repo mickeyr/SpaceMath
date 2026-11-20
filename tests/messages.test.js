@@ -5,7 +5,7 @@ import { say } from '../src/messages.js';
 const REASONS = [
   'bad-size', 'mixed-places', 'off-line', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
   'mixed-columns', 'not-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total', 'needed-here',
-  'wrong-part', 'needs-regroup', 'wrong-place', 'wrong-combine',
+  'wrong-part', 'needs-regroup', 'needs-give', 'wrong-place', 'wrong-combine',
 ];
 
 test('every refusal reason has a sentence', () => {
@@ -35,6 +35,7 @@ test('break apart sentences', () => {
   assert.equal(say({ ok: false, reason: 'wrong-part', whole: 347, place: 2 }), 'Not quite. What is the hundreds part of 347?');
   assert.equal(say({ ok: false, reason: 'needs-regroup', have: 3, take: 7 }),
     "You can't take 7 from 3. Move one from the next place over to make it bigger.");
+  assert.equal(say({ ok: false, reason: 'needs-give' }), 'A place to the right needs more. Give it one from here.');
   assert.equal(say({ ok: false, reason: 'wrong-place', x: 80, y: 20, op: '-' }), 'Check 80 − 20 again.');
   assert.equal(say({ ok: false, reason: 'wrong-place', x: 7, y: 8, op: '+' }), 'Check 7 + 8 again.');
   assert.equal(say({ ok: false, reason: 'wrong-combine' }), 'Add your parts together again.');

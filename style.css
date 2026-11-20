@@ -239,7 +239,8 @@ button:disabled { opacity: 0.35; }
 .ba-now circle { fill: rgba(255, 204, 51, 0.2); stroke: var(--gold); stroke-width: 8; }
 
 .ba-pad { grid-area: pad; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
-.ba-prompt { margin: 0; font-size: 22px; font-weight: 700; text-align: center; width: calc(3 * var(--key) + 40px); }
+/* Two lines are always reserved so the keypad stays put when a prompt wraps. */
+.ba-prompt { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3; min-height: 2.6em; display: flex; align-items: center; justify-content: center; text-align: center; width: calc(3 * var(--key) + 40px); }
 
 @media (max-height: 500px) {
   .ba-prompt { font-size: 16px; }
@@ -258,8 +259,16 @@ button:disabled { opacity: 0.35; }
 .earned { margin: 0; font-size: 56px; font-weight: 800; color: var(--gold); }
 
 /* The finished tree is his worked answer, so the reward sits in a strip below it instead of covering it. */
-.tool:has(.ba) .banner { inset: auto 0 0; flex-direction: row; padding: 12px; }
+.tool:has(.ba) { display: flex; flex-direction: column; }
+.tool:has(.ba) .ba { flex: 1; height: auto; min-height: 0; }
+.tool:has(.ba) .banner { position: static; flex-direction: row; padding: 12px; }
 .tool:has(.ba) .earned { font-size: 40px; }
+
+@media (max-height: 500px) {
+  .tool:has(.ba) .banner { padding: 6px; }
+  .tool:has(.ba) .earned { font-size: 30px; }
+  .tool:has(.ba) .banner .start { min-height: 48px; font-size: 24px; }
+}
 
 @media (max-height: 500px) {
   :root { --key: 46px; }

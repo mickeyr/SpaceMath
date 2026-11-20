@@ -73,8 +73,7 @@ export function mountBreakApart(el, problem, { onSolved }) {
         parts.push(`<text class="ba-eq" x="${x - R - 12}" y="${y}">${placeResults().join(' + ')} =</text>`);
       }
     });
-    steps.forEach((step, i) => {
-      const { x, y } = spots[i];
+    spots.forEach(({ x, y }, i) => {
       const state = i < now ? 'ba-filled' : i === now ? 'ba-now' : 'ba-empty';
       parts.push(`<g class="ba-bubble ${state}"><circle cx="${x}" cy="${y}" r="${R}"/>`
         + (i < now ? `<text x="${x}" y="${y}">${tree.filled[i]}</text>` : '') + '</g>');
@@ -113,7 +112,8 @@ export function mountBreakApart(el, problem, { onSolved }) {
     prompt.className = 'ba-prompt';
     prompt.textContent = ask();
     const keypad = createKeypad({ onSubmit: fill });
-    keypad.inert = isDone(tree);
+    // Hidden rather than dimmed once solved, so the finished tree has room above the reward strip on a phone.
+    keypad.hidden = isDone(tree);
     const pad = document.createElement('div');
     pad.className = 'ba-pad';
     pad.append(prompt, keypad);
