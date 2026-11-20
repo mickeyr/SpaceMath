@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newLine, isHopSize, tryHop, isDone } from '../src/numberline.js';
+import { newLine, isHopSize, tryHop, submitTotal, isDone } from '../src/numberline.js';
 
 const p = { a: 47, b: 38, op: '+' };
 
@@ -85,4 +85,62 @@ test('success does not mutate the previous line', () => {
   assert.equal(line.at, 47);
   assert.deepEqual(line.hops, []);
   assert.notEqual(r.line, line);
+});
+
+const sub = { a: 73, b: 47, op: '-' };
+
+const hops = (line, ...pairs) => {
+  for (const [hop, landing] of pairs) {
+    const r = tryHop(line, hop, landing);
+    assert.ok(r.ok, `${hop} to ${landing}`);
+    line = r.line;
+  }
+  return line;
+};
+
+test('count up starts at b and records the mode', () => {
+  assert.deepEqual(newLine(sub, 'count-up'), { problem: sub, mode: 'count-up', at: 47, hops: [] });
+});
+
+test('count up on addition throws', () =>
+  assert.throws(() => newLine(p, 'count-up'), RangeError));
+
+test('unknown mode throws', () =>
+  assert.throws(() => newLine(sub, 'sideways'), RangeError));
+
+test('count up 73 − 47 as +3 +20 +3, then the total 26', () => {
+  const line = hops(newLine(sub, 'count-up'), [3, 50], [20, 70], [3, 73]);
+  assert.ok(!isDone(line));
+  const r = submitTotal(line, 26);
+  assert.ok(r.ok);
+  assert.ok(isDone(r.line));
+});
+
+test('count up is not done on landing at the answer', () =>
+  assert.ok(!isDone(hops(newLine(sub, 'count-up'), [-20, 27], [-1, 26]))));
+
+test('wrong total is refused and leaves the line unchanged', () => {
+  const line = hops(newLine(sub, 'count-up'), [3, 50], [20, 70], [3, 73]);
+  const before = structuredClone(line);
+  assert.deepEqual(submitTotal(line, 25), { ok: false, reason: 'wrong-hop-total' });
+  assert.deepEqual(line, before);
+  assert.ok(!isDone(line));
+});
+
+test('count up past the target and back: 47 +30 −4, total 26', () => {
+  const line = hops(newLine(sub, 'count-up'), [30, 77], [-4, 73]);
+  assert.deepEqual(line.hops, [{ size: 30, from: 47, to: 77 }, { size: 4, from: 77, to: 73 }]);
+  assert.ok(isDone(submitTotal(line, 26).line));
+});
+
+test('no hops after landing on the target in count up', () => {
+  const line = hops(newLine(sub, 'count-up'), [20, 67], [6, 73]);
+  assert.equal(tryHop(line, 1, 74).reason, 'wrong-phase');
+});
+
+test('total is only asked in count up after landing on the target', () => {
+  assert.equal(submitTotal(newLine(sub, 'count-up'), 26).reason, 'wrong-phase');
+  assert.equal(submitTotal(hops(newLine(sub), [-20, 53], [-20, 33], [-7, 26]), 26).reason, 'wrong-phase');
+  const done = submitTotal(hops(newLine(sub, 'count-up'), [20, 67], [6, 73]), 26).line;
+  assert.equal(submitTotal(done, 26).reason, 'wrong-phase');
 });

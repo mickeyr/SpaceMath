@@ -102,11 +102,21 @@ button:disabled { opacity: 0.35; }
   grid-template-areas: "line" "msg" "hops" "pad";
 }
 
+.nl:has(.nl-modes) {
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+  grid-template-areas: "line" "modes" "msg" "hops" "pad";
+}
+
 @media (orientation: landscape) {
   .nl {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: minmax(0, 1fr) auto auto;
     grid-template-areas: "line pad" "msg pad" "hops pad";
+  }
+
+  .nl:has(.nl-modes) {
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "line pad" "modes pad" "msg pad" "hops pad";
   }
 }
 
@@ -114,7 +124,10 @@ button:disabled { opacity: 0.35; }
 .nl-line svg { width: 100%; height: 100%; display: block; }
 .nl-axis { stroke: var(--muted); stroke-width: 6; stroke-linecap: round; }
 .nl-tick { stroke: var(--muted); stroke-width: 4; }
-.nl-num { fill: var(--text); font-size: 34px; font-weight: 700; text-anchor: middle; }
+/* No text-anchor here: the view sets it per label, and a stylesheet rule would override the attribute. */
+.nl-num { fill: var(--text); font-size: 34px; font-weight: 700; }
+.nl-goal { fill: var(--go); font-size: 40px; }
+.nl-ring { fill: none; stroke: var(--go); stroke-width: 6; }
 .nl-now { fill: var(--gold); font-size: 40px; }
 .nl-hop { fill: none; stroke: var(--hop); stroke-width: 6; stroke-linecap: round; }
 .nl-hop-label { fill: var(--hop); font-size: 32px; font-weight: 800; text-anchor: middle; }
@@ -124,6 +137,9 @@ button:disabled { opacity: 0.35; }
 .nl-ship path { fill: var(--warn); }
 
 .message { grid-area: msg; margin: 0; min-height: 2.6em; font-size: 22px; color: var(--warn); text-align: center; }
+
+.nl-modes { grid-area: modes; display: flex; justify-content: center; gap: 10px; }
+.nl-modes button { flex: 1; max-width: 300px; min-height: 56px; font-size: 22px; padding: 4px 10px; }
 
 .nl-hops { grid-area: hops; display: flex; justify-content: center; gap: 10px; }
 .nl-hops button { flex: 1; max-width: 140px; min-height: 64px; font-size: 28px; padding: 0 8px; }
@@ -276,6 +292,7 @@ button:disabled { opacity: 0.35; }
   .problem { font-size: 30px; }
   .message { font-size: 18px; min-height: 1.3em; }
   .nl-hops button { min-height: 48px; font-size: 22px; }
+  .nl-modes button { min-height: 44px; font-size: 18px; }
   .keypad-display { height: 40px; line-height: 40px; font-size: 30px; }
   .keypad-keys { gap: 6px; }
   .key { font-size: 24px; }
@@ -286,6 +303,8 @@ button:disabled { opacity: 0.35; }
   .problem { font-size: 30px; }
   .stats { font-size: 16px; }
   .message { font-size: 18px; }
-  .nl-hops { gap: 6px; }
-  .nl-hops button { font-size: 20px; }
+  .nl-hops, .nl-modes { gap: 6px; }
+  .nl-modes button { font-size: 17px; }
+  /* Five hop buttons must share 375px, so each takes the width its label needs rather than an equal fifth. */
+  .nl-hops button { flex: 1 1 auto; font-size: 20px; padding: 0 6px; }
 }

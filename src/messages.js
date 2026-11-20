@@ -5,6 +5,7 @@ const SENTENCES = {
   'mixed-places': () => 'That hop mixes places. Hop one place at a time.',
   'off-line': () => 'That hop goes off the number line. Try a smaller one.',
   'wrong-landing': ({ at, size }) => `Not quite. Start at ${at} and hop ${size}. Where do you land?`,
+  'wrong-hop-total': () => 'Add up your hops again.',
   'column-full': () => 'That column is full for this number.',
   'nothing-there': () => 'No disks there.',
   'wrong-build': ({ col, want }) => `Check the ${COLUMNS[col]} column. It needs ${want}.`,

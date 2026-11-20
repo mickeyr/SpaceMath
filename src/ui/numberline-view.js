@@ -1,4 +1,4 @@
-import { newLine, tryHop, isDone } from '../numberline.js';
+import { newLine, tryHop, submitTotal, isLanded, isDone } from '../numberline.js';
 import { solve } from '../problems.js';
 import { say } from '../messages.js';
 import { createKeypad } from './keypad.js';
@@ -33,6 +33,31 @@ export function mountNumberLine(el, problem, { onSolved }) {
   const refuse = (refusal) => {
     firstTry = false;
     message = say(refusal);
+  };
+
+  const countingUp = () => line.mode === 'count-up';
+
+  const chooseMode = (mode) => {
+    line = newLine(problem, mode);
+    dir = mode === 'count-up' ? 1 : -1;
+    pending = null;
+    chosen = null;
+    askingSize = false;
+    message = '';
+    render();
+  };
+
+  const giveTotal = (n) => {
+    const result = submitTotal(line, n);
+    if (!result.ok) {
+      refuse(result);
+      render();
+      return;
+    }
+    line = result.line;
+    message = '';
+    render();
+    onSolved({ firstTry });
   };
 
   const chooseSize = (size) => {
@@ -75,8 +100,11 @@ export function mountNumberLine(el, problem, { onSolved }) {
   };
 
   const drawing = () => {
-    // The line stretches to hold a hop that passes the answer; the answer's own spot is never marked.
-    const reach = [problem.a, answer, line.at, ...line.hops.map((hop) => hop.to)];
+    // In count back the answer's own spot is never marked, though the line stretches to hold it or a hop past it.
+    // In count up the spot to reach is a, given in the problem, so it is marked and labelled.
+    const start = countingUp() ? problem.b : problem.a;
+    const goal = countingUp() ? problem.a : null;
+    const reach = [start, countingUp() ? goal : answer, line.at, ...line.hops.map((hop) => hop.to)];
     if (pending !== null) reach.push(line.at + dir * pending);
     const lo = Math.min(...reach);
     const span = Math.max(...reach) - lo;
@@ -84,19 +112,32 @@ export function mountNumberLine(el, problem, { onSolved }) {
     x = (v) => ((v - lo + pad) / (span + 2 * pad)) * W;
 
     const parts = [`<line class="nl-axis" x1="0" y1="${BASE}" x2="${W}" y2="${BASE}"/>`];
+    if (goal !== null) {
+      parts.push(`<circle class="nl-ring" cx="${x(goal)}" cy="${BASE}" r="22"/>`);
+    }
     for (const hop of line.hops) parts.push(arc(hop.from, hop.to, `${signOf(hop.to - hop.from)}${hop.size}`, 'nl-hop'));
     if (pending !== null) parts.push(arc(line.at, line.at + dir * pending, `${signOf(dir)}${pending}`, 'nl-pending'));
 
-    // Newest first, so the current spot is always labelled and older crowded labels are the ones dropped.
-    const labelled = [];
-    for (const v of [line.at, ...line.hops.map((hop) => hop.from).reverse()]) {
+    // Newest first, so the current spot (and the goal) is always labelled and older crowded labels are the ones dropped.
+    const labelled = [line.at];
+    if (goal !== null && goal !== line.at) labelled.push(goal);
+    for (const v of line.hops.map((hop) => hop.from).reverse()) {
       if (labelled.every((u) => Math.abs(x(u) - x(v)) >= LABEL_GAP)) labelled.push(v);
     }
-    for (const v of new Set([problem.a, ...line.hops.map((hop) => hop.to)])) {
+    for (const v of new Set([start, ...line.hops.map((hop) => hop.to)])) {
       parts.push(`<line class="nl-tick" x1="${x(v)}" y1="${BASE - 14}" x2="${x(v)}" y2="${BASE + 14}"/>`);
     }
-    for (const v of labelled) {
-      parts.push(`<text class="nl-num${v === line.at ? ' nl-now' : ''}" x="${x(v)}" y="${BASE + 52}">${v}</text>`);
+    const place = new Map(labelled.map((v) => [v, { x: x(v), anchor: 'middle' }]));
+    // The goal and the current spot must both stay readable when they are close, so they are pushed apart from their midpoint.
+    if (labelled[1] === goal && Math.abs(x(goal) - x(line.at)) < LABEL_GAP) {
+      const mid = (x(goal) + x(line.at)) / 2;
+      const goalLeft = x(goal) < x(line.at);
+      place.set(goal, { x: mid + (goalLeft ? -4 : 4), anchor: goalLeft ? 'end' : 'start' });
+      place.set(line.at, { x: mid + (goalLeft ? 4 : -4), anchor: goalLeft ? 'start' : 'end' });
+    }
+    for (const [v, p] of place) {
+      const cls = v === line.at ? ' nl-now' : v === goal ? ' nl-goal' : '';
+      parts.push(`<text class="nl-num${cls}" x="${p.x}" y="${BASE + 52}" text-anchor="${p.anchor}">${v}</text>`);
     }
     parts.push(`<g class="nl-ship" transform="translate(${x(line.at)} ${BASE})"><circle r="13"/><path d="M -9 -10 L 0 -34 L 9 -10 Z"/></g>`);
 
@@ -112,6 +153,7 @@ export function mountNumberLine(el, problem, { onSolved }) {
 
   function render() {
     const done = isDone(line);
+    const askingTotal = isLanded(line) && !done;
 
     const msg = document.createElement('p');
     msg.className = 'message';
@@ -145,21 +187,33 @@ export function mountNumberLine(el, problem, { onSolved }) {
     });
     custom.setAttribute('aria-pressed', String(chosen === 'custom'));
     hops.append(custom);
-    for (const b of hops.children) b.disabled = done;
+    for (const b of hops.children) b.disabled = done || askingTotal;
+
+    // The method is his to pick only until the first hop; the chosen one stays lit so he can see which he is doing.
+    const modes = document.createElement('div');
+    modes.className = 'nl-modes';
+    for (const [mode, label] of [['direct', `Count back from ${problem.a}`], ['count-up', `Count up from ${problem.b}`]]) {
+      const b = button(label, () => chooseMode(mode));
+      b.setAttribute('aria-pressed', String((line.mode ?? 'direct') === mode));
+      b.disabled = line.hops.length > 0 || done;
+      modes.append(b);
+    }
 
     const prompt = document.createElement('p');
     prompt.className = 'nl-prompt';
-    prompt.textContent = done ? 'Landed!'
-      : askingSize ? `How big is your ${signOf(dir)} hop?`
-        : pending !== null ? `Hop ${signOf(dir)}${pending}. Where do you land?`
-          : 'Pick a hop.';
-    const keypad = createKeypad({ onSubmit: (n) => (askingSize ? chooseSize(n) : land(n)) });
-    keypad.inert = done || (!askingSize && pending === null);
+    prompt.textContent = done ? (countingUp() ? `You hopped ${line.total} in all!` : 'Landed!')
+      : askingTotal ? 'How far did you hop in all?'
+        : askingSize ? `How big is your ${signOf(dir)} hop?`
+          : pending !== null ? `Hop ${signOf(dir)}${pending}. Where do you land?`
+            : 'Pick a hop.';
+    const keypad = createKeypad({ onSubmit: (n) => (askingTotal ? giveTotal(n) : askingSize ? chooseSize(n) : land(n)) });
+    keypad.inert = done || (!askingTotal && !askingSize && pending === null);
     const pad = document.createElement('div');
     pad.className = 'nl-pad';
     pad.append(prompt, keypad);
 
-    root.replaceChildren(drawing(), msg, hops, pad);
+    if (problem.op === '-') root.replaceChildren(drawing(), modes, msg, hops, pad);
+    else root.replaceChildren(drawing(), msg, hops, pad);
   }
 
   render();
