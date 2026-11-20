@@ -1,0 +1,45 @@
+function key(label, className, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = `key ${className}`;
+  b.textContent = label;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+export function createKeypad({ onSubmit, maxDigits = 3 }) {
+  let value = '';
+  const root = document.createElement('div');
+  root.className = 'keypad';
+  const display = document.createElement('output');
+  display.className = 'keypad-display';
+
+  const update = () => {
+    display.textContent = value;
+    submit.disabled = value === '';
+  };
+  const digit = (d) => key(d, 'key-digit', () => {
+    if (value.length < maxDigits) value += d;
+    update();
+  });
+  const back = key('⌫', 'key-back', () => {
+    value = value.slice(0, -1);
+    update();
+  });
+  back.setAttribute('aria-label', 'Delete');
+  const submit = key('✓', 'key-submit', () => {
+    if (value === '') return;
+    const n = Number(value);
+    value = '';
+    update();
+    onSubmit(n);
+  });
+  submit.setAttribute('aria-label', 'Enter');
+
+  const keys = document.createElement('div');
+  keys.className = 'keypad-keys';
+  keys.append(...'123456789'.split('').map(digit), back, digit('0'), submit);
+  root.append(display, keys);
+  update();
+  return root;
+}

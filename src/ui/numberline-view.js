@@ -1,0 +1,153 @@
+import { newLine, tryHop, isDone } from '../numberline.js';
+import { solve } from '../problems.js';
+import { say } from '../messages.js';
+import { createKeypad } from './keypad.js';
+
+const W = 1000;
+const H = 240;
+const BASE = 170;
+const LABEL_GAP = 70;
+
+function button(label, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = label;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+export function mountNumberLine(el, problem, { onSolved }) {
+  const dir = problem.op === '+' ? 1 : -1;
+  const sign = problem.op === '+' ? '+' : '−';
+  const answer = solve(problem);
+  const lo = Math.min(problem.a, answer);
+  const span = Math.abs(answer - problem.a);
+  const pad = span * 0.08;
+  const x = (v) => ((v - lo + pad) / (span + 2 * pad)) * W;
+
+  let line = newLine(problem);
+  let firstTry = true;
+  let message = '';
+  let askingSize = false;
+  let pending = null;
+  let chosen = null;
+
+  const refuse = (refusal) => {
+    firstTry = false;
+    message = say(refusal);
+  };
+
+  const chooseSize = (size) => {
+    askingSize = false;
+    // An impossible landing makes tryHop check the size alone, so a bad hop is refused before the child is asked where it lands.
+    const probe = tryHop(line, size, NaN);
+    if (probe.reason === 'wrong-landing') {
+      pending = size;
+      message = '';
+    } else {
+      pending = null;
+      chosen = null;
+      refuse(probe);
+    }
+    render();
+  };
+
+  const land = (landing) => {
+    const result = tryHop(line, pending, landing);
+    if (!result.ok) {
+      refuse(result);
+      render();
+      return;
+    }
+    line = result.line;
+    pending = null;
+    chosen = null;
+    message = '';
+    render();
+    if (isDone(line)) onSolved({ firstTry });
+  };
+
+  const arc = (from, to, label, className) => {
+    const x1 = x(from);
+    const x2 = x(to);
+    const h = Math.min(110, 24 + Math.abs(x2 - x1) * 0.6);
+    const mid = (x1 + x2) / 2;
+    return `<path class="${className}" d="M ${x1} ${BASE} Q ${mid} ${BASE - 2 * h} ${x2} ${BASE}"/>`
+      + `<text class="${className}-label" x="${mid}" y="${BASE - h - 12}">${label}</text>`;
+  };
+
+  const drawing = () => {
+    const parts = [`<line class="nl-axis" x1="0" y1="${BASE}" x2="${W}" y2="${BASE}"/>`];
+    for (const hop of line.hops) parts.push(arc(hop.from, hop.to, `${sign}${hop.size}`, 'nl-hop'));
+    if (pending !== null) parts.push(arc(line.at, line.at + dir * pending, `${sign}${pending}`, 'nl-pending'));
+
+    // Newest first, so the current spot is always labelled and older crowded labels are the ones dropped.
+    const labelled = [];
+    for (const v of [line.at, ...line.hops.map((hop) => hop.from).reverse()]) {
+      if (labelled.every((u) => Math.abs(x(u) - x(v)) >= LABEL_GAP)) labelled.push(v);
+    }
+    for (const v of new Set([problem.a, ...line.hops.map((hop) => hop.to)])) {
+      parts.push(`<line class="nl-tick" x1="${x(v)}" y1="${BASE - 14}" x2="${x(v)}" y2="${BASE + 14}"/>`);
+    }
+    for (const v of labelled) {
+      parts.push(`<text class="nl-num${v === line.at ? ' nl-now' : ''}" x="${x(v)}" y="${BASE + 52}">${v}</text>`);
+    }
+    parts.push(`<g class="nl-ship" transform="translate(${x(line.at)} ${BASE})"><circle r="13"/><path d="M -9 -10 L 0 -34 L 9 -10 Z"/></g>`);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'nl-line';
+    wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Number line at ${line.at}">${parts.join('')}</svg>`;
+    return wrap;
+  };
+
+  const root = document.createElement('div');
+  root.className = 'nl';
+  el.append(root);
+
+  function render() {
+    const done = isDone(line);
+
+    const msg = document.createElement('p');
+    msg.className = 'message';
+    msg.setAttribute('role', 'status');
+    msg.textContent = message;
+
+    const hops = document.createElement('div');
+    hops.className = 'nl-hops';
+    for (const size of [100, 10, 1]) {
+      const b = button(`${sign}${size}`, () => {
+        chosen = size;
+        chooseSize(size);
+      });
+      b.setAttribute('aria-pressed', String(chosen === size));
+      hops.append(b);
+    }
+    const custom = button('Custom', () => {
+      chosen = 'custom';
+      askingSize = true;
+      pending = null;
+      message = '';
+      render();
+    });
+    custom.setAttribute('aria-pressed', String(chosen === 'custom'));
+    hops.append(custom);
+    for (const b of hops.children) b.disabled = done;
+
+    const prompt = document.createElement('p');
+    prompt.className = 'nl-prompt';
+    prompt.textContent = done ? 'Landed!'
+      : askingSize ? 'How big is your hop?'
+        : pending !== null ? `Hop ${sign}${pending}. Where do you land?`
+          : 'Pick a hop.';
+    const keypad = createKeypad({ onSubmit: (n) => (askingSize ? chooseSize(n) : land(n)) });
+    keypad.inert = done || (!askingSize && pending === null);
+    const pad = document.createElement('div');
+    pad.className = 'nl-pad';
+    pad.append(prompt, keypad);
+
+    root.replaceChildren(drawing(), msg, hops, pad);
+  }
+
+  render();
+  return () => root.remove();
+}
