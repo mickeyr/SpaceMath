@@ -204,6 +204,47 @@ button:disabled { opacity: 0.35; }
   .dk-actions button { min-height: 48px; font-size: 22px; }
 }
 
+.ba {
+  height: 100%;
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-areas: "tree" "msg" "pad";
+}
+
+@media (orientation: landscape) {
+  .ba {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "tree pad" "msg pad";
+  }
+}
+
+@media (max-width: 600px) {
+  .ba { --key: 56px; }
+}
+
+.ba-tree { grid-area: tree; min-height: 0; min-width: 0; }
+.ba-tree svg { width: 100%; height: 100%; display: block; }
+.ba-tree text { text-anchor: middle; dominant-baseline: central; font-weight: 800; }
+.ba-whole { fill: var(--text); font-size: 56px; }
+.ba-branch { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
+.ba-tree .ba-eq { fill: var(--text); font-size: 32px; text-anchor: end; }
+.ba-bubble circle { fill: var(--sky); stroke: var(--muted); stroke-width: 4; }
+.ba-bubble text { fill: var(--gold); font-size: 34px; }
+.ba-filled circle { fill: var(--panel); stroke: var(--hop); }
+.ba-empty circle { stroke-dasharray: 10 8; opacity: 0.6; }
+.ba-now circle { fill: rgba(255, 204, 51, 0.2); stroke: var(--gold); stroke-width: 8; }
+
+.ba-pad { grid-area: pad; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.ba-prompt { margin: 0; font-size: 22px; font-weight: 700; text-align: center; width: calc(3 * var(--key) + 40px); }
+
+@media (max-height: 500px) {
+  .ba-prompt { font-size: 16px; }
+}
+
 .banner {
   position: absolute;
   inset: 0;
@@ -215,6 +256,10 @@ button:disabled { opacity: 0.35; }
   background: rgba(11, 16, 48, 0.88);
 }
 .earned { margin: 0; font-size: 56px; font-weight: 800; color: var(--gold); }
+
+/* The finished tree is his worked answer, so the reward sits in a strip below it instead of covering it. */
+.tool:has(.ba) .banner { inset: auto 0 0; flex-direction: row; padding: 12px; }
+.tool:has(.ba) .earned { font-size: 40px; }
 
 @media (max-height: 500px) {
   :root { --key: 46px; }

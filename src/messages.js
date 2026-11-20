@@ -16,6 +16,10 @@ const SENTENCES = {
   'take-first': ({ b }) => `Take away ${b} before you count.`,
   'wrong-total': () => 'Count the disks again.',
   'needed-here': () => 'You still need those to take away.',
+  'wrong-part': ({ whole, place }) => `Not quite. What is the ${COLUMNS[place]} part of ${whole}?`,
+  'needs-regroup': ({ have, take }) => `You can't take ${take} from ${have}. Move one from the next place over to make it bigger.`,
+  'wrong-place': ({ x, y, op }) => `Check ${x} ${op === '+' ? '+' : '−'} ${y} again.`,
+  'wrong-combine': () => 'Add your parts together again.',
 };
 
 export function say(refusal) {
