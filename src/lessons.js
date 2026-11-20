@@ -2,6 +2,7 @@ import { solve, digits } from './problems.js';
 import { isDone, isLanded } from './numberline.js';
 import { unbundle, takeDisk } from './disks.js';
 import { isDone as isTreeDone } from './breakapart.js';
+import { isDone as isBondDone } from './bonds.js';
 import { COLUMNS } from './messages.js';
 import { LESSONS } from './world.js';
 
@@ -102,6 +103,28 @@ export const LESSON_DATA = deepFreeze({
       'split-b': ({ b, place }) => `Now split ${b} into tens and ones. Type the ${place} part.`,
       place: ({ place }) => `Take away the ${place}.`,
       total: () => 'Now add the parts together.',
+      done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
+    },
+  },
+  'bonds:+': {
+    tool: 'bonds',
+    problem: { a: 38, b: 25, op: '+' },
+    lines: {
+      gap: ({ a }) => `Tens are easy to add. Count up from ${a} to the next ten.`,
+      rest: ({ b }) => `Split ${b} into two parts. One part makes the ten. Type the other part.`,
+      'make-ten': ({ a }) => `Add the first part to ${a} to reach the next ten.`,
+      'add-rest': () => 'Adding to a ten is easy. Add the other part.',
+      done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
+    },
+  },
+  'bonds:-': {
+    tool: 'bonds',
+    problem: { a: 52, b: 17, op: '-' },
+    lines: {
+      round: ({ b }) => `Taking from a ten is easy. Find the ten just after ${b}.`,
+      rest: ({ a }) => `Split ${a} into that ten and another part. Type the other part.`,
+      'take-from-ten': ({ b }) => `Now take ${b} away from the ten.`,
+      'add-rest': () => 'Add what is left of the ten to the other part.',
       done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
     },
   },
@@ -227,8 +250,20 @@ export function breakApartStep(problem, { tree }) {
   };
 }
 
+// Both equation steps share the bond's 'eq' kind but teach different things, so the step is named by its position.
+const BOND_STEPS = { '+': ['gap', 'rest', 'make-ten', 'add-rest'], '-': ['round', 'rest', 'take-from-ten', 'add-rest'] };
+
+export function bondStep(problem, { bond }) {
+  return {
+    step: isBondDone(bond) ? 'done' : BOND_STEPS[problem.op][bond.filled.length],
+    a: problem.a,
+    b: problem.b,
+    answer: solve(problem),
+  };
+}
+
 // Each tool reports its own state, so a new tool adds its reader here and calls onStep from its view.
-export const STEP_READERS = { numberline: numberLineStep, disks: diskStep, breakapart: breakApartStep };
+export const STEP_READERS = { numberline: numberLineStep, disks: diskStep, breakapart: breakApartStep, bonds: bondStep };
 
 export function lessonLine(id, state) {
   if (!Object.hasOwn(LESSON_DATA, id)) {

@@ -11,7 +11,7 @@ const EQ_X = 640;
 const EQ_Y = [350, 490];
 const sign = (op) => (op === '+' ? '+' : '−');
 
-export function mountBonds(el, problem, { onSolved }) {
+export function mountBonds(el, problem, { onSolved, onStep }) {
   let bond = newBond(problem);
   let firstTry = true;
   let message = '';
@@ -97,6 +97,7 @@ export function mountBonds(el, problem, { onSolved }) {
     pad.append(prompt, keypad);
 
     root.replaceChildren(drawing(), msg, pad);
+    onStep?.({ bond });
   }
 
   render();

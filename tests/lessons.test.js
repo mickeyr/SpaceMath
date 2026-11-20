@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LESSON_DATA, STEP_READERS, lessonFor, numberLineStep, countUpStep, diskStep, breakApartStep, lessonLine,
+  LESSON_DATA, STEP_READERS, lessonFor, numberLineStep, countUpStep, diskStep, breakApartStep, bondStep, lessonLine,
   lessonToStart, finishLesson,
 } from '../src/lessons.js';
 import { newLine, tryHop, submitTotal, isHopSize, isDone, isLanded } from '../src/numberline.js';
 import { newTree, tryFill } from '../src/breakapart.js';
+import { newBond, tryFill as tryBondFill } from '../src/bonds.js';
 import {
   newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal as submitDiskTotal,
 } from '../src/disks.js';
@@ -20,18 +21,22 @@ const DISK_STEPS = ['build-a', 'build-b', 'bundle', 'count', 'type', 'done'];
 const DISK_TAKE_STEPS = ['build-a', 'unbundle', 'take', 'count', 'type', 'done'];
 const BREAKAPART_STEPS = ['split-a', 'split-b', 'place', 'total', 'done'];
 const BREAKAPART_TAKE_STEPS = ['split-a-lend', 'split-a-short', 'split-b', 'place', 'total', 'done'];
-// The disk table and break apart name different steps for each op, so their lessons are checked against the list for their own op.
+const BOND_STEPS = ['gap', 'rest', 'make-ten', 'add-rest', 'done'];
+const BOND_TAKE_STEPS = ['round', 'rest', 'take-from-ten', 'add-rest', 'done'];
+// The disk table, break apart and number bonds name different steps for each op, so their lessons are checked against the list for their own op.
 const READERS = new Map([
   [numberLineStep, STEPS],
   [countUpStep, [...STEPS, 'total']],
   [diskStep, { '+': DISK_STEPS, '-': DISK_TAKE_STEPS }],
   [breakApartStep, { '+': BREAKAPART_STEPS, '-': BREAKAPART_TAKE_STEPS }],
+  [bondStep, { '+': BOND_STEPS, '-': BOND_TAKE_STEPS }],
 ]);
 // Each tool reports its own kind of state, so each opens its lessons from its own starting state.
 const OPENINGS = {
   numberline: (lesson) => ({ line: newLine(lesson.problem, lesson.mode ?? 'direct'), dir: 1, pending: null }),
   disks: (lesson) => ({ table: newTable(lesson.problem), counting: false }),
   breakapart: (lesson) => ({ tree: newTree(lesson.problem) }),
+  bonds: (lesson) => ({ bond: newBond(lesson.problem) }),
 };
 const ID = 'numberline:+';
 const { problem } = LESSON_DATA[ID];
@@ -270,12 +275,11 @@ test('numberLineStep throws on a count-up line, which is why the number line hid
   assert.throws(() => lessonLine('numberline:x', start), /Unknown lesson "numberline:x"/);
 });
 
-test('lessonFor finds the number line adding and taking away lessons, by mode the count-up lesson, both disk table lessons, and none for number bonds', () => {
+test('lessonFor finds the number line adding and taking away lessons, by mode the count-up lesson, and both disk table lessons', () => {
   assert.equal(lessonFor('numberline', '+'), 'numberline:+');
   assert.equal(lessonFor('numberline', '-'), 'numberline:-');
   assert.equal(lessonFor('disks', '+'), 'disks:+');
   assert.equal(lessonFor('disks', '-'), 'disks:-');
-  assert.equal(lessonFor('bonds', '+'), null);
   assert.equal(lessonFor('numberline', '-', 'count-up'), 'numberline:countup');
   assert.equal(lessonFor('numberline', '+', 'count-up'), null);
   assert.notEqual(lessonFor('numberline', '-'), 'numberline:countup');
@@ -650,6 +654,130 @@ test('finishing the break apart taking away lesson survives a save', () => {
   const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
   assert.ok(save(storage, done));
   assert.deepEqual(load(storage).progress.lessons, [BA_TAKE]);
+});
+
+const NB = 'bonds:+';
+const nbProblem = LESSON_DATA[NB].problem;
+const NB_LINES = [
+  'Tens are easy to add. Count up from 38 to the next ten.',
+  'Split 25 into two parts. One part makes the ten. Type the other part.',
+  'Add the first part to 38 to reach the next ten.',
+  'Adding to a ten is easy. Add the other part.',
+  'You did it! 38 + 25 = 63.',
+];
+
+const NB_TAKE = 'bonds:-';
+const nbTakeProblem = LESSON_DATA[NB_TAKE].problem;
+const NB_TAKE_LINES = [
+  'Taking from a ten is easy. Find the ten just after 17.',
+  'Split 52 into that ten and another part. Type the other part.',
+  'Now take 17 away from the ten.',
+  'Add what is left of the ten to the other part.',
+  'You did it! 52 − 17 = 35.',
+];
+
+// Every bond on the way through the problem, from empty to solved, filling the right number each time.
+function bonds(problem) {
+  const all = [newBond(problem)];
+  for (const { want } of all[0].steps) {
+    const r = tryBondFill(all.at(-1), want);
+    assert.ok(r.ok, `fill ${want}`);
+    all.push(r.bond);
+  }
+  return all;
+}
+
+for (const [id, expected] of [[NB, { a: 38, b: 25, op: '+' }], [NB_TAKE, { a: 52, b: 17, op: '-' }]]) {
+  test(`number bonds lesson ${id} data is frozen all the way down`, () => {
+    assert.ok(Object.isFrozen(LESSON_DATA[id]));
+    assert.ok(Object.isFrozen(LESSON_DATA[id].problem));
+    assert.ok(Object.isFrozen(LESSON_DATA[id].lines));
+    assert.deepEqual(LESSON_DATA[id].problem, expected);
+    assert.equal(LESSON_DATA[id].tool, 'bonds');
+    assert.equal(LESSON_DATA[id].mode, undefined);
+  });
+}
+
+test('number bonds on script: 38 + 25 fills 2, 23, 40, 63 with one line at each count', () => {
+  const all = bonds(nbProblem);
+  assert.deepEqual(all.at(-1).filled, [2, 23, 40, 63]);
+  assert.equal(all.length, 5);
+  all.forEach((bond, i) => {
+    assert.equal(bondStep(nbProblem, { bond }).step, BOND_STEPS[i], `after ${i} fills`);
+    assert.equal(lessonLine(NB, { bond }), NB_LINES[i], `after ${i} fills`);
+  });
+});
+
+test('number bonds take away on script: 52 − 17 fills 20, 32, 3, 35 with one line at each count', () => {
+  const all = bonds(nbTakeProblem);
+  assert.deepEqual(all.at(-1).filled, [20, 32, 3, 35]);
+  assert.equal(all.length, 5);
+  all.forEach((bond, i) => {
+    assert.equal(bondStep(nbTakeProblem, { bond }).step, BOND_TAKE_STEPS[i], `after ${i} fills`);
+    assert.equal(lessonLine(NB_TAKE, { bond }), NB_TAKE_LINES[i], `after ${i} fills`);
+  });
+});
+
+for (const [id, problem, answer, closing] of [
+  [NB, nbProblem, 63, NB_LINES.at(-1)],
+  [NB_TAKE, nbTakeProblem, 35, NB_TAKE_LINES.at(-1)],
+]) {
+  test(`number bonds ${id}: a wrong entry at every step leaves the line where it was`, () => {
+    for (const bond of bonds(problem).slice(0, -1)) {
+      const before = lessonLine(id, { bond });
+      const { want } = bond.steps[bond.filled.length];
+      const r = tryBondFill(bond, want + 1);
+      assert.equal(r.ok, false, `${want + 1} instead of ${want}`);
+      assert.equal(lessonLine(id, { bond }), before);
+    }
+  });
+
+  test(`number bonds ${id} lines never give the number to type, and only the closing line holds the answer`, () => {
+    const all = bonds(problem);
+    all.slice(0, -1).forEach((bond) => {
+      const { want } = bond.steps[bond.filled.length];
+      const sentence = lessonLine(id, { bond });
+      assert.doesNotMatch(sentence, new RegExp(`\\b${want}\\b`), `${sentence} gives ${want}`);
+    });
+    const withAnswer = all.map((bond) => lessonLine(id, { bond })).filter((sentence) => sentence.includes(String(answer)));
+    assert.deepEqual(withAnswer, [closing]);
+  });
+}
+
+test('bondStep reads the empty bond and leaves a frozen state alone', () => {
+  const adding = deepFreeze({ bond: newBond(nbProblem) });
+  assert.deepEqual(bondStep(nbProblem, adding), { step: 'gap', a: 38, b: 25, answer: 63 });
+  assert.deepEqual(adding, { bond: newBond(nbProblem) });
+  const takingAway = deepFreeze({ bond: newBond(nbTakeProblem) });
+  assert.deepEqual(bondStep(nbTakeProblem, takingAway), { step: 'round', a: 52, b: 17, answer: 35 });
+  assert.deepEqual(takingAway, { bond: newBond(nbTakeProblem) });
+});
+
+test('lessonFor finds the number bonds adding and taking away lessons', () => {
+  assert.equal(lessonFor('bonds', '+'), NB);
+  assert.equal(lessonFor('bonds', '-'), NB_TAKE);
+});
+
+test('lessonToStart starts each number bonds lesson once, for its own operation', () => {
+  const adding = { a: 47, b: 38, op: '+' };
+  const takingAway = { a: 73, b: 47, op: '-' };
+  assert.equal(lessonToStart(FRESH, 'bonds', adding), NB);
+  assert.equal(lessonToStart({ ...FRESH, lessons: [NB] }, 'bonds', adding), null);
+  assert.equal(lessonToStart(FRESH, 'bonds', takingAway), NB_TAKE);
+  assert.equal(lessonToStart({ ...FRESH, lessons: [NB_TAKE] }, 'bonds', takingAway), null);
+  assert.equal(lessonToStart({ ...FRESH, lessons: [NB] }, 'bonds', takingAway), NB_TAKE);
+  assert.equal(lessonToStart({ ...FRESH, lessons: [NB_TAKE] }, 'bonds', adding), NB);
+});
+
+test('finishing each number bonds lesson survives a save', () => {
+  for (const id of [NB, NB_TAKE]) {
+    const done = finishLesson(FRESH, id);
+    assert.deepEqual(done.lessons, [id]);
+    const map = new Map();
+    const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
+    assert.ok(save(storage, done));
+    assert.deepEqual(load(storage).progress.lessons, [id]);
+  }
 });
 
 const DISKS = 'disks:+';
