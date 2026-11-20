@@ -1,4 +1,5 @@
 const COLUMNS = ['ones', 'tens', 'hundreds'];
+export const ROUND_NAMES = { 10: 'ten', 100: 'hundred' };
 
 const SENTENCES = {
   'bad-size': () => 'Pick a hop bigger than zero.',
@@ -22,6 +23,9 @@ const SENTENCES = {
   'needs-give': () => 'A place to the right needs more. Unbundle one from here.',
   'wrong-place': ({ x, y, op }) => `Check ${x} ${op === '+' ? '+' : '−'} ${y} again.`,
   'wrong-combine': () => 'Add your parts together again.',
+  'wrong-gap': ({ from, unit }) => `Not quite. Count up from ${from} to the next ${ROUND_NAMES[unit]}.`,
+  'wrong-round': ({ after, unit }) => `Not quite. Which ${ROUND_NAMES[unit]} comes just after ${after}?`,
+  'wrong-rest': ({ whole, part }) => `${whole} is ${part} and what? Try again.`,
 };
 
 export function say(refusal) {

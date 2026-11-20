@@ -4,11 +4,14 @@ import { load, save } from './store.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
 import { mountBreakApart } from './ui/breakapart-view.js';
+import { mountBonds } from './ui/bonds-view.js';
+import { fits } from './bonds.js';
 
 const TOOLS = {
   numberline: { label: 'Number line', mount: mountNumberLine },
   disks: { label: 'Disk table', mount: mountDiskTable },
   breakapart: { label: 'Break apart', mount: mountBreakApart },
+  bonds: { label: 'Number bonds', mount: mountBonds, fits },
 };
 
 const OPS = { '+': '+', '-': '−' };
@@ -101,10 +104,20 @@ function play() {
   function next() {
     unmount();
     area.replaceChildren();
-    const problem = generateProblem(progress.level, op);
+    const problem = drawProblem();
     problemText.textContent = `${problem.a} ${OPS[problem.op]} ${problem.b}`;
     stats.textContent = `Level ${progress.level} · Ore ${progress.ore}`;
     unmount = TOOLS[tool].mount(area, problem, { onSolved: solved });
+  }
+
+  // Some tools only work on some problems, so draw until one fits; tests/bonds.test.js shows that never takes long.
+  function drawProblem() {
+    const { fits = () => true, label } = TOOLS[tool];
+    for (let i = 0; i < 500; i++) {
+      const problem = generateProblem(progress.level, op);
+      if (fits(problem)) return problem;
+    }
+    throw new Error(`${label} found no problem it can show in 500 tries at level ${progress.level} for ${op}: every level should have plenty.`);
   }
 
   function solved({ firstTry }) {

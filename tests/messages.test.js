@@ -6,6 +6,7 @@ const REASONS = [
   'bad-size', 'mixed-places', 'off-line', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
   'mixed-columns', 'not-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total', 'needed-here',
   'wrong-part', 'needs-regroup', 'needs-give', 'wrong-place', 'wrong-combine', 'wrong-hop-total',
+  'wrong-gap', 'wrong-round', 'wrong-rest',
 ];
 
 test('every refusal reason has a sentence', () => {
@@ -41,6 +42,14 @@ test('break apart sentences', () => {
   assert.equal(say({ ok: false, reason: 'wrong-place', x: 80, y: 20, op: '-' }), 'Check 80 − 20 again.');
   assert.equal(say({ ok: false, reason: 'wrong-place', x: 7, y: 8, op: '+' }), 'Check 7 + 8 again.');
   assert.equal(say({ ok: false, reason: 'wrong-combine' }), 'Add your parts together again.');
+});
+
+test('number bond sentences', () => {
+  assert.equal(say({ ok: false, reason: 'wrong-gap', from: 47, unit: 10 }), 'Not quite. Count up from 47 to the next ten.');
+  assert.equal(say({ ok: false, reason: 'wrong-gap', from: 290, unit: 100 }), 'Not quite. Count up from 290 to the next hundred.');
+  assert.equal(say({ ok: false, reason: 'wrong-round', after: 47, unit: 10 }), 'Not quite. Which ten comes just after 47?');
+  assert.equal(say({ ok: false, reason: 'wrong-round', after: 90, unit: 100 }), 'Not quite. Which hundred comes just after 90?');
+  assert.equal(say({ ok: false, reason: 'wrong-rest', whole: 38, part: 3 }), '38 is 3 and what? Try again.');
 });
 
 test('unknown reason throws', () => {

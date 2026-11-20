@@ -220,7 +220,8 @@ button:disabled { opacity: 0.35; }
   .dk-actions button { min-height: 48px; font-size: 22px; }
 }
 
-.ba {
+/* Number bonds (.nb) shares the break apart layout, bubbles and reward strip. */
+.ba, .nb {
   height: 100%;
   display: grid;
   gap: 8px;
@@ -231,7 +232,7 @@ button:disabled { opacity: 0.35; }
 }
 
 @media (orientation: landscape) {
-  .ba {
+  .ba, .nb {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas: "tree pad" "msg pad";
@@ -239,7 +240,7 @@ button:disabled { opacity: 0.35; }
 }
 
 @media (max-width: 600px) {
-  .ba { --key: 56px; }
+  .ba, .nb { --key: 56px; }
 }
 
 .ba-tree { grid-area: tree; min-height: 0; min-width: 0; }
@@ -275,15 +276,15 @@ button:disabled { opacity: 0.35; }
 .earned { margin: 0; font-size: 56px; font-weight: 800; color: var(--gold); }
 
 /* The finished tree is his worked answer, so the reward sits in a strip below it instead of covering it. */
-.tool:has(.ba) { display: flex; flex-direction: column; }
-.tool:has(.ba) .ba { flex: 1; height: auto; min-height: 0; }
-.tool:has(.ba) .banner { position: static; flex-direction: row; padding: 12px; }
-.tool:has(.ba) .earned { font-size: 40px; }
+.tool:has(.ba, .nb) { display: flex; flex-direction: column; }
+.tool:has(.ba, .nb) :is(.ba, .nb) { flex: 1; height: auto; min-height: 0; }
+.tool:has(.ba, .nb) .banner { position: static; flex-direction: row; padding: 12px; }
+.tool:has(.ba, .nb) .earned { font-size: 40px; }
 
 @media (max-height: 500px) {
-  .tool:has(.ba) .banner { padding: 6px; }
-  .tool:has(.ba) .earned { font-size: 30px; }
-  .tool:has(.ba) .banner .start { min-height: 48px; font-size: 24px; }
+  .tool:has(.ba, .nb) .banner { padding: 6px; }
+  .tool:has(.ba, .nb) .earned { font-size: 30px; }
+  .tool:has(.ba, .nb) .banner .start { min-height: 48px; font-size: 24px; }
 }
 
 @media (max-height: 500px) {
@@ -300,6 +301,8 @@ button:disabled { opacity: 0.35; }
 }
 
 @media (max-width: 500px) {
+  /* Smaller choice buttons pair the four tools and keep the five levels on one row, so Start stays on screen. */
+  .choice-row button { min-width: 56px; min-height: 56px; padding: 0 12px; font-size: 22px; }
   .problem { font-size: 30px; }
   .stats { font-size: 16px; }
   .message { font-size: 18px; }
