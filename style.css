@@ -458,3 +458,24 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .play:has(.lesson) :is(.ba, .nb) .keypad-keys { gap: 6px; }
   .play:has(.lesson) :is(.ba, .nb) .key { font-size: 26px; }
 }
+
+/* Below 600px tall (an iPhone SE with the browser's bars showing) four rows of keys leave the tree a strip too thin to read.
+   The keys go into two rows of six and the display moves up beside the prompt, so the tree gets that height back. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 600px) {
+  .ba .ba-pad { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prompt display" "keys keys"; }
+  .ba .keypad:not([hidden]) { display: contents; }
+  .ba .ba-prompt { grid-area: prompt; width: auto; }
+  .ba .keypad-display { grid-area: display; width: calc(2 * var(--key)); }
+  .ba .keypad-keys { grid-area: keys; grid-template-columns: repeat(6, var(--key)); justify-content: center; }
+}
+
+/* On its side below 360px tall (the same phone with the browser's bars showing) the prompt and four rows of keys are taller
+   than the space beside the tree, so ✓ falls off the bottom. The display moves left of the keys and the gaps shrink, which
+   keeps every key on screen without taking any height from the tree. */
+@media (max-height: 360px) {
+  .ba .ba-pad { gap: 4px; }
+  .ba .ba-prompt { line-height: 1.2; min-height: 2.4em; width: 222px; }
+  .ba .keypad { flex-direction: row; align-items: start; gap: 4px; }
+  .ba .keypad-display { width: 72px; }
+  .ba .keypad-keys { gap: 4px; }
+}
