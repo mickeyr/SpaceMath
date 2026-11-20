@@ -214,6 +214,52 @@ A whole with two parts beneath it, used to reach a round number.
   took from and writes the renamed numbers above.
 - Display only in this version: he still types the total after counting.
 
+## Curriculum links
+
+Each method points to the school page that teaches it, so a parent can see
+the same idea in the curriculum's words and a child can see the game's method
+is the one from class.
+
+- **One list.** `src/curriculum.js` holds one entry per method: number line;
+  break apart, two-digit; break apart, three-digit; disk table; number bonds,
+  adding; number bonds, taking away. Each entry has a name, its standards, a
+  short explanation in the game's own words with one worked example, and a
+  link or none. Each address is written once, as a constant with a comment
+  naming its source: the grade 2 family materials of Illustrative Mathematics
+  K–5 (first edition, CC BY 4.0), units 1, 2, 4 and 7.
+- **Two standards.** `2.NBT.B.5`: add and take away numbers up to 100 using
+  tens and ones. `2.NBT.B.7`: add and take away numbers up to 1000 using
+  hundreds, tens and ones, making and breaking apart tens and hundreds. The
+  number line, disk table and both number bonds entries list both, because
+  the game uses them at every level. Break apart is split by size.
+- **Which page each tool links.** The number line links Unit 4, in either
+  mode. The disk table links Unit 2; that page uses blocks rather than disks,
+  and the explanation says they show the same tens and ones. Break apart
+  links Unit 2 when both numbers are below 100 and Unit 7 when either has
+  three digits. Number bonds links Unit 1 when adding and nothing when taking
+  away. The choice is made from the problem on screen.
+- **Number bonds taking away has no link.** It is Eureka Math's "take from
+  a ten", and no stable free page for it was found. The
+  game explains it in its own words and shows no link and no placeholder,
+  rather than a dead link or a stand-in from another site.
+- **On the play screen.** Outside a lesson, a "How does this work?" link sits
+  in the row with "Show me how", and stays there when the number line switches
+  mode. During a lesson it is a small "?" in the top bar beside the stats,
+  because the lesson row has no room for it without moving the tool. On
+  screens 500px tall or less (a phone on its side) the bar and the lesson row
+  already share the top line and a link there pushed the keypad's bottom row
+  off screen, so it is hidden for the lesson and comes back once the lesson
+  is skipped or finished. The link opens in a new tab and leaves the game as
+  it was.
+- **A page for grown-ups.** "For grown-ups", a smaller button below Practice
+  on the home screen, opens "How each method works": the six entries in
+  order, each with its standards, explanation and link. The page explains the
+  methods; it is not the parent dashboard or progress report listed under
+  Non-goals, and it shows nothing about the player.
+- **Link, never copy.** The game links to curriculum pages and never copies,
+  quotes or loads their content. The explanations are the game's own words,
+  and the page still loads nothing from the network.
+
 ## Modes and world
 
 One space world; both modes feed it.

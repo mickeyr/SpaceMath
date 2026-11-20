@@ -1,0 +1,163 @@
+Curriculum links: does the play screen still fit?
+
+Measured in headless Chromium (Playwright) at each viewport, on origin/main b6654b0 ("before") and on this branch ("after").
+Each row is a fresh page with a fixed random seed, so before and after deal the same problem. Practice starts the tool;
+lesson rows press "Show me how" (after "Count up from" for numberline:countup) and then set the instruction line to
+the longest line that lesson can say. "before" and "after" are document.querySelector('.tool').getBoundingClientRect().height in CSS px.
+"controls" checks every visible button and link on the play screen: all inside the viewport, no two overlapping.
+"link" is where the "How does this work?" link is after the change: row = beside "Show me how", bar = the "?" in the
+top bar, none = not rendered (number bonds taking away has no link) or hidden (lessons at heights of 500px or less).
+Break apart taking away at level 5 deals a three-digit plain split before Mars (Practice draws it from level 3), so that
+row is a three-digit take-away without regrouping. breakapart:regroup is measured with a save that has reached Mars, at level 2.
+
+== Phones (Requirement 5) ==
+size      tool id    before  after  same   controls                         link        | case
+375x667   numberline    555    555  equal  all 16 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+375x667   numberline    527    527  equal  all 18 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+375x667   numberline    555    555  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:+: "Count back 20 from 88. Type where you land."
+375x667   numberline    555    555  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:-: "Count back 20 from 88. Type where you land."
+375x667   numberline    555    555  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:countup: "You made it to 52! Add up your hops. How far did you go?"
+375x667   disks         555    555  equal  all 4 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+375x667   disks         527    527  equal  all 4 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+375x667   disks         555    555  equal  all 4 on screen, none overlap  link: bar  | lesson disks:+: "Circle 10 tens. Drag them to the ones."
+375x667   disks         555    555  equal  all 4 on screen, none overlap  link: bar  | lesson disks:-: "Drag a disk from the tens to the ones."
+375x667   breakapart    555    555  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+375x667   breakapart    555    555  equal  all 15 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+375x667   breakapart    555    555  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:+: "Now split 25 into tens and ones. Type the tens part."
+375x667   breakapart    555    555  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:-: "Now split 23 into tens and ones. Type the tens part."
+375x667   breakapart    555    555  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:regroup: "Add that ten to the ones, so you can take away. Type the tens part."
+375x667   bonds         555    555  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+375x667   bonds         527    527  equal  all 14 on screen, none overlap  link: none  | outside, three-digit take-away (level 5 −)
+375x667   bonds         555    555  equal  all 15 on screen, none overlap  link: bar  | lesson bonds:+: "Split 25 into two parts. One part makes the ten. Type the other part."
+375x667   bonds         555    555  equal  all 14 on screen, none overlap  link: none  | lesson bonds:-: "Split 52 into that ten and another part. Type the other part."
+390x844   numberline    732    732  equal  all 16 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+390x844   numberline    732    732  equal  all 18 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+390x844   numberline    732    732  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:+: "Count back 20 from 88. Type where you land."
+390x844   numberline    732    732  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:-: "Count back 20 from 88. Type where you land."
+390x844   numberline    732    732  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:countup: "You made it to 52! Add up your hops. How far did you go?"
+390x844   disks         732    732  equal  all 4 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+390x844   disks         732    732  equal  all 4 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+390x844   disks         732    732  equal  all 4 on screen, none overlap  link: bar  | lesson disks:+: "Circle 10 tens. Drag them to the ones."
+390x844   disks         732    732  equal  all 4 on screen, none overlap  link: bar  | lesson disks:-: "Drag a disk from the tens to the ones."
+390x844   breakapart    732    732  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+390x844   breakapart    732    732  equal  all 15 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+390x844   breakapart    732    732  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:+: "Now split 25 into tens and ones. Type the tens part."
+390x844   breakapart    732    732  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:-: "Now split 23 into tens and ones. Type the tens part."
+390x844   breakapart    732    732  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:regroup: "Add that ten to the ones, so you can take away. Type the tens part."
+390x844   bonds         732    732  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+390x844   bonds         732    732  equal  all 14 on screen, none overlap  link: none  | outside, three-digit take-away (level 5 −)
+390x844   bonds         732    732  equal  all 15 on screen, none overlap  link: bar  | lesson bonds:+: "Split 25 into two parts. One part makes the ten. Type the other part."
+390x844   bonds         732    732  equal  all 14 on screen, none overlap  link: none  | lesson bonds:-: "Split 52 into that ten and another part. Type the other part."
+430x932   numberline    820    820  equal  all 16 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+430x932   numberline    820    820  equal  all 18 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+430x932   numberline    820    820  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:+: "Count back 20 from 88. Type where you land."
+430x932   numberline    820    820  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:-: "Count back 20 from 88. Type where you land."
+430x932   numberline    820    820  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:countup: "You made it to 52! Add up your hops. How far did you go?"
+430x932   disks         820    820  equal  all 4 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+430x932   disks         820    820  equal  all 4 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+430x932   disks         820    820  equal  all 4 on screen, none overlap  link: bar  | lesson disks:+: "Circle 10 tens. Drag them to the ones."
+430x932   disks         820    820  equal  all 4 on screen, none overlap  link: bar  | lesson disks:-: "Drag a disk from the tens to the ones."
+430x932   breakapart    820    820  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+430x932   breakapart    820    820  equal  all 15 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+430x932   breakapart    820    820  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:+: "Now split 25 into tens and ones. Type the tens part."
+430x932   breakapart    820    820  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:-: "Now split 23 into tens and ones. Type the tens part."
+430x932   breakapart    820    820  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:regroup: "Add that ten to the ones, so you can take away. Type the tens part."
+430x932   bonds         820    820  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+430x932   bonds         820    820  equal  all 14 on screen, none overlap  link: none  | outside, three-digit take-away (level 5 −)
+430x932   bonds         820    820  equal  all 15 on screen, none overlap  link: bar  | lesson bonds:+: "Split 25 into two parts. One part makes the ten. Type the other part."
+430x932   bonds         820    820  equal  all 14 on screen, none overlap  link: none  | lesson bonds:-: "Split 52 into that ten and another part. Type the other part."
+667x375   numberline    323    323  equal  all 16 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+667x375   numberline    323    323  equal  all 18 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+667x375   numberline    323    323  equal  all 15 on screen, none overlap  link: none  | lesson numberline:+: "Count back 20 from 88. Type where you land."
+667x375   numberline    323    323  equal  all 15 on screen, none overlap  link: none  | lesson numberline:-: "Count back 20 from 88. Type where you land."
+667x375   numberline    307    307  equal  all 15 on screen, none overlap  link: none  | lesson numberline:countup: "You made it to 52! Add up your hops. How far did you go?"
+667x375   disks         323    323  equal  all 4 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+667x375   disks         323    323  equal  all 4 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+667x375   disks         323    323  equal  all 3 on screen, none overlap  link: none  | lesson disks:+: "Circle 10 tens. Drag them to the ones."
+667x375   disks         323    323  equal  all 3 on screen, none overlap  link: none  | lesson disks:-: "Drag a disk from the tens to the ones."
+667x375   breakapart    323    323  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+667x375   breakapart    323    323  equal  all 15 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+667x375   breakapart    323    323  equal  all 14 on screen, none overlap  link: none  | lesson breakapart:+: "Now split 25 into tens and ones. Type the tens part."
+667x375   breakapart    323    323  equal  all 14 on screen, none overlap  link: none  | lesson breakapart:-: "Now split 23 into tens and ones. Type the tens part."
+667x375   breakapart    307    307  equal  all 14 on screen, none overlap  link: none  | lesson breakapart:regroup: "Add that ten to the ones, so you can take away. Type the tens part."
+667x375   bonds         323    323  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+667x375   bonds         323    323  equal  all 14 on screen, none overlap  link: none  | outside, three-digit take-away (level 5 −)
+667x375   bonds         307    307  equal  all 14 on screen, none overlap  link: none  | lesson bonds:+: "Split 25 into two parts. One part makes the ten. Type the other part."
+667x375   bonds         307    307  equal  all 14 on screen, none overlap  link: none  | lesson bonds:-: "Split 52 into that ten and another part. Type the other part."
+844x390   numberline    338    338  equal  all 16 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+844x390   numberline    338    338  equal  all 18 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+844x390   numberline    338    338  equal  all 15 on screen, none overlap  link: none  | lesson numberline:+: "Count back 20 from 88. Type where you land."
+844x390   numberline    338    338  equal  all 15 on screen, none overlap  link: none  | lesson numberline:-: "Count back 20 from 88. Type where you land."
+844x390   numberline    338    338  equal  all 15 on screen, none overlap  link: none  | lesson numberline:countup: "You made it to 52! Add up your hops. How far did you go?"
+844x390   disks         338    338  equal  all 4 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+844x390   disks         338    338  equal  all 4 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+844x390   disks         338    338  equal  all 3 on screen, none overlap  link: none  | lesson disks:+: "Circle 10 tens. Drag them to the ones."
+844x390   disks         338    338  equal  all 3 on screen, none overlap  link: none  | lesson disks:-: "Drag a disk from the tens to the ones."
+844x390   breakapart    338    338  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+844x390   breakapart    338    338  equal  all 15 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+844x390   breakapart    338    338  equal  all 14 on screen, none overlap  link: none  | lesson breakapart:+: "Now split 25 into tens and ones. Type the tens part."
+844x390   breakapart    338    338  equal  all 14 on screen, none overlap  link: none  | lesson breakapart:-: "Now split 23 into tens and ones. Type the tens part."
+844x390   breakapart    338    338  equal  all 14 on screen, none overlap  link: none  | lesson breakapart:regroup: "Add that ten to the ones, so you can take away. Type the tens part."
+844x390   bonds         338    338  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+844x390   bonds         338    338  equal  all 14 on screen, none overlap  link: none  | outside, three-digit take-away (level 5 −)
+844x390   bonds         338    338  equal  all 14 on screen, none overlap  link: none  | lesson bonds:+: "Split 25 into two parts. One part makes the ten. Type the other part."
+844x390   bonds         338    338  equal  all 14 on screen, none overlap  link: none  | lesson bonds:-: "Split 52 into that ten and another part. Type the other part."
+932x430   numberline    378    378  equal  all 16 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+932x430   numberline    378    378  equal  all 18 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+932x430   numberline    378    378  equal  all 15 on screen, none overlap  link: none  | lesson numberline:+: "Count back 20 from 88. Type where you land."
+932x430   numberline    378    378  equal  all 15 on screen, none overlap  link: none  | lesson numberline:-: "Count back 20 from 88. Type where you land."
+932x430   numberline    378    378  equal  all 15 on screen, none overlap  link: none  | lesson numberline:countup: "You made it to 52! Add up your hops. How far did you go?"
+932x430   disks         378    378  equal  all 4 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+932x430   disks         378    378  equal  all 4 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+932x430   disks         378    378  equal  all 3 on screen, none overlap  link: none  | lesson disks:+: "Circle 10 tens. Drag them to the ones."
+932x430   disks         378    378  equal  all 3 on screen, none overlap  link: none  | lesson disks:-: "Drag a disk from the tens to the ones."
+932x430   breakapart    378    378  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+932x430   breakapart    378    378  equal  all 15 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+932x430   breakapart    378    378  equal  all 14 on screen, none overlap  link: none  | lesson breakapart:+: "Now split 25 into tens and ones. Type the tens part."
+932x430   breakapart    378    378  equal  all 14 on screen, none overlap  link: none  | lesson breakapart:-: "Now split 23 into tens and ones. Type the tens part."
+932x430   breakapart    378    378  equal  all 14 on screen, none overlap  link: none  | lesson breakapart:regroup: "Add that ten to the ones, so you can take away. Type the tens part."
+932x430   bonds         378    378  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+932x430   bonds         378    378  equal  all 14 on screen, none overlap  link: none  | outside, three-digit take-away (level 5 −)
+932x430   bonds         378    378  equal  all 14 on screen, none overlap  link: none  | lesson bonds:+: "Split 25 into two parts. One part makes the ten. Type the other part."
+932x430   bonds         378    378  equal  all 14 on screen, none overlap  link: none  | lesson bonds:-: "Split 52 into that ten and another part. Type the other part."
+108 rows, 0 with a different height or a control off screen or overlapping.
+
+== iPad: the link must be visible outside and during a lesson ==
+size      tool id    before  after  same   controls                         link        | case
+768x1024  numberline    908    908  equal  all 16 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+768x1024  numberline    908    908  equal  all 18 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+768x1024  numberline    902    902  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:+: "Count back 20 from 88. Type where you land."
+768x1024  numberline    902    902  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:-: "Count back 20 from 88. Type where you land."
+768x1024  numberline    902    902  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:countup: "You made it to 52! Add up your hops. How far did you go?"
+768x1024  disks         908    908  equal  all 4 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+768x1024  disks         908    908  equal  all 4 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+768x1024  disks         902    902  equal  all 4 on screen, none overlap  link: bar  | lesson disks:+: "Circle 10 tens. Drag them to the ones."
+768x1024  disks         902    902  equal  all 4 on screen, none overlap  link: bar  | lesson disks:-: "Drag a disk from the tens to the ones."
+768x1024  breakapart    908    908  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+768x1024  breakapart    908    908  equal  all 15 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+768x1024  breakapart    902    902  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:+: "Now split 25 into tens and ones. Type the tens part."
+768x1024  breakapart    902    902  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:-: "Now split 23 into tens and ones. Type the tens part."
+768x1024  breakapart    902    902  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:regroup: "Add that ten to the ones, so you can take away. Type the tens part."
+768x1024  bonds         908    908  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+768x1024  bonds         908    908  equal  all 14 on screen, none overlap  link: none  | outside, three-digit take-away (level 5 −)
+768x1024  bonds         902    902  equal  all 15 on screen, none overlap  link: bar  | lesson bonds:+: "Split 25 into two parts. One part makes the ten. Type the other part."
+768x1024  bonds         902    902  equal  all 14 on screen, none overlap  link: none  | lesson bonds:-: "Split 52 into that ten and another part. Type the other part."
+1024x768  numberline    652    652  equal  all 16 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+1024x768  numberline    652    652  equal  all 18 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+1024x768  numberline    646    646  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:+: "Count back 20 from 88. Type where you land."
+1024x768  numberline    646    646  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:-: "Count back 20 from 88. Type where you land."
+1024x768  numberline    646    646  equal  all 16 on screen, none overlap  link: bar  | lesson numberline:countup: "You made it to 52! Add up your hops. How far did you go?"
+1024x768  disks         652    652  equal  all 4 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+1024x768  disks         652    652  equal  all 4 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+1024x768  disks         646    646  equal  all 4 on screen, none overlap  link: bar  | lesson disks:+: "Circle 10 tens. Drag them to the ones."
+1024x768  disks         646    646  equal  all 4 on screen, none overlap  link: bar  | lesson disks:-: "Drag a disk from the tens to the ones."
+1024x768  breakapart    652    652  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+1024x768  breakapart    652    652  equal  all 15 on screen, none overlap  link: row  | outside, three-digit take-away (level 5 −)
+1024x768  breakapart    646    646  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:+: "Now split 25 into tens and ones. Type the tens part."
+1024x768  breakapart    646    646  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:-: "Now split 23 into tens and ones. Type the tens part."
+1024x768  breakapart    646    646  equal  all 15 on screen, none overlap  link: bar  | lesson breakapart:regroup: "Add that ten to the ones, so you can take away. Type the tens part."
+1024x768  bonds         652    652  equal  all 15 on screen, none overlap  link: row  | outside, two-digit (level 1 +)
+1024x768  bonds         652    652  equal  all 14 on screen, none overlap  link: none  | outside, three-digit take-away (level 5 −)
+1024x768  bonds         646    646  equal  all 15 on screen, none overlap  link: bar  | lesson bonds:+: "Split 25 into two parts. One part makes the ten. Type the other part."
+1024x768  bonds         646    646  equal  all 14 on screen, none overlap  link: none  | lesson bonds:-: "Split 52 into that ten and another part. Type the other part."
+The only rows with no link are number bonds taking away, which has no link by design.

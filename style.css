@@ -99,6 +99,47 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .facts { width: min(100%, 560px); margin: 0; padding: 16px 24px 16px 44px; border-radius: 18px; background: var(--panel); font-size: 24px; text-align: left; }
 .facts li + li { margin-top: 12px; }
 
+.secondary { font-size: 20px; }
+
+.method { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: min(100%, 560px); padding: 16px 24px; border-radius: 18px; background: var(--panel); text-align: left; }
+.method h2 { margin: 0; font-size: 30px; color: var(--gold); }
+.method p { margin: 0; font-size: 20px; line-height: 1.35; }
+.method-standard strong { color: var(--hop); }
+
+/* A curriculum link looks like the small buttons around it, so it reads as something to tap without needing hover. */
+.how {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 18px;
+  background: var(--panel-hi);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.bar .how { flex: none; width: 44px; padding: 0; font-size: 20px; }
+/* Beside the link, Show me how and the link each keep their label on one line where the width allows, and a label that
+   still wraps has room above and below inside its 44px. */
+.lesson:has(.how) :is(button, .how) { padding: 0 12px; line-height: 1.1; }
+
+/* During a lesson the link sits in the bar, so the problem keeps its one line and the stats wrap instead. On a short
+   screen the bar and the lesson row already share the top line and there is no room for it, so it waits until the lesson ends. */
+@media (min-height: 501px) {
+  .bar:has(.how) .problem { white-space: nowrap; }
+  .bar:has(.how) .stats { min-width: 0; }
+  .bar:has(.how) .stats span { white-space: nowrap; }
+}
+
+@media (max-height: 500px) {
+  .bar .how { display: none; }
+}
+
 .play { height: 100%; display: flex; flex-direction: column; touch-action: none; }
 
 .bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }

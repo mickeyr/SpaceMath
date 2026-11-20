@@ -1,0 +1,18 @@
+✔ six entries, in order, for the four tools (1.951778ms)
+✔ every entry has a name, known standards and a short explanation (0.53343ms)
+✔ every written sum in an explanation is right (0.536186ms)
+✔ every link is an https Illustrative Mathematics page (0.214043ms)
+✔ only number bonds taking away has no link (0.183431ms)
+✔ each link is the unit that teaches its method (0.253414ms)
+✔ curriculumFor picks the entry for the tool and problem on screen (0.430996ms)
+✔ every tool has an entry for every level and operation (8.552849ms)
+✔ an unknown tool is a caller bug and throws (0.891736ms)
+✔ the list cannot be changed (0.493023ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.501171

@@ -8,6 +8,7 @@ import { mountBonds } from './ui/bonds-view.js';
 import { cantShow, dealProblem, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, lessonToStart, finishLesson } from './lessons.js';
+import { CURRICULUM, STANDARDS, curriculumFor } from './curriculum.js';
 
 const TOOLS = {
   numberline: { label: 'Number line', mount: mountNumberLine },
@@ -59,6 +60,15 @@ function button(label, onClick, className = '') {
   return b;
 }
 
+// A new tab, so the game screen stays as it was; noopener keeps the linked page from reaching back into the game.
+function outLink(href, label) {
+  const a = h('a', 'how', label);
+  a.href = href;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  return a;
+}
+
 function choice(title, options, isOn, pick) {
   const group = h('section', 'choice');
   group.append(h('h2', '', title));
@@ -75,15 +85,19 @@ function choice(title, options, isOn, pick) {
   return group;
 }
 
-// A new screen is one function that draws it through show, plus one entry here.
-const MISSION_BUTTONS = [['Mine', showMine], ['Shipyard', showShipyard], ['Map', showMap], ['Practice', showPractice]];
+// A new screen is one function that draws it through show, plus one entry here. An entry may name a class, such as
+// 'secondary', in place of 'start'.
+const MISSION_BUTTONS = [
+  ['Mine', showMine], ['Shipyard', showShipyard], ['Map', showMap], ['Practice', showPractice],
+  ['For grown-ups', showGrownUps, 'secondary'],
+];
 
 function showMission() {
   const mission = h('div', 'home');
   mission.append(h('h1', '', 'Space Math'), h('p', 'place', `You are at: ${placeName(progress.at)}`));
   for (const { name, amount } of oreHeld(progress)) mission.append(h('p', 'ore', `${name} ${amount}`));
   if (notice) mission.append(h('p', 'notice', notice));
-  for (const [label, screen] of MISSION_BUTTONS) mission.append(button(label, screen, 'start'));
+  for (const [label, screen, className = 'start'] of MISSION_BUTTONS) mission.append(button(label, screen, className));
   show(mission);
 }
 
@@ -181,6 +195,33 @@ function showFactCard(placeId) {
   show(card);
 }
 
+// Explains the methods only; the design rules out a progress report, so nothing about the player is shown here.
+function showGrownUps() {
+  const page = h('div', 'home');
+  page.append(button('Home', showMission, 'home-button'), h('h1', '', 'How each method works'));
+  if (notice) page.append(h('p', 'notice', notice));
+  for (const entry of CURRICULUM) page.append(methodBlock(entry));
+  show(page);
+}
+
+function methodBlock({ name, standards, explanation, link }) {
+  const block = h('section', 'method');
+  block.append(h('h2', '', name));
+  for (const code of standards) {
+    const line = h('p', 'method-standard');
+    line.append(h('strong', '', code), ` ${STANDARDS[code]}`);
+    block.append(line);
+  }
+  block.append(h('p', '', explanation));
+  if (link !== null) {
+    // Five panels share the visible text, so the accessible name says which method's page it is.
+    const page = outLink(link, 'Illustrative Mathematics page');
+    page.setAttribute('aria-label', `${name}: Illustrative Mathematics page`);
+    block.append(page);
+  }
+  return block;
+}
+
 function showPractice() {
   const practice = h('div', 'home');
   practice.append(button('Home', showMission, 'home-button'), h('h1', '', 'Space Math'));
@@ -208,6 +249,7 @@ function practise() {
 // (mine: true) starts a lesson by itself.
 function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = false } = {}) {
   const shown = lesson ? LESSON_DATA[lesson].problem : problem;
+  const { link } = curriculumFor(toolId, shown);
   const screen = h('div', 'play');
   const bar = h('header', 'bar');
   const stats = h('p', 'stats');
@@ -235,6 +277,12 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
     const row = h('div', 'lesson');
     row.append(instruction, skip);
     area.before(row);
+    // The bar has room for a small link beside the stats; the lesson row has none without moving the tool.
+    if (link !== null) {
+      const how = outLink(link, '?');
+      how.setAttribute('aria-label', 'How does this work?');
+      bar.append(how);
+    }
     onStep = (state) => {
       const text = lessonLine(lesson, state);
       if (instruction.textContent !== text) instruction.textContent = text;
@@ -242,13 +290,15 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
   } else {
     // Which lesson Show me how replays depends on the mode he is in, so the row follows every switch.
     const row = h('div', 'lesson');
+    const how = link === null ? [] : [outLink(link, 'How does this work?')];
     const offer = (current) => {
       const offered = lessonFor(toolId, problem, current);
-      if (offered === null) {
+      const replay = offered === null ? [] : [button('Show me how', () => play(toolId, problem, next, { lesson: offered, mine }))];
+      if (replay.length + how.length === 0) {
         row.remove();
         return;
       }
-      row.replaceChildren(button('Show me how', () => play(toolId, problem, next, { lesson: offered, mine })));
+      row.replaceChildren(...replay, ...how);
       area.before(row);
     };
     offer(mode);
@@ -264,7 +314,8 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
 
   function showStats() {
     const here = oreHere(progress);
-    stats.textContent = `Level ${progress.level} · ${here.name} ${here.amount}`;
+    // Two parts, so a bar short of room breaks the line between them and never between an ore and its amount.
+    stats.replaceChildren(h('span', '', `Level ${progress.level} ·`), ' ', h('span', '', `${here.name} ${here.amount}`));
   }
 
   function solved({ firstTry }) {
