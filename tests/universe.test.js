@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canAfford, buildShip, reachable, shipFor, fly, oreAt, placeName, oreHeld, oreHere } from '../src/universe.js';
+import { canAfford, buildShip, reachable, shipFor, fly, oreAt, placeName, oreHeld, oreHere, shipyard } from '../src/universe.js';
 import { PLACES } from '../src/world.js';
 import { FRESH, recordSolve } from '../src/progress.js';
 import { seeded } from './rng.js';
@@ -79,6 +79,32 @@ test('oreHere is the ore the place he is at pays, iron where there is no data ye
   assert.deepEqual(oreHere({ ...FRESH, ore, at: 'moon' }), { kind: 'iron', name: 'Iron', amount: 40 });
   assert.deepEqual(oreHere({ ...FRESH, ore, at: 'mars' }), { kind: 'ice', name: 'Ice', amount: 7 });
   assert.deepEqual(oreHere({ ...FRESH, ore, at: 'psyche' }), { kind: 'iron', name: 'Iron', amount: 40 });
+});
+
+test('shipyard lists the Scout with its cost, what he holds and how much more he needs', () => {
+  const scout = (progress) => {
+    const list = shipyard(progress);
+    assert.equal(list.length, 1);
+    return list[0];
+  };
+  const iron = (held, short) => [{ kind: 'iron', name: 'Iron', amount: 200, held, short }];
+  const cases = [
+    [FRESH, false, false, iron(0, 200)],
+    [withIron(120), false, false, iron(120, 80)],
+    [withIron(200), false, true, iron(200, 0)],
+    [withIron(500), false, true, iron(500, 0)],
+    [{ ...withIron(500), ships: ['scout'] }, true, false, iron(500, 0)],
+  ];
+  for (const [progress, built, canBuild, cost] of cases) {
+    assert.deepEqual(scout(progress), { id: 'scout', name: 'Scout', built, canBuild, cost }, JSON.stringify(progress.ore));
+  }
+});
+
+test('shipyard leaves out a saved ship with no data and changes nothing', () => {
+  const progress = { ...withIron(120), ships: ['hauler'] };
+  const before = structuredClone(progress);
+  assert.deepEqual(shipyard(progress).map((s) => s.id), ['scout']);
+  assert.deepEqual(progress, before);
 });
 
 test('a ship with no data is a mistake to build or price', () => {

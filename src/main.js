@@ -1,7 +1,7 @@
 import { generateProblem } from './problems.js';
 import { recordSolve, setLevel } from './progress.js';
 import { load, save } from './store.js';
-import { placeName, oreHeld, oreHere } from './universe.js';
+import { placeName, oreHeld, oreHere, shipyard, buildShip } from './universe.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
 import { mountBreakApart } from './ui/breakapart-view.js';
@@ -75,7 +75,7 @@ function choice(title, options, isOn, pick) {
 }
 
 // A new screen is one function that draws it through show, plus one entry here.
-const MISSION_BUTTONS = [['Practice', showPractice]];
+const MISSION_BUTTONS = [['Shipyard', showShipyard], ['Practice', showPractice]];
 
 function showMission() {
   const mission = h('div', 'home');
@@ -84,6 +84,39 @@ function showMission() {
   if (notice) mission.append(h('p', 'notice', notice));
   for (const [label, screen] of MISSION_BUTTONS) mission.append(button(label, screen, 'start'));
   show(mission);
+}
+
+function showShipyard() {
+  const yard = h('div', 'home');
+  yard.append(button('Home', showMission, 'home-button'), h('h1', '', 'Shipyard'));
+  if (notice) yard.append(h('p', 'notice', notice));
+  for (const ship of shipyard(progress)) yard.append(shipBlock(ship));
+  show(yard);
+}
+
+function shipBlock({ id, name, built, canBuild, cost }) {
+  const block = h('section', 'ship');
+  block.append(h('h2', '', name));
+  for (const { amount, held, name: ore } of cost) {
+    block.append(h('p', '', `Costs ${amount} ${ore.toLowerCase()}`), h('p', '', `You have ${held} ${ore.toLowerCase()}`));
+  }
+  if (built) {
+    block.append(h('p', 'ship-built', 'Built'));
+  } else if (canBuild) {
+    block.append(button('Build', () => {
+      const result = buildShip(progress, id);
+      if (result.ok) {
+        progress = result.progress;
+        notice = save(storage, progress) ? '' : UNSAVED;
+      }
+      showShipyard();
+    }, 'start'));
+  } else {
+    for (const { short, name: ore } of cost) {
+      if (short > 0) block.append(h('p', 'ship-short', `You need ${short} more ${ore.toLowerCase()}`));
+    }
+  }
+  return block;
 }
 
 function showPractice() {
