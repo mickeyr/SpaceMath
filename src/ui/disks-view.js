@@ -253,7 +253,7 @@ export function mountDiskTable(el, problem, { onSolved }) {
     if (table.phase === 'build-b') return `Now build ${problem.b} under it.`;
     if (table.phase === 'done') return 'You got it!';
     if (counting) return adding ? 'How many in all?' : 'How many are left?';
-    return adding ? 'Circle 10 and drag them left. Then count.' : `Take away ${problem.b}. Tap a disk to take it.`;
+    return adding ? 'Bundle 10: circle them and drag them left. Then count.' : `Take away ${problem.b}. Tap a disk to take it.`;
   }
 
   function renderTable() {

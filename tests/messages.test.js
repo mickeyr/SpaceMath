@@ -34,8 +34,9 @@ test('break apart sentences', () => {
   assert.equal(say({ ok: false, reason: 'wrong-part', whole: 87, place: 1 }), 'Not quite. What is the tens part of 87?');
   assert.equal(say({ ok: false, reason: 'wrong-part', whole: 347, place: 2 }), 'Not quite. What is the hundreds part of 347?');
   assert.equal(say({ ok: false, reason: 'needs-regroup', have: 3, take: 7 }),
-    "You can't take 7 from 3. Move one from the next place over to make it bigger.");
-  assert.equal(say({ ok: false, reason: 'needs-give' }), 'A place to the right needs more. Give it one from here.');
+    "You can't take away 7 from 3. Unbundle one from a bigger place.");
+  assert.equal(say({ ok: false, reason: 'needs-give' }), 'A place to the right needs more. Unbundle one from here.');
+  assert.equal(say({ ok: false, reason: 'regroup-first' }), 'A column has 10 or more. Bundle 10 of them first.');
   assert.equal(say({ ok: false, reason: 'wrong-place', x: 80, y: 20, op: '-' }), 'Check 80 − 20 again.');
   assert.equal(say({ ok: false, reason: 'wrong-place', x: 7, y: 8, op: '+' }), 'Check 7 + 8 again.');
   assert.equal(say({ ok: false, reason: 'wrong-combine' }), 'Add your parts together again.');
