@@ -59,6 +59,8 @@ network.
 `bash factory/checks.sh`, which runs `node --test "tests/*.test.js"`. There is
 no lint, typecheck or build.
 
+A lesson entry may name a number line `mode`: the count-up lesson, `numberline:countup`, is read by `countUpStep` and starts when he taps "Count up from …" in a Mine problem (the view's `onMode`), not from the method list.
+
 ## Software factory
 
 `/factory run` builds every open GitHub issue labeled `factory` through

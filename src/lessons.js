@@ -1,5 +1,5 @@
 import { solve } from './problems.js';
-import { isDone } from './numberline.js';
+import { isDone, isLanded } from './numberline.js';
 import { LESSONS } from './world.js';
 
 const deepFreeze = (value) => {
@@ -10,7 +10,8 @@ const deepFreeze = (value) => {
   return value;
 };
 
-// A new lesson is one entry here, keyed by an id listed in LESSONS, with a line for every step its tool's reader gives.
+// A new lesson is one entry here, keyed by an id listed in LESSONS, with a line for every step its reader gives.
+// An entry may name the number line mode it is taught in; one without a mode is 'direct'.
 // The lines suggest a hop size but never the landing or the answer, so he still does every step himself.
 export const LESSON_DATA = deepFreeze({
   'numberline:+': {
@@ -39,11 +40,27 @@ export const LESSON_DATA = deepFreeze({
       done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
     },
   },
+  'numberline:countup': {
+    tool: 'numberline',
+    mode: 'count-up',
+    problem: { a: 52, b: 47, op: '-' },
+    lines: {
+      first: ({ hop }) => `Hop up to the next ten first. Type ${hop}.`,
+      land: ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
+      'land-back': ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
+      next: ({ hop }) => `Now hop ${hop}.`,
+      'wrong-way': () => 'To count up, hop to the right. Tap Flip.',
+      past: ({ a }) => `You hopped past ${a}. Tap Flip to hop back.`,
+      total: ({ a }) => `You made it to ${a}! Add up your hops. How far did you go?`,
+      done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
+    },
+  },
 });
 
-export function lessonFor(toolId, op) {
-  const id = `${toolId}:${op}`;
-  return Object.hasOwn(LESSON_DATA, id) ? id : null;
+export function lessonFor(toolId, op, mode = 'direct') {
+  const found = Object.entries(LESSON_DATA)
+    .find(([, lesson]) => lesson.tool === toolId && lesson.problem.op === op && (lesson.mode ?? 'direct') === mode);
+  return found ? found[0] : null;
 }
 
 // The biggest hop of one place that does not overshoot: 25 → 20, 5 → 5, 125 → 100.
@@ -72,6 +89,29 @@ export function numberLineStep(problem, { line, dir, pending }) {
   return { step, ...values };
 }
 
+// Counting up starts at b and must reach a, then he adds up his hops. The hint reaches the next ten first, then
+// hops the biggest part: 47 → 73 is +3, +20, +3.
+export function countUpStep(problem, { line, dir, pending }) {
+  if (line.mode !== 'count-up') {
+    throw new RangeError(`countUpStep reads count-up lines only, but ${problem.a} ${problem.op} ${problem.b} is on a ${line.mode ?? 'direct'} line.`);
+  }
+  const goal = problem.a;
+  const toGo = Math.abs(goal - line.at);
+  const nextTen = Math.ceil(line.at / 10) * 10;
+  const hop = line.at < goal && line.at % 10 !== 0 && nextTen <= goal ? nextTen - line.at : biggestPart(toGo);
+  const values = { a: problem.a, b: problem.b, answer: solve(problem), at: line.at, pending, toGo, hop };
+  const away = Math.sign(goal - line.at) !== dir;
+  const step = isDone(line) ? 'done'
+    : isLanded(line) ? 'total'
+      : away && line.at > goal ? 'past'
+        : away ? 'wrong-way'
+          : pending !== null && dir === 1 ? 'land'
+            : pending !== null ? 'land-back'
+              : line.hops.length === 0 ? 'first'
+                : 'next';
+  return { step, ...values };
+}
+
 // Each tool reports its own state, so a new tool adds its reader here and calls onStep from its view.
 export const STEP_READERS = { numberline: numberLineStep };
 
@@ -80,15 +120,16 @@ export function lessonLine(id, state) {
     throw new Error(`Unknown lesson "${id}": use one of ${Object.keys(LESSON_DATA).join(', ')}.`);
   }
   const lesson = LESSON_DATA[id];
-  const values = STEP_READERS[lesson.tool](lesson.problem, state);
+  const read = lesson.mode === 'count-up' ? countUpStep : STEP_READERS[lesson.tool];
+  const values = read(lesson.problem, state);
   if (!Object.hasOwn(lesson.lines, values.step)) {
     throw new Error(`Lesson "${id}" has no line for step "${values.step}": add one to its lines in LESSON_DATA.`);
   }
   return lesson.lines[values.step](values);
 }
 
-export function lessonToStart(progress, toolId, problem) {
-  const id = lessonFor(toolId, problem.op);
+export function lessonToStart(progress, toolId, problem, mode = 'direct') {
+  const id = lessonFor(toolId, problem.op, mode);
   return id !== null && !progress.lessons.includes(id) ? id : null;
 }
 

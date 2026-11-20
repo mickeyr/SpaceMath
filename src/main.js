@@ -102,7 +102,7 @@ function showMine() {
     row.append(button(label, () => {
       const refusal = cantShow(id, problem);
       if (refusal) why.textContent = say(refusal);
-      else play(id, problem, showMine, lessonToStart(progress, id, problem));
+      else play(id, problem, showMine, { lesson: lessonToStart(progress, id, problem), mine: true });
     }));
   }
   methods.append(row);
@@ -214,8 +214,9 @@ function drawProblem() {
 }
 
 // Mine and Practice share this screen; each says what the banner's Next does. A lesson sets the problem aside and
-// teaches on its own one; Skip comes back to the problem set aside.
-function play(toolId, problem, next, lesson = null) {
+// teaches on its own one; Skip comes back to the problem set aside, in the lesson's mode. Only a problem from Mine
+// (mine: true) starts a lesson by itself.
+function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = false } = {}) {
   const shown = lesson ? LESSON_DATA[lesson].problem : problem;
   const screen = h('div', 'play');
   const bar = h('header', 'bar');
@@ -225,10 +226,12 @@ function play(toolId, problem, next, lesson = null) {
   screen.append(bar);
   if (notice) screen.append(h('p', 'notice', notice));
 
-  // The row sits outside the tool so the solved banner, which covers the tool, leaves the closing line in view.
-  const offered = lessonFor(toolId, problem.op);
+  const startMode = lesson ? (LESSON_DATA[lesson].mode ?? 'direct') : mode;
   let onStep;
+  let onMode;
   let skip = null;
+  screen.append(area);
+  // The row sits outside the tool so the solved banner, which covers the tool, leaves the closing line in view.
   if (lesson) {
     // A live region, made once per screen with only its text rewritten, because a screen reader misses one that is re-inserted.
     const instruction = h('p', 'lesson-line');
@@ -237,21 +240,34 @@ function play(toolId, problem, next, lesson = null) {
     skip = button('Skip', () => {
       progress = finishLesson(progress, lesson);
       notice = save(storage, progress) ? '' : UNSAVED;
-      play(toolId, problem, next);
+      play(toolId, problem, next, { mode: startMode, mine });
     });
     const row = h('div', 'lesson');
     row.append(instruction, skip);
-    screen.append(row);
+    area.before(row);
     onStep = (state) => {
       const text = lessonLine(lesson, state);
       if (instruction.textContent !== text) instruction.textContent = text;
     };
-  } else if (offered !== null) {
+  } else {
+    // Which lesson Show me how replays depends on the mode he is in, so the row follows every switch.
     const row = h('div', 'lesson');
-    row.append(button('Show me how', () => play(toolId, problem, next, offered)));
-    screen.append(row);
+    const offer = (current) => {
+      const offered = lessonFor(toolId, problem.op, current);
+      if (offered === null) {
+        row.remove();
+        return;
+      }
+      row.replaceChildren(button('Show me how', () => play(toolId, problem, next, { lesson: offered, mine })));
+      area.before(row);
+    };
+    offer(mode);
+    onMode = (chosen) => {
+      const start = mine && chosen === 'count-up' ? lessonToStart(progress, toolId, problem, chosen) : null;
+      if (start !== null) play(toolId, problem, next, { lesson: start, mine });
+      else offer(chosen);
+    };
   }
-  screen.append(area);
 
   let unmount = () => {};
   show(screen, () => unmount());
@@ -276,7 +292,9 @@ function play(toolId, problem, next, lesson = null) {
 
   showStats();
   // A lesson teaches one method, so the number line may not switch to another during it.
-  unmount = TOOLS[toolId].mount(area, shown, { onSolved: solved, onStep, canChooseMode: lesson === null });
+  unmount = TOOLS[toolId].mount(area, shown, {
+    onSolved: solved, onStep, mode: startMode, onMode, canChooseMode: lesson === null,
+  });
 }
 
 showMission();

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LESSON_DATA, STEP_READERS, lessonFor, numberLineStep, lessonLine, lessonToStart, finishLesson,
+  LESSON_DATA, STEP_READERS, lessonFor, numberLineStep, countUpStep, lessonLine, lessonToStart, finishLesson,
 } from '../src/lessons.js';
-import { newLine, tryHop, isHopSize, isDone } from '../src/numberline.js';
+import { newLine, tryHop, submitTotal, isHopSize, isDone, isLanded } from '../src/numberline.js';
 import { LESSONS } from '../src/world.js';
 import { cantShow } from '../src/mine.js';
 import { FRESH } from '../src/progress.js';
@@ -11,6 +11,7 @@ import { KEY, load, save } from '../src/store.js';
 import { seeded } from './rng.js';
 
 const STEPS = ['done', 'past', 'wrong-way', 'land', 'land-back', 'first', 'next'];
+const READERS = new Map([[numberLineStep, STEPS], [countUpStep, [...STEPS, 'total']]]);
 const ID = 'numberline:+';
 const { problem } = LESSON_DATA[ID];
 const start = { line: newLine(problem), dir: 1, pending: null };
@@ -44,7 +45,11 @@ test('every lesson id is listed, its tool has a reader, its problem can be shown
     assert.ok(LESSONS.includes(id), id);
     assert.ok(Object.hasOwn(STEP_READERS, lesson.tool), `${id} uses ${lesson.tool}`);
     assert.equal(cantShow(lesson.tool, lesson.problem), null, id);
-    for (const step of STEPS) {
+    const read = lesson.mode === 'count-up' ? countUpStep : STEP_READERS[lesson.tool];
+    assert.ok(READERS.has(read), `${id} is read by a reader with a known list of steps`);
+    const opening = { line: newLine(lesson.problem, lesson.mode ?? 'direct'), dir: 1, pending: null };
+    assert.equal(typeof read(lesson.problem, opening).step, 'string', `${id} reads its own opening line`);
+    for (const step of READERS.get(read)) {
       assert.equal(typeof lesson.lines[step], 'function', `${id} ${step}`);
       const values = { step, a: 34, b: 25, answer: 59, at: 34, pending: 20, toGo: 25, hop: 20 };
       const sentence = lesson.lines[step](values);
@@ -242,12 +247,16 @@ test('numberLineStep throws on a count-up line, which is why the number line hid
   assert.throws(() => lessonLine('numberline:x', start), /Unknown lesson "numberline:x"/);
 });
 
-test('lessonFor finds the number line adding and taking away lessons, and none for the other tools', () => {
+test('lessonFor finds the number line adding and taking away lessons, by mode the count-up lesson, and none for the other tools', () => {
   assert.equal(lessonFor('numberline', '+'), 'numberline:+');
   assert.equal(lessonFor('numberline', '-'), 'numberline:-');
   assert.equal(lessonFor('disks', '+'), null);
   assert.equal(lessonFor('disks', '-'), null);
   assert.equal(lessonFor('bonds', '+'), null);
+  assert.equal(lessonFor('numberline', '-', 'count-up'), 'numberline:countup');
+  assert.equal(lessonFor('numberline', '+', 'count-up'), null);
+  assert.notEqual(lessonFor('numberline', '-'), 'numberline:countup');
+  assert.notEqual(lessonFor('numberline', '-', 'direct'), 'numberline:countup');
 });
 
 test('lessonToStart starts each number line lesson once, for its own operation', () => {
@@ -259,6 +268,15 @@ test('lessonToStart starts each number line lesson once, for its own operation',
   assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:-'] }, 'numberline', takingAway), null);
   assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:+'] }, 'numberline', takingAway), 'numberline:-');
   assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:-'] }, 'numberline', adding), 'numberline:+');
+});
+
+test('lessonToStart starts the count-up lesson once, and only in count-up mode', () => {
+  const takingAway = { a: 40, b: 12, op: '-' };
+  assert.equal(lessonToStart(FRESH, 'numberline', takingAway, 'count-up'), 'numberline:countup');
+  assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:countup'] }, 'numberline', takingAway, 'count-up'), null);
+  assert.notEqual(lessonToStart(FRESH, 'numberline', takingAway), 'numberline:countup');
+  assert.notEqual(lessonToStart(FRESH, 'numberline', takingAway, 'direct'), 'numberline:countup');
+  assert.equal(lessonToStart(FRESH, 'numberline', { a: 12, b: 7, op: '+' }, 'count-up'), null);
 });
 
 test('finishLesson adds once, leaves its input alone, refuses unknown ids, and survives a save', () => {
@@ -276,4 +294,156 @@ test('finishLesson adds once, leaves its input alone, refuses unknown ids, and s
 
   assert.ok(save(storage, finishLesson(FRESH, 'numberline:-')));
   assert.deepEqual(load(storage).progress.lessons, ['numberline:-']);
+});
+
+const UP = 'numberline:countup';
+const up = LESSON_DATA[UP].problem;
+const upStart = { line: newLine(up, 'count-up'), dir: 1, pending: null };
+const upLine = (state) => lessonLine(UP, state);
+const upStep = (state) => countUpStep(up, state).step;
+const UP_TOTAL = 'You made it to 52! Add up your hops. How far did you go?';
+const UP_DONE = 'You did it! 52 − 47 = 5.';
+const UP_WRONG_WAY = 'To count up, hop to the right. Tap Flip.';
+
+function total(state, n) {
+  const r = submitTotal(state.line, n);
+  assert.ok(r.ok, `total ${n} at ${state.line.at}`);
+  return { ...state, line: r.line };
+}
+
+test('count-up lesson data is frozen all the way down', () => {
+  assert.ok(Object.isFrozen(LESSON_DATA[UP]));
+  assert.ok(Object.isFrozen(LESSON_DATA[UP].problem));
+  assert.ok(Object.isFrozen(LESSON_DATA[UP].lines));
+});
+
+test('count up on script: 52 − 47 walks first → land +3 → next → land +2 → total → done', () => {
+  let s = upStart;
+  assert.equal(upStep(s), 'first');
+  assert.equal(upLine(s), 'Hop up to the next ten first. Type 3.');
+  s = { ...s, pending: 3 };
+  assert.equal(upStep(s), 'land');
+  assert.equal(upLine(s), 'Count on 3 from 47. Type where you land.');
+  s = hop(s, 3, 50);
+  assert.equal(upStep(s), 'next');
+  assert.equal(upLine(s), 'Now hop 2.');
+  s = { ...s, pending: 2 };
+  assert.equal(upStep(s), 'land');
+  assert.equal(upLine(s), 'Count on 2 from 50. Type where you land.');
+  s = hop(s, 2, 52);
+  assert.equal(upStep(s), 'total');
+  assert.equal(upLine(s), UP_TOTAL);
+  s = total(s, 5);
+  assert.equal(upStep(s), 'done');
+  assert.equal(upLine(s), UP_DONE);
+});
+
+test('count up off script: flip at the start says hop right, and flipping back gives the first line again', () => {
+  const flipped = flip(upStart);
+  assert.equal(upStep(flipped), 'wrong-way');
+  assert.equal(upLine(flipped), UP_WRONG_WAY);
+  assert.equal(upLine(flip(flipped)), 'Hop up to the next ten first. Type 3.');
+});
+
+test('count up off script: flip with a size typed says hop right', () => {
+  assert.equal(upLine({ ...upStart, dir: -1, pending: 3 }), UP_WRONG_WAY);
+  assert.equal(upLine(flip({ ...upStart, pending: 3 })), UP_WRONG_WAY);
+});
+
+test('count up off script: a hop left from the start says hop right', () => {
+  const s = hop(flip(upStart), 10, 37);
+  assert.equal(upStep(s), 'wrong-way');
+  assert.equal(upLine(s), UP_WRONG_WAY);
+});
+
+test('count up off script: a hop of 1 first asks for the rest of the way to the ten', () => {
+  const s = hop(upStart, 1, 48);
+  assert.equal(upStep(s), 'next');
+  assert.equal(upLine(s), 'Now hop 2.');
+});
+
+test('count up off script: a hop of 5 first lands on 52 and asks how far in all', () => {
+  const s = hop(upStart, 5, 52);
+  assert.equal(upStep(s), 'total');
+  assert.equal(upLine(s), UP_TOTAL);
+});
+
+test('count up past the target: hop past 52, Flip, count back 5, then add up the hops', () => {
+  let s = hop(upStart, 10, 57);
+  assert.equal(upStep(s), 'past');
+  assert.equal(upLine(s), 'You hopped past 52. Tap Flip to hop back.');
+  s = flip(s);
+  assert.equal(upStep(s), 'next');
+  assert.equal(upLine(s), 'Now hop 5.');
+  s = { ...s, pending: 5 };
+  assert.equal(upStep(s), 'land-back');
+  assert.equal(upLine(s), 'Count back 5 from 57. Type where you land.');
+  s = hop(s, 5, 52);
+  assert.equal(upStep(s), 'total');
+  assert.equal(upLine(s), UP_TOTAL);
+  s = total(s, 5);
+  assert.equal(upLine(s), UP_DONE);
+});
+
+test('countUpStep hints the next ten first, then the biggest part', () => {
+  const far = { a: 73, b: 47, op: '-' };
+  let s = { line: newLine(far, 'count-up'), dir: 1, pending: null };
+  assert.deepEqual(countUpStep(far, s), {
+    step: 'first', a: 73, b: 47, answer: 26, at: 47, pending: null, toGo: 26, hop: 3,
+  });
+  s = hop(s, 3, 50);
+  assert.equal(countUpStep(far, s).hop, 20);
+  s = hop(s, 20, 70);
+  assert.equal(countUpStep(far, s).hop, 3);
+});
+
+test('countUpStep throws on a direct line', () => {
+  assert.throws(() => countUpStep(up, { line: newLine(up), dir: -1, pending: null }), /52 - 47.*direct/);
+});
+
+test('seeded random walks on count up: the total line shows exactly when landed, the closing line exactly when done', () => {
+  const places = [1, 10, 100];
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const rng = seeded(seed);
+    const pick = (n) => Math.floor(rng() * n);
+    let s = upStart;
+    let seen = 0;
+    for (let i = 0; i < 400; i++) {
+      const sentence = upLine(deepFreeze({ line: structuredClone(s.line), dir: s.dir, pending: s.pending }));
+      assert.ok(sentence.length > 0);
+      const where = `seed ${seed} step ${i} at ${s.line.at}: ${sentence}`;
+      assert.equal(sentence === UP_TOTAL, isLanded(s.line) && !isDone(s.line), where);
+      assert.equal(sentence === UP_DONE, isDone(s.line), where);
+      if (isDone(s.line)) {
+        seen++;
+        s = upStart;
+        continue;
+      }
+      if (isLanded(s.line)) {
+        s = total(s, 5);
+        continue;
+      }
+      const roll = rng();
+      if (roll < 0.15) {
+        s = flip(s);
+      } else if (s.pending === null) {
+        // Half the sizes follow the hint, so walks also reach 52 instead of only wandering the line.
+        const size = roll < 0.55 ? countUpStep(up, s).hop : (1 + pick(9)) * places[pick(3)];
+        assert.ok(isHopSize(size));
+        if (tryHop(s.line, s.dir * size, NaN).reason === 'wrong-landing') s = { ...s, pending: size };
+      } else {
+        s = hop(s, s.pending, s.line.at + s.dir * s.pending);
+      }
+    }
+    assert.ok(seen > 0, `seed ${seed} finished at least once`);
+  }
+});
+
+test('finishing the count-up lesson survives a save', () => {
+  const done = finishLesson(FRESH, UP);
+  assert.deepEqual(done.lessons, [UP]);
+  const map = new Map();
+  const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
+  assert.ok(save(storage, done));
+  assert.deepEqual(load(storage).progress.lessons, [UP]);
 });

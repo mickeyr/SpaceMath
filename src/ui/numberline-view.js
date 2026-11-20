@@ -16,14 +16,14 @@ function button(label, onClick) {
   return b;
 }
 
-export function mountNumberLine(el, problem, { onSolved, onStep, canChooseMode = true }) {
+export function mountNumberLine(el, problem, { onSolved, onStep, mode = 'direct', onMode, canChooseMode = true }) {
   const answer = solve(problem);
   const signOf = (d) => (d > 0 ? '+' : '−');
   let x;
 
-  let dir = problem.op === '+' ? 1 : -1;
+  let dir = problem.op === '+' || mode === 'count-up' ? 1 : -1;
 
-  let line = newLine(problem);
+  let line = newLine(problem, mode);
   let firstTry = true;
   let message = '';
   let pending = null;
@@ -35,12 +35,14 @@ export function mountNumberLine(el, problem, { onSolved, onStep, canChooseMode =
 
   const countingUp = () => line.mode === 'count-up';
 
-  const chooseMode = (mode) => {
-    line = newLine(problem, mode);
-    dir = mode === 'count-up' ? 1 : -1;
+  // He has switched and sees the new line before onMode runs, so the caller may replace the whole screen.
+  const chooseMode = (chosen) => {
+    line = newLine(problem, chosen);
+    dir = chosen === 'count-up' ? 1 : -1;
     pending = null;
     message = '';
     render();
+    onMode?.(chosen);
   };
 
   const giveTotal = (n) => {
@@ -184,9 +186,9 @@ export function mountNumberLine(el, problem, { onSolved, onStep, canChooseMode =
 
     // The method is his to pick only until the first hop; the picked one stays lit so he can see which he is doing.
     modes.replaceChildren();
-    for (const [mode, label] of [['direct', `Count back from ${problem.a}`], ['count-up', `Count up from ${problem.b}`]]) {
-      const b = button(label, () => chooseMode(mode));
-      b.setAttribute('aria-pressed', String((line.mode ?? 'direct') === mode));
+    for (const [choice, label] of [['direct', `Count back from ${problem.a}`], ['count-up', `Count up from ${problem.b}`]]) {
+      const b = button(label, () => chooseMode(choice));
+      b.setAttribute('aria-pressed', String((line.mode ?? 'direct') === choice));
       b.disabled = line.hops.length > 0 || done;
       modes.append(b);
     }
