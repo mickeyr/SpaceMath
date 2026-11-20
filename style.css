@@ -355,6 +355,4 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .message { font-size: 18px; }
   .nl-hops, .nl-modes { gap: 6px; }
   .nl-modes button { font-size: 17px; }
-  /* Five hop buttons must share 375px, so each takes the width its label needs rather than an equal fifth. */
-  .nl-hops button { flex: 1 1 auto; font-size: 20px; padding: 0 6px; }
 }

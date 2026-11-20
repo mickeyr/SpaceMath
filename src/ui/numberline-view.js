@@ -26,9 +26,7 @@ export function mountNumberLine(el, problem, { onSolved }) {
   let line = newLine(problem);
   let firstTry = true;
   let message = '';
-  let askingSize = false;
   let pending = null;
-  let chosen = null;
 
   const refuse = (refusal) => {
     firstTry = false;
@@ -41,8 +39,6 @@ export function mountNumberLine(el, problem, { onSolved }) {
     line = newLine(problem, mode);
     dir = mode === 'count-up' ? 1 : -1;
     pending = null;
-    chosen = null;
-    askingSize = false;
     message = '';
     render();
   };
@@ -61,15 +57,12 @@ export function mountNumberLine(el, problem, { onSolved }) {
   };
 
   const chooseSize = (size) => {
-    askingSize = false;
     // An impossible landing makes tryHop check the size alone, so a bad hop is refused before the child is asked where it lands.
     const probe = tryHop(line, dir * size, NaN);
     if (probe.reason === 'wrong-landing') {
       pending = size;
       message = '';
     } else {
-      pending = null;
-      chosen = null;
       refuse(probe);
     }
     render();
@@ -84,7 +77,6 @@ export function mountNumberLine(el, problem, { onSolved }) {
     }
     line = result.line;
     pending = null;
-    chosen = null;
     message = '';
     render();
     if (isDone(line)) onSolved({ firstTry });
@@ -162,34 +154,16 @@ export function mountNumberLine(el, problem, { onSolved }) {
 
     const hops = document.createElement('div');
     hops.className = 'nl-hops';
-    hops.append(button('Flip ⇄', () => {
+    const flip = button('Flip ⇄', () => {
       dir = -dir;
-      chosen = null;
-      pending = null;
-      askingSize = false;
-      message = '';
-      render();
-    }));
-    for (const size of [100, 10, 1]) {
-      const b = button(`${signOf(dir)}${size}`, () => {
-        chosen = size;
-        chooseSize(size);
-      });
-      b.setAttribute('aria-pressed', String(chosen === size));
-      hops.append(b);
-    }
-    const custom = button('Custom', () => {
-      chosen = 'custom';
-      askingSize = true;
       pending = null;
       message = '';
       render();
     });
-    custom.setAttribute('aria-pressed', String(chosen === 'custom'));
-    hops.append(custom);
-    for (const b of hops.children) b.disabled = done || askingTotal;
+    flip.disabled = done || askingTotal;
+    hops.append(flip);
 
-    // The method is his to pick only until the first hop; the chosen one stays lit so he can see which he is doing.
+    // The method is his to pick only until the first hop; the picked one stays lit so he can see which he is doing.
     const modes = document.createElement('div');
     modes.className = 'nl-modes';
     for (const [mode, label] of [['direct', `Count back from ${problem.a}`], ['count-up', `Count up from ${problem.b}`]]) {
@@ -203,11 +177,10 @@ export function mountNumberLine(el, problem, { onSolved }) {
     prompt.className = 'nl-prompt';
     prompt.textContent = done ? (countingUp() ? `You hopped ${line.total} in all!` : 'Landed!')
       : askingTotal ? 'How far did you hop in all?'
-        : askingSize ? `How big is your ${signOf(dir)} hop?`
-          : pending !== null ? `Hop ${signOf(dir)}${pending}. Where do you land?`
-            : 'Pick a hop.';
-    const keypad = createKeypad({ onSubmit: (n) => (askingTotal ? giveTotal(n) : askingSize ? chooseSize(n) : land(n)) });
-    keypad.inert = done || (!askingTotal && !askingSize && pending === null);
+        : pending !== null ? `Hop ${signOf(dir)}${pending}. Where do you land?`
+          : `How big is your ${signOf(dir)} hop?`;
+    const keypad = createKeypad({ onSubmit: (n) => (askingTotal ? giveTotal(n) : pending !== null ? land(n) : chooseSize(n)) });
+    keypad.inert = done;
     const pad = document.createElement('div');
     pad.className = 'nl-pad';
     pad.append(prompt, keypad);

@@ -220,9 +220,10 @@ This also serves as the "worked example on request" from the first design.
 
 The `+100`, `+10` and `+1` buttons go. He always takes one big hop per place
 (the hundreds, then the tens, then the ones), so every hop is a custom
-amount. He taps
-to add a hop, types its size on the keypad, then types where it lands. The
-Flip button for direction stays. All the hop rules stay as they are.
+amount. There is no tap to start a hop: the keypad asks for the hop's size as
+soon as the number line opens, and again after each hop lands. He types the
+size, then types where the hop lands. The Flip button for direction stays. All
+the hop rules stay as they are.
 
 ## Saved progress
 

@@ -71,6 +71,15 @@ test('hops cannot leave the 0 to 999 line', () => {
   assert.equal(tryHop(newLine({ a: 950, b: 20, op: '+' }), 100, 1050).reason, 'off-line');
 });
 
+// The view checks a typed size before asking where it lands by passing a landing no hop can reach.
+test('a NaN landing checks the size alone', () => {
+  const line = newLine(p);
+  assert.deepEqual(tryHop(line, 30, NaN), { ok: false, reason: 'wrong-landing', at: 47, size: 30 });
+  assert.equal(tryHop(line, 38, NaN).reason, 'mixed-places');
+  assert.equal(tryHop(line, 0, NaN).reason, 'bad-size');
+  assert.equal(tryHop(newLine({ a: 950, b: 20, op: '+' }), 100, NaN).reason, 'off-line');
+});
+
 test('refusal leaves the line unchanged', () => {
   const line = newLine(p);
   const before = structuredClone(line);
