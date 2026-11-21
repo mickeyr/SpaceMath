@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ORES, PLACES, SHIPS, ORE_DATA, PLACE_DATA, SHIP_DATA } from '../src/world.js';
 import { FRESH } from '../src/progress.js';
+import { oreAt, reachable } from '../src/universe.js';
 
 const facts = Object.values(PLACE_DATA).flatMap((place) => place.facts);
 
@@ -50,8 +51,46 @@ test('the Scout costs 200 iron and reaches Mars', () => {
   assert.deepEqual(SHIP_DATA.scout.reaches, ['mars']);
 });
 
+test('the Hauler costs only iron and ice, and the Cruiser more of each and no methane', () => {
+  const { hauler, cruiser } = SHIP_DATA;
+  assert.deepEqual(Object.keys(hauler.cost).sort(), ['ice', 'iron']);
+  for (const n of Object.values(hauler.cost)) assert.ok(Number.isInteger(n) && n > 0, n);
+  assert.deepEqual(Object.keys(cruiser.cost).sort(), ['ice', 'iron']);
+  assert.ok(cruiser.cost.iron > hauler.cost.iron);
+  assert.ok(cruiser.cost.ice > hauler.cost.ice);
+  assert.ok(!Object.hasOwn(cruiser.cost, 'methane'));
+});
+
+// The ships before a ship, nearest first, following each ship's after to the end of the chain.
+const earlier = (id) => {
+  const chain = [];
+  for (let next = SHIP_DATA[id].after; next !== null; next = SHIP_DATA[next].after) {
+    assert.ok(Object.hasOwn(SHIP_DATA, next), `${id} comes after ${next}, which has no data`);
+    assert.ok(next !== id && !chain.includes(next), `${id}'s chain repeats ${next}`);
+    chain.push(next);
+  }
+  return chain;
+};
+
+test('every ship comes after nothing or a ship with data, and no chain repeats a ship', () => {
+  for (const id of Object.keys(SHIP_DATA)) {
+    const { after } = SHIP_DATA[id];
+    assert.ok(after === null || Object.hasOwn(SHIP_DATA, after), `${id} after ${after}`);
+    earlier(id);
+  }
+  assert.deepEqual(['scout', 'hauler', 'cruiser'].map((id) => SHIP_DATA[id].after), [null, 'scout', 'hauler']);
+});
+
+test('every ore a ship costs is paid somewhere the ships before it reach', () => {
+  for (const id of Object.keys(SHIP_DATA)) {
+    const paid = reachable({ ...FRESH, ships: earlier(id) }).map(oreAt);
+    for (const kind of Object.keys(SHIP_DATA[id].cost)) assert.ok(paid.includes(kind), `${id} costs ${kind}`);
+  }
+});
+
 test('the data cannot be changed', () => {
   assert.throws(() => { SHIP_DATA.scout.cost.iron = 1; }, TypeError);
+  assert.throws(() => { SHIP_DATA.hauler.cost.ice = 1; }, TypeError);
   assert.throws(() => PLACE_DATA.moon.facts.push({ text: 'x', source: 'x' }), TypeError);
   assert.throws(() => { ORE_DATA.ice.name = 'Water'; }, TypeError);
 });

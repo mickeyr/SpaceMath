@@ -35,7 +35,7 @@ test('round trip of a version 2 save with every field set', () => {
     level: 3,
     streak: 2,
     slips: 1,
-    ships: ['scout', 'hauler'],
+    ships: ['scout', 'hauler', 'cruiser'],
     at: 'mars',
     reached: ['moon', 'mars', 'psyche'],
     bases: { moon: ['pad', 'dome', 'mine'], mars: ['pad'] },

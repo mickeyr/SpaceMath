@@ -8,25 +8,34 @@ function shipData(shipId) {
 export const canAfford = (progress, shipId) =>
   Object.entries(shipData(shipId).cost).every(([kind, n]) => n <= progress.ore[kind]);
 
+const waitsOn = (progress, shipId) => {
+  const { after } = shipData(shipId);
+  return after !== null && !progress.ships.includes(after);
+};
+
 export function buildShip(progress, shipId) {
   const { cost } = shipData(shipId);
   if (progress.ships.includes(shipId)) return { ok: false, reason: 'already-built' };
+  if (waitsOn(progress, shipId)) return { ok: false, reason: 'needs-earlier-ship' };
   if (!canAfford(progress, shipId)) return { ok: false, reason: 'cannot-afford' };
   const ore = { ...progress.ore };
   for (const [kind, n] of Object.entries(cost)) ore[kind] -= n;
   return { ok: true, progress: { ...progress, ore, ships: [...progress.ships, shipId] } };
 }
 
-// Only ships with data are listed, so a saved ship with none yet (say, the hauler) stays off the screen.
+// Only ships with data are listed, so a saved ship with none yet (say, the starship) stays off the screen. A built
+// ship never needs anything, even when an old save lacks the ship before it.
 export const shipyard = (progress) =>
   SHIPS.filter((id) => Object.hasOwn(SHIP_DATA, id)).map((id) => {
-    const { name, cost } = SHIP_DATA[id];
+    const { name, after, cost } = SHIP_DATA[id];
     const built = progress.ships.includes(id);
+    const needs = !built && waitsOn(progress, id) ? SHIP_DATA[after].name : null;
     return {
       id,
       name,
       built,
-      canBuild: !built && canAfford(progress, id),
+      canBuild: !built && needs === null && canAfford(progress, id),
+      needs,
       cost: ORES.filter((kind) => Object.hasOwn(cost, kind)).map((kind) => {
         const held = progress.ore[kind];
         return { kind, name: ORE_DATA[kind].name, amount: cost[kind], held, short: Math.max(0, cost[kind] - held) };
@@ -35,7 +44,7 @@ export const shipyard = (progress) =>
   });
 
 // Built from the ships he owns, not from where he has been: ships are never lost, so he can always fly home.
-// A saved ship with no data yet (say, the hauler) reaches nothing rather than breaking the save.
+// A saved ship with no data yet (say, the starship) reaches nothing rather than breaking the save.
 export function reachable(progress) {
   const places = new Set([START_PLACE]);
   for (const shipId of progress.ships) {

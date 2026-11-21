@@ -54,7 +54,11 @@ export const PLACE_DATA = deepFreeze({
   },
 });
 
-// 200 iron is about 11 to 20 solves, roughly one sitting.
+// 200 iron is about 11 to 20 solves, roughly one sitting. The Hauler's 300 iron and 150 ice is about 23 to 45 solves,
+// roughly two sittings, and the Cruiser's 500 iron and 300 ice about 40 to 80, three or four. Each costs only ore found
+// where the ship before it reaches, and reaches only Mars until the farther places have data.
 export const SHIP_DATA = deepFreeze({
-  scout: { name: 'Scout', cost: { iron: 200 }, reaches: ['mars'] },
+  scout: { name: 'Scout', after: null, cost: { iron: 200 }, reaches: ['mars'] },
+  hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars'] },
+  cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars'] },
 });

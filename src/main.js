@@ -131,7 +131,7 @@ function showShipyard() {
   show(yard);
 }
 
-function shipBlock({ id, name, built, canBuild, cost }) {
+function shipBlock({ id, name, built, canBuild, needs, cost }) {
   const block = h('section', 'ship');
   block.append(h('h2', '', name));
   for (const { amount, held, name: ore } of cost) {
@@ -139,6 +139,8 @@ function shipBlock({ id, name, built, canBuild, cost }) {
   }
   if (built) {
     block.append(h('p', 'ship-built', 'Built'));
+  } else if (needs) {
+    block.append(h('p', 'ship-needs', `Build the ${needs} first`));
   } else if (canBuild) {
     block.append(button('Build', () => {
       const result = buildShip(progress, id);
