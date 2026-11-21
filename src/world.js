@@ -32,6 +32,8 @@ export const ORE_DATA = deepFreeze({
 
 const MOON_PAGE = 'https://spaceplace.nasa.gov/all-about-the-moon/en/';
 const MARS_PAGE = 'https://spaceplace.nasa.gov/all-about-mars/en/';
+const PSYCHE_PAGE = 'https://science.nasa.gov/solar-system/asteroids/16-psyche/';
+const PSYCHE_MISSION_PAGE = 'https://science.nasa.gov/mission/psyche/';
 
 export const PLACE_DATA = deepFreeze({
   moon: {
@@ -52,13 +54,22 @@ export const PLACE_DATA = deepFreeze({
       { text: 'Mars has two moons, named Phobos and Deimos.', source: MARS_PAGE },
     ],
   },
+  psyche: {
+    name: 'Psyche',
+    ore: 'iron',
+    facts: [
+      { text: 'Psyche is an asteroid. It goes around the Sun between Mars and Jupiter.', source: PSYCHE_PAGE },
+      { text: 'Psyche has an odd, bumpy shape, a bit like a potato.', source: PSYCHE_PAGE },
+      { text: 'A NASA spacecraft, also named Psyche, is flying there to study its metal.', source: PSYCHE_MISSION_PAGE },
+    ],
+  },
 });
 
 // 200 iron is about 11 to 20 solves, roughly one sitting. The Hauler's 300 iron and 150 ice is about 23 to 45 solves,
 // roughly two sittings, and the Cruiser's 500 iron and 300 ice about 40 to 80, three or four. Each costs only ore found
-// where the ship before it reaches, and reaches only Mars until the farther places have data.
+// where the ship before it reaches. The Scout reaches Mars; the Hauler and the Cruiser reach Mars and Psyche.
 export const SHIP_DATA = deepFreeze({
   scout: { name: 'Scout', after: null, cost: { iron: 200 }, reaches: ['mars'] },
-  hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars'] },
-  cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars'] },
+  hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars', 'psyche'] },
+  cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche'] },
 });

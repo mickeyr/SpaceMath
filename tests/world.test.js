@@ -20,18 +20,26 @@ test('places, costs and reaches name listed ores and places', () => {
   }
 });
 
-test('every ore a place pays has a name', () => {
-  for (const place of Object.values(PLACE_DATA)) assert.ok(Object.hasOwn(ORE_DATA, place.ore), `${place.name} pays ${place.ore}`);
+test('every place pays exactly one ore, and it has a name', () => {
+  for (const place of Object.values(PLACE_DATA)) {
+    assert.equal(typeof place.ore, 'string', place.name);
+    assert.ok(Object.hasOwn(ORE_DATA, place.ore), `${place.name} pays ${place.ore}`);
+  }
 });
 
 test('the ore kinds are the ores a fresh game holds', () =>
   assert.deepEqual(ORES, Object.keys(FRESH.ore)));
 
-test('the Moon pays iron, Mars pays ice, and every place has 2 or 3 facts', () => {
+test('the Moon pays iron, Mars pays ice, Psyche pays iron, and every place has 2 or 3 facts', () => {
   assert.equal(PLACE_DATA.moon.ore, 'iron');
   assert.equal(PLACE_DATA.mars.ore, 'ice');
+  assert.equal(PLACE_DATA.psyche.ore, 'iron');
   for (const place of Object.values(PLACE_DATA)) {
     assert.ok(place.facts.length >= 2 && place.facts.length <= 3, place.name);
+    for (const { text, source } of place.facts) {
+      assert.ok(text.trim().length > 0, place.name);
+      assert.equal(new URL(source).protocol, 'https:', `${place.name} ${source}`);
+    }
   }
 });
 
@@ -49,6 +57,12 @@ test('every fact is short and names a NASA or ESA page', () => {
 test('the Scout costs 200 iron and reaches Mars', () => {
   assert.deepEqual(SHIP_DATA.scout.cost, { iron: 200 });
   assert.deepEqual(SHIP_DATA.scout.reaches, ['mars']);
+});
+
+test('the Hauler and the Cruiser reach Psyche, and the Scout does not', () => {
+  assert.ok(!SHIP_DATA.scout.reaches.includes('psyche'));
+  assert.ok(SHIP_DATA.hauler.reaches.includes('psyche'));
+  assert.ok(SHIP_DATA.cruiser.reaches.includes('psyche'));
 });
 
 test('the Hauler costs only iron and ice, and the Cruiser more of each and no methane', () => {
