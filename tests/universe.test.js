@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   canAfford, buildShip, reachable, shipFor, fly, oreAt, placeName, oreHeld, oreHere, shipyard, spaceMap, factCard,
-  buildModule, baseAt, baseFinished, basesFor, finishBases, buySuit, wearSuit, wardrobe,
+  buildModule, baseAt, baseFinished, basesFor, finishBases, buySuit, wearSuit, wardrobe, buyHelper, helperList,
 } from '../src/universe.js';
-import { PLACES, PLACE_DATA, SHIP_DATA, MODULE_DATA } from '../src/world.js';
+import { PLACES, PLACE_DATA, SHIP_DATA, MODULE_DATA, HELPERS, HELPER_DATA } from '../src/world.js';
 import { FRESH, recordSolve } from '../src/progress.js';
 import { seeded } from './rng.js';
 
@@ -884,4 +884,126 @@ test('a suit with no data is a mistake to buy or wear', () => {
       && e.message.includes('Suit "jetpack" has no data') && e.message.includes('SUIT_DATA in src/world.js')
       && e.message.includes('has data'));
   }
+});
+
+const helped = (ore, helpers = []) => ({ ...FRESH, ore: { iron: 0, ice: 0, methane: 0, ...ore }, helpers });
+
+test('buyHelper at exactly the cost spends it all, adds the helper and leaves the other ores', () => {
+  for (const id of HELPERS) {
+    const { cost } = HELPER_DATA[id];
+    const progress = helped({ ice: 5, methane: 7, ...cost });
+    const before = structuredClone(progress);
+    const ore = { ...progress.ore };
+    for (const kind of Object.keys(cost)) ore[kind] = 0;
+    assert.deepEqual(buyHelper(progress, id), { ok: true, progress: { ...progress, ore, helpers: [id] } }, id);
+    assert.deepEqual(progress, before, id);
+  }
+});
+
+test('buyHelper keeps the helpers in order when he buys them in reverse order', () => {
+  const start = helped({ iron: 5000, ice: 5000 });
+  const before = structuredClone(start);
+  const first = buyHelper(start, HELPERS.at(-1)).progress;
+  const second = buyHelper(first, HELPERS[0]).progress;
+  assert.deepEqual(first.helpers, [HELPERS.at(-1)]);
+  assert.deepEqual(second.helpers, [HELPERS[0], HELPERS.at(-1)]);
+  let all = start;
+  for (const id of [...HELPERS].reverse()) all = buyHelper(all, id).progress;
+  assert.deepEqual(all.helpers, [...HELPERS]);
+  assert.deepEqual(start, before);
+});
+
+test('buyHelper changes only the ore and the helpers', () => {
+  const progress = { ...withOre(5000, 5000, ['scout']), at: 'mars', reached: ['moon', 'mars'], level: 3, streak: 2 };
+  for (const id of HELPERS) {
+    const before = structuredClone(progress);
+    const { progress: after } = buyHelper(progress, id);
+    assert.deepEqual({ ...after, ore: progress.ore, helpers: progress.helpers }, progress, id);
+    assert.notDeepEqual(after.ore, progress.ore, id);
+    assert.deepEqual(progress, before, id);
+  }
+});
+
+test('buyHelper refuses a helper he owns, even with no ore, and changes nothing', () => {
+  for (const id of HELPERS) {
+    for (const progress of [helped({}, [id]), helped({ iron: 5000, ice: 5000 }, [...HELPERS])]) {
+      const before = structuredClone(progress);
+      assert.deepEqual(buyHelper(progress, id), { ok: false, reason: 'already-owned' }, id);
+      assert.deepEqual(progress, before, id);
+    }
+  }
+});
+
+test('buyHelper refuses a helper one ore short of any kind it costs, and changes nothing', () => {
+  for (const id of HELPERS) {
+    const { cost } = HELPER_DATA[id];
+    for (const kind of Object.keys(cost)) {
+      const progress = helped({ ...cost, [kind]: cost[kind] - 1 });
+      const before = structuredClone(progress);
+      assert.deepEqual(buyHelper(progress, id), { ok: false, reason: 'cannot-afford' }, `${id} ${kind}`);
+      assert.deepEqual(progress, before, `${id} ${kind}`);
+    }
+  }
+});
+
+test('a helper with no data is a mistake to buy', () => {
+  for (const call of [() => buyHelper(FRESH, 'robot'), () => buyHelper({}, 'robot')]) {
+    assert.throws(call, (e) => e instanceof Error
+      && e.message.includes('Helper "robot" has no data') && e.message.includes('HELPER_DATA in src/world.js')
+      && e.message.includes('has data'));
+  }
+});
+
+test('helperList on a fresh game lists every helper, none owned or affordable', () => {
+  const before = structuredClone(FRESH);
+  assert.deepEqual(helperList(FRESH), [
+    { id: 'zib', name: 'Zib', does: 'Adds 1 ore to every solved problem', owned: false, canBuy: false, cost: [iron(60, 0)] },
+    { id: 'tumble', name: 'Tumble Bug', does: 'Finds 1 ore every minute the game is open', owned: false, canBuy: false,
+      cost: [iron(90, 0)] },
+    { id: 'puff', name: 'Frost Puff', does: 'Finds 2 ore every minute the game is open', owned: false, canBuy: false,
+      cost: [iron(60, 0), ice(100, 0)] },
+    { id: 'glim', name: 'Glim', does: 'Adds 2 ore to every solved problem', owned: false, canBuy: false,
+      cost: [iron(120, 0), ice(60, 0)] },
+  ]);
+  assert.deepEqual(helperList(FRESH).map((h) => h.id), [...HELPERS]);
+  assert.deepEqual(FRESH, before);
+});
+
+test('helperList says what each helper does with the amount from its data', () => {
+  for (const { id, does } of helperList(FRESH)) {
+    const helper = HELPER_DATA[id];
+    assert.equal(does, Object.hasOwn(helper, 'bonus')
+      ? `Adds ${helper.bonus} ore to every solved problem`
+      : `Finds ${helper.trickle} ore every minute the game is open`, id);
+  }
+});
+
+test('helperList after buying a helper marks it owned and no longer for sale', () => {
+  for (const id of HELPERS) {
+    const progress = buyHelper(helped({ iron: 5000, ice: 5000 }), id).progress;
+    const before = structuredClone(progress);
+    const entry = helperList(progress).find((h) => h.id === id);
+    assert.equal(entry.owned, true, id);
+    assert.equal(entry.canBuy, false, id);
+    assert.ok(helperList(progress).filter((h) => h.id !== id).every((h) => !h.owned && h.canBuy), id);
+    assert.deepEqual(progress, before, id);
+  }
+});
+
+test('helperList says he can buy a helper exactly when buyHelper would buy it', () => {
+  const seen = new Set();
+  for (const ironHeld of [0, 59, 60, 89, 90, 119, 120, 500]) {
+    for (const iceHeld of [0, 59, 60, 99, 100, 500]) {
+      for (const helpers of [[], [HELPERS[0]], [HELPERS.at(-1)], HELPERS.slice(1), [...HELPERS]]) {
+        const progress = helped({ iron: ironHeld, ice: iceHeld }, helpers);
+        const before = structuredClone(progress);
+        for (const { id, canBuy } of helperList(progress)) {
+          assert.equal(canBuy, buyHelper(progress, id).ok, `${id} ${JSON.stringify(progress)}`);
+          seen.add(canBuy);
+        }
+        assert.deepEqual(progress, before);
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(), [false, true]);
 });

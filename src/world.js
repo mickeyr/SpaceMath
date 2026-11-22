@@ -6,7 +6,7 @@ export const SHIPS = Object.freeze(['scout', 'hauler', 'cruiser', 'starship', 'm
 export const ORES = Object.freeze(['iron', 'ice', 'methane']);
 export const MODULES = Object.freeze(['pad', 'dome', 'mine']);
 export const SUITS = Object.freeze(['starter', 'rocket', 'comet']);
-export const HELPERS = Object.freeze([]);
+export const HELPERS = Object.freeze(['zib', 'tumble', 'puff', 'glim']);
 export const LESSONS = Object.freeze([
   'numberline:+', 'numberline:-', 'numberline:countup',
   'disks:+', 'disks:-', 'breakapart:+', 'breakapart:-', 'breakapart:regroup', 'bonds:+', 'bonds:-',
@@ -125,4 +125,15 @@ export const SUIT_DATA = deepFreeze({
   starter: { name: 'Starter suit', cost: {} },
   rocket: { name: 'Rocket suit', cost: { iron: 80 } },
   comet: { name: 'Comet suit', cost: { iron: 100, ice: 60 } },
+});
+
+// Zib's 60 iron is about 4 to 6 solves and the Tumble Bug's 90 iron about 6 to 9, both earned on the Moon from the
+// start. The Frost Puff's 60 iron and 100 ice is about 9 to 16 solves and Glim's 120 iron and 60 ice about 10 to 18,
+// with the ice earned once the Scout reaches Mars. Zib and Glim add 1 and 2 to every solve, 3 in all, well under half
+// the 10 the smallest solve pays. A trickle is ore per minute the game is open, and nothing pays it yet.
+export const HELPER_DATA = deepFreeze({
+  zib: { name: 'Zib', cost: { iron: 60 }, bonus: 1 },
+  tumble: { name: 'Tumble Bug', cost: { iron: 90 }, trickle: 1 },
+  puff: { name: 'Frost Puff', cost: { iron: 60, ice: 100 }, trickle: 2 },
+  glim: { name: 'Glim', cost: { iron: 120, ice: 60 }, bonus: 2 },
 });

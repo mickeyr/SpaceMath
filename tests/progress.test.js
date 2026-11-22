@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FRESH, MINE_BONUS, mineBonus, recordSolve, setLevel } from '../src/progress.js';
+import { FRESH, MINE_BONUS, helperBonus, mineBonus, recordSolve, setLevel } from '../src/progress.js';
+import { HELPERS, HELPER_DATA } from '../src/world.js';
 
 const good = { firstTry: true };
 const slip = { firstTry: false };
@@ -20,7 +21,7 @@ const built = {
 
 test('first-try solve earns 12 and starts a streak', () =>
   assert.deepEqual(recordSolve(FRESH, good),
-    { progress: { ...FRESH, ore: { iron: 12, ice: 0, methane: 0 }, streak: 1 }, earned: 12, fromMine: 0 }));
+    { progress: { ...FRESH, ore: { iron: 12, ice: 0, methane: 0 }, streak: 1 }, earned: 12, fromMine: 0, fromHelpers: 0 }));
 
 test('third first-try in a row levels up', () => {
   assert.equal(repeat(FRESH, 2, good).level, 1);
@@ -36,7 +37,7 @@ test('streak bonus caps at 10', () => {
 test('slip earns 10 and breaks the streak', () => {
   const r = recordSolve({ ...FRESH, level: 3, streak: 4 }, slip);
   assert.deepEqual(r,
-    { progress: { ...FRESH, ore: { iron: 10, ice: 0, methane: 0 }, level: 3, slips: 1 }, earned: 10, fromMine: 0 });
+    { progress: { ...FRESH, ore: { iron: 10, ice: 0, methane: 0 }, level: 3, slips: 1 }, earned: 10, fromMine: 0, fromHelpers: 0 });
 });
 
 test('a first-try solve clears earlier slips', () =>
@@ -179,6 +180,85 @@ test('a mine leaves level, streak and slips as they would be without one', () =>
     for (const outcome of [good, slip]) {
       const { level, streak, slips } = recordSolve({ ...marsWithMine, ...start }, outcome).progress;
       const without = recordSolve({ ...marsWithout, ...start }, outcome).progress;
+      assert.deepEqual({ level, streak, slips }, { level: without.level, streak: without.streak, slips: without.slips });
+    }
+  }
+});
+
+const bonusHelpers = HELPERS.filter((id) => Object.hasOwn(HELPER_DATA[id], 'bonus'));
+const trickleHelpers = HELPERS.filter((id) => Object.hasOwn(HELPER_DATA[id], 'trickle'));
+const owning = (progress, helpers) => ({ ...progress, helpers });
+
+test('all helpers together add at most 4 to a solve, under half the 10 the smallest solve pays', () => {
+  const sum = Object.values(HELPER_DATA).reduce((total, helper) => total + (helper.bonus ?? 0), 0);
+  assert.ok(sum > 0 && sum <= 4, String(sum));
+  assert.ok(2 * sum < 10);
+  assert.equal(helperBonus({ ...FRESH, helpers: [...HELPERS] }), sum);
+});
+
+test('helperBonus counts each owned bonus helper once and nothing else', () => {
+  assert.equal(helperBonus(FRESH), 0);
+  assert.equal(helperBonus(owning(FRESH, trickleHelpers)), 0);
+  assert.equal(helperBonus(owning(FRESH, ['robot'])), 0);
+  for (const id of bonusHelpers) {
+    assert.equal(helperBonus(owning(FRESH, [id])), HELPER_DATA[id].bonus, id);
+    assert.equal(helperBonus(owning(FRESH, [id, id, 'robot'])), HELPER_DATA[id].bonus, id);
+  }
+});
+
+test('a solve with no helpers pays what it paid before and nothing from helpers', () => {
+  assert.equal(recordSolve(FRESH, good).earned, 12);
+  assert.equal(recordSolve(FRESH, good).fromHelpers, 0);
+  assert.equal(recordSolve(FRESH, slip).earned, 10);
+  assert.equal(recordSolve(FRESH, slip).fromHelpers, 0);
+});
+
+test('a bonus helper adds its bonus to a first try and a slip, paid in the ore where he is', () => {
+  for (const id of bonusHelpers) {
+    const { bonus } = HELPER_DATA[id];
+    for (const [start, kind] of [[FRESH, 'iron'], [marsWithout, 'ice']]) {
+      for (const outcome of [good, slip]) {
+        const before = owning(start, [id]);
+        const copy = structuredClone(before);
+        const r = recordSolve(before, outcome);
+        const none = recordSolve(start, outcome);
+        assert.equal(r.fromHelpers, bonus, id);
+        assert.equal(r.earned, none.earned + bonus, id);
+        assert.equal(r.progress.ore[kind], start.ore[kind] + r.earned, id);
+        assert.deepEqual(r.progress, { ...none.progress, ore: r.progress.ore, helpers: [id] }, id);
+        assert.deepEqual(before, copy, id);
+      }
+    }
+  }
+});
+
+test('at a mine, a solve pays its streak pay, the mine bonus and the helper bonus', () => {
+  const helpers = [...HELPERS];
+  for (const outcome of [good, slip]) {
+    const r = recordSolve(owning(marsWithMine, helpers), outcome);
+    const plain = recordSolve(marsWithout, outcome);
+    assert.equal(r.fromMine, MINE_BONUS);
+    assert.equal(r.fromHelpers, helperBonus(owning(FRESH, helpers)));
+    assert.equal(r.earned, plain.earned + MINE_BONUS + r.fromHelpers);
+    assert.deepEqual(r.progress.ore, { iron: 0, ice: r.earned, methane: 0 });
+  }
+});
+
+test('trickle helpers and unknown ids add nothing to a solve', () => {
+  for (const helpers of [trickleHelpers, ['robot']]) {
+    for (const outcome of [good, slip]) {
+      const r = recordSolve(owning(FRESH, helpers), outcome);
+      assert.equal(r.fromHelpers, 0, helpers.join());
+      assert.equal(r.earned, recordSolve(FRESH, outcome).earned, helpers.join());
+    }
+  }
+});
+
+test('helpers leave level, streak and slips as they would be without them', () => {
+  for (const start of [{}, { streak: 2 }, { level: 3, slips: 1 }]) {
+    for (const outcome of [good, slip]) {
+      const { level, streak, slips } = recordSolve({ ...FRESH, ...start, helpers: [...HELPERS] }, outcome).progress;
+      const without = recordSolve({ ...FRESH, ...start }, outcome).progress;
       assert.deepEqual({ level, streak, slips }, { level: without.level, streak: without.streak, slips: without.slips });
     }
   }

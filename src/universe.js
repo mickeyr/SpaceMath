@@ -1,5 +1,6 @@
 import {
-  PLACES, SHIPS, ORES, MODULES, SUITS, START_PLACE, ORE_DATA, PLACE_DATA, SHIP_DATA, MODULE_DATA, SUIT_DATA,
+  PLACES, SHIPS, ORES, MODULES, SUITS, HELPERS, START_PLACE, ORE_DATA, PLACE_DATA, SHIP_DATA, MODULE_DATA, SUIT_DATA,
+  HELPER_DATA,
 } from './world.js';
 
 function shipData(shipId) {
@@ -206,4 +207,34 @@ export const wardrobe = (progress) =>
     worn: progress.wearing === id,
     canBuy: buySuit(progress, id).ok,
     cost: costList(progress, SUIT_DATA[id].cost),
+  }));
+
+function helperData(helperId) {
+  if (!Object.hasOwn(HELPER_DATA, helperId)) throw new Error(`Helper "${helperId}" has no data: add it to HELPER_DATA in src/world.js or pass a helper that has data.`);
+  return HELPER_DATA[helperId];
+}
+
+// Kept in HELPERS order, as the save loader keeps them, so a bought helper saves and loads unchanged.
+export function buyHelper(progress, helperId) {
+  const { cost } = helperData(helperId);
+  if (progress.helpers.includes(helperId)) return { ok: false, reason: 'already-owned' };
+  if (Object.entries(cost).some(([kind, n]) => n > progress.ore[kind])) return { ok: false, reason: 'cannot-afford' };
+  const ore = { ...progress.ore };
+  for (const [kind, n] of Object.entries(cost)) ore[kind] -= n;
+  const owned = [...progress.helpers, helperId];
+  return { ok: true, progress: { ...progress, ore, helpers: HELPERS.filter((id) => owned.includes(id)) } };
+}
+
+const helperDoes = (helper) => (Object.hasOwn(helper, 'bonus')
+  ? `Adds ${helper.bonus} ore to every solved problem`
+  : `Finds ${helper.trickle} ore every minute the game is open`);
+
+export const helperList = (progress) =>
+  HELPERS.filter((id) => Object.hasOwn(HELPER_DATA, id)).map((id) => ({
+    id,
+    name: HELPER_DATA[id].name,
+    does: helperDoes(HELPER_DATA[id]),
+    owned: progress.helpers.includes(id),
+    canBuy: buyHelper(progress, id).ok,
+    cost: costList(progress, HELPER_DATA[id].cost),
   }));

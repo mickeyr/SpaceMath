@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FRESH } from '../src/progress.js';
 import { KEY, load, save } from '../src/store.js';
-import { buildModule, buySuit, wearSuit } from '../src/universe.js';
+import { buildModule, buyHelper, buySuit, wearSuit } from '../src/universe.js';
+import { HELPERS } from '../src/world.js';
 
 function fake(text) {
   const map = new Map();
@@ -121,6 +122,24 @@ test('a suit bought with buySuit and worn with wearSuit saves and loads unchange
   const bought = buySuit({ ...FRESH, ore: { iron: 300, ice: 60, methane: 0 } }, 'comet').progress;
   const progress = wearSuit(buySuit(bought, 'rocket').progress, 'comet').progress;
   assert.deepEqual([progress.suits, progress.wearing], [['starter', 'rocket', 'comet'], 'comet']);
+  const storage = fake();
+  assert.equal(save(storage, progress), true);
+  assert.deepEqual(load(storage), { progress, status: 'loaded' });
+});
+
+test('a save holding every helper in reverse order loads them all in order', () => {
+  const { progress, status } = loaded({ helpers: [...HELPERS].reverse() });
+  assert.equal(status, 'loaded');
+  assert.deepEqual(progress.helpers, [...HELPERS]);
+});
+
+test('a save holding an unknown helper beside a real one keeps only the real one', () =>
+  assert.deepEqual(loaded({ helpers: ['robot', HELPERS[0]] }).progress.helpers, [HELPERS[0]]));
+
+test('helpers bought with buyHelper save and load unchanged', () => {
+  let progress = { ...FRESH, ore: { iron: 5000, ice: 5000, methane: 0 } };
+  for (const id of [...HELPERS].reverse()) progress = buyHelper(progress, id).progress;
+  assert.deepEqual(progress.helpers, [...HELPERS]);
   const storage = fake();
   assert.equal(save(storage, progress), true);
   assert.deepEqual(load(storage), { progress, status: 'loaded' });

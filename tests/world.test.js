@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ORES, PLACES, SHIPS, MODULES, SUITS, FREE_SUIT, ORE_DATA, PLACE_DATA, SHIP_DATA, MODULE_DATA, SUIT_DATA,
+  ORES, PLACES, SHIPS, MODULES, SUITS, HELPERS, FREE_SUIT, ORE_DATA, PLACE_DATA, SHIP_DATA, MODULE_DATA, SUIT_DATA,
+  HELPER_DATA,
 } from '../src/world.js';
 import { FRESH } from '../src/progress.js';
 import { oreAt, reachable } from '../src/universe.js';
@@ -203,4 +204,63 @@ test('the suit data cannot be changed', () => {
   }
   assert.throws(() => { SUIT_DATA.starter.cost.iron = 1; }, TypeError);
   assert.throws(() => { SUIT_DATA.starter.name = 'x'; }, TypeError);
+});
+
+const effectOf = (helper) => (Object.hasOwn(helper, 'bonus') ? 'bonus' : 'trickle');
+
+test('every helper id has data, and every helper with data is a listed id', () => {
+  for (const id of Object.keys(HELPER_DATA)) assert.ok(HELPERS.includes(id), id);
+  for (const id of HELPERS) assert.ok(Object.hasOwn(HELPER_DATA, id), id);
+});
+
+test('there are 3 or 4 helpers, and none is the robot', () => {
+  assert.ok(HELPERS.length >= 3 && HELPERS.length <= 4, HELPERS.join());
+  assert.ok(!HELPERS.includes('robot'));
+});
+
+test('every helper has only a name, a cost and one bonus or trickle, in whole positive ore', () => {
+  for (const [id, helper] of Object.entries(HELPER_DATA)) {
+    const effect = effectOf(helper);
+    assert.deepEqual(Object.keys(helper).sort(), [effect, 'cost', 'name'].sort(), id);
+    assert.ok(Number.isInteger(helper[effect]) && helper[effect] > 0, `${id} ${effect} ${helper[effect]}`);
+  }
+});
+
+test('every helper has a name of at most two words', () => {
+  for (const [id, { name }] of Object.entries(HELPER_DATA)) {
+    assert.ok(name.trim().length > 0, id);
+    assert.ok(name.trim().split(/\s+/).length <= 2, name);
+  }
+});
+
+test('every helper costs some listed ores in whole, positive amounts', () => {
+  for (const [id, { cost }] of Object.entries(HELPER_DATA)) {
+    assert.ok(Object.keys(cost).length > 0, id);
+    for (const [kind, n] of Object.entries(cost)) {
+      assert.ok(ORES.includes(kind), `${id} costs ${kind}`);
+      assert.ok(Number.isInteger(n) && n > 0, `${id} costs ${n} ${kind}`);
+    }
+  }
+});
+
+test('some helper adds a bonus and some helper trickles', () => {
+  const effects = Object.values(HELPER_DATA).map(effectOf);
+  assert.ok(effects.includes('bonus'));
+  assert.ok(effects.includes('trickle'));
+});
+
+test('the cheapest helper costs only iron, so he can buy it on the Moon', () => {
+  const least = Math.min(...HELPERS.map((id) => oreTotal(HELPER_DATA[id].cost)));
+  const cheapest = HELPERS.filter((id) => oreTotal(HELPER_DATA[id].cost) === least);
+  assert.ok(cheapest.length > 0);
+  for (const id of cheapest) assert.deepEqual(Object.keys(HELPER_DATA[id].cost), ['iron'], id);
+});
+
+test('the helper data cannot be changed', () => {
+  for (const [id, helper] of Object.entries(HELPER_DATA)) {
+    const [kind] = Object.keys(helper.cost);
+    assert.throws(() => { helper.name = 'x'; }, TypeError, id);
+    assert.throws(() => { helper.cost[kind] = 1; }, TypeError, id);
+    assert.throws(() => { helper[effectOf(helper)] = 99; }, TypeError, id);
+  }
 });

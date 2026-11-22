@@ -1,4 +1,4 @@
-import { FREE_SUIT, START_PLACE } from './world.js';
+import { FREE_SUIT, START_PLACE, HELPERS, HELPER_DATA } from './world.js';
 import { oreAt } from './universe.js';
 
 const { freeze } = Object;
@@ -33,17 +33,23 @@ export const MINE_BONUS = 2;
 
 export const mineBonus = (progress) => (progress.bases[progress.at]?.includes('mine') ? MINE_BONUS : 0);
 
+// Walks HELPERS rather than the saved list, so a repeated id pays once and an id with no data pays nothing.
+export const helperBonus = (progress) => HELPERS.filter((id) => progress.helpers.includes(id))
+  .reduce((sum, id) => sum + (HELPER_DATA[id]?.bonus ?? 0), 0);
+
 export function recordSolve(progress, { firstTry }) {
   const fromMine = mineBonus(progress);
+  const fromHelpers = helperBonus(progress);
   if (firstTry) {
     const streak = progress.streak + 1;
-    const earned = 10 + 2 * Math.min(streak, 5) + fromMine;
+    const earned = 10 + 2 * Math.min(streak, 5) + fromMine + fromHelpers;
     const level = streak % 3 === 0 ? clamp(progress.level + 1) : progress.level;
-    return { progress: { ...progress, ore: pay(progress, earned), level, streak, slips: 0 }, earned, fromMine };
+    const next = { ...progress, ore: pay(progress, earned), level, streak, slips: 0 };
+    return { progress: next, earned, fromMine, fromHelpers };
   }
   const slipped = progress.slips + 1;
   const levelsDown = slipped >= 2;
-  const earned = 10 + fromMine;
+  const earned = 10 + fromMine + fromHelpers;
   return {
     progress: {
       ...progress,
@@ -54,6 +60,7 @@ export function recordSolve(progress, { firstTry }) {
     },
     earned,
     fromMine,
+    fromHelpers,
   };
 }
 
