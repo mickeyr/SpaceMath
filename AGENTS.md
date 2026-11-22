@@ -5,6 +5,11 @@ subtraction. Static files, no build step, no dependencies. Game rules are in
 `src/*.js`, views in `src/ui/`, styles in `style.css`, tests in `tests/`.
 Screens live in `src/main.js`: a new screen is one screen function that draws
 through `show` plus one entry in the Mission button list, `MISSION_BUTTONS`.
+The page opens on the start screen, `showStart` in `src/main.js`. Its lines
+come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
+`src/ui/space-view.js`, kept apart there for other screens to reuse. New
+animations go inside the `prefers-reduced-motion: no-preference` block in
+`style.css`, so a device that asks for reduced motion gets none.
 The Mission screen's next goal comes from `nextGoal` in `src/goal.js`, and a
 screen reader hears it through the `#announcer` live region in `index.html`.
 The Base screen's words and state come from `baseScreen` in `src/base.js`, and

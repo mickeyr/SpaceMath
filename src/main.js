@@ -7,6 +7,7 @@ import {
 import { baseScreen } from './base.js';
 import { nextGoal } from './goal.js';
 import { wardrobeScreen } from './wardrobe.js';
+import { startScreen, UNREADABLE } from './start.js';
 import { helpersScreen } from './helpers.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
@@ -14,6 +15,7 @@ import { mountBreakApart } from './ui/breakapart-view.js';
 import { mountBonds } from './ui/bonds-view.js';
 import { drawBase } from './ui/base-view.js';
 import { drawExplorer } from './ui/explorer-view.js';
+import { drawSpace } from './ui/space-view.js';
 import { drawHelper } from './ui/helper-view.js';
 import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, placeLabel } from './ui/map-view.js';
 import { speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
@@ -42,7 +44,7 @@ try {
 
 const loaded = load(storage);
 let progress = loaded.progress;
-let notice = loaded.status === 'recovered' ? "Couldn't read your saved game. Starting fresh." : '';
+let notice = loaded.status === 'recovered' ? UNREADABLE : '';
 let op = '+';
 let tool = Object.keys(TOOLS)[0];
 
@@ -53,6 +55,8 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 // The ore the helpers have trickled since the page loaded. It is never saved, so each load is a new sitting.
 let sitting = 0;
 let trickle = null;
+// The start screen changes nothing, so the helpers only start paying once he has left it.
+let paying = false;
 
 // Saves quietly and draws nothing; the ore shows the next time a screen with ore on it is drawn.
 function payHelpers() {
@@ -66,11 +70,10 @@ function payHelpers() {
 // Runs only while the page is seen. Hiding it drops the part of an interval already gone, so time away never pays.
 function runTrickle() {
   clearInterval(trickle);
-  trickle = document.visibilityState === 'visible' ? setInterval(payHelpers, TRICKLE_EVERY_MS) : null;
+  trickle = paying && document.visibilityState === 'visible' ? setInterval(payHelpers, TRICKLE_EVERY_MS) : null;
 }
 
 document.addEventListener('visibilitychange', runTrickle);
-runTrickle();
 
 // The screen being left gets to clean up (the play screen unmounts its tool) before the next one is drawn.
 let leave = () => {};
@@ -127,6 +130,25 @@ const MISSION_BUTTONS = [
   ['Helpers', showHelpers], ['Practice', showPractice],
   ['For grown-ups', showGrownUps, 'secondary'],
 ];
+
+// The first screen of every visit, drawn once per page load; every Home button goes to the Mission screen instead.
+function showStart() {
+  const lines = startScreen(progress, loaded.status);
+  const start = h('div', 'home start-screen');
+  const info = h('div', 'start-info');
+  info.append(h('h1', '', 'Space Math'));
+  if (lines.place) info.append(h('p', 'place', lines.place));
+  if (lines.notice) info.append(h('p', 'notice', lines.notice));
+  const scene = h('div', 'start-scene');
+  scene.append(drawSpace(), drawExplorer(progress.wearing));
+  start.append(
+    info, scene, button('Play', showMission, 'start start-play'), button('For grown-ups', showGrownUps, 'secondary'),
+  );
+  show(start, () => {
+    paying = true;
+    runTrickle();
+  });
+}
 
 // Named Go to, so a screen reader never hears two buttons called Mine.
 const GOAL_BUTTONS = {
@@ -623,4 +645,4 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
   });
 }
 
-showMission();
+showStart();

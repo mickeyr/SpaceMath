@@ -91,6 +91,9 @@ The owner picked A.
                          … he works it … +12 iron           Hauler
 ```
 
+Each visit opens on a start screen: the name, his character, Play, For
+grown-ups, and "You are at" for a saved game. Play leads to the Mission screen.
+
 1. **Mission screen** is the new home: where he is, what he owns, and his next
    goal on the path of bases, ships and places, with one large button to the
    screen where he takes it. The buttons for Mine, Shipyard, Map, Practice and
