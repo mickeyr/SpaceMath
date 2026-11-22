@@ -34,6 +34,7 @@ const MOON_PAGE = 'https://spaceplace.nasa.gov/all-about-the-moon/en/';
 const MARS_PAGE = 'https://spaceplace.nasa.gov/all-about-mars/en/';
 const PSYCHE_PAGE = 'https://science.nasa.gov/solar-system/asteroids/16-psyche/';
 const PSYCHE_MISSION_PAGE = 'https://science.nasa.gov/mission/psyche/';
+const EUROPA_PAGE = 'https://spaceplace.nasa.gov/europa/en/';
 
 export const PLACE_DATA = deepFreeze({
   moon: {
@@ -63,13 +64,22 @@ export const PLACE_DATA = deepFreeze({
       { text: 'A NASA spacecraft, also named Psyche, is flying there to study its metal.', source: PSYCHE_MISSION_PAGE },
     ],
   },
+  europa: {
+    name: 'Europa',
+    ore: 'ice',
+    facts: [
+      { text: "Europa is one of Jupiter's moons. It is a little smaller than our Moon.", source: EUROPA_PAGE },
+      { text: 'Europa is so cold that the water on its surface is frozen as hard as rock.', source: EUROPA_PAGE },
+      { text: "Scientists think there is a huge, salty ocean under Europa's ice.", source: EUROPA_PAGE },
+    ],
+  },
 });
 
 // 200 iron is about 11 to 20 solves, roughly one sitting. The Hauler's 300 iron and 150 ice is about 23 to 45 solves,
 // roughly two sittings, and the Cruiser's 500 iron and 300 ice about 40 to 80, three or four. Each costs only ore found
-// where the ship before it reaches. The Scout reaches Mars; the Hauler and the Cruiser reach Mars and Psyche.
+// where the ship before it reaches. The Scout reaches Mars; the Hauler and the Cruiser reach Mars, Psyche and Europa.
 export const SHIP_DATA = deepFreeze({
   scout: { name: 'Scout', after: null, cost: { iron: 200 }, reaches: ['mars'] },
-  hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars', 'psyche'] },
-  cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche'] },
+  hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars', 'psyche', 'europa'] },
+  cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche', 'europa'] },
 });

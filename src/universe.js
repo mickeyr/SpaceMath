@@ -62,7 +62,7 @@ export function fly(progress, placeId) {
   return { ok: true, progress: { ...progress, at: placeId, reached } };
 }
 
-// Only places with data are listed, so a place with none yet (say, Europa) stays off the map.
+// Only places with data are listed, so a place with none yet (say, Titan) stays off the map.
 export function spaceMap(progress) {
   const open = reachable(progress);
   return PLACES.filter((id) => Object.hasOwn(PLACE_DATA, id)).map((id) => {
@@ -85,7 +85,7 @@ export function factCard(placeId) {
   return { name, ore: ORE_DATA[ore].name, facts: facts.map((f) => f.text) };
 }
 
-// A place with no data yet (say, a saved Europa) counts as the start place, so a solve always pays something and the
+// A place with no data yet (say, a saved Titan) counts as the start place, so a solve always pays something and the
 // screen names the place that pays.
 const placeData = (placeId) => (Object.hasOwn(PLACE_DATA, placeId) ? PLACE_DATA[placeId] : PLACE_DATA[START_PLACE]);
 
