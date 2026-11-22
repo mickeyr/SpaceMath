@@ -172,7 +172,10 @@ On any place he has reached he can build base modules with ore. A base is
 what makes a place feel his, and it is the main thing to spend ore on between
 ships. Starting modules *(my call)*: a landing pad, a habitat dome, a mine. A
 place holds at most one of each module. A mine adds a small bonus to ore
-earned from problems solved at that place.
+earned from problems solved at that place. Modules are bought in the order
+landing pad, habitat dome, mine, and each is paid for with the ore found at
+that place, so he can always earn it there. A base is finished when all three
+are built.
 
 ### Character and suits
 

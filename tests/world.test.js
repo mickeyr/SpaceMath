@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ORES, PLACES, SHIPS, ORE_DATA, PLACE_DATA, SHIP_DATA } from '../src/world.js';
+import { ORES, PLACES, SHIPS, MODULES, ORE_DATA, PLACE_DATA, SHIP_DATA, MODULE_DATA } from '../src/world.js';
 import { FRESH } from '../src/progress.js';
 import { oreAt, reachable } from '../src/universe.js';
 
@@ -127,3 +127,22 @@ test('the data cannot be changed', () => {
   assert.throws(() => PLACE_DATA.moon.facts.push({ text: 'x', source: 'x' }), TypeError);
   assert.throws(() => { ORE_DATA.ice.name = 'Water'; }, TypeError);
 });
+
+test('every module id has data, and every module with data is a listed id', () => {
+  for (const id of Object.keys(MODULE_DATA)) assert.ok(MODULES.includes(id), id);
+  for (const id of MODULES) assert.ok(Object.hasOwn(MODULE_DATA, id), id);
+});
+
+test('the modules are the Landing pad, the Habitat dome and the Mine', () =>
+  assert.deepEqual(MODULES.map((id) => MODULE_DATA[id].name), ['Landing pad', 'Habitat dome', 'Mine']));
+
+test('module costs are whole and positive, rise from pad to dome to mine, and come to 150 to 250', () => {
+  const costs = MODULES.map((id) => MODULE_DATA[id].cost);
+  for (const n of costs) assert.ok(Number.isInteger(n) && n > 0, n);
+  assert.ok(costs[0] < costs[1] && costs[1] < costs[2], costs.join());
+  const total = costs.reduce((a, b) => a + b, 0);
+  assert.ok(total >= 150 && total <= 250, total);
+});
+
+test('the module data cannot be changed', () =>
+  assert.throws(() => { MODULE_DATA.pad.cost = 1; }, TypeError));

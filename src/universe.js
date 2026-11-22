@@ -1,4 +1,4 @@
-import { PLACES, SHIPS, ORES, START_PLACE, ORE_DATA, PLACE_DATA, SHIP_DATA } from './world.js';
+import { PLACES, SHIPS, ORES, MODULES, START_PLACE, ORE_DATA, PLACE_DATA, SHIP_DATA, MODULE_DATA } from './world.js';
 
 function shipData(shipId) {
   if (!Object.hasOwn(SHIP_DATA, shipId)) throw new Error(`Ship "${shipId}" has no data: add it to SHIP_DATA in src/world.js or pass a ship that has data.`);
@@ -42,6 +42,54 @@ export const shipyard = (progress) =>
       }),
     };
   });
+
+// No fallback to the Moon here: a place with no data has no ore to pay for a module with.
+function basePlace(placeId) {
+  if (!Object.hasOwn(PLACE_DATA, placeId)) throw new Error(`Place "${placeId}" has no data: add it to PLACE_DATA in src/world.js or pass a place that has data.`);
+  return PLACE_DATA[placeId];
+}
+
+const modulesAt = (progress, placeId) => progress.bases[placeId] ?? [];
+
+// The first module in order he lacks, so a save holding modules out of order never gets one twice.
+const nextModule = (progress, placeId) => MODULES.find((id) => !modulesAt(progress, placeId).includes(id)) ?? null;
+
+export function buildModule(progress, placeId) {
+  const { ore: kind } = basePlace(placeId);
+  if (!progress.reached.includes(placeId)) return { ok: false, reason: 'not-reached' };
+  const next = nextModule(progress, placeId);
+  if (next === null) return { ok: false, reason: 'base-finished' };
+  const { cost } = MODULE_DATA[next];
+  if (progress.ore[kind] < cost) return { ok: false, reason: 'cannot-afford' };
+  const built = [...modulesAt(progress, placeId), next];
+  return {
+    ok: true,
+    progress: {
+      ...progress,
+      ore: { ...progress.ore, [kind]: progress.ore[kind] - cost },
+      bases: { ...progress.bases, [placeId]: MODULES.filter((id) => built.includes(id)) },
+    },
+  };
+}
+
+export function baseAt(progress, placeId) {
+  const { ore: kind } = basePlace(placeId);
+  const built = modulesAt(progress, placeId);
+  const next = nextModule(progress, placeId);
+  const held = progress.ore[kind];
+  const amount = next === null ? null : MODULE_DATA[next].cost;
+  return {
+    modules: MODULES.map((id) => ({ id, name: MODULE_DATA[id].name, built: built.includes(id) })),
+    next,
+    cost: next === null ? null : { kind, name: ORE_DATA[kind].name, amount, held, short: Math.max(0, amount - held) },
+    canBuild: buildModule(progress, placeId).ok,
+  };
+}
+
+export function baseFinished(progress, placeId) {
+  basePlace(placeId);
+  return nextModule(progress, placeId) === null;
+}
 
 // Built from the ships he owns, not from where he has been: ships are never lost, so he can always fly home.
 // A saved ship with no data yet (say, the starship) reaches nothing rather than breaking the save.

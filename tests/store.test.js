@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FRESH } from '../src/progress.js';
 import { KEY, load, save } from '../src/store.js';
+import { buildModule } from '../src/universe.js';
 
 function fake(text) {
   const map = new Map();
@@ -46,6 +47,15 @@ test('round trip of a version 2 save with every field set', () => {
   };
   assert.equal(save(storage, progress), true);
   assert.deepEqual(load(storage), { progress, status: 'loaded' });
+});
+
+test('a base built with buildModule saves and loads unchanged', () => {
+  let progress = { ...FRESH, ore: { iron: 500, ice: 0, methane: 0 } };
+  for (let i = 0; i < 3; i += 1) progress = buildModule(progress, 'moon').progress;
+  assert.deepEqual(progress.bases, { moon: ['pad', 'dome', 'mine'] });
+  const storage = fake();
+  assert.equal(save(storage, progress), true);
+  assert.deepEqual(load(storage).progress.bases, progress.bases);
 });
 
 // Saves as the game wrote them before Titan paid methane load as they are, ore and all.

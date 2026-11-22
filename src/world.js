@@ -105,3 +105,11 @@ export const SHIP_DATA = deepFreeze({
   hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars', 'psyche', 'europa'] },
   cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto'] },
 });
+
+// The pad's 40, the dome's 60 and the mine's 100 come to 200, about 11 to 20 solves, roughly one sitting, like the
+// Scout. Each is paid in the ore of the place it is built on, so he can always earn it by solving there.
+export const MODULE_DATA = deepFreeze({
+  pad: { name: 'Landing pad', cost: 40 },
+  dome: { name: 'Habitat dome', cost: 60 },
+  mine: { name: 'Mine', cost: 100 },
+});

@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   canAfford, buildShip, reachable, shipFor, fly, oreAt, placeName, oreHeld, oreHere, shipyard, spaceMap, factCard,
+  buildModule, baseAt, baseFinished,
 } from '../src/universe.js';
-import { PLACES, PLACE_DATA, SHIP_DATA } from '../src/world.js';
+import { PLACES, PLACE_DATA, SHIP_DATA, MODULE_DATA } from '../src/world.js';
 import { FRESH, recordSolve } from '../src/progress.js';
 import { seeded } from './rng.js';
 
@@ -492,4 +493,146 @@ test('a seeded random walk keeps progress sound', () => {
   }
   assert.ok(flown);
   assert.deepEqual([...progress.ships].sort(), Object.keys(SHIP_DATA).sort());
+});
+
+const PAD = MODULE_DATA.pad.cost;
+const DOME = MODULE_DATA.dome.cost;
+const MINE = MODULE_DATA.mine.cost;
+const ALL = ['pad', 'dome', 'mine'];
+const based = (ore, bases = {}, reached = ['moon']) =>
+  ({ ...FRESH, ore: { iron: 0, ice: 0, methane: 0, ...ore }, bases, reached });
+
+test('buildModule at the Moon with exactly the pad cost builds the pad and spends all the iron', () => {
+  const progress = { ...FRESH, ore: { iron: PAD, ice: 0, methane: 0 } };
+  assert.deepEqual(buildModule(progress, 'moon'),
+    { ok: true, progress: { ...progress, ore: { iron: 0, ice: 0, methane: 0 }, bases: { moon: ['pad'] } } });
+});
+
+test('buildModule three times at the Moon builds the pad, the dome and the mine, each for its own cost', () => {
+  let progress = based({ iron: PAD + DOME + MINE + 7, ice: 3, methane: 2 });
+  const steps = [[['pad'], DOME + MINE + 7], [['pad', 'dome'], MINE + 7], [ALL, 7]];
+  for (const [modules, iron] of steps) {
+    const r = buildModule(progress, 'moon');
+    assert.equal(r.ok, true, modules.join());
+    assert.deepEqual(r.progress, { ...progress, ore: { iron, ice: 3, methane: 2 }, bases: { moon: modules } });
+    progress = r.progress;
+  }
+});
+
+test('buildModule pays in the ore of the place: ice at Mars, methane at Titan', () => {
+  const reached = ['moon', 'mars', 'titan'];
+  const ore = { iron: 500, ice: 500, methane: 500 };
+  assert.deepEqual(buildModule(based(ore, {}, reached), 'mars').progress,
+    based({ ...ore, ice: 500 - PAD }, { mars: ['pad'] }, reached));
+  assert.deepEqual(buildModule(based(ore, {}, reached), 'titan').progress,
+    based({ ...ore, methane: 500 - PAD }, { titan: ['pad'] }, reached));
+});
+
+test('buildModule builds at a place he has reached but is not standing on', () => {
+  const progress = { ...based({ iron: PAD }, {}, ['moon', 'mars']), at: 'mars' };
+  assert.deepEqual(buildModule(progress, 'moon'),
+    { ok: true, progress: { ...progress, ore: { iron: 0, ice: 0, methane: 0 }, bases: { moon: ['pad'] } } });
+});
+
+test('buildModule refuses a place not reached, a finished base and a module he cannot afford, and changes nothing', () => {
+  const plenty = { iron: 5000, ice: 5000, methane: 5000 };
+  const notReached = { ...based(plenty), ships: ['scout', 'hauler', 'cruiser'] };
+  assert.ok(reachable(notReached).includes('titan'));
+  const cases = [
+    [notReached, 'titan', 'not-reached'],
+    [based(plenty, {}, ['moon']), 'mars', 'not-reached'],
+    [based(plenty, { moon: ALL }), 'moon', 'base-finished'],
+    [based({ iron: PAD - 1 }), 'moon', 'cannot-afford'],
+    [based({ iron: DOME - 1 }, { moon: ['pad'] }), 'moon', 'cannot-afford'],
+    [based({ iron: 0, ice: 5000, methane: 5000 }), 'moon', 'cannot-afford'],
+    [based({ iron: 5000, ice: 0, methane: 5000 }, {}, ['moon', 'mars']), 'mars', 'cannot-afford'],
+  ];
+  for (const [progress, place, reason] of cases) {
+    const before = structuredClone(progress);
+    assert.deepEqual(buildModule(progress, place), { ok: false, reason }, `${place} ${reason}`);
+    assert.deepEqual(progress, before);
+  }
+});
+
+test('buildModule checks reached first, then a finished base, then the ore', () => {
+  assert.deepEqual(buildModule(based({ ice: 5000 }, { mars: ALL }, ['moon']), 'mars'), { ok: false, reason: 'not-reached' });
+  assert.deepEqual(buildModule(based({}, { moon: ALL }), 'moon'), { ok: false, reason: 'base-finished' });
+});
+
+test('a save holding the dome alone builds the pad next, then the mine, and never the dome again', () => {
+  const first = buildModule(based({ iron: PAD + MINE }, { moon: ['dome'] }), 'moon');
+  assert.deepEqual(first.progress.bases, { moon: ['pad', 'dome'] });
+  assert.equal(first.progress.ore.iron, MINE);
+  const second = buildModule(first.progress, 'moon');
+  assert.deepEqual(second.progress.bases, { moon: ALL });
+  assert.equal(second.progress.ore.iron, 0);
+  assert.deepEqual(buildModule(second.progress, 'moon'), { ok: false, reason: 'base-finished' });
+});
+
+test('buildModule at one place leaves the base at another place as it was', () => {
+  const r = buildModule(based({ iron: PAD }, { mars: ['pad', 'dome'] }, ['moon', 'mars']), 'moon');
+  assert.deepEqual(r.progress.bases, { mars: ['pad', 'dome'], moon: ['pad'] });
+});
+
+test('baseAt describes the base from empty to finished', () => {
+  const modules = (built) => [
+    { id: 'pad', name: 'Landing pad', built: built.includes('pad') },
+    { id: 'dome', name: 'Habitat dome', built: built.includes('dome') },
+    { id: 'mine', name: 'Mine', built: built.includes('mine') },
+  ];
+  const iron = (amount, held) => ({ kind: 'iron', name: 'Iron', amount, held, short: Math.max(0, amount - held) });
+  const cases = [
+    [based({ iron: 0 }), { modules: modules([]), next: 'pad', cost: iron(PAD, 0), canBuild: false }],
+    [based({ iron: PAD + 5 }), { modules: modules([]), next: 'pad', cost: iron(PAD, PAD + 5), canBuild: true }],
+    [based({ iron: 10 }, { moon: ['pad'] }), { modules: modules(['pad']), next: 'dome', cost: iron(DOME, 10), canBuild: false }],
+    [based({ iron: DOME }, { moon: ['pad'] }), { modules: modules(['pad']), next: 'dome', cost: iron(DOME, DOME), canBuild: true }],
+    [based({ iron: 20 }, { moon: ['pad', 'dome'] }),
+      { modules: modules(['pad', 'dome']), next: 'mine', cost: iron(MINE, 20), canBuild: false }],
+    [based({ iron: 900 }, { moon: ALL }), { modules: modules(ALL), next: null, cost: null, canBuild: false }],
+  ];
+  for (const [progress, expected] of cases) {
+    const before = structuredClone(progress);
+    assert.deepEqual(baseAt(progress, 'moon'), expected, JSON.stringify(progress.bases));
+    assert.deepEqual(progress, before);
+  }
+  assert.equal(baseAt(based({ iron: PAD + 5 }), 'moon').cost.short, 0);
+  assert.equal(baseAt(based({ iron: 10 }, { moon: ['pad'] }), 'moon').cost.short, DOME - 10);
+});
+
+test('baseAt prices a module at Titan in methane', () =>
+  assert.deepEqual(baseAt(based({ iron: 900, methane: 15 }, {}, ['moon', 'titan']), 'titan').cost,
+    { kind: 'methane', name: 'Methane', amount: PAD, held: 15, short: PAD - 15 }));
+
+test('baseAt says he can build exactly when buildModule would build', () => {
+  const cases = [
+    [based({ ice: 5000 }), 'mars'],
+    [based({ ice: PAD - 1 }, {}, ['moon', 'mars']), 'mars'],
+    [based({ ice: PAD }, {}, ['moon', 'mars']), 'mars'],
+    [based({ iron: DOME - 1 }, { moon: ['pad'] }), 'moon'],
+    [based({ iron: MINE }, { moon: ['pad', 'dome'] }), 'moon'],
+    [based({ iron: 5000 }, { moon: ALL }), 'moon'],
+  ];
+  for (const [progress, place] of cases) {
+    assert.equal(baseAt(progress, place).canBuild, buildModule(progress, place).ok, `${place} ${JSON.stringify(progress)}`);
+  }
+  assert.deepEqual(cases.map(([progress, place]) => baseAt(progress, place).canBuild), [false, false, true, false, true, false]);
+});
+
+test('baseFinished is true only with all three modules built, in any saved order', () => {
+  assert.equal(baseFinished(based({}), 'moon'), false);
+  assert.equal(baseFinished(based({}, { moon: ['pad'] }), 'moon'), false);
+  assert.equal(baseFinished(based({}, { moon: ['pad', 'dome'] }), 'moon'), false);
+  assert.equal(baseFinished(based({}, { moon: ALL }), 'moon'), true);
+  assert.equal(baseFinished(based({}, { moon: ['mine', 'pad', 'dome'] }), 'moon'), true);
+  assert.equal(baseFinished(based({}, { mars: ALL }), 'moon'), false);
+});
+
+test('the base rules throw for a place with no data instead of using the Moon', () => {
+  const progress = based({ iron: 5000 }, { moon: ['pad'] }, ['moon', 'proxima-b']);
+  for (const place of ['proxima-b', 'vulcan']) {
+    for (const rule of [buildModule, baseAt, baseFinished]) {
+      assert.throws(() => rule(progress, place), (e) => e instanceof Error && e.message.includes('PLACE_DATA') && e.message.includes(place),
+        `${rule.name} ${place}`);
+    }
+  }
 });
