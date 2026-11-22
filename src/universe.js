@@ -227,7 +227,7 @@ export function buyHelper(progress, helperId) {
 
 const helperDoes = (helper) => (Object.hasOwn(helper, 'bonus')
   ? `Adds ${helper.bonus} ore to every solved problem`
-  : `Finds ${helper.trickle} ore every minute the game is open`);
+  : `Finds ${helper.trickle} ore every two minutes the game is open`);
 
 export const helperList = (progress) =>
   HELPERS.filter((id) => Object.hasOwn(HELPER_DATA, id)).map((id) => ({

@@ -37,19 +37,36 @@ export const mineBonus = (progress) => (progress.bases[progress.at]?.includes('m
 export const helperBonus = (progress) => HELPERS.filter((id) => progress.helpers.includes(id))
   .reduce((sum, id) => sum + (HELPER_DATA[id]?.bonus ?? 0), 0);
 
+export const SMALLEST_SOLVE = 10;
+
+// The design lets all helpers together trickle no more than three solves pay in a sitting, so ore that arrives
+// without maths stays small next to what solving earns.
+export const TRICKLE_LIMIT = 3 * SMALLEST_SOLVE;
+export const TRICKLE_EVERY_MS = 2 * 60 * 1000;
+
+// sitting is the ore trickled since the page loaded. Returns the same progress and sitting when nothing is paid, so
+// the caller can tell a payment by sitting growing.
+export function payTrickle(progress, sitting) {
+  const payment = HELPERS.filter((id) => progress.helpers.includes(id))
+    .reduce((sum, id) => sum + (HELPER_DATA[id]?.trickle ?? 0), 0);
+  const paid = Math.max(0, Math.min(payment, TRICKLE_LIMIT - sitting));
+  if (paid === 0) return { progress, sitting };
+  return { progress: { ...progress, ore: pay(progress, paid) }, sitting: sitting + paid };
+}
+
 export function recordSolve(progress, { firstTry }) {
   const fromMine = mineBonus(progress);
   const fromHelpers = helperBonus(progress);
   if (firstTry) {
     const streak = progress.streak + 1;
-    const earned = 10 + 2 * Math.min(streak, 5) + fromMine + fromHelpers;
+    const earned = SMALLEST_SOLVE + 2 * Math.min(streak, 5) + fromMine + fromHelpers;
     const level = streak % 3 === 0 ? clamp(progress.level + 1) : progress.level;
     const next = { ...progress, ore: pay(progress, earned), level, streak, slips: 0 };
     return { progress: next, earned, fromMine, fromHelpers };
   }
   const slipped = progress.slips + 1;
   const levelsDown = slipped >= 2;
-  const earned = 10 + fromMine + fromHelpers;
+  const earned = SMALLEST_SOLVE + fromMine + fromHelpers;
   return {
     progress: {
       ...progress,

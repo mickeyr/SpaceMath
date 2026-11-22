@@ -1,4 +1,4 @@
-import { recordSolve, setLevel } from './progress.js';
+import { recordSolve, setLevel, payTrickle, TRICKLE_EVERY_MS } from './progress.js';
 import { load, save } from './store.js';
 import {
   placeName, oreHeld, oreHere, shipyard, buildShip, finishBases, buildModule, spaceMap, factCard, fly, buySuit, wearSuit,
@@ -45,6 +45,28 @@ let tool = Object.keys(TOOLS)[0];
 
 const app = document.getElementById('app');
 document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+// The ore the helpers have trickled since the page loaded. It is never saved, so each load is a new sitting.
+let sitting = 0;
+let trickle = null;
+
+// Saves quietly and draws nothing; the ore shows the next time a screen with ore on it is drawn.
+function payHelpers() {
+  const result = payTrickle(progress, sitting);
+  if (result.sitting === sitting) return;
+  progress = result.progress;
+  sitting = result.sitting;
+  notice = save(storage, progress) ? '' : UNSAVED;
+}
+
+// Runs only while the page is seen. Hiding it drops the part of an interval already gone, so time away never pays.
+function runTrickle() {
+  clearInterval(trickle);
+  trickle = document.visibilityState === 'visible' ? setInterval(payHelpers, TRICKLE_EVERY_MS) : null;
+}
+
+document.addEventListener('visibilitychange', runTrickle);
+runTrickle();
 
 // The screen being left gets to clean up (the play screen unmounts its tool) before the next one is drawn.
 let leave = () => {};

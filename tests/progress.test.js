@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FRESH, MINE_BONUS, helperBonus, mineBonus, recordSolve, setLevel } from '../src/progress.js';
+import {
+  FRESH, MINE_BONUS, SMALLEST_SOLVE, TRICKLE_EVERY_MS, TRICKLE_LIMIT, helperBonus, mineBonus, payTrickle, recordSolve,
+  setLevel,
+} from '../src/progress.js';
 import { HELPERS, HELPER_DATA } from '../src/world.js';
 
 const good = { firstTry: true };
@@ -262,6 +265,87 @@ test('helpers leave level, streak and slips as they would be without them', () =
       assert.deepEqual({ level, streak, slips }, { level: without.level, streak: without.streak, slips: without.slips });
     }
   }
+});
+
+const trickleOf = (helpers) => helpers.reduce((sum, id) => sum + HELPER_DATA[id].trickle, 0);
+const everyHelper = owning(FRESH, [...HELPERS]);
+
+test('each trickle helper pays its trickle, and all of them together pay their sum', () => {
+  for (const helpers of [...trickleHelpers.map((id) => [id]), trickleHelpers]) {
+    const r = payTrickle(owning(FRESH, helpers), 5);
+    const paid = trickleOf(helpers);
+    assert.ok(paid > 0, helpers.join());
+    assert.deepEqual(r.progress.ore, { iron: paid, ice: 0, methane: 0 }, helpers.join());
+    assert.equal(r.sitting, 5 + paid, helpers.join());
+  }
+});
+
+test('no helper, only bonus helpers or an unknown id pay no trickle', () => {
+  for (const helpers of [[], bonusHelpers, ['robot']]) {
+    const before = owning(FRESH, helpers);
+    const r = payTrickle(before, 7);
+    assert.equal(r.progress, before, helpers.join());
+    assert.equal(r.sitting, 7, helpers.join());
+  }
+});
+
+test('a repeated trickle helper pays once', () => {
+  for (const id of trickleHelpers) {
+    assert.equal(payTrickle(owning(FRESH, [id, id, 'robot']), 0).sitting, HELPER_DATA[id].trickle, id);
+  }
+});
+
+test('the trickle pays the ore where he is and leaves the other ores as they were', () => {
+  const paid = trickleOf(trickleHelpers);
+  const atTitan = { ...built, ships: ['scout', 'hauler', 'cruiser'], at: 'titan', reached: ['moon', 'mars', 'titan'] };
+  for (const [start, ore] of [
+    [{ ...built, at: 'moon' }, { iron: 40 + paid, ice: 7, methane: 3 }],
+    [built, { iron: 40, ice: 7 + paid, methane: 3 }],
+    [atTitan, { iron: 40, ice: 7, methane: 3 + paid }],
+  ]) {
+    assert.deepEqual(payTrickle(owning(start, trickleHelpers), 0).progress.ore, ore, start.at);
+  }
+});
+
+test('the trickle changes only the ore and does not mutate its input', () => {
+  const before = owning({ ...built, level: 3, streak: 2, slips: 1 }, [...HELPERS]);
+  const copy = structuredClone(before);
+  const { progress } = payTrickle(before, 0);
+  assert.deepEqual(progress, { ...copy, ore: progress.ore });
+  assert.notDeepEqual(progress.ore, copy.ore);
+  assert.deepEqual(before, copy);
+});
+
+test('near the limit the trickle pays only what is left', () => {
+  const r = payTrickle(everyHelper, TRICKLE_LIMIT - 1);
+  assert.equal(r.sitting, TRICKLE_LIMIT);
+  assert.deepEqual(r.progress.ore, { iron: 1, ice: 0, methane: 0 });
+});
+
+test('the trickle stops at three smallest solves a sitting, even with every helper', () => {
+  assert.equal(SMALLEST_SOLVE, recordSolve(FRESH, slip).earned);
+  assert.equal(TRICKLE_LIMIT, 3 * SMALLEST_SOLVE);
+  let state = { progress: everyHelper, sitting: 0 };
+  for (let i = 0; i < TRICKLE_LIMIT && state.sitting < TRICKLE_LIMIT; i++) {
+    state = payTrickle(state.progress, state.sitting);
+    assert.ok(state.sitting <= TRICKLE_LIMIT, String(state.sitting));
+  }
+  assert.equal(state.sitting, TRICKLE_LIMIT);
+  assert.equal(state.progress.ore.iron, TRICKLE_LIMIT);
+  const after = payTrickle(state.progress, state.sitting);
+  assert.equal(after.progress, state.progress);
+  assert.equal(after.sitting, TRICKLE_LIMIT);
+});
+
+test('with every helper the trickle takes at least 20 minutes to reach the limit', () => {
+  let state = { progress: everyHelper, sitting: 0 };
+  let payments = 0;
+  while (state.sitting < TRICKLE_LIMIT && payments < TRICKLE_LIMIT) {
+    state = payTrickle(state.progress, state.sitting);
+    payments++;
+  }
+  assert.equal(state.sitting, TRICKLE_LIMIT);
+  assert.ok(payments * TRICKLE_EVERY_MS >= 20 * 60 * 1000, String(payments));
 });
 
 test('FRESH cannot be changed', () => {

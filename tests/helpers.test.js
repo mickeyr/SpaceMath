@@ -7,8 +7,8 @@ import { FRESH } from '../src/progress.js';
 const holding = (ore) => ({ ...FRESH, ore: { iron: 0, ice: 0, methane: 0, ...ore } });
 const BONUS_1 = 'Adds 1 ore to every solved problem';
 const BONUS_2 = 'Adds 2 ore to every solved problem';
-const TRICKLE_1 = 'Finds 1 ore every minute the game is open';
-const TRICKLE_2 = 'Finds 2 ore every minute the game is open';
+const TRICKLE_1 = 'Finds 1 ore every two minutes the game is open';
+const TRICKLE_2 = 'Finds 2 ore every two minutes the game is open';
 
 test('a fresh game owns no helper and can buy none of them', () => {
   assert.deepEqual(helpersScreen(FRESH), [

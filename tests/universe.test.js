@@ -958,10 +958,10 @@ test('helperList on a fresh game lists every helper, none owned or affordable', 
   const before = structuredClone(FRESH);
   assert.deepEqual(helperList(FRESH), [
     { id: 'zib', name: 'Zib', does: 'Adds 1 ore to every solved problem', owned: false, canBuy: false, cost: [iron(60, 0)] },
-    { id: 'tumble', name: 'Tumble Bug', does: 'Finds 1 ore every minute the game is open', owned: false, canBuy: false,
-      cost: [iron(90, 0)] },
-    { id: 'puff', name: 'Frost Puff', does: 'Finds 2 ore every minute the game is open', owned: false, canBuy: false,
-      cost: [iron(60, 0), ice(100, 0)] },
+    { id: 'tumble', name: 'Tumble Bug', does: 'Finds 1 ore every two minutes the game is open', owned: false,
+      canBuy: false, cost: [iron(90, 0)] },
+    { id: 'puff', name: 'Frost Puff', does: 'Finds 2 ore every two minutes the game is open', owned: false,
+      canBuy: false, cost: [iron(60, 0), ice(100, 0)] },
     { id: 'glim', name: 'Glim', does: 'Adds 2 ore to every solved problem', owned: false, canBuy: false,
       cost: [iron(120, 0), ice(60, 0)] },
   ]);
@@ -974,7 +974,7 @@ test('helperList says what each helper does with the amount from its data', () =
     const helper = HELPER_DATA[id];
     assert.equal(does, Object.hasOwn(helper, 'bonus')
       ? `Adds ${helper.bonus} ore to every solved problem`
-      : `Finds ${helper.trickle} ore every minute the game is open`, id);
+      : `Finds ${helper.trickle} ore every two minutes the game is open`, id);
   }
 });
 
