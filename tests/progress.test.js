@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FRESH, recordSolve, setLevel } from '../src/progress.js';
+import { FRESH, MINE_BONUS, mineBonus, recordSolve, setLevel } from '../src/progress.js';
 
 const good = { firstTry: true };
 const slip = { firstTry: false };
@@ -20,7 +20,7 @@ const built = {
 
 test('first-try solve earns 12 and starts a streak', () =>
   assert.deepEqual(recordSolve(FRESH, good),
-    { progress: { ...FRESH, ore: { iron: 12, ice: 0, methane: 0 }, streak: 1 }, earned: 12 }));
+    { progress: { ...FRESH, ore: { iron: 12, ice: 0, methane: 0 }, streak: 1 }, earned: 12, fromMine: 0 }));
 
 test('third first-try in a row levels up', () => {
   assert.equal(repeat(FRESH, 2, good).level, 1);
@@ -36,7 +36,7 @@ test('streak bonus caps at 10', () => {
 test('slip earns 10 and breaks the streak', () => {
   const r = recordSolve({ ...FRESH, level: 3, streak: 4 }, slip);
   assert.deepEqual(r,
-    { progress: { ...FRESH, ore: { iron: 10, ice: 0, methane: 0 }, level: 3, slips: 1 }, earned: 10 });
+    { progress: { ...FRESH, ore: { iron: 10, ice: 0, methane: 0 }, level: 3, slips: 1 }, earned: 10, fromMine: 0 });
 });
 
 test('a first-try solve clears earlier slips', () =>
@@ -116,6 +116,71 @@ test('recordSolve at Pluto pays ice and leaves iron and methane as they were', (
     const { progress, earned } = recordSolve(atPluto, outcome);
     assert.ok(earned > 0);
     assert.deepEqual(progress.ore, { iron: 40, ice: 7 + earned, methane: 3 });
+  }
+});
+
+const marsWithMine = { ...FRESH, at: 'mars', reached: ['moon', 'mars'], ships: ['scout'], bases: { mars: ['pad', 'dome', 'mine'] } };
+const marsWithout = { ...marsWithMine, bases: {} };
+
+test('MINE_BONUS is a whole number under half the smallest solve pay', () => {
+  assert.ok(Number.isInteger(MINE_BONUS) && MINE_BONUS > 0);
+  assert.ok(2 * MINE_BONUS < 10);
+});
+
+test('mineBonus pays only for a mine where he is', () => {
+  assert.equal(mineBonus(marsWithMine), MINE_BONUS);
+  assert.equal(mineBonus(FRESH), 0);
+  assert.equal(mineBonus(marsWithout), 0);
+  assert.equal(mineBonus({ ...marsWithMine, bases: { mars: ['pad', 'dome'] } }), 0);
+  assert.equal(mineBonus({ ...marsWithMine, at: 'moon' }), 0);
+});
+
+test('mineBonus does not mutate its input', () => {
+  const before = structuredClone(marsWithMine);
+  mineBonus(marsWithMine);
+  assert.deepEqual(marsWithMine, before);
+});
+
+test('a first-try solve at a mine pays the bonus in the ore where he is', () => {
+  const r = recordSolve(marsWithMine, good);
+  assert.equal(r.earned, 12 + MINE_BONUS);
+  assert.equal(r.earned, recordSolve(marsWithout, good).earned + MINE_BONUS);
+  assert.equal(r.fromMine, MINE_BONUS);
+  assert.deepEqual(r.progress.ore, { iron: 0, ice: r.earned, methane: 0 });
+});
+
+test('a slip at a mine pays the bonus in the ore where he is', () => {
+  const r = recordSolve(marsWithMine, slip);
+  assert.equal(r.earned, 10 + MINE_BONUS);
+  assert.equal(r.earned, recordSolve(marsWithout, slip).earned + MINE_BONUS);
+  assert.equal(r.fromMine, MINE_BONUS);
+  assert.deepEqual(r.progress.ore, { iron: 0, ice: r.earned, methane: 0 });
+});
+
+test('a mine at the Moon pays the bonus in iron', () => {
+  const r = recordSolve({ ...FRESH, bases: { moon: ['pad', 'dome', 'mine'] } }, good);
+  assert.equal(r.fromMine, MINE_BONUS);
+  assert.deepEqual(r.progress.ore, { iron: 12 + MINE_BONUS, ice: 0, methane: 0 });
+});
+
+test('a mine only at another place pays nothing extra', () => {
+  const elsewhere = { ...marsWithMine, at: 'moon' };
+  for (const outcome of [good, slip]) {
+    const r = recordSolve(elsewhere, outcome);
+    const none = recordSolve({ ...elsewhere, bases: {} }, outcome);
+    assert.equal(r.fromMine, 0);
+    assert.equal(r.earned, none.earned);
+    assert.deepEqual(r.progress, { ...none.progress, bases: elsewhere.bases });
+  }
+});
+
+test('a mine leaves level, streak and slips as they would be without one', () => {
+  for (const start of [{}, { streak: 2 }, { level: 3, slips: 1 }]) {
+    for (const outcome of [good, slip]) {
+      const { level, streak, slips } = recordSolve({ ...marsWithMine, ...start }, outcome).progress;
+      const without = recordSolve({ ...marsWithout, ...start }, outcome).progress;
+      assert.deepEqual({ level, streak, slips }, { level: without.level, streak: without.streak, slips: without.slips });
+    }
   }
 });
 

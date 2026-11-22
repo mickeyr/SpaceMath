@@ -28,24 +28,32 @@ const pay = (progress, earned) => {
   return { ...progress.ore, [kind]: progress.ore[kind] + earned };
 };
 
+// Well under half of the 10 the smallest solve pays, so solving stays the main income.
+export const MINE_BONUS = 2;
+
+export const mineBonus = (progress) => (progress.bases[progress.at]?.includes('mine') ? MINE_BONUS : 0);
+
 export function recordSolve(progress, { firstTry }) {
+  const fromMine = mineBonus(progress);
   if (firstTry) {
     const streak = progress.streak + 1;
-    const earned = 10 + 2 * Math.min(streak, 5);
+    const earned = 10 + 2 * Math.min(streak, 5) + fromMine;
     const level = streak % 3 === 0 ? clamp(progress.level + 1) : progress.level;
-    return { progress: { ...progress, ore: pay(progress, earned), level, streak, slips: 0 }, earned };
+    return { progress: { ...progress, ore: pay(progress, earned), level, streak, slips: 0 }, earned, fromMine };
   }
   const slipped = progress.slips + 1;
   const levelsDown = slipped >= 2;
+  const earned = 10 + fromMine;
   return {
     progress: {
       ...progress,
-      ore: pay(progress, 10),
+      ore: pay(progress, earned),
       level: levelsDown ? clamp(progress.level - 1) : progress.level,
       streak: 0,
       slips: levelsDown ? 0 : slipped,
     },
-    earned: 10,
+    earned,
+    fromMine,
   };
 }
 

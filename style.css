@@ -385,16 +385,20 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   background: rgba(11, 16, 48, 0.88);
 }
 .earned { margin: 0; font-size: 56px; font-weight: 800; color: var(--gold); }
+.from-mine { margin: 0; font-size: 24px; font-weight: 700; color: var(--gold); }
 
 /* The finished tree or written problem is his worked answer, so the reward sits in a strip below it instead of covering it. */
 .tool:has(.ba, .nb, .dk) { display: flex; flex-direction: column; }
 .tool:has(.ba, .nb, .dk) :is(.ba, .nb, .dk) { flex: 1; height: auto; min-height: 0; }
 .tool:has(.ba, .nb, .dk) .banner { position: static; flex-direction: row; padding: 12px; }
 .tool:has(.ba, .nb, .dk) .earned { font-size: 40px; }
+/* On a narrow screen the mine line moves under the amount rather than squeezing it onto two lines. */
+.tool:has(.ba, .nb, .dk) .banner:has(.from-mine) { flex-wrap: wrap; }
 
 @media (max-height: 500px) {
   .tool:has(.ba, .nb, .dk) .banner { padding: 6px; }
   .tool:has(.ba, .nb, .dk) .earned { font-size: 30px; }
+  .tool:has(.ba, .nb, .dk) .from-mine { font-size: 18px; }
   .tool:has(.ba, .nb, .dk) .banner .start { min-height: 48px; font-size: 24px; }
 }
 

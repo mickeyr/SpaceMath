@@ -328,6 +328,7 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
     showStats();
     const banner = h('div', 'banner');
     banner.append(h('p', 'earned', `+${result.earned} ${oreHere(progress).name}!`));
+    if (result.fromMine > 0) banner.append(h('p', 'from-mine', `Your mine dug ${result.fromMine} more.`));
     if (!save(storage, progress)) banner.append(h('p', 'notice', UNSAVED));
     banner.append(button('Next', next, 'start'));
     area.append(banner);
