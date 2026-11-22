@@ -91,8 +91,10 @@ The owner picked A.
                          … he works it … +12 iron           Hauler
 ```
 
-1. **Mission screen** is the new home: where he is, what he owns, and buttons
-   for Mine, Shipyard, Map and Practice.
+1. **Mission screen** is the new home: where he is, what he owns, and his next
+   goal on the path of bases, ships and places, with one large button to the
+   screen where he takes it. The buttons for Mine, Shipyard, Map, Practice and
+   the rest sit below it.
 2. **Mine.** The game deals one problem, addition or subtraction at random, at
    his current level. Level still rises and falls on its own as it does today.
    The problem is shown with the method choices beneath it. He picks one and

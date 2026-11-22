@@ -5,6 +5,7 @@ import {
   buyHelper,
 } from './universe.js';
 import { baseScreen } from './base.js';
+import { nextGoal } from './goal.js';
 import { wardrobeScreen } from './wardrobe.js';
 import { helpersScreen } from './helpers.js';
 import { mountNumberLine } from './ui/numberline-view.js';
@@ -45,6 +46,7 @@ let op = '+';
 let tool = Object.keys(TOOLS)[0];
 
 const app = document.getElementById('app');
+const announcer = document.getElementById('announcer');
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 // The ore the helpers have trickled since the page loaded. It is never saved, so each load is a new sitting.
@@ -117,24 +119,55 @@ function choice(title, options, isOn, pick) {
   return group;
 }
 
-// A new screen is one function that draws it through show, plus one entry here. An entry may name a class, such as
-// 'secondary', in place of 'start'.
+// A new screen is one function that draws it through show, plus one entry here. These are plain buttons, so the next
+// goal's button is the one that stands out; an entry may name a class, such as 'secondary'.
 const MISSION_BUTTONS = [
   ['Mine', showMine], ['Shipyard', showShipyard], ['Base', showBase], ['Map', showMap], ['Wardrobe', showWardrobe],
   ['Helpers', showHelpers], ['Practice', showPractice],
   ['For grown-ups', showGrownUps, 'secondary'],
 ];
 
+// Named Go to, so a screen reader never hears two buttons called Mine.
+const GOAL_BUTTONS = {
+  mine: ['Go to Mine', showMine], base: ['Go to Base', showBase], shipyard: ['Go to Shipyard', showShipyard],
+  map: ['Go to Map', showMap],
+};
+
+function goalPanel(goal) {
+  const panel = h('section', 'goal');
+  const line = h('div', 'speaker-line');
+  const speaker = speakerButton(goal.text);
+  if (speaker) line.append(speaker);
+  line.append(h('p', 'goal-text', goal.text));
+  panel.append(h('h2', '', 'Next goal'), line);
+  if (goal.screen !== null) {
+    const [label, screen] = GOAL_BUTTONS[goal.screen];
+    panel.append(button(label, screen, 'start'));
+  }
+  return panel;
+}
+
 function showMission() {
+  const goal = nextGoal(progress);
   const mission = h('div', 'home mission');
   const info = h('div', 'mission-info');
   info.append(h('h1', '', 'Space Math'), h('p', 'place', `You are at: ${placeName(progress.at)}`));
   for (const { name, amount } of oreHeld(progress)) info.append(h('p', 'ore', `${name} ${amount}`));
   if (notice) info.append(h('p', 'notice', notice));
   const buttons = h('div', 'mission-buttons');
-  for (const [label, screen, className = 'start'] of MISSION_BUTTONS) buttons.append(button(label, screen, className));
-  mission.append(info, drawExplorer(progress.wearing), buttons);
-  show(mission);
+  for (const [label, screen, className = ''] of MISSION_BUTTONS) buttons.append(button(label, screen, className));
+  mission.append(info, goalPanel(goal), drawExplorer(progress.wearing), buttons);
+  // The region stays in the page and only its text changes, because a screen reader misses one that is re-inserted.
+  // Emptied first and written a moment later, so coming back to the same goal is still a change it announces.
+  announcer.textContent = '';
+  const announce = setTimeout(() => {
+    announcer.textContent = goal.text;
+  }, 100);
+  show(mission, () => {
+    clearTimeout(announce);
+    announcer.textContent = '';
+    stopSpeaking();
+  });
 }
 
 function showMine() {

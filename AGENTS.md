@@ -5,6 +5,8 @@ subtraction. Static files, no build step, no dependencies. Game rules are in
 `src/*.js`, views in `src/ui/`, styles in `style.css`, tests in `tests/`.
 Screens live in `src/main.js`: a new screen is one screen function that draws
 through `show` plus one entry in the Mission button list, `MISSION_BUTTONS`.
+The Mission screen's next goal comes from `nextGoal` in `src/goal.js`, and a
+screen reader hears it through the `#announcer` live region in `index.html`.
 The Base screen's words and state come from `baseScreen` in `src/base.js`, and
 its drawing from `src/ui/base-view.js`.
 The Wardrobe screen's words and state come from `wardrobeScreen` in

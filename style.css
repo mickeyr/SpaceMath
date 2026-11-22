@@ -108,20 +108,38 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* With the explorer the Mission screen no longer fits a phone as one column, so the buttons go two or four to a row
    and the drawing takes only the height left over, giving way before any button is pushed off. */
-.mission { display: grid; grid-template: "info" auto "drawing" minmax(0, 1fr) "buttons" auto / minmax(0, 1fr); justify-items: center; }
+.mission { display: grid; grid-template: "info" auto "goal" auto "drawing" minmax(0, 1fr) "buttons" auto / minmax(0, 1fr); justify-items: center; }
 .mission-info { grid-area: info; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
 .mission-info h1, .mission-info .place, .mission-info .notice { flex-basis: 100%; }
 .mission .explorer-drawing { grid-area: drawing; max-height: 50dvh; }
 .mission-buttons { grid-area: buttons; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 720px); }
-.mission-buttons button { padding: 0 8px; }
+.mission-buttons button { min-height: 52px; padding: 0 8px; font-size: 22px; }
+.mission-buttons .secondary { font-size: 20px; }
+.goal { grid-area: goal; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 560px); padding: 12px 20px 16px; border-radius: 18px; background: var(--panel); }
+.goal h2 { margin: 0; font-size: 20px; color: var(--muted); font-weight: 600; }
+.goal .speaker-line { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.goal-text { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.2; text-wrap: balance; }
 
 @media (orientation: landscape) {
-  .mission { grid-template: "drawing info" minmax(0, 1fr) "buttons buttons" auto / minmax(0, 300px) minmax(0, 420px); justify-content: center; }
-  .mission-info { align-self: center; }
+  .mission { grid-template: "drawing info" 1fr "drawing goal" 1fr "buttons buttons" auto / minmax(0, 300px) minmax(0, 420px); justify-content: center; }
+  .mission-info { align-self: end; }
+  .goal { align-self: start; }
 }
 
 @media (orientation: landscape), (min-width: 700px) {
   .mission-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* On a phone the goal is set tighter and, on its side, given a wider column, so the explorer keeps some room upright
+   and the Go button stays in view on its side. */
+@media (max-width: 500px), (max-height: 500px) {
+  .goal { gap: 4px; padding: 8px 16px 12px; }
+  .goal-text { font-size: 26px; }
+  .mission-buttons button { min-height: 48px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .mission { grid-template-columns: minmax(0, 220px) minmax(0, 420px); }
 }
 
 .explorer-drawing { display: block; width: 100%; height: 100%; min-height: 0; }
@@ -171,6 +189,20 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 .secondary { font-size: 20px; }
+
+/* Off screen but still read, for words only a screen reader needs. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 
 .method { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: min(100%, 560px); padding: 16px 24px; border-radius: 18px; background: var(--panel); text-align: left; }
 .method h2 { margin: 0; font-size: 30px; color: var(--gold); }
