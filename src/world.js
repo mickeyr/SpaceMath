@@ -100,13 +100,16 @@ export const PLACE_DATA = deepFreeze({
 // needs a finished base at every place the ship before it opened, so his first goal is the Moon base and then the
 // Scout: 400 iron, about 21 to 37 solves, roughly two sittings. The Hauler's 300 iron and 150 ice with the Mars base's
 // 200 ice is about 32 to 58 solves, two or three sittings, and the Cruiser's 500 iron and 300 ice with the Psyche and
-// Europa bases' 200 iron and 200 ice about 58 to 107, three to five. Each costs only ore found where the ship before it
-// reaches. The Scout reaches Mars; the Hauler and the Cruiser reach Mars, Psyche and Europa, and the Cruiser also
-// reaches Titan and Pluto.
+// Europa bases' 200 iron and 200 ice about 58 to 107, three to five. The Starship's 600 iron, 400 ice and 200 methane
+// with the Titan and Pluto bases' 200 methane and 200 ice is about 76 to 140 solves, four to seven sittings, all in ore
+// found where the Cruiser reaches. Each costs only ore found where the ship before it reaches. The Scout reaches Mars;
+// the Hauler and the Cruiser reach Mars, Psyche and Europa, the Cruiser also reaches Titan and Pluto, and the Starship
+// reaches everything the Cruiser reaches.
 export const SHIP_DATA = deepFreeze({
   scout: { name: 'Scout', after: null, cost: { iron: 200 }, reaches: ['mars'] },
   hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars', 'psyche', 'europa'] },
   cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto'] },
+  starship: { name: 'Starship', after: 'cruiser', cost: { iron: 600, ice: 400, methane: 200 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto'] },
 });
 
 // The pad's 40, the dome's 60 and the mine's 100 come to 200, about 11 to 20 solves, roughly one sitting, and the

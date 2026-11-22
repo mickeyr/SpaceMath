@@ -78,11 +78,11 @@ test('the Hauler and the Cruiser reach Psyche and Europa, and the Scout does not
   }
 });
 
-test('only the Cruiser reaches Titan', () =>
-  assert.deepEqual(Object.keys(SHIP_DATA).filter((id) => SHIP_DATA[id].reaches.includes('titan')), ['cruiser']));
+test('only the Cruiser and the Starship reach Titan', () =>
+  assert.deepEqual(Object.keys(SHIP_DATA).filter((id) => SHIP_DATA[id].reaches.includes('titan')), ['cruiser', 'starship']));
 
-test('only the Cruiser reaches Pluto', () =>
-  assert.deepEqual(Object.keys(SHIP_DATA).filter((id) => SHIP_DATA[id].reaches.includes('pluto')), ['cruiser']));
+test('only the Cruiser and the Starship reach Pluto', () =>
+  assert.deepEqual(Object.keys(SHIP_DATA).filter((id) => SHIP_DATA[id].reaches.includes('pluto')), ['cruiser', 'starship']));
 
 test('the Hauler costs only iron and ice, and the Cruiser more of each', () => {
   const { hauler, cruiser } = SHIP_DATA;
@@ -93,8 +93,20 @@ test('the Hauler costs only iron and ice, and the Cruiser more of each', () => {
   assert.ok(cruiser.cost.ice > hauler.cost.ice);
 });
 
-test('no ship costs methane', () => {
-  for (const [id, ship] of Object.entries(SHIP_DATA)) assert.ok(!Object.hasOwn(ship.cost, 'methane'), id);
+test('only the Starship costs methane', () =>
+  assert.deepEqual(Object.keys(SHIP_DATA).filter((id) => Object.hasOwn(SHIP_DATA[id].cost, 'methane')), ['starship']));
+
+test('the Starship costs only iron, ice and methane, in whole positive amounts, more in all than the Cruiser', () => {
+  const { cruiser, starship } = SHIP_DATA;
+  assert.deepEqual(Object.keys(starship.cost).sort(), ['ice', 'iron', 'methane']);
+  for (const n of Object.values(starship.cost)) assert.ok(Number.isInteger(n) && n > 0, n);
+  const total = (cost) => Object.values(cost).reduce((a, b) => a + b, 0);
+  assert.ok(total(starship.cost) > total(cruiser.cost), `${total(starship.cost)} vs ${total(cruiser.cost)}`);
+});
+
+test('the Starship reaches every place the Cruiser reaches, and only places with data', () => {
+  for (const place of SHIP_DATA.cruiser.reaches) assert.ok(SHIP_DATA.starship.reaches.includes(place), place);
+  for (const place of SHIP_DATA.starship.reaches) assert.ok(Object.hasOwn(PLACE_DATA, place), place);
 });
 
 // The ships before a ship, nearest first, following each ship's after to the end of the chain.
@@ -114,7 +126,8 @@ test('every ship comes after nothing or a ship with data, and no chain repeats a
     assert.ok(after === null || Object.hasOwn(SHIP_DATA, after), `${id} after ${after}`);
     earlier(id);
   }
-  assert.deepEqual(['scout', 'hauler', 'cruiser'].map((id) => SHIP_DATA[id].after), [null, 'scout', 'hauler']);
+  assert.deepEqual(['scout', 'hauler', 'cruiser', 'starship'].map((id) => SHIP_DATA[id].after),
+    [null, 'scout', 'hauler', 'cruiser']);
 });
 
 test('every ore a ship costs is paid somewhere the ships before it reach', () => {

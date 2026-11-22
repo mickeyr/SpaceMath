@@ -47,7 +47,7 @@ const costList = (progress, cost) => ORES.filter((kind) => Object.hasOwn(cost, k
   return { kind, name: ORE_DATA[kind].name, amount: cost[kind], held, short: Math.max(0, cost[kind] - held) };
 });
 
-// Only ships with data are listed, so a saved ship with none yet (say, the starship) stays off the screen. A built
+// Only ships with data are listed, so a saved ship with none yet (say, the mega ship) stays off the screen. A built
 // ship never needs anything, even when an old save lacks the ship before it or the bases it asks for.
 export const shipyard = (progress) =>
   SHIPS.filter((id) => Object.hasOwn(SHIP_DATA, id)).map((id) => {
@@ -120,7 +120,7 @@ export function baseFinished(progress, placeId) {
 }
 
 // Built from the ships he owns, not from where he has been: ships are never lost, so he can always fly home.
-// A saved ship with no data yet (say, the starship) reaches nothing rather than breaking the save.
+// A saved ship with no data yet (say, the mega ship) reaches nothing rather than breaking the save.
 export function reachable(progress) {
   const places = new Set([START_PLACE]);
   for (const shipId of progress.ships) {

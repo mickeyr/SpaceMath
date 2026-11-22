@@ -82,11 +82,12 @@ test('basesFor names the places the ship before it opened, the Moon for the Scou
   assert.deepEqual(basesFor('scout'), ['moon']);
   assert.deepEqual(basesFor('hauler'), ['mars']);
   assert.deepEqual(basesFor('cruiser'), ['psyche', 'europa']);
+  assert.deepEqual(basesFor('starship'), ['titan', 'pluto']);
   for (const id of Object.keys(SHIP_DATA)) {
     for (const place of basesFor(id)) assert.ok(Object.hasOwn(PLACE_DATA, place), `${id} ${place}`);
   }
-  assert.throws(() => basesFor('starship'), (e) => e instanceof Error
-    && e.message.includes('"starship"') && e.message.includes('SHIP_DATA in src/world.js'));
+  assert.throws(() => basesFor('megaship'), (e) => e instanceof Error
+    && e.message.includes('"megaship"') && e.message.includes('SHIP_DATA in src/world.js'));
 });
 
 test('buildShip refuses a ship whose bases are missing or partly built, even with the ore, and changes nothing', () => {
@@ -145,7 +146,7 @@ test('a save holding the Scout and the Hauler and no bases still reaches Psyche 
   assert.ok(reachable(progress).includes('psyche'));
   assert.ok(reachable(progress).includes('europa'));
   const rows = shipyard(progress);
-  assert.deepEqual(rows.map((s) => s.bases), [[], [], ['Psyche', 'Europa']]);
+  assert.deepEqual(rows.map((s) => s.bases), [[], [], ['Psyche', 'Europa'], ['Titan', 'Pluto']]);
   assert.equal(buildShip(finished(progress, 'psyche', 'europa'), 'cruiser').ok, true);
 });
 
@@ -159,7 +160,7 @@ test('reachable grows with the ships he owns', () => {
   assert.deepEqual(reachable(FRESH), ['moon']);
   assert.deepEqual(reachable(withScout), ['moon', 'mars']);
   assert.ok(reachable({ ...withScout, at: 'mars', reached: ['moon', 'mars'] }).includes('moon'));
-  assert.deepEqual(reachable({ ...FRESH, ships: ['starship'] }), ['moon']);
+  assert.deepEqual(reachable({ ...FRESH, ships: ['megaship'] }), ['moon']);
   assert.deepEqual(reachable({ ...FRESH, ships: ['hauler'] }), ['moon', 'mars', 'psyche', 'europa']);
   assert.deepEqual(reachable({ ...FRESH, ships: ['cruiser'] }), ['moon', 'mars', 'psyche', 'europa', 'titan', 'pluto']);
 });
@@ -278,7 +279,7 @@ test('oreHere is the ore the place he is at pays, iron where there is no data ye
 test('shipyard lists the Scout with its cost, what he holds and how much more he needs', () => {
   const scout = (progress) => {
     const list = shipyard(progress);
-    assert.deepEqual(list.map((s) => s.id), ['scout', 'hauler', 'cruiser']);
+    assert.deepEqual(list.map((s) => s.id), ['scout', 'hauler', 'cruiser', 'starship']);
     return list[0];
   };
   const iron = (held, short) => [{ kind: 'iron', name: 'Iron', amount: 200, held, short }];
@@ -312,7 +313,7 @@ test('shipyard says which ship the Hauler and the Cruiser need first, whatever o
 
 test('shipyard lists the bases each ship still needs, drops a finished one, and cannot build until all are finished', () => {
   const row = (progress, id) => shipyard(progress).find((s) => s.id === id);
-  assert.deepEqual(shipyard(rich([])).map((s) => s.bases), [['Moon'], ['Mars'], ['Psyche', 'Europa']]);
+  assert.deepEqual(shipyard(rich([])).map((s) => s.bases), [['Moon'], ['Mars'], ['Psyche', 'Europa'], ['Titan', 'Pluto']]);
   assert.deepEqual(row(rich([]), 'hauler').needs, 'Scout');
   assert.deepEqual(row(rich(['scout']), 'cruiser').needs, 'Hauler');
   const cases = [
@@ -363,10 +364,83 @@ test('a built ship needs nothing, even when the save lacks the ship before it', 
   assert.equal(hauler.canBuild, false);
 });
 
+const CRUISER = ['scout', 'hauler', 'cruiser'];
+const STARSHIP = [...CRUISER, 'starship'];
+const stocked = (iron, ice, methane, ships = []) => ({ ...FRESH, ore: { iron, ice, methane }, ships });
+const starshipRow = (progress) => shipyard(progress).find((s) => s.id === 'starship');
+
+test('the Starship needs the Titan and Pluto bases: refused without both, even with the ore, and changes nothing', () => {
+  const progress = stocked(5000, 5000, 5000, CRUISER);
+  const cases = [
+    progress,
+    finished(progress, 'titan'),
+    finished(progress, 'pluto'),
+    { ...progress, bases: { titan: ALL, pluto: ['pad', 'dome'] } },
+  ];
+  for (const p of cases) {
+    assert.ok(canAfford(p, 'starship'));
+    const before = structuredClone(p);
+    assert.deepEqual(buildShip(p, 'starship'), { ok: false, reason: 'needs-base' }, JSON.stringify(p.bases));
+    assert.deepEqual(p, before);
+  }
+  assert.equal(buildShip(finished(progress, 'titan', 'pluto'), 'starship').ok, true);
+});
+
+test('shipyard names the Titan and Pluto bases the Starship still needs', () => {
+  const progress = stocked(5000, 5000, 5000, CRUISER);
+  const cases = [
+    [progress, ['Titan', 'Pluto'], 'Finish your bases on Titan and Pluto first'],
+    [finished(progress, 'titan'), ['Pluto'], 'Finish your base on Pluto first'],
+    [finished(progress, 'pluto'), ['Titan'], 'Finish your base on Titan first'],
+  ];
+  for (const [p, bases, line] of cases) {
+    const row = starshipRow(p);
+    assert.equal(row.needs, null);
+    assert.deepEqual(row.bases, bases);
+    assert.equal(finishBases(row.bases), line);
+    assert.equal(row.canBuild, false);
+  }
+});
+
+test('shipyard says the Starship needs the Cruiser first, whatever ore he holds', () => {
+  for (const progress of [FRESH, rich(['scout', 'hauler']), stocked(5000, 5000, 5000), stocked(5000, 5000, 5000, ['scout', 'hauler'])]) {
+    assert.equal(starshipRow(progress).needs, 'Cruiser', progress.ships.join());
+    assert.equal(starshipRow(progress).canBuild, false, progress.ships.join());
+  }
+});
+
+test('shipyard prices the Starship in iron, ice and methane once the Cruiser and its bases are built', () => {
+  const cost = (iron, ice, methane) => [
+    { kind: 'iron', name: 'Iron', amount: 600, held: iron[0], short: iron[1] },
+    { kind: 'ice', name: 'Ice', amount: 400, held: ice[0], short: ice[1] },
+    { kind: 'methane', name: 'Methane', amount: 200, held: methane[0], short: methane[1] },
+  ];
+  const cases = [
+    [stocked(0, 0, 0, CRUISER), false, cost([0, 600], [0, 400], [0, 200])],
+    [stocked(600, 400, 199, CRUISER), false, cost([600, 0], [400, 0], [199, 1])],
+    [stocked(599, 400, 200, CRUISER), false, cost([599, 1], [400, 0], [200, 0])],
+    [stocked(600, 120, 200, CRUISER), false, cost([600, 0], [120, 280], [200, 0])],
+    [stocked(600, 400, 200, CRUISER), true, cost([600, 0], [400, 0], [200, 0])],
+    [stocked(900, 900, 900, CRUISER), true, cost([900, 0], [900, 0], [900, 0])],
+  ];
+  for (const [progress, canBuild, rowCost] of cases) {
+    assert.deepEqual(starshipRow(finished(progress, 'titan', 'pluto')),
+      { id: 'starship', name: 'Starship', built: false, canBuild, needs: null, bases: [], cost: rowCost },
+      JSON.stringify(progress.ore));
+  }
+  assert.deepEqual(starshipRow(stocked(0, 0, 0, STARSHIP)),
+    { id: 'starship', name: 'Starship', built: true, canBuild: false, needs: null, bases: [], cost: cost([0, 600], [0, 400], [0, 200]) });
+});
+
+test('building the Starship spends exactly its iron, ice and methane and adds it after the Cruiser', () => {
+  assert.deepEqual(buildShip(finished(stocked(620, 410, 205, CRUISER), 'titan', 'pluto'), 'starship'),
+    { ok: true, progress: finished(stocked(20, 10, 5, STARSHIP), 'titan', 'pluto') });
+});
+
 test('shipyard leaves out a saved ship with no data and changes nothing', () => {
-  const progress = { ...withIron(120), ships: ['starship'] };
+  const progress = { ...withIron(120), ships: ['megaship'] };
   const before = structuredClone(progress);
-  assert.deepEqual(shipyard(progress).map((s) => s.id), ['scout', 'hauler', 'cruiser']);
+  assert.deepEqual(shipyard(progress).map((s) => s.id), ['scout', 'hauler', 'cruiser', 'starship']);
   assert.deepEqual(progress, before);
 });
 
@@ -483,6 +557,26 @@ test('with the Cruiser built at Pluto, the map marks Pluto here and can fly ever
   ]);
 });
 
+test('with the Starship built he reaches every place with data, the map needs no ship, and Titan and Pluto still open with the Cruiser', () => {
+  const progress = stocked(40, 7, 3, STARSHIP);
+  const six = ['moon', 'mars', 'psyche', 'europa', 'titan', 'pluto'];
+  assert.deepEqual(reachable(progress), six);
+  assert.deepEqual(reachable({ ...FRESH, ships: ['starship'] }), six);
+  const map = spaceMap(progress);
+  assert.deepEqual(map.map((p) => p.id), six);
+  assert.ok(!map.some((p) => p.id === 'proxima-b' || p.id === 'trappist-1e'));
+  for (const place of map) assert.equal(place.needs, null, place.id);
+  assert.deepEqual(spaceMap(FRESH).slice(4), [titanNeedsCruiser, plutoNeedsCruiser]);
+  assert.equal(shipFor('titan'), 'cruiser');
+  assert.equal(shipFor('pluto'), 'cruiser');
+});
+
+test('with the Starship built at Titan, the Mine pays methane', () => {
+  const progress = { ...stocked(40, 7, 3, STARSHIP), at: 'titan', reached: ['moon', 'titan'] };
+  assert.deepEqual(oreHere(progress), { kind: 'methane', name: 'Methane', amount: 3 });
+  assert.deepEqual(recordSolve(progress, { firstTry: false }).progress.ore, { iron: 40, ice: 7, methane: 13 });
+});
+
 test('spaceMap lists only places with data', () => {
   const ids = spaceMap(withScout).map((p) => p.id);
   assert.deepEqual(ids, ['moon', 'mars', 'psyche', 'europa', 'titan', 'pluto']);
@@ -565,9 +659,9 @@ test('factCard for a place with no data is a mistake', () => {
 });
 
 test('a ship with no data is a mistake to build or price', () => {
-  for (const call of [() => canAfford(FRESH, 'starship'), () => buildShip(FRESH, 'starship')]) {
+  for (const call of [() => canAfford(FRESH, 'megaship'), () => buildShip(FRESH, 'megaship')]) {
     assert.throws(call, (e) => e instanceof Error
-      && e.message.includes('"starship"') && e.message.includes('SHIP_DATA in src/world.js') && e.message.includes('has data'));
+      && e.message.includes('"megaship"') && e.message.includes('SHIP_DATA in src/world.js') && e.message.includes('has data'));
   }
 });
 

@@ -74,6 +74,20 @@ test('a version 2 save from before Titan loads with its ore unchanged, and one a
   }
 });
 
+test('a save holding the Starship at Titan with the Titan and Pluto bases saves and loads unchanged', () => {
+  const storage = fake();
+  const progress = {
+    ...FRESH,
+    ore: { iron: 30, ice: 20, methane: 10 },
+    ships: ['scout', 'hauler', 'cruiser', 'starship'],
+    at: 'titan',
+    reached: ['moon', 'titan', 'pluto'],
+    bases: { titan: ['pad', 'dome', 'mine'], pluto: ['pad', 'dome', 'mine'] },
+  };
+  assert.equal(save(storage, progress), true);
+  assert.deepEqual(load(storage), { progress, status: 'loaded' });
+});
+
 test('unknown ids are dropped and the known ones beside them kept', () => {
   for (const [field, saved, kept] of [
     ['ships', ['scout', 'warpdrive', 'cruiser'], ['scout', 'cruiser']],
