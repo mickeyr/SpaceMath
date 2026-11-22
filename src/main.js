@@ -15,6 +15,7 @@ import { mountBonds } from './ui/bonds-view.js';
 import { drawBase } from './ui/base-view.js';
 import { drawExplorer } from './ui/explorer-view.js';
 import { drawHelper } from './ui/helper-view.js';
+import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, placeLabel } from './ui/map-view.js';
 import { speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
 import { cantShow, dealProblem, practiceProblem } from './mine.js';
 import { say } from './messages.js';
@@ -346,11 +347,20 @@ function helperBlock({ id, name, does, note, button: action, label, enabled, lin
 }
 
 function showMap() {
-  const map = h('div', 'home');
-  map.append(button('Home', showMission, 'home-button'), h('h1', '', 'Map'));
-  if (notice) map.append(h('p', 'notice', notice));
-  for (const place of spaceMap(progress)) map.append(placeBlock(place));
-  show(map);
+  const screen = h('div', 'home');
+  screen.append(button('Home', showMission, 'home-button'), h('h1', '', 'Map'));
+  if (notice) screen.append(h('p', 'notice', notice));
+  const places = spaceMap(progress);
+  const spots = mapSpots(places);
+  const map = h('div', 'map');
+  for (const [i, spot] of spots.slice(1).entries()) {
+    const trail = drawTrail(spots[i], spot);
+    trail.style.gridRow = `${spots[i].row + 1} / span 1`;
+    map.append(trail);
+  }
+  places.forEach((place, i) => map.append(placeStop(place, spots[i])));
+  screen.append(map);
+  show(screen);
 }
 
 // Plain text, not a button, so it is read as part of the line it marks.
@@ -363,26 +373,69 @@ function inOneSpan(...words) {
   return span;
 }
 
-function placeBlock({ id, name, imagined, here, canFly, needs }) {
-  const block = h('section', 'map-place');
-  const heading = h('h2', '', name);
-  if (imagined) heading.append(' ', imaginedBadge());
-  block.append(heading);
-  if (here) block.append(h('p', 'map-here', 'You are here'));
-  if (canFly) {
-    block.append(button('Fly', () => {
-      const result = fly(progress, id);
-      if (!result.ok) {
-        showMap();
-        return;
-      }
-      progress = result.progress;
-      notice = save(storage, progress) ? '' : UNSAVED;
-      showFactCard(progress.at);
-    }, 'start'));
+// The whole stop, drawing and name, is the button for a place he can fly to. Any other stop is plain text, out of the
+// Tab order, read where it stands.
+function placeStop(place, spot) {
+  const { id, name, imagined, here, canFly, needs } = place;
+  const stop = canFly ? button('', () => flyTo(id), 'map-stop map-go') : h('div', 'map-stop');
+  if (canFly) stop.setAttribute('aria-label', placeLabel(place));
+  stop.style.gridArea = `${spot.row + 1} / ${spot.column + 1} / span 2`;
+  const words = h('span', 'map-name', name);
+  if (imagined) words.append(' ', imaginedBadge());
+  stop.append(drawPlace(id, here ? 'here' : canFly ? null : 'locked'), words);
+  if (here) stop.append(h('span', 'map-here', 'You are here'));
+  if (needs) stop.append(h('span', 'map-needs', `Needs the ${needs}`));
+  return stop;
+}
+
+// The flight is saved before it is shown, so leaving mid-flight still lands him there.
+function flyTo(id) {
+  const from = progress.at;
+  const result = fly(progress, id);
+  if (!result.ok) {
+    showMap();
+    return;
   }
-  if (needs) block.append(h('p', 'map-needs', `Needs the ${needs}`));
-  return block;
+  progress = result.progress;
+  notice = save(storage, progress) ? '' : UNSAVED;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) showFactCard(progress.at);
+  else showFlight(from, progress.at);
+}
+
+// Only a new press ends the flight: this screen is drawn while the choosing click is still on its way, so it listens
+// for pointerdown and keydown, never click, and a key's own keydown has already passed before its click.
+function showFlight(from, to) {
+  const screen = h('div', 'home flight');
+  const heading = h('h1', '', flightLabel(placeName(to)));
+  heading.tabIndex = -1;
+  const scene = h('div', 'flight-scene');
+  const track = h('div', 'flight-track');
+  const mover = h('div', 'flight-mover');
+  mover.style.animationDuration = `${FLIGHT_MS}ms`;
+  mover.append(drawShip());
+  track.append(mover);
+  for (const id of [from, to]) {
+    const place = h('div', 'flight-place');
+    place.append(drawPlace(id), h('span', 'map-name', placeName(id)));
+    scene.append(place);
+  }
+  scene.append(track);
+  screen.append(heading, scene);
+  const land = () => showFactCard(progress.at);
+  const onKey = (event) => {
+    if (!event.repeat) land();
+  };
+  const timer = setTimeout(land, FLIGHT_MS);
+  screen.addEventListener('pointerdown', land);
+  // A finger's tap clicks whatever is under it once it lifts, which by then is the fact card, often its OK. The touch
+  // still ends on this screen, so cancelling that end stops the click.
+  screen.addEventListener('touchend', (event) => event.preventDefault());
+  document.addEventListener('keydown', onKey);
+  show(screen, () => {
+    clearTimeout(timer);
+    document.removeEventListener('keydown', onKey);
+  });
+  heading.focus();
 }
 
 function showFactCard(placeId) {

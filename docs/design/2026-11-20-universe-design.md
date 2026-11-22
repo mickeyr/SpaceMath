@@ -105,8 +105,14 @@ The owner picked A.
    one line and he picks again. Nothing is lost and his streak is untouched.
 4. **Shipyard.** Lists ship classes with their cost and what they need. He
    builds one when he has the ore and the bases it needs.
-5. **Map.** Lists places. One he can reach has a Fly button; one he can't says
-   which ship it needs. Arriving shows the place's fact card.
+5. **Map.** Draws the places as a dotted trail down the screen, in order from
+   the Moon out to Andromeda Dream. Each place has its own drawing, and every
+   step along the trail is the same size: the map shows order, not distance.
+   A flag marks where he is. He taps a place he can reach to fly there; one he
+   can't is padlocked and says which ship it needs. Choosing a place saves it
+   at once, then a ship flies from the old place to the new one for a moment
+   (a tap or a key skips it) and the place's fact card follows. With reduced
+   motion turned on there is no flight: the fact card shows straight away.
 
 **Practice** is today's screen (pick operation, tool and level), kept as it
 is behind a button, for drilling one method. It still pays ore. *(My call.)*
