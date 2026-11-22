@@ -35,12 +35,13 @@ test('there are exactly three ore kinds, and every one has a name', () => {
   for (const kind of ORES) assert.equal(typeof ORE_DATA[kind]?.name, 'string', kind);
 });
 
-test('the Moon pays iron, Mars ice, Psyche iron, Europa ice, Titan methane, and every place has 2 or 3 facts', () => {
+test('the Moon pays iron, Mars ice, Psyche iron, Europa ice, Titan methane, Pluto ice, and every place has 2 or 3 facts', () => {
   assert.equal(PLACE_DATA.moon.ore, 'iron');
   assert.equal(PLACE_DATA.mars.ore, 'ice');
   assert.equal(PLACE_DATA.psyche.ore, 'iron');
   assert.equal(PLACE_DATA.europa.ore, 'ice');
   assert.equal(PLACE_DATA.titan.ore, 'methane');
+  assert.equal(PLACE_DATA.pluto.ore, 'ice');
   for (const place of Object.values(PLACE_DATA)) {
     assert.ok(place.facts.length >= 2 && place.facts.length <= 3, place.name);
     for (const { text, source } of place.facts) {
@@ -76,6 +77,9 @@ test('the Hauler and the Cruiser reach Psyche and Europa, and the Scout does not
 
 test('only the Cruiser reaches Titan', () =>
   assert.deepEqual(Object.keys(SHIP_DATA).filter((id) => SHIP_DATA[id].reaches.includes('titan')), ['cruiser']));
+
+test('only the Cruiser reaches Pluto', () =>
+  assert.deepEqual(Object.keys(SHIP_DATA).filter((id) => SHIP_DATA[id].reaches.includes('pluto')), ['cruiser']));
 
 test('the Hauler costs only iron and ice, and the Cruiser more of each', () => {
   const { hauler, cruiser } = SHIP_DATA;

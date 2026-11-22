@@ -37,6 +37,7 @@ const PSYCHE_PAGE = 'https://science.nasa.gov/solar-system/asteroids/16-psyche/'
 const PSYCHE_MISSION_PAGE = 'https://science.nasa.gov/mission/psyche/';
 const EUROPA_PAGE = 'https://spaceplace.nasa.gov/europa/en/';
 const TITAN_PAGE = 'https://science.nasa.gov/saturn/moons/titan/';
+const PLUTO_PAGE = 'https://science.nasa.gov/dwarf-planets/pluto/facts/';
 
 export const PLACE_DATA = deepFreeze({
   moon: {
@@ -84,14 +85,23 @@ export const PLACE_DATA = deepFreeze({
       { text: 'Titan has rain, rivers, lakes and seas of liquid methane and ethane.', source: TITAN_PAGE },
     ],
   },
+  pluto: {
+    name: 'Pluto',
+    ore: 'ice',
+    facts: [
+      { text: 'Pluto is a dwarf planet. It is smaller than our Moon.', source: PLUTO_PAGE },
+      { text: "Pluto's mountains are big blocks of water ice.", source: PLUTO_PAGE },
+      { text: "Pluto's biggest moon, Charon, is about half the size of Pluto.", source: PLUTO_PAGE },
+    ],
+  },
 });
 
 // 200 iron is about 11 to 20 solves, roughly one sitting. The Hauler's 300 iron and 150 ice is about 23 to 45 solves,
 // roughly two sittings, and the Cruiser's 500 iron and 300 ice about 40 to 80, three or four. Each costs only ore found
 // where the ship before it reaches. The Scout reaches Mars; the Hauler and the Cruiser reach Mars, Psyche and Europa,
-// and the Cruiser also reaches Titan.
+// and the Cruiser also reaches Titan and Pluto.
 export const SHIP_DATA = deepFreeze({
   scout: { name: 'Scout', after: null, cost: { iron: 200 }, reaches: ['mars'] },
   hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars', 'psyche', 'europa'] },
-  cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche', 'europa', 'titan'] },
+  cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto'] },
 });

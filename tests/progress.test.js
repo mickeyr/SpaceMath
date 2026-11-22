@@ -78,7 +78,7 @@ test('recordSolve pays the ore where he is and leaves the other ores and the new
 
 test('recordSolve at a place with no data yet pays iron', () => {
   for (const outcome of [good, slip]) {
-    const { progress, earned } = recordSolve({ ...built, at: 'pluto' }, outcome);
+    const { progress, earned } = recordSolve({ ...built, at: 'proxima-b' }, outcome);
     assert.deepEqual(progress.ore, { iron: 40 + earned, ice: 7, methane: 3 });
   }
 });
@@ -107,6 +107,15 @@ test('recordSolve at Titan pays methane and leaves iron and ice as they were', (
     const { progress, earned } = recordSolve(atTitan, outcome);
     assert.ok(earned > 0);
     assert.deepEqual(progress.ore, { iron: 40, ice: 7, methane: 3 + earned });
+  }
+});
+
+test('recordSolve at Pluto pays ice and leaves iron and methane as they were', () => {
+  const atPluto = { ...built, ships: ['scout', 'hauler', 'cruiser'], at: 'pluto', reached: ['moon', 'mars', 'pluto'] };
+  for (const outcome of [good, slip]) {
+    const { progress, earned } = recordSolve(atPluto, outcome);
+    assert.ok(earned > 0);
+    assert.deepEqual(progress.ore, { iron: 40, ice: 7 + earned, methane: 3 });
   }
 });
 
