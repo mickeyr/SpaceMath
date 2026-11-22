@@ -23,13 +23,18 @@ const deepFreeze = (value) => {
   return value;
 };
 
-// Only these ids have data so far; every other id above stays a plain id. Each fact keeps the address of the NASA
-// or ESA page that plainly states it, so anyone can check it.
+// Only these ids have data so far; every other id above stays a plain id. Each real fact keeps the address of the NASA
+// or ESA page that plainly states it, so anyone can check it. What no one knows is marked imagined rather than left
+// out: imagined: true on a place makes all of it imagined, on a fact just that fact, and oreImagined: true on a place
+// just its ore. No mark means real. An imagined fact needs no source and starts with one of IMAGINED_OPENINGS, so it
+// reads as a possibility; a real fact never does.
 export const ORE_DATA = deepFreeze({
   iron: { name: 'Iron' },
   ice: { name: 'Ice' },
   methane: { name: 'Methane' },
 });
+
+export const IMAGINED_OPENINGS = Object.freeze(['There could be', 'There might be', 'Maybe']);
 
 const MOON_PAGE = 'https://spaceplace.nasa.gov/all-about-the-moon/en/';
 const MARS_PAGE = 'https://spaceplace.nasa.gov/all-about-mars/en/';
@@ -38,6 +43,7 @@ const PSYCHE_MISSION_PAGE = 'https://science.nasa.gov/mission/psyche/';
 const EUROPA_PAGE = 'https://spaceplace.nasa.gov/europa/en/';
 const TITAN_PAGE = 'https://science.nasa.gov/saturn/moons/titan/';
 const PLUTO_PAGE = 'https://science.nasa.gov/dwarf-planets/pluto/facts/';
+const PROXIMA_B_PAGE = 'https://science.nasa.gov/exoplanet-catalog/proxima-centauri-b/';
 
 export const PLACE_DATA = deepFreeze({
   moon: {
@@ -94,6 +100,16 @@ export const PLACE_DATA = deepFreeze({
       { text: "Pluto's biggest moon, Charon, is about half the size of Pluto.", source: PLUTO_PAGE },
     ],
   },
+  'proxima-b': {
+    name: 'Proxima Centauri b',
+    ore: 'ice',
+    oreImagined: true,
+    facts: [
+      { text: 'Proxima Centauri b is a planet that goes around another star.', source: PROXIMA_B_PAGE },
+      { text: 'A year there is only about 11 days long.', source: PROXIMA_B_PAGE },
+      { text: 'There could be ice hidden deep under the ground there.', imagined: true },
+    ],
+  },
 });
 
 // A solve pays 10 on a slip and up to 20 on a first-try streak, and 2 more where the base has its mine. Each ship also
@@ -104,12 +120,12 @@ export const PLACE_DATA = deepFreeze({
 // with the Titan and Pluto bases' 200 methane and 200 ice is about 76 to 140 solves, four to seven sittings, all in ore
 // found where the Cruiser reaches. Each costs only ore found where the ship before it reaches. The Scout reaches Mars;
 // the Hauler and the Cruiser reach Mars, Psyche and Europa, the Cruiser also reaches Titan and Pluto, and the Starship
-// reaches everything the Cruiser reaches.
+// reaches everything the Cruiser reaches and, alone, Proxima Centauri b.
 export const SHIP_DATA = deepFreeze({
   scout: { name: 'Scout', after: null, cost: { iron: 200 }, reaches: ['mars'] },
   hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars', 'psyche', 'europa'] },
   cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto'] },
-  starship: { name: 'Starship', after: 'cruiser', cost: { iron: 600, ice: 400, methane: 200 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto'] },
+  starship: { name: 'Starship', after: 'cruiser', cost: { iron: 600, ice: 400, methane: 200 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto', 'proxima-b'] },
 });
 
 // The pad's 40, the dome's 60 and the mine's 100 come to 200, about 11 to 20 solves, roughly one sitting, and the

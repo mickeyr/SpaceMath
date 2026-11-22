@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ORES, PLACES, SHIPS, MODULES, SUITS, HELPERS, FREE_SUIT, ORE_DATA, PLACE_DATA, SHIP_DATA, MODULE_DATA, SUIT_DATA,
-  HELPER_DATA,
+  HELPER_DATA, IMAGINED_OPENINGS,
 } from '../src/world.js';
 import { FRESH } from '../src/progress.js';
-import { oreAt, reachable } from '../src/universe.js';
+import { oreAt, reachable, imaginedParts } from '../src/universe.js';
 
 const facts = Object.values(PLACE_DATA).flatMap((place) => place.facts);
 
@@ -47,22 +47,118 @@ test('the Moon pays iron, Mars ice, Psyche iron, Europa ice, Titan methane, Plut
   assert.equal(PLACE_DATA.pluto.ore, 'ice');
   for (const place of Object.values(PLACE_DATA)) {
     assert.ok(place.facts.length >= 2 && place.facts.length <= 3, place.name);
-    for (const { text, source } of place.facts) {
-      assert.ok(text.trim().length > 0, place.name);
-      assert.equal(new URL(source).protocol, 'https:', `${place.name} ${source}`);
-    }
+    for (const { text } of place.facts) assert.ok(text.trim().length > 0, place.name);
   }
 });
 
-test('every fact is short and names a NASA or ESA page', () => {
+test('every fact is at most 20 words, Proxima Centauri b included', () => {
   assert.ok(facts.length > 0);
-  for (const { text, source } of facts) {
+  assert.ok(Object.hasOwn(PLACE_DATA, 'proxima-b'));
+  for (const { text } of facts) {
     assert.ok(text.trim().length > 0);
     assert.ok(text.trim().split(/\s+/).length <= 20, text);
-    const url = new URL(source);
-    assert.equal(url.protocol, 'https:', source);
-    assert.ok(['nasa.gov', 'esa.int'].some((d) => url.hostname === d || url.hostname.endsWith(`.${d}`)), source);
   }
+});
+
+// The real facts of a place with no https address on a NASA or ESA page. imaginedParts decides which facts are real.
+const unsourced = (place) => place.facts.filter((fact, i) => {
+  if (imaginedParts(place).facts[i]) return false;
+  if (typeof fact.source !== 'string' || !URL.canParse(fact.source)) return true;
+  const url = new URL(fact.source);
+  return url.protocol !== 'https:'
+    || !['nasa.gov', 'esa.int'].some((d) => url.hostname === d || url.hostname.endsWith(`.${d}`));
+}).map((fact) => fact.text);
+
+test('every real fact names an https NASA or ESA page', () => {
+  for (const place of Object.values(PLACE_DATA)) assert.deepEqual(unsourced(place), [], place.name);
+});
+
+const opensAsImagined = (text) => IMAGINED_OPENINGS.some((opening) => new RegExp(`^${opening}\\b`).test(text));
+
+// The facts of a place whose opening does not match its marking: an imagined fact must open as a possibility, and a
+// real one must not.
+const misworded = (place) =>
+  place.facts.filter((fact, i) => imaginedParts(place).facts[i] !== opensAsImagined(fact.text)).map((fact) => fact.text);
+
+test('the allowed openings for an imagined fact are fixed', () => {
+  assert.deepEqual(IMAGINED_OPENINGS, ['There could be', 'There might be', 'Maybe']);
+  assert.throws(() => IMAGINED_OPENINGS.push('Perhaps'), TypeError);
+});
+
+test('every imagined fact starts with an allowed opening, and no real fact does', () => {
+  assert.ok(Object.values(PLACE_DATA).some((place) => imaginedParts(place).facts.includes(true)));
+  for (const place of Object.values(PLACE_DATA)) assert.deepEqual(misworded(place), [], place.name);
+  for (const id of ['moon', 'mars', 'psyche', 'europa', 'titan', 'pluto']) {
+    assert.ok(PLACE_DATA[id].facts.every((fact) => !opensAsImagined(fact.text)), id);
+  }
+  assert.deepEqual(misworded({ ore: 'ice', facts: [{ text: 'Maybe it rains there.', source: 'https://science.nasa.gov/x/' }] }),
+    ['Maybe it rains there.']);
+  assert.deepEqual(misworded({ ore: 'ice', facts: [{ text: 'It rains there.', imagined: true }] }), ['It rains there.']);
+  assert.deepEqual(misworded({ ore: 'ice', facts: [{ text: 'Maybelline is not a word here.', imagined: true }] }),
+    ['Maybelline is not a word here.']);
+});
+
+test('a place marked imagined needs no sources, and its facts and its ore all count as imagined', () => {
+  const place = {
+    name: 'Made-up place',
+    imagined: true,
+    ore: 'iron',
+    facts: [{ text: 'There could be iron hills.' }, { text: 'Maybe it has two suns.' }],
+  };
+  assert.deepEqual(unsourced(place), []);
+  assert.deepEqual(misworded(place), []);
+  assert.deepEqual(imaginedParts(place), { place: true, ore: true, facts: [true, true] });
+});
+
+test('at an unmarked place, a fact with no source or a source off NASA and ESA fails the check', () => {
+  const place = (source) => ({ name: 'Real place', ore: 'iron', facts: [{ text: 'It is cold.', source }] });
+  assert.deepEqual(unsourced(place(undefined)), ['It is cold.']);
+  assert.deepEqual(unsourced({ name: 'Real place', ore: 'iron', facts: [{ text: 'It is cold.' }] }), ['It is cold.']);
+  assert.deepEqual(unsourced(place('https://example.com/cold')), ['It is cold.']);
+  assert.deepEqual(unsourced(place('https://nasa.gov.example.com/cold')), ['It is cold.']);
+  assert.deepEqual(unsourced(place('http://science.nasa.gov/cold')), ['It is cold.']);
+  assert.deepEqual(unsourced(place('https://science.nasa.gov/cold')), []);
+  assert.deepEqual(unsourced(place('https://www.esa.int/cold')), []);
+});
+
+test('an imagined fact at an unmarked place needs no source, and its real neighbour still does', () => {
+  const place = {
+    name: 'Real place',
+    ore: 'iron',
+    facts: [{ text: 'There might be caves.', imagined: true }, { text: 'It is cold.' }],
+  };
+  assert.deepEqual(unsourced(place), ['It is cold.']);
+  assert.deepEqual(imaginedParts(place), { place: false, ore: false, facts: [true, false] });
+});
+
+test('oreImagined marks only the ore', () => {
+  const place = {
+    name: 'Real place',
+    ore: 'ice',
+    oreImagined: true,
+    facts: [{ text: 'It is cold.', source: 'https://science.nasa.gov/cold' }],
+  };
+  assert.deepEqual(imaginedParts(place), { place: false, ore: true, facts: [false] });
+  assert.deepEqual(unsourced(place), []);
+  assert.deepEqual(unsourced({ ...place, facts: [{ text: 'It is cold.' }] }), ['It is cold.']);
+});
+
+test('Proxima Centauri b is real, its ore is imagined, and it has one or two real and one or two imagined facts', () => {
+  const place = PLACE_DATA['proxima-b'];
+  assert.equal(place.name, 'Proxima Centauri b');
+  assert.ok(!Object.hasOwn(place, 'imagined'));
+  assert.equal(place.oreImagined, true);
+  assert.ok(ORES.includes(place.ore), place.ore);
+  const parts = imaginedParts(place);
+  assert.equal(parts.place, false);
+  assert.equal(parts.ore, true);
+  const real = parts.facts.filter((imagined) => !imagined).length;
+  const imagined = parts.facts.filter((i) => i).length;
+  assert.ok(real >= 1 && real <= 2, `${real} real`);
+  assert.ok(imagined >= 1 && imagined <= 2, `${imagined} imagined`);
+  assert.ok(place.facts.length >= 2 && place.facts.length <= 3, place.facts.length);
+  assert.deepEqual(unsourced(place), []);
+  assert.deepEqual(misworded(place), []);
 });
 
 test('the Scout costs 200 iron and reaches Mars', () => {
@@ -103,6 +199,9 @@ test('the Starship costs only iron, ice and methane, in whole positive amounts, 
   const total = (cost) => Object.values(cost).reduce((a, b) => a + b, 0);
   assert.ok(total(starship.cost) > total(cruiser.cost), `${total(starship.cost)} vs ${total(cruiser.cost)}`);
 });
+
+test('only the Starship reaches Proxima Centauri b', () =>
+  assert.deepEqual(Object.keys(SHIP_DATA).filter((id) => SHIP_DATA[id].reaches.includes('proxima-b')), ['starship']));
 
 test('the Starship reaches every place the Cruiser reaches, and only places with data', () => {
   for (const place of SHIP_DATA.cruiser.reaches) assert.ok(SHIP_DATA.starship.reaches.includes(place), place);

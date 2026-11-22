@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   canAfford, buildShip, reachable, shipFor, fly, oreAt, placeName, oreHeld, oreHere, shipyard, spaceMap, factCard,
   buildModule, baseAt, baseFinished, basesFor, finishBases, buySuit, wearSuit, wardrobe, buyHelper, helperList,
+  imaginedParts,
 } from '../src/universe.js';
 import { PLACES, PLACE_DATA, SHIP_DATA, MODULE_DATA, HELPERS, HELPER_DATA } from '../src/world.js';
 import { FRESH, recordSolve } from '../src/progress.js';
@@ -171,7 +172,8 @@ test('shipFor names the ship a place needs', () => {
   assert.equal(shipFor('europa'), 'hauler');
   assert.equal(shipFor('titan'), 'cruiser');
   assert.equal(shipFor('pluto'), 'cruiser');
-  assert.equal(shipFor('proxima-b'), null);
+  assert.equal(shipFor('proxima-b'), 'starship');
+  assert.equal(shipFor('trappist-1e'), null);
   assert.equal(shipFor('moon'), null);
 });
 
@@ -239,7 +241,7 @@ test('oreAt names the ore a place pays, iron where there is no data yet', () => 
   assert.equal(oreAt('europa'), 'ice');
   assert.equal(oreAt('titan'), 'methane');
   assert.equal(oreAt('pluto'), 'ice');
-  assert.equal(oreAt('proxima-b'), 'iron');
+  assert.equal(oreAt('trappist-1e'), 'iron');
 });
 
 test('placeName names the place, the Moon where there is no data yet', () => {
@@ -249,7 +251,7 @@ test('placeName names the place, the Moon where there is no data yet', () => {
   assert.equal(placeName('europa'), 'Europa');
   assert.equal(placeName('titan'), 'Titan');
   assert.equal(placeName('pluto'), 'Pluto');
-  assert.equal(placeName('proxima-b'), 'Moon');
+  assert.equal(placeName('trappist-1e'), 'Moon');
 });
 
 test('oreHeld lists Iron, Ice and Methane in order, zeros included', () => {
@@ -273,7 +275,7 @@ test('oreHere is the ore the place he is at pays, iron where there is no data ye
   assert.deepEqual(oreHere({ ...FRESH, ore, at: 'europa' }), { kind: 'ice', name: 'Ice', amount: 7 });
   assert.deepEqual(oreHere({ ...FRESH, ore, at: 'titan' }), { kind: 'methane', name: 'Methane', amount: 3 });
   assert.deepEqual(oreHere({ ...FRESH, ore, at: 'pluto' }), { kind: 'ice', name: 'Ice', amount: 7 });
-  assert.deepEqual(oreHere({ ...FRESH, ore, at: 'proxima-b' }), { kind: 'iron', name: 'Iron', amount: 40 });
+  assert.deepEqual(oreHere({ ...FRESH, ore, at: 'trappist-1e' }), { kind: 'iron', name: 'Iron', amount: 40 });
 });
 
 test('shipyard lists the Scout with its cost, what he holds and how much more he needs', () => {
@@ -444,41 +446,46 @@ test('shipyard leaves out a saved ship with no data and changes nothing', () => 
   assert.deepEqual(progress, before);
 });
 
-const psycheNeedsHauler = { id: 'psyche', name: 'Psyche', here: false, canFly: false, needs: 'Hauler' };
-const europaNeedsHauler = { id: 'europa', name: 'Europa', here: false, canFly: false, needs: 'Hauler' };
-const titanNeedsCruiser = { id: 'titan', name: 'Titan', here: false, canFly: false, needs: 'Cruiser' };
-const plutoNeedsCruiser = { id: 'pluto', name: 'Pluto', here: false, canFly: false, needs: 'Cruiser' };
+const psycheNeedsHauler = { id: 'psyche', name: 'Psyche', imagined: false, here: false, canFly: false, needs: 'Hauler' };
+const europaNeedsHauler = { id: 'europa', name: 'Europa', imagined: false, here: false, canFly: false, needs: 'Hauler' };
+const titanNeedsCruiser = { id: 'titan', name: 'Titan', imagined: false, here: false, canFly: false, needs: 'Cruiser' };
+const plutoNeedsCruiser = { id: 'pluto', name: 'Pluto', imagined: false, here: false, canFly: false, needs: 'Cruiser' };
+const proximaNeedsStarship =
+  { id: 'proxima-b', name: 'Proxima Centauri b', imagined: false, here: false, canFly: false, needs: 'Starship' };
 
 test('spaceMap on a fresh game: he is on the Moon, Mars needs the Scout, Psyche and Europa the Hauler, Titan and Pluto the Cruiser', () => {
   assert.deepEqual(spaceMap(FRESH), [
-    { id: 'moon', name: 'Moon', here: true, canFly: false, needs: null },
-    { id: 'mars', name: 'Mars', here: false, canFly: false, needs: 'Scout' },
+    { id: 'moon', name: 'Moon', imagined: false, here: true, canFly: false, needs: null },
+    { id: 'mars', name: 'Mars', imagined: false, here: false, canFly: false, needs: 'Scout' },
     psycheNeedsHauler,
     europaNeedsHauler,
     titanNeedsCruiser,
     plutoNeedsCruiser,
+    proximaNeedsStarship,
   ]);
 });
 
 test('spaceMap with the Scout on the Moon can fly to Mars, Psyche and Europa still need the Hauler, Titan and Pluto the Cruiser', () => {
   assert.deepEqual(spaceMap(withScout), [
-    { id: 'moon', name: 'Moon', here: true, canFly: false, needs: null },
-    { id: 'mars', name: 'Mars', here: false, canFly: true, needs: null },
+    { id: 'moon', name: 'Moon', imagined: false, here: true, canFly: false, needs: null },
+    { id: 'mars', name: 'Mars', imagined: false, here: false, canFly: true, needs: null },
     psycheNeedsHauler,
     europaNeedsHauler,
     titanNeedsCruiser,
     plutoNeedsCruiser,
+    proximaNeedsStarship,
   ]);
 });
 
 test('spaceMap with the Scout on Mars can fly back to the Moon', () => {
   assert.deepEqual(spaceMap({ ...withScout, at: 'mars', reached: ['moon', 'mars'] }), [
-    { id: 'moon', name: 'Moon', here: false, canFly: true, needs: null },
-    { id: 'mars', name: 'Mars', here: true, canFly: false, needs: null },
+    { id: 'moon', name: 'Moon', imagined: false, here: false, canFly: true, needs: null },
+    { id: 'mars', name: 'Mars', imagined: false, here: true, canFly: false, needs: null },
     psycheNeedsHauler,
     europaNeedsHauler,
     titanNeedsCruiser,
     plutoNeedsCruiser,
+    proximaNeedsStarship,
   ]);
 });
 
@@ -499,34 +506,37 @@ test('with the Hauler or the Cruiser built, the map can fly to Psyche and Europa
   for (const ships of [['scout', 'hauler'], ['scout', 'hauler', 'cruiser']]) {
     const progress = withOre(40, 7, ships);
     const titan = ships.includes('cruiser')
-      ? { id: 'titan', name: 'Titan', here: false, canFly: true, needs: null }
+      ? { id: 'titan', name: 'Titan', imagined: false, here: false, canFly: true, needs: null }
       : titanNeedsCruiser;
     const pluto = ships.includes('cruiser')
-      ? { id: 'pluto', name: 'Pluto', here: false, canFly: true, needs: null }
+      ? { id: 'pluto', name: 'Pluto', imagined: false, here: false, canFly: true, needs: null }
       : plutoNeedsCruiser;
     assert.deepEqual(spaceMap(progress), [
-      { id: 'moon', name: 'Moon', here: true, canFly: false, needs: null },
-      { id: 'mars', name: 'Mars', here: false, canFly: true, needs: null },
-      { id: 'psyche', name: 'Psyche', here: false, canFly: true, needs: null },
-      { id: 'europa', name: 'Europa', here: false, canFly: true, needs: null },
+      { id: 'moon', name: 'Moon', imagined: false, here: true, canFly: false, needs: null },
+      { id: 'mars', name: 'Mars', imagined: false, here: false, canFly: true, needs: null },
+      { id: 'psyche', name: 'Psyche', imagined: false, here: false, canFly: true, needs: null },
+      { id: 'europa', name: 'Europa', imagined: false, here: false, canFly: true, needs: null },
       titan,
       pluto,
+      proximaNeedsStarship,
     ], ships.join());
     assert.deepEqual(spaceMap({ ...progress, at: 'psyche', reached: ['moon', 'psyche'] }), [
-      { id: 'moon', name: 'Moon', here: false, canFly: true, needs: null },
-      { id: 'mars', name: 'Mars', here: false, canFly: true, needs: null },
-      { id: 'psyche', name: 'Psyche', here: true, canFly: false, needs: null },
-      { id: 'europa', name: 'Europa', here: false, canFly: true, needs: null },
+      { id: 'moon', name: 'Moon', imagined: false, here: false, canFly: true, needs: null },
+      { id: 'mars', name: 'Mars', imagined: false, here: false, canFly: true, needs: null },
+      { id: 'psyche', name: 'Psyche', imagined: false, here: true, canFly: false, needs: null },
+      { id: 'europa', name: 'Europa', imagined: false, here: false, canFly: true, needs: null },
       titan,
       pluto,
+      proximaNeedsStarship,
     ], ships.join());
     assert.deepEqual(spaceMap({ ...progress, at: 'europa', reached: ['moon', 'europa'] }), [
-      { id: 'moon', name: 'Moon', here: false, canFly: true, needs: null },
-      { id: 'mars', name: 'Mars', here: false, canFly: true, needs: null },
-      { id: 'psyche', name: 'Psyche', here: false, canFly: true, needs: null },
-      { id: 'europa', name: 'Europa', here: true, canFly: false, needs: null },
+      { id: 'moon', name: 'Moon', imagined: false, here: false, canFly: true, needs: null },
+      { id: 'mars', name: 'Mars', imagined: false, here: false, canFly: true, needs: null },
+      { id: 'psyche', name: 'Psyche', imagined: false, here: false, canFly: true, needs: null },
+      { id: 'europa', name: 'Europa', imagined: false, here: true, canFly: false, needs: null },
       titan,
       pluto,
+      proximaNeedsStarship,
     ], ships.join());
     assert.deepEqual(oreHere({ ...progress, at: 'mars' }), { kind: 'ice', name: 'Ice', amount: 7 });
     assert.deepEqual(oreHere(progress), { kind: 'iron', name: 'Iron', amount: 40 });
@@ -536,37 +546,39 @@ test('with the Hauler or the Cruiser built, the map can fly to Psyche and Europa
 test('with the Cruiser built at Titan, the map marks Titan here and can fly everywhere else', () => {
   const progress = { ...withOre(40, 7, ['scout', 'hauler', 'cruiser']), at: 'titan', reached: ['moon', 'titan'] };
   assert.deepEqual(spaceMap(progress), [
-    { id: 'moon', name: 'Moon', here: false, canFly: true, needs: null },
-    { id: 'mars', name: 'Mars', here: false, canFly: true, needs: null },
-    { id: 'psyche', name: 'Psyche', here: false, canFly: true, needs: null },
-    { id: 'europa', name: 'Europa', here: false, canFly: true, needs: null },
-    { id: 'titan', name: 'Titan', here: true, canFly: false, needs: null },
-    { id: 'pluto', name: 'Pluto', here: false, canFly: true, needs: null },
+    { id: 'moon', name: 'Moon', imagined: false, here: false, canFly: true, needs: null },
+    { id: 'mars', name: 'Mars', imagined: false, here: false, canFly: true, needs: null },
+    { id: 'psyche', name: 'Psyche', imagined: false, here: false, canFly: true, needs: null },
+    { id: 'europa', name: 'Europa', imagined: false, here: false, canFly: true, needs: null },
+    { id: 'titan', name: 'Titan', imagined: false, here: true, canFly: false, needs: null },
+    { id: 'pluto', name: 'Pluto', imagined: false, here: false, canFly: true, needs: null },
+    proximaNeedsStarship,
   ]);
 });
 
 test('with the Cruiser built at Pluto, the map marks Pluto here and can fly everywhere else', () => {
   const progress = { ...withOre(40, 7, ['scout', 'hauler', 'cruiser']), at: 'pluto', reached: ['moon', 'pluto'] };
   assert.deepEqual(spaceMap(progress), [
-    { id: 'moon', name: 'Moon', here: false, canFly: true, needs: null },
-    { id: 'mars', name: 'Mars', here: false, canFly: true, needs: null },
-    { id: 'psyche', name: 'Psyche', here: false, canFly: true, needs: null },
-    { id: 'europa', name: 'Europa', here: false, canFly: true, needs: null },
-    { id: 'titan', name: 'Titan', here: false, canFly: true, needs: null },
-    { id: 'pluto', name: 'Pluto', here: true, canFly: false, needs: null },
+    { id: 'moon', name: 'Moon', imagined: false, here: false, canFly: true, needs: null },
+    { id: 'mars', name: 'Mars', imagined: false, here: false, canFly: true, needs: null },
+    { id: 'psyche', name: 'Psyche', imagined: false, here: false, canFly: true, needs: null },
+    { id: 'europa', name: 'Europa', imagined: false, here: false, canFly: true, needs: null },
+    { id: 'titan', name: 'Titan', imagined: false, here: false, canFly: true, needs: null },
+    { id: 'pluto', name: 'Pluto', imagined: false, here: true, canFly: false, needs: null },
+    proximaNeedsStarship,
   ]);
 });
 
 test('with the Starship built he reaches every place with data, the map needs no ship, and Titan and Pluto still open with the Cruiser', () => {
   const progress = stocked(40, 7, 3, STARSHIP);
-  const six = ['moon', 'mars', 'psyche', 'europa', 'titan', 'pluto'];
-  assert.deepEqual(reachable(progress), six);
-  assert.deepEqual(reachable({ ...FRESH, ships: ['starship'] }), six);
+  const seven = ['moon', 'mars', 'psyche', 'europa', 'titan', 'pluto', 'proxima-b'];
+  assert.deepEqual(reachable(progress), seven);
+  assert.deepEqual(reachable({ ...FRESH, ships: ['starship'] }), seven);
   const map = spaceMap(progress);
-  assert.deepEqual(map.map((p) => p.id), six);
-  assert.ok(!map.some((p) => p.id === 'proxima-b' || p.id === 'trappist-1e'));
+  assert.deepEqual(map.map((p) => p.id), seven);
+  assert.ok(!map.some((p) => p.id === 'trappist-1e'));
   for (const place of map) assert.equal(place.needs, null, place.id);
-  assert.deepEqual(spaceMap(FRESH).slice(4), [titanNeedsCruiser, plutoNeedsCruiser]);
+  assert.deepEqual(spaceMap(FRESH).slice(4), [titanNeedsCruiser, plutoNeedsCruiser, proximaNeedsStarship]);
   assert.equal(shipFor('titan'), 'cruiser');
   assert.equal(shipFor('pluto'), 'cruiser');
 });
@@ -579,18 +591,19 @@ test('with the Starship built at Titan, the Mine pays methane', () => {
 
 test('spaceMap lists only places with data', () => {
   const ids = spaceMap(withScout).map((p) => p.id);
-  assert.deepEqual(ids, ['moon', 'mars', 'psyche', 'europa', 'titan', 'pluto']);
-  assert.ok(!ids.includes('proxima-b'));
+  assert.deepEqual(ids, ['moon', 'mars', 'psyche', 'europa', 'titan', 'pluto', 'proxima-b']);
+  assert.ok(!ids.includes('trappist-1e'));
 });
 
 test('spaceMap at a saved place with no data marks nothing here and can fly to the Moon', () => {
-  assert.deepEqual(spaceMap({ ...FRESH, at: 'proxima-b', reached: ['moon', 'proxima-b'] }), [
-    { id: 'moon', name: 'Moon', here: false, canFly: true, needs: null },
-    { id: 'mars', name: 'Mars', here: false, canFly: false, needs: 'Scout' },
+  assert.deepEqual(spaceMap({ ...FRESH, at: 'trappist-1e', reached: ['moon', 'trappist-1e'] }), [
+    { id: 'moon', name: 'Moon', imagined: false, here: false, canFly: true, needs: null },
+    { id: 'mars', name: 'Mars', imagined: false, here: false, canFly: false, needs: 'Scout' },
     psycheNeedsHauler,
     europaNeedsHauler,
     titanNeedsCruiser,
     plutoNeedsCruiser,
+    proximaNeedsStarship,
   ]);
 });
 
@@ -602,60 +615,116 @@ test('spaceMap changes nothing', () => {
   }
 });
 
+// The card of a place with nothing imagined: every fact is read exactly as written, and the ore line is not read.
+const realCard = (name, ore, texts) => ({
+  name,
+  imagined: false,
+  ore: { name: ore, imagined: false, aloud: null },
+  facts: texts.map((text) => ({ text, imagined: false, aloud: text })),
+});
+
 test('factCard gives the name, ore name and every fact text in order', () => {
   const places = [
     ['moon', 'Moon', 'Iron'], ['mars', 'Mars', 'Ice'], ['psyche', 'Psyche', 'Iron'], ['europa', 'Europa', 'Ice'],
     ['titan', 'Titan', 'Methane'], ['pluto', 'Pluto', 'Ice'],
   ];
   for (const [id, name, ore] of places) {
-    assert.deepEqual(factCard(id), { name, ore, facts: PLACE_DATA[id].facts.map((f) => f.text) });
+    assert.deepEqual(factCard(id), realCard(name, ore, PLACE_DATA[id].facts.map((f) => f.text)));
   }
-  assert.deepEqual(factCard('mars').facts, [
+  assert.deepEqual(factCard('moon'), realCard('Moon', 'Iron', [
+    'The Moon does not shine on its own. It reflects light from the Sun.',
+    "The Moon has only about one-sixth of Earth's gravity.",
+    'In 1969, Neil Armstrong and Buzz Aldrin were the first people to walk on the Moon.',
+  ]));
+  assert.deepEqual(factCard('mars').facts.map((f) => f.text), [
     'Mars is red because of rusty iron in the ground.',
     'Like Earth, Mars has ice caps at its poles.',
     'Mars has two moons, named Phobos and Deimos.',
   ]);
-  assert.deepEqual(factCard('psyche'), {
-    name: 'Psyche',
-    ore: 'Iron',
-    facts: [
-      'Psyche is an asteroid. It goes around the Sun between Mars and Jupiter.',
-      'Psyche has an odd, bumpy shape, a bit like a potato.',
-      'A NASA spacecraft, also named Psyche, is flying there to study its metal.',
-    ],
-  });
-  assert.deepEqual(factCard('europa'), {
-    name: 'Europa',
-    ore: 'Ice',
-    facts: [
-      "Europa is one of Jupiter's moons. It is a little smaller than our Moon.",
-      'Europa is so cold that the water on its surface is frozen as hard as rock.',
-      "Scientists think there is a huge, salty ocean under Europa's ice.",
-    ],
-  });
-  assert.deepEqual(factCard('titan'), {
-    name: 'Titan',
-    ore: 'Methane',
-    facts: [
-      "Titan is Saturn's largest moon.",
-      'Titan is the only moon in our solar system known to have a thick atmosphere.',
-      'Titan has rain, rivers, lakes and seas of liquid methane and ethane.',
-    ],
-  });
-  assert.deepEqual(factCard('pluto'), {
-    name: 'Pluto',
-    ore: 'Ice',
-    facts: [
-      'Pluto is a dwarf planet. It is smaller than our Moon.',
-      "Pluto's mountains are big blocks of water ice.",
-      "Pluto's biggest moon, Charon, is about half the size of Pluto.",
-    ],
-  });
+  assert.deepEqual(factCard('psyche'), realCard('Psyche', 'Iron', [
+    'Psyche is an asteroid. It goes around the Sun between Mars and Jupiter.',
+    'Psyche has an odd, bumpy shape, a bit like a potato.',
+    'A NASA spacecraft, also named Psyche, is flying there to study its metal.',
+  ]));
+  assert.deepEqual(factCard('europa'), realCard('Europa', 'Ice', [
+    "Europa is one of Jupiter's moons. It is a little smaller than our Moon.",
+    'Europa is so cold that the water on its surface is frozen as hard as rock.',
+    "Scientists think there is a huge, salty ocean under Europa's ice.",
+  ]));
+  assert.deepEqual(factCard('titan'), realCard('Titan', 'Methane', [
+    "Titan is Saturn's largest moon.",
+    'Titan is the only moon in our solar system known to have a thick atmosphere.',
+    'Titan has rain, rivers, lakes and seas of liquid methane and ethane.',
+  ]));
+  assert.deepEqual(factCard('pluto'), realCard('Pluto', 'Ice', [
+    'Pluto is a dwarf planet. It is smaller than our Moon.',
+    "Pluto's mountains are big blocks of water ice.",
+    "Pluto's biggest moon, Charon, is about half the size of Pluto.",
+  ]));
+});
+
+test('the six places before Proxima Centauri b are not imagined on the map, on the card or in any fact', () => {
+  const six = ['moon', 'mars', 'psyche', 'europa', 'titan', 'pluto'];
+  for (const place of spaceMap(rich(STARSHIP)).filter((p) => six.includes(p.id))) {
+    assert.equal(place.imagined, false, place.id);
+  }
+  for (const id of six) {
+    const card = factCard(id);
+    assert.equal(card.imagined, false, id);
+    assert.deepEqual([card.ore.imagined, card.ore.aloud], [false, null], id);
+    for (const fact of card.facts) assert.deepEqual([fact.imagined, fact.aloud], [false, fact.text], id);
+  }
+});
+
+test('the Proxima Centauri b card badges and reads aloud only its imagined ore and facts', () => {
+  const card = factCard('proxima-b');
+  assert.equal(card.name, 'Proxima Centauri b');
+  assert.equal(card.imagined, false);
+  assert.deepEqual(card.ore, { name: 'Ice', imagined: true, aloud: 'Ore: Ice. Imagined.' });
+  assert.deepEqual(card.facts, PLACE_DATA['proxima-b'].facts.map(({ text, imagined }) => (imagined
+    ? { text, imagined: true, aloud: `Imagined. ${text}` }
+    : { text, imagined: false, aloud: text })));
+  assert.deepEqual(card.facts.map((f) => f.aloud), [
+    'Proxima Centauri b is a planet that goes around another star.',
+    'A year there is only about 11 days long.',
+    'Imagined. There could be ice hidden deep under the ground there.',
+  ]);
+});
+
+test('imaginedParts: no marks is all real, a marked place is all imagined, and a fact or ore mark marks only that', () => {
+  const facts = [
+    { text: 'It is cold.', source: 'https://science.nasa.gov/cold' },
+    { text: 'It is far.', source: 'https://science.nasa.gov/far' },
+  ];
+  assert.deepEqual(imaginedParts({ name: 'A', ore: 'iron', facts }), { place: false, ore: false, facts: [false, false] });
+  assert.deepEqual(imaginedParts({ name: 'B', imagined: true, ore: 'iron', facts }),
+    { place: true, ore: true, facts: [true, true] });
+  assert.deepEqual(imaginedParts({ name: 'C', ore: 'iron', facts: [facts[0], { text: 'Maybe it snows.', imagined: true }] }),
+    { place: false, ore: false, facts: [false, true] });
+  assert.deepEqual(imaginedParts({ name: 'D', ore: 'iron', oreImagined: true, facts }),
+    { place: false, ore: true, facts: [false, false] });
+});
+
+test('Proxima Centauri b needs the Starship on the map, and flying there works only with it', () => {
+  assert.equal(shipFor('proxima-b'), 'starship');
+  for (const progress of [FRESH, rich(CRUISER)]) {
+    const before = structuredClone(progress);
+    assert.deepEqual(spaceMap(progress).find((p) => p.id === 'proxima-b'), proximaNeedsStarship, progress.ships.join());
+    assert.deepEqual(fly(progress, 'proxima-b'), { ok: false, reason: 'out-of-reach' }, progress.ships.join());
+    assert.deepEqual(progress, before);
+  }
+  const progress = rich(STARSHIP);
+  assert.deepEqual(spaceMap(progress).find((p) => p.id === 'proxima-b'),
+    { id: 'proxima-b', name: 'Proxima Centauri b', imagined: false, here: false, canFly: true, needs: null });
+  const there = fly(progress, 'proxima-b');
+  assert.deepEqual(there, { ok: true, progress: { ...progress, at: 'proxima-b', reached: ['moon', 'proxima-b'] } });
+  assert.deepEqual(spaceMap(there.progress).find((p) => p.id === 'proxima-b'),
+    { id: 'proxima-b', name: 'Proxima Centauri b', imagined: false, here: true, canFly: false, needs: null });
 });
 
 test('factCard for a place with no data is a mistake', () => {
-  assert.throws(() => factCard('proxima-b'), (e) => e instanceof Error
-    && e.message.includes('"proxima-b"') && e.message.includes('PLACE_DATA in src/world.js'));
+  assert.throws(() => factCard('trappist-1e'), (e) => e instanceof Error
+    && e.message.includes('"trappist-1e"') && e.message.includes('PLACE_DATA in src/world.js'));
 });
 
 test('a ship with no data is a mistake to build or price', () => {
@@ -835,8 +904,8 @@ test('baseFinished is true only with all three modules built, in any saved order
 });
 
 test('the base rules throw for a place with no data instead of using the Moon', () => {
-  const progress = based({ iron: 5000 }, { moon: ['pad'] }, ['moon', 'proxima-b']);
-  for (const place of ['proxima-b', 'vulcan']) {
+  const progress = based({ iron: 5000 }, { moon: ['pad'] }, ['moon', 'trappist-1e']);
+  for (const place of ['trappist-1e', 'vulcan']) {
     for (const rule of [buildModule, baseAt, baseFinished]) {
       assert.throws(() => rule(progress, place), (e) => e instanceof Error && e.message.includes('PLACE_DATA') && e.message.includes(place),
         `${rule.name} ${place}`);

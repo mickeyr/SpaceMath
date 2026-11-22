@@ -143,6 +143,21 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* The speaker buttons stand in for the bullets, in one column, with each fact wrapping beside its own button. */
 .facts:has(.speaker-line) { padding-left: 16px; }
 .facts .speaker-line { display: flex; align-items: center; gap: 12px; list-style: none; }
+.ore.speaker-line { display: flex; align-items: center; justify-content: center; gap: 12px; }
+
+/* The word in an unfilled outline, so it says what it marks without relying on colour and never looks like a button. */
+.imagined {
+  display: inline-block;
+  padding: 0 10px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  vertical-align: middle;
+  white-space: nowrap;
+}
 
 .speaker {
   flex: none;

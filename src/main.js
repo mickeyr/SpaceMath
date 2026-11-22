@@ -320,9 +320,21 @@ function showMap() {
   show(map);
 }
 
-function placeBlock({ id, name, here, canFly, needs }) {
+// Plain text, not a button, so it is read as part of the line it marks.
+const imaginedBadge = () => h('span', 'imagined', 'Imagined');
+
+// Beside a speaker button the words stay in one span, so a badge wraps with them rather than taking a column.
+function inOneSpan(...words) {
+  const span = h('span');
+  span.append(...words);
+  return span;
+}
+
+function placeBlock({ id, name, imagined, here, canFly, needs }) {
   const block = h('section', 'map-place');
-  block.append(h('h2', '', name));
+  const heading = h('h2', '', name);
+  if (imagined) heading.append(' ', imaginedBadge());
+  block.append(heading);
   if (here) block.append(h('p', 'map-here', 'You are here'));
   if (canFly) {
     block.append(button('Fly', () => {
@@ -341,20 +353,31 @@ function placeBlock({ id, name, here, canFly, needs }) {
 }
 
 function showFactCard(placeId) {
-  const { name, ore, facts } = factCard(placeId);
+  const { name, imagined, ore, facts } = factCard(placeId);
   const card = h('div', 'home');
+  const heading = h('h1', '', name);
+  if (imagined) heading.append(' ', imaginedBadge());
+  const oreLine = h('p', 'ore', `Ore: ${ore.name}`);
+  if (ore.imagined) oreLine.append(' ', imaginedBadge());
+  const oreSpeaker = ore.aloud === null ? null : speakerButton(ore.aloud);
+  if (oreSpeaker) {
+    const words = inOneSpan(...oreLine.childNodes);
+    oreLine.classList.add('speaker-line');
+    oreLine.append(oreSpeaker, words);
+  }
   const list = h('ul', 'facts');
   for (const fact of facts) {
-    const speaker = speakerButton(fact);
-    if (!speaker) {
-      list.append(h('li', '', fact));
+    const speaker = speakerButton(fact.aloud);
+    if (!speaker && !fact.imagined) {
+      list.append(h('li', '', fact.text));
       continue;
     }
-    const line = h('li', 'speaker-line');
-    line.append(speaker, fact);
+    const line = h('li', speaker ? 'speaker-line' : '');
+    if (speaker) line.append(speaker);
+    line.append(fact.imagined ? inOneSpan(imaginedBadge(), ' ', fact.text) : fact.text);
     list.append(line);
   }
-  card.append(h('h1', '', name), h('p', 'ore', `Ore: ${ore}`), list);
+  card.append(heading, oreLine, list);
   if (notice) card.append(h('p', 'notice', notice));
   card.append(button('OK', showMission, 'start'));
   show(card, stopSpeaking);
