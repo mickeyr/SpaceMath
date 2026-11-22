@@ -439,7 +439,10 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
       notice = save(storage, progress) ? '' : UNSAVED;
       play(toolId, problem, next, { mode: startMode, mine });
     });
+    // Beside the live region, not in it, so a screen reader announces only the instruction. It reads the line on screen at the tap.
+    const speaker = speakerButton(() => instruction.textContent);
     const row = h('div', 'lesson');
+    if (speaker) row.append(speaker);
     row.append(instruction, skip);
     area.before(row);
     // The bar has room for a small link beside the stats; the lesson row has none without moving the tool.
@@ -450,7 +453,11 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
     }
     onStep = (state) => {
       const text = lessonLine(lesson, state);
-      if (instruction.textContent !== text) instruction.textContent = text;
+      // A new line stops the old one being read; he taps to hear the new one.
+      if (instruction.textContent !== text) {
+        stopSpeaking();
+        instruction.textContent = text;
+      }
     };
   } else {
     // Which lesson Show me how replays depends on the mode he is in, so the row follows every switch.
@@ -475,7 +482,10 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
   }
 
   let unmount = () => {};
-  show(screen, () => unmount());
+  show(screen, () => {
+    unmount();
+    stopSpeaking();
+  });
 
   function showStats() {
     const here = oreHere(progress);

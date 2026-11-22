@@ -160,3 +160,54 @@ test('after a line ends by itself, tapping it again speaks again', () => {
   assert.deepEqual(spoken(), [['speak', 'One'], ['speak', 'One']]);
   assert.deepEqual(a.seen, [true, false, true]);
 });
+
+test('making a line from a function does not call it or speak until it is tapped', () => {
+  const { env, calls, made } = fakeEnv();
+  const a = recorder();
+  let asked = 0;
+  const tapA = makeSpeaker(env).line(() => { asked += 1; return 'One'; }, a.onChange);
+  assert.equal(asked, 0);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(made, []);
+  assert.deepEqual(a.seen, []);
+  tapA();
+  assert.equal(asked, 1, 'the tap is what asks for the text');
+  assert.deepEqual(calls, [['cancel'], ['speak', 'One']]);
+});
+
+test('a tap on a function line speaks what the function returns at that tap', () => {
+  const { env, made, spoken } = fakeEnv();
+  const a = recorder();
+  let current = 'Tap the 4.';
+  const tapA = makeSpeaker(env).line(() => current, a.onChange);
+  tapA();
+  made[0].fire('end');
+  current = 'Now count up 3.';
+  tapA();
+  made[1].fire('end');
+  assert.deepEqual(spoken(), [['speak', 'Tap the 4.'], ['speak', 'Now count up 3.']]);
+  assert.deepEqual(a.seen, [true, false, true, false]);
+});
+
+test('a second tap on a speaking function line stops it without calling the function again', () => {
+  const { env, calls, spoken } = fakeEnv();
+  const a = recorder();
+  let asked = 0;
+  const tapA = makeSpeaker(env).line(() => { asked += 1; return 'One'; }, a.onChange);
+  tapA();
+  tapA();
+  assert.equal(asked, 1);
+  assert.deepEqual(calls.at(-1), ['cancel']);
+  assert.equal(spoken().length, 1);
+  assert.deepEqual(a.seen, [true, false]);
+});
+
+test('stop() reports false to a speaking function line', () => {
+  const { env, calls } = fakeEnv();
+  const speaker = makeSpeaker(env);
+  const a = recorder();
+  speaker.line(() => 'One', a.onChange)();
+  speaker.stop();
+  assert.deepEqual(calls.slice(-2), [['speak', 'One'], ['cancel']]);
+  assert.deepEqual(a.seen, [true, false]);
+});

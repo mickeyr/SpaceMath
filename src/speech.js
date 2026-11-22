@@ -13,12 +13,13 @@ export function makeSpeaker(env) {
     if (was) was.onChange(false);
   }
 
+  // text may be a function, read at each tap that starts speech, for a line whose words change while it is on screen.
   function line(text, onChange) {
     return function tap() {
       const wasMe = speaking?.tap === tap;
       stop();
       if (wasMe) return;
-      const utterance = new Utterance(text);
+      const utterance = new Utterance(typeof text === 'function' ? text() : text);
       const ended = () => {
         if (speaking?.utterance !== utterance) return;
         speaking = null;
