@@ -13,10 +13,26 @@ const waitsOn = (progress, shipId) => {
   return after !== null && !progress.ships.includes(after);
 };
 
+// The places the ship before it opened, so each ship asks for the bases he could only reach with that ship. The start
+// place is open from the first sitting, so its base comes before the first ship only.
+export function basesFor(shipId) {
+  const { after } = shipData(shipId);
+  if (after === null) return [START_PLACE];
+  const earlier = new Set();
+  for (let id = shipData(after).after; id !== null; id = shipData(id).after) {
+    shipData(id).reaches.forEach((p) => earlier.add(p));
+  }
+  return PLACES.filter((p) => SHIP_DATA[after].reaches.includes(p) && !earlier.has(p) && p !== START_PLACE
+    && Object.hasOwn(PLACE_DATA, p));
+}
+
+const missingBases = (progress, shipId) => basesFor(shipId).filter((p) => !baseFinished(progress, p));
+
 export function buildShip(progress, shipId) {
   const { cost } = shipData(shipId);
   if (progress.ships.includes(shipId)) return { ok: false, reason: 'already-built' };
   if (waitsOn(progress, shipId)) return { ok: false, reason: 'needs-earlier-ship' };
+  if (missingBases(progress, shipId).length > 0) return { ok: false, reason: 'needs-base' };
   if (!canAfford(progress, shipId)) return { ok: false, reason: 'cannot-afford' };
   const ore = { ...progress.ore };
   for (const [kind, n] of Object.entries(cost)) ore[kind] -= n;
@@ -24,24 +40,31 @@ export function buildShip(progress, shipId) {
 }
 
 // Only ships with data are listed, so a saved ship with none yet (say, the starship) stays off the screen. A built
-// ship never needs anything, even when an old save lacks the ship before it.
+// ship never needs anything, even when an old save lacks the ship before it or the bases it asks for.
 export const shipyard = (progress) =>
   SHIPS.filter((id) => Object.hasOwn(SHIP_DATA, id)).map((id) => {
     const { name, after, cost } = SHIP_DATA[id];
     const built = progress.ships.includes(id);
     const needs = !built && waitsOn(progress, id) ? SHIP_DATA[after].name : null;
+    const bases = built ? [] : missingBases(progress, id).map((p) => PLACE_DATA[p].name);
     return {
       id,
       name,
       built,
-      canBuild: !built && needs === null && canAfford(progress, id),
+      canBuild: !built && needs === null && bases.length === 0 && canAfford(progress, id),
       needs,
+      bases,
       cost: ORES.filter((kind) => Object.hasOwn(cost, kind)).map((kind) => {
         const held = progress.ore[kind];
         return { kind, name: ORE_DATA[kind].name, amount: cost[kind], held, short: Math.max(0, cost[kind] - held) };
       }),
     };
   });
+
+export function finishBases(names) {
+  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  return `Finish your ${names.length === 1 ? 'base' : 'bases'} on ${list} first`;
+}
 
 // No fallback to the Moon here: a place with no data has no ore to pay for a module with.
 function basePlace(placeId) {

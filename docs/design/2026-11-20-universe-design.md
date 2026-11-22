@@ -102,7 +102,7 @@ The owner picked A.
    problems today. If he picks a method that doesn't fit, the game says why in
    one line and he picks again. Nothing is lost and his streak is untouched.
 4. **Shipyard.** Lists ship classes with their cost and what they need. He
-   builds one when he has the ore.
+   builds one when he has the ore and the bases it needs.
 5. **Map.** Lists places. One he can reach has a Fly button; one he can't says
    which ship it needs. Arriving shows the place's fact card.
 
@@ -137,12 +137,14 @@ added later; never a fifth.
 | Starship | Nearby stars | Iron, ice, methane |
 | Mega ship | Another galaxy | A great deal of all three |
 
-He starts on the Moon with **no ship**. Building the Scout is his first goal
-and flying it to Mars is his second. A ship needs the one below it built
-first, and a bigger ship reaches everything a smaller one does. Travel is
-free, instant and works in both directions: there is no fuel. Ships are
-invented; nothing on screen claims they are real. Exact costs are the
-builder's call, tuned so the Scout takes about one sitting.
+He starts on the Moon with **no ship**. Finishing the Moon base and then
+building the Scout is his first goal, about two sittings, and flying it to
+Mars is his second. A ship needs ore, the one below it built first, and a
+finished base at every place that ship opened: the Scout needs the Moon base,
+the Hauler the Mars base, and the Cruiser the Psyche and Europa bases. A
+bigger ship reaches everything a smaller one does. Travel is free, instant
+and works in both directions: there is no fuel. Ships are invented; nothing
+on screen claims they are real. Exact costs are the builder's call.
 
 ### Places
 
@@ -169,8 +171,9 @@ TRAPPIST-1e → a planet in the Andromeda galaxy.
 ### Bases
 
 On any place he has reached he can build base modules with ore. A base is
-what makes a place feel his, and it is the main thing to spend ore on between
-ships. Starting modules *(my call)*: a landing pad, a habitat dome, a mine. A
+what makes a place feel his, and finishing the base where he is, is the step
+toward the next ship. A ship already built stays built whatever its bases.
+Starting modules *(my call)*: a landing pad, a habitat dome, a mine. A
 place holds at most one of each module. A mine adds a small bonus to ore
 earned from problems solved at that place. Modules are bought in the order
 landing pad, habitat dome, mine, and each is paid for with the ore found at

@@ -1,6 +1,6 @@
 import { recordSolve, setLevel } from './progress.js';
 import { load, save } from './store.js';
-import { placeName, oreHeld, oreHere, shipyard, buildShip, buildModule, spaceMap, factCard, fly } from './universe.js';
+import { placeName, oreHeld, oreHere, shipyard, buildShip, finishBases, buildModule, spaceMap, factCard, fly } from './universe.js';
 import { baseScreen } from './base.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
@@ -133,7 +133,7 @@ function showShipyard() {
   show(yard);
 }
 
-function shipBlock({ id, name, built, canBuild, needs, cost }) {
+function shipBlock({ id, name, built, canBuild, needs, bases, cost }) {
   const block = h('section', 'ship');
   block.append(h('h2', '', name));
   for (const { amount, held, name: ore } of cost) {
@@ -143,6 +143,8 @@ function shipBlock({ id, name, built, canBuild, needs, cost }) {
     block.append(h('p', 'ship-built', 'Built'));
   } else if (needs) {
     block.append(h('p', 'ship-needs', `Build the ${needs} first`));
+  } else if (bases.length > 0) {
+    block.append(h('p', 'ship-needs', finishBases(bases)));
   } else if (canBuild) {
     block.append(button('Build', () => {
       const result = buildShip(progress, id);

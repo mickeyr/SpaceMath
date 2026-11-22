@@ -96,18 +96,22 @@ export const PLACE_DATA = deepFreeze({
   },
 });
 
-// 200 iron is about 11 to 20 solves, roughly one sitting. The Hauler's 300 iron and 150 ice is about 23 to 45 solves,
-// roughly two sittings, and the Cruiser's 500 iron and 300 ice about 40 to 80, three or four. Each costs only ore found
-// where the ship before it reaches. The Scout reaches Mars; the Hauler and the Cruiser reach Mars, Psyche and Europa,
-// and the Cruiser also reaches Titan and Pluto.
+// A solve pays 10 on a slip and up to 20 on a first-try streak, and 2 more where the base has its mine. Each ship also
+// needs a finished base at every place the ship before it opened, so his first goal is the Moon base and then the
+// Scout: 400 iron, about 21 to 37 solves, roughly two sittings. The Hauler's 300 iron and 150 ice with the Mars base's
+// 200 ice is about 32 to 58 solves, two or three sittings, and the Cruiser's 500 iron and 300 ice with the Psyche and
+// Europa bases' 200 iron and 200 ice about 58 to 107, three to five. Each costs only ore found where the ship before it
+// reaches. The Scout reaches Mars; the Hauler and the Cruiser reach Mars, Psyche and Europa, and the Cruiser also
+// reaches Titan and Pluto.
 export const SHIP_DATA = deepFreeze({
   scout: { name: 'Scout', after: null, cost: { iron: 200 }, reaches: ['mars'] },
   hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars', 'psyche', 'europa'] },
   cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto'] },
 });
 
-// The pad's 40, the dome's 60 and the mine's 100 come to 200, about 11 to 20 solves, roughly one sitting, like the
-// Scout. Each is paid in the ore of the place it is built on, so he can always earn it by solving there.
+// The pad's 40, the dome's 60 and the mine's 100 come to 200, about 11 to 20 solves, roughly one sitting, and the
+// Moon base comes before the Scout. Each is paid in the ore of the place it is built on, so he can always earn it by
+// solving there.
 export const MODULE_DATA = deepFreeze({
   pad: { name: 'Landing pad', cost: 40 },
   dome: { name: 'Habitat dome', cost: 60 },
