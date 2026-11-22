@@ -193,6 +193,15 @@ landing pad, habitat dome, mine, and each is paid for with the ore found at
 that place, so he can always earn it there. A base is finished when all three
 are built.
 
+The Base screen draws the three modules, and he taps one to see what it is
+and what it does: the next one shows its cost and a Build button, a later one
+says which module to build first, and a built one says it is built. Only the
+mine claims an effect. Below the details, one line says what the mine digs
+for every problem solved at that place (or will dig, once built), and, where a
+ship needs this base, which ship it is and whether it is built. A Mine here
+button goes to the Mine, and once the base is finished and its ship is not
+built yet, a Go to Shipyard button goes to the Shipyard.
+
 ### Character and suits
 
 He has a character, drawn in SVG, shown on the mission screen. Space suits

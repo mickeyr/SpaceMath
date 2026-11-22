@@ -29,8 +29,12 @@ const SHAPES = {
     + `<circle class="base-detail" cx="${x}" cy="56" r="6"/>`,
 };
 const SLOTS = { pad: 100, dome: 300, mine: 500 };
+const MARK_Y = 262;
 
-export function drawBase(placeId, modules, label) {
+// Each module is an HTML button over its third of the drawing, so Tab follows build order and Enter and Space work in
+// iPad Safari, where focus on SVG shapes is unreliable. The drawing itself is hidden: the buttons carry the names. pick
+// hears the module tapped once its button and mark show it selected.
+export function drawBase(placeId, modules, pick) {
   const ground = Object.hasOwn(GROUND, placeId) ? GROUND[placeId] : GROUND.moon;
   const parts = [
     `<path class="base-ground" fill="${ground}" d="M0 ${GROUND_Y} H${W} V${H} H0 Z"/>`,
@@ -38,14 +42,32 @@ export function drawBase(placeId, modules, label) {
     '<ellipse class="base-crater" cx="400" cy="268" rx="36" ry="7"/>',
     '<ellipse class="base-crater" cx="575" cy="226" rx="22" ry="5"/>',
   ];
-  for (const { id, built } of modules) {
+  for (const { id, state } of modules) {
     const x = SLOTS[id];
-    parts.push(`<g class="base-module base-${id} ${built ? 'base-on' : 'base-off'}">${SHAPES[id](x)}</g>`,
-      `<text class="base-label" x="${x}" y="${LABEL_Y}">${MODULE_DATA[id].name}</text>`);
+    parts.push(`<g class="base-module base-${id} ${state === 'built' ? 'base-on' : 'base-off'}">${SHAPES[id](x)}</g>`,
+      `<text class="base-label" x="${x}" y="${LABEL_Y}">${MODULE_DATA[id].name}</text>`,
+      `<rect class="base-mark" data-module="${id}" x="${x - 70}" y="${MARK_Y}" width="140" height="10" rx="5"/>`);
   }
-  const wrap = document.createElement('div');
-  wrap.innerHTML = `<svg class="base-drawing" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img">${parts.join('')}</svg>`;
-  const svg = wrap.firstElementChild;
-  svg.setAttribute('aria-label', label);
-  return svg;
+  const scene = document.createElement('div');
+  scene.className = 'base-scene';
+  scene.innerHTML = `<svg class="base-drawing" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${parts.join('')}</svg>`;
+  const marks = [...scene.querySelectorAll('.base-mark')];
+  const buttons = modules.map(({ id, label }) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'base-slot';
+    b.setAttribute('aria-label', label);
+    b.addEventListener('click', () => {
+      select(id);
+      pick(id);
+    });
+    return b;
+  });
+  function select(picked) {
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(modules[i].id === picked)));
+    marks.forEach((m) => m.classList.toggle('base-mark-on', m.getAttribute('data-module') === picked));
+  }
+  select(modules.find((m) => m.selected).id);
+  scene.append(...buttons);
+  return scene;
 }

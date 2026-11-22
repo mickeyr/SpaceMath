@@ -255,29 +255,52 @@ function shipBlock({ id, name, built, canBuild, needs, bases, cost }) {
   return block;
 }
 
-const TONES = { short: 'base-short', finished: 'base-built' };
+const TONES = { short: 'base-short', built: 'base-built' };
 
 function showBase() {
-  const { heading, modules, label, next, lines, tone, canBuild } = baseScreen(progress);
+  const screen = baseScreen(progress);
   const base = h('div', 'home');
-  base.append(button('Home', showMission, 'home-button'), h('h1', '', heading));
+  base.append(button('Home', showMission, 'home-button'), h('h1', '', screen.heading));
   if (notice) base.append(h('p', 'notice', notice));
-  if (modules) base.append(drawBase(progress.at, modules, label));
-  const panel = h('section', 'base-panel');
-  if (next) panel.append(h('h2', '', next));
-  lines.forEach((line, i) => panel.append(h('p', i === lines.length - 1 && tone ? TONES[tone] : '', line)));
-  if (canBuild) {
-    panel.append(button('Build', () => {
-      const result = buildModule(progress, progress.at);
-      if (result.ok) {
-        progress = result.progress;
-        notice = save(storage, progress) ? '' : UNSAVED;
-      }
-      showBase();
-    }, 'start'));
+  if (screen.modules === null) {
+    const panel = h('section', 'base-panel');
+    for (const line of screen.lines) panel.append(h('p', '', line));
+    base.append(panel);
+    show(base);
+    return;
   }
-  base.append(panel);
+  // The panel is a live region, so it is made once here and a tapped module only rewrites what is inside it.
+  const panel = h('section', 'base-panel');
+  panel.setAttribute('aria-live', 'polite');
+  const fill = ({ heading, lines, tone, canBuild }) => {
+    panel.replaceChildren(h('h2', '', heading));
+    lines.forEach((line, i) => panel.append(h('p', i === lines.length - 1 && tone ? TONES[tone] : '', line)));
+    if (canBuild) panel.append(button('Build', buildHere, 'start'));
+  };
+  fill(screen.detail);
+  base.append(drawBase(progress.at, screen.modules, (id) => fill(baseScreen(progress, id).detail)));
+  if (screen.finished) base.append(h('p', 'base-built', screen.finished));
+  const info = h('section', 'base-info');
+  info.append(h('p', '', screen.bonus));
+  if (screen.ship) for (const line of screen.ship.lines) info.append(h('p', '', line));
+  if (screen.ship?.shipyard) info.append(button('Go to Shipyard', showShipyard));
+  info.append(button('Mine here', showMine));
+  base.append(panel, info);
   show(base);
+}
+
+// The redrawn screen starts at the top with the next module selected, so that module's button is brought back into view
+// and focused rather than leaving focus on the page.
+function buildHere() {
+  const result = buildModule(progress, progress.at);
+  if (result.ok) {
+    progress = result.progress;
+    notice = save(storage, progress) ? '' : UNSAVED;
+  }
+  showBase();
+  const picked = app.querySelector('.base-slot[aria-pressed="true"]');
+  picked.scrollIntoView({ block: 'nearest' });
+  picked.focus({ preventScroll: true });
 }
 
 function showWardrobe() {

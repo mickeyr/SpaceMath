@@ -84,16 +84,23 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 .start { min-height: 64px; padding: 0 40px; font-size: 30px; background: var(--go); color: var(--sky); }
 
-.ship, .base-panel, .suit, .helper { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 420px); padding: 16px 24px; border-radius: 18px; background: var(--panel); }
+.ship, .base-panel, .base-info, .suit, .helper { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 420px); padding: 16px 24px; border-radius: 18px; background: var(--panel); }
 .ship h2, .base-panel h2, .suit h2, .helper h2 { margin: 0; font-size: 34px; color: var(--gold); }
-.ship p, .base-panel p, .suit p, .helper p { margin: 0; font-size: 24px; }
-.ship .ship-built, .base-panel .base-built, .suit .suit-worn, .helper .helper-owned { font-size: 30px; font-weight: 800; color: var(--go); }
+.ship p, .base-panel p, .base-info p, .home > .base-built, .suit p, .helper p { margin: 0; font-size: 24px; }
+.ship .ship-built, .base-panel .base-built, .home > .base-built, .suit .suit-worn, .helper .helper-owned { font-size: 30px; font-weight: 800; color: var(--go); }
 .ship .ship-short, .ship .ship-needs, .base-panel .base-short, .suit .suit-short, .helper .helper-short { color: var(--hop); font-weight: 700; }
 .suit .explorer-drawing { flex: none; width: auto; height: 120px; }
 .helper .helper-drawing { flex: none; width: auto; height: 100px; }
 
-/* The height cap keeps the panel below the drawing within a scroll on a phone on its side. */
-.base-drawing { flex: none; display: block; width: min(100%, 560px); height: auto; max-height: 40dvh; }
+/* The height cap keeps the panel below the drawing within a scroll on a phone on its side. The scene keeps the
+   drawing's shape under that cap, so each of its three buttons stays over its own module's third. */
+.base-scene { flex: none; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 560px, 40dvh * 15 / 7); aspect-ratio: 600 / 280; }
+.base-drawing { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.base-scene .base-slot { position: relative; padding: 0; background: transparent; }
+.base-scene .base-slot:focus-visible { outline: 4px solid var(--hop); outline-offset: -4px; }
+.base-mark { display: none; fill: var(--gold); stroke: var(--sky); stroke-width: 3; }
+.base-mark.base-mark-on { display: inline; }
+.base-info button { min-height: 52px; font-size: 22px; }
 .base-crater { fill: rgba(11, 16, 48, 0.25); }
 .base-module .base-shape, .base-module .base-detail { stroke-linejoin: round; stroke-linecap: round; }
 .base-on .base-shape { stroke: var(--sky); stroke-width: 4; }
