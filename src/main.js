@@ -14,6 +14,7 @@ import { mountBonds } from './ui/bonds-view.js';
 import { drawBase } from './ui/base-view.js';
 import { drawExplorer } from './ui/explorer-view.js';
 import { drawHelper } from './ui/helper-view.js';
+import { speakerButton, stopSpeaking } from './ui/speaker-view.js';
 import { cantShow, dealProblem, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, lessonToStart, finishLesson } from './lessons.js';
@@ -340,11 +341,20 @@ function showFactCard(placeId) {
   const { name, ore, facts } = factCard(placeId);
   const card = h('div', 'home');
   const list = h('ul', 'facts');
-  for (const fact of facts) list.append(h('li', '', fact));
+  for (const fact of facts) {
+    const speaker = speakerButton(fact);
+    if (!speaker) {
+      list.append(h('li', '', fact));
+      continue;
+    }
+    const line = h('li', 'speaker-line');
+    line.append(speaker, fact);
+    list.append(line);
+  }
   card.append(h('h1', '', name), h('p', 'ore', `Ore: ${ore}`), list);
   if (notice) card.append(h('p', 'notice', notice));
   card.append(button('OK', showMission, 'start'));
-  show(card);
+  show(card, stopSpeaking);
 }
 
 // Explains the methods only; the design rules out a progress report, so nothing about the player is shown here.

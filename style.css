@@ -140,6 +140,20 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 .facts { width: min(100%, 560px); margin: 0; padding: 16px 24px 16px 44px; border-radius: 18px; background: var(--panel); font-size: 24px; text-align: left; }
 .facts li + li { margin-top: 12px; }
+/* The speaker buttons stand in for the bullets, in one column, with each fact wrapping beside its own button. */
+.facts:has(.speaker-line) { padding-left: 16px; }
+.facts .speaker-line { display: flex; align-items: center; gap: 12px; list-style: none; }
+
+.speaker {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 14px;
+}
 
 .secondary { font-size: 20px; }
 
