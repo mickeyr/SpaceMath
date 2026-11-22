@@ -1,10 +1,12 @@
 import { recordSolve, setLevel } from './progress.js';
 import { load, save } from './store.js';
-import { placeName, oreHeld, oreHere, shipyard, buildShip, spaceMap, factCard, fly } from './universe.js';
+import { placeName, oreHeld, oreHere, shipyard, buildShip, buildModule, spaceMap, factCard, fly } from './universe.js';
+import { baseScreen } from './base.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
 import { mountBreakApart } from './ui/breakapart-view.js';
 import { mountBonds } from './ui/bonds-view.js';
+import { drawBase } from './ui/base-view.js';
 import { cantShow, dealProblem, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, lessonToStart, finishLesson } from './lessons.js';
@@ -88,7 +90,7 @@ function choice(title, options, isOn, pick) {
 // A new screen is one function that draws it through show, plus one entry here. An entry may name a class, such as
 // 'secondary', in place of 'start'.
 const MISSION_BUTTONS = [
-  ['Mine', showMine], ['Shipyard', showShipyard], ['Map', showMap], ['Practice', showPractice],
+  ['Mine', showMine], ['Shipyard', showShipyard], ['Base', showBase], ['Map', showMap], ['Practice', showPractice],
   ['For grown-ups', showGrownUps, 'secondary'],
 ];
 
@@ -156,6 +158,31 @@ function shipBlock({ id, name, built, canBuild, needs, cost }) {
     }
   }
   return block;
+}
+
+const TONES = { short: 'base-short', finished: 'base-built' };
+
+function showBase() {
+  const { heading, modules, label, next, lines, tone, canBuild } = baseScreen(progress);
+  const base = h('div', 'home');
+  base.append(button('Home', showMission, 'home-button'), h('h1', '', heading));
+  if (notice) base.append(h('p', 'notice', notice));
+  if (modules) base.append(drawBase(progress.at, modules, label));
+  const panel = h('section', 'base-panel');
+  if (next) panel.append(h('h2', '', next));
+  lines.forEach((line, i) => panel.append(h('p', i === lines.length - 1 && tone ? TONES[tone] : '', line)));
+  if (canBuild) {
+    panel.append(button('Build', () => {
+      const result = buildModule(progress, progress.at);
+      if (result.ok) {
+        progress = result.progress;
+        notice = save(storage, progress) ? '' : UNSAVED;
+      }
+      showBase();
+    }, 'start'));
+  }
+  base.append(panel);
+  show(base);
 }
 
 function showMap() {

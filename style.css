@@ -84,11 +84,25 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 .start { min-height: 64px; padding: 0 40px; font-size: 30px; background: var(--go); color: var(--sky); }
 
-.ship { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 420px); padding: 16px 24px; border-radius: 18px; background: var(--panel); }
-.ship h2 { margin: 0; font-size: 34px; color: var(--gold); }
-.ship p { margin: 0; font-size: 24px; }
-.ship .ship-built { font-size: 30px; font-weight: 800; color: var(--go); }
-.ship .ship-short, .ship .ship-needs { color: var(--hop); font-weight: 700; }
+.ship, .base-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 420px); padding: 16px 24px; border-radius: 18px; background: var(--panel); }
+.ship h2, .base-panel h2 { margin: 0; font-size: 34px; color: var(--gold); }
+.ship p, .base-panel p { margin: 0; font-size: 24px; }
+.ship .ship-built, .base-panel .base-built { font-size: 30px; font-weight: 800; color: var(--go); }
+.ship .ship-short, .ship .ship-needs, .base-panel .base-short { color: var(--hop); font-weight: 700; }
+
+/* The height cap keeps the panel below the drawing within a scroll on a phone on its side. */
+.base-drawing { flex: none; display: block; width: min(100%, 560px); height: auto; max-height: 40dvh; }
+.base-crater { fill: rgba(11, 16, 48, 0.25); }
+.base-module .base-shape, .base-module .base-detail { stroke-linejoin: round; stroke-linecap: round; }
+.base-on .base-shape { stroke: var(--sky); stroke-width: 4; }
+.base-on .base-detail { fill: none; stroke: var(--sky); stroke-width: 4; }
+.base-on .base-window { fill: var(--hop); }
+.base-on.base-pad .base-shape { fill: var(--warn); }
+.base-on.base-dome .base-shape { fill: var(--text); }
+.base-on.base-mine .base-shape { fill: var(--gold); }
+/* Dashed as well as uncoloured, so built and not built differ in more than colour. */
+.base-off .base-shape, .base-off .base-detail { fill: none; stroke: var(--muted); stroke-width: 4; stroke-dasharray: 10 8; }
+.base-label { fill: var(--text); font-size: 28px; font-weight: 800; text-anchor: middle; paint-order: stroke; stroke: var(--sky); stroke-width: 6px; stroke-linejoin: round; }
 
 .map-place { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 420px); padding: 16px 24px; border-radius: 18px; background: var(--panel); }
 .map-place h2 { margin: 0; font-size: 34px; color: var(--gold); }
