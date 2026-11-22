@@ -1,7 +1,10 @@
 import { recordSolve, setLevel } from './progress.js';
 import { load, save } from './store.js';
-import { placeName, oreHeld, oreHere, shipyard, buildShip, finishBases, buildModule, spaceMap, factCard, fly } from './universe.js';
+import {
+  placeName, oreHeld, oreHere, shipyard, buildShip, finishBases, buildModule, spaceMap, factCard, fly, buySuit, wearSuit,
+} from './universe.js';
 import { baseScreen } from './base.js';
+import { wardrobeScreen } from './wardrobe.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
 import { mountBreakApart } from './ui/breakapart-view.js';
@@ -91,7 +94,8 @@ function choice(title, options, isOn, pick) {
 // A new screen is one function that draws it through show, plus one entry here. An entry may name a class, such as
 // 'secondary', in place of 'start'.
 const MISSION_BUTTONS = [
-  ['Mine', showMine], ['Shipyard', showShipyard], ['Base', showBase], ['Map', showMap], ['Practice', showPractice],
+  ['Mine', showMine], ['Shipyard', showShipyard], ['Base', showBase], ['Map', showMap], ['Wardrobe', showWardrobe],
+  ['Practice', showPractice],
   ['For grown-ups', showGrownUps, 'secondary'],
 ];
 
@@ -189,6 +193,57 @@ function showBase() {
   }
   base.append(panel);
   show(base);
+}
+
+function showWardrobe() {
+  const room = h('div', 'home');
+  room.append(button('Home', showMission, 'home-button'), h('h1', '', 'Wardrobe'));
+  if (notice) room.append(h('p', 'notice', notice));
+  for (const suit of wardrobeScreen(progress)) room.append(suitBlock(suit));
+  show(room);
+}
+
+const SUIT_RULES = { Buy: buySuit, Wear: wearSuit };
+
+function suitBlock({ id, name, note, button: action, label, enabled, lines, short }) {
+  const block = h('section', 'suit');
+  block.dataset.suit = id;
+  // The h2 names the suit, so the drawing is hidden rather than labelled "wearing" a suit he may not have on.
+  const drawing = drawExplorer(id);
+  drawing.removeAttribute('aria-label');
+  drawing.setAttribute('aria-hidden', 'true');
+  block.append(drawing, h('h2', '', name));
+  if (note) block.append(h('p', 'suit-worn', note));
+  for (const line of lines) block.append(h('p', '', line));
+  for (const line of short) block.append(h('p', 'suit-short', line));
+  if (action) {
+    const b = button(action, () => {
+      const result = SUIT_RULES[action](progress, id);
+      if (result.ok) {
+        progress = result.progress;
+        notice = save(storage, progress) ? '' : UNSAVED;
+      }
+      showWardrobe();
+      backToSuit(id);
+    }, 'start');
+    b.setAttribute('aria-label', label);
+    b.disabled = !enabled;
+    block.append(b);
+  }
+  return block;
+}
+
+// The redrawn Wardrobe starts at the top, where a suit lower down would change out of sight. So the suit just bought
+// or worn is scrolled back into view and focused: its new button, or its name once there is nothing left to press.
+function backToSuit(id) {
+  const block = app.querySelector(`.suit[data-suit="${id}"]`);
+  let target = block.querySelector('button:enabled');
+  if (!target) {
+    target = block.querySelector('h2');
+    target.tabIndex = -1;
+  }
+  block.scrollIntoView({ block: 'nearest' });
+  target.focus({ preventScroll: true });
 }
 
 function showMap() {

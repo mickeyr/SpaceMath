@@ -7,6 +7,9 @@ Screens live in `src/main.js`: a new screen is one screen function that draws
 through `show` plus one entry in the Mission button list, `MISSION_BUTTONS`.
 The Base screen's words and state come from `baseScreen` in `src/base.js`, and
 its drawing from `src/ui/base-view.js`.
+The Wardrobe screen's words and state come from `wardrobeScreen` in
+`src/wardrobe.js`, and its drawings from `drawExplorer` in
+`src/ui/explorer-view.js`.
 Mine deals through `dealProblem`, and which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 
