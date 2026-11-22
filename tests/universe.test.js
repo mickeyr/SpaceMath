@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   canAfford, buildShip, reachable, shipFor, fly, oreAt, placeName, oreHeld, oreHere, shipyard, spaceMap, factCard,
-  buildModule, baseAt, baseFinished, basesFor, finishBases,
+  buildModule, baseAt, baseFinished, basesFor, finishBases, buySuit, wearSuit, wardrobe,
 } from '../src/universe.js';
 import { PLACES, PLACE_DATA, SHIP_DATA, MODULE_DATA } from '../src/world.js';
 import { FRESH, recordSolve } from '../src/progress.js';
@@ -747,5 +747,141 @@ test('the base rules throw for a place with no data instead of using the Moon', 
       assert.throws(() => rule(progress, place), (e) => e instanceof Error && e.message.includes('PLACE_DATA') && e.message.includes(place),
         `${rule.name} ${place}`);
     }
+  }
+});
+
+const suited = (ore, suits = ['starter'], wearing = 'starter') =>
+  ({ ...FRESH, ore: { iron: 0, ice: 0, methane: 0, ...ore }, suits, wearing });
+
+test('buySuit at exactly the cost spends it all, adds the suit and keeps the suit he wears', () => {
+  const cases = [
+    [suited({ iron: 80 }), 'rocket', { iron: 0, ice: 0, methane: 0 }, ['starter', 'rocket'], 'starter'],
+    [suited({ iron: 100, ice: 60, methane: 3 }), 'comet', { iron: 0, ice: 0, methane: 3 }, ['starter', 'comet'], 'starter'],
+    [suited({ iron: 100, ice: 60 }, ['starter', 'rocket'], 'rocket'), 'comet', { iron: 0, ice: 0, methane: 0 },
+      ['starter', 'rocket', 'comet'], 'rocket'],
+  ];
+  for (const [progress, id, ore, suits, wearing] of cases) {
+    const before = structuredClone(progress);
+    assert.deepEqual(buySuit(progress, id), { ok: true, progress: { ...progress, ore, suits, wearing } }, id);
+    assert.deepEqual(progress, before, id);
+  }
+});
+
+test('buySuit keeps the suits in order when he buys them in reverse order', () => {
+  const start = suited({ iron: 500, ice: 500 });
+  const before = structuredClone(start);
+  const first = buySuit(start, 'comet').progress;
+  const second = buySuit(first, 'rocket').progress;
+  assert.deepEqual(second, suited({ iron: 320, ice: 440 }, ['starter', 'rocket', 'comet']));
+  assert.deepEqual(first.suits, ['starter', 'comet']);
+  assert.deepEqual(start, before);
+});
+
+test('buySuit refuses a suit he owns or cannot afford, and changes nothing', () => {
+  const cases = [
+    [suited({ iron: 500 }), 'starter', 'already-owned'],
+    [suited({ iron: 500 }, ['starter', 'rocket']), 'rocket', 'already-owned'],
+    [FRESH, 'rocket', 'cannot-afford'],
+    [suited({ iron: 79, ice: 500 }), 'rocket', 'cannot-afford'],
+    [suited({ iron: 99, ice: 500 }), 'comet', 'cannot-afford'],
+    [suited({ iron: 500, ice: 59 }), 'comet', 'cannot-afford'],
+  ];
+  for (const [progress, id, reason] of cases) {
+    const before = structuredClone(progress);
+    assert.deepEqual(buySuit(progress, id), { ok: false, reason }, `${id} ${JSON.stringify(progress)}`);
+    assert.deepEqual(progress, before);
+  }
+});
+
+test('buySuit checks already owned before the ore', () => {
+  const progress = suited({}, ['starter', 'comet'], 'comet');
+  const before = structuredClone(progress);
+  assert.deepEqual(buySuit(progress, 'comet'), { ok: false, reason: 'already-owned' });
+  assert.deepEqual(progress, before);
+});
+
+test('wearSuit puts on a suit he owns, even the one he already wears, and changes nothing else', () => {
+  const owner = suited({ iron: 7 }, ['starter', 'rocket']);
+  const cases = [
+    [owner, 'rocket'],
+    [owner, 'starter'],
+    [suited({}, ['starter', 'rocket', 'comet'], 'comet'), 'comet'],
+    [FRESH, 'starter'],
+  ];
+  for (const [progress, id] of cases) {
+    const before = structuredClone(progress);
+    assert.deepEqual(wearSuit(progress, id), { ok: true, progress: { ...progress, wearing: id } }, id);
+    assert.deepEqual(progress, before, id);
+  }
+});
+
+test('wearSuit refuses a suit he does not own, and changes nothing', () => {
+  for (const [progress, id] of [[FRESH, 'rocket'], [suited({ iron: 500, ice: 500 }, ['starter', 'rocket']), 'comet']]) {
+    const before = structuredClone(progress);
+    assert.deepEqual(wearSuit(progress, id), { ok: false, reason: 'not-owned' }, id);
+    assert.deepEqual(progress, before, id);
+  }
+});
+
+const iron = (amount, held) => ({ kind: 'iron', name: 'Iron', amount, held, short: Math.max(0, amount - held) });
+const ice = (amount, held) => ({ kind: 'ice', name: 'Ice', amount, held, short: Math.max(0, amount - held) });
+const starterEntry = (worn) => ({ id: 'starter', name: 'Starter suit', owned: true, worn, canBuy: false, cost: [] });
+
+test('wardrobe on a fresh game wears the starter suit and prices the others', () => {
+  const before = structuredClone(FRESH);
+  assert.deepEqual(wardrobe(FRESH), [
+    starterEntry(true),
+    { id: 'rocket', name: 'Rocket suit', owned: false, worn: false, canBuy: false, cost: [iron(80, 0)] },
+    { id: 'comet', name: 'Comet suit', owned: false, worn: false, canBuy: false, cost: [iron(100, 0), ice(60, 0)] },
+  ]);
+  assert.deepEqual(FRESH, before);
+});
+
+test('wardrobe can buy each suit he holds enough ore for, and says how much more he needs for the rest', () => {
+  assert.deepEqual(wardrobe(suited({ iron: 150, ice: 60 })), [
+    starterEntry(true),
+    { id: 'rocket', name: 'Rocket suit', owned: false, worn: false, canBuy: true, cost: [iron(80, 150)] },
+    { id: 'comet', name: 'Comet suit', owned: false, worn: false, canBuy: true, cost: [iron(100, 150), ice(60, 60)] },
+  ]);
+  assert.deepEqual(wardrobe(suited({ iron: 90, ice: 10 })), [
+    starterEntry(true),
+    { id: 'rocket', name: 'Rocket suit', owned: false, worn: false, canBuy: true, cost: [iron(80, 90)] },
+    { id: 'comet', name: 'Comet suit', owned: false, worn: false, canBuy: false, cost: [iron(100, 90), ice(60, 10)] },
+  ]);
+});
+
+test('wardrobe after buying and wearing a suit marks it owned and worn, and the starter suit owned only', () => {
+  const progress = wearSuit(buySuit(suited({ iron: 200 }), 'rocket').progress, 'rocket').progress;
+  const before = structuredClone(progress);
+  assert.deepEqual(wardrobe(progress), [
+    starterEntry(false),
+    { id: 'rocket', name: 'Rocket suit', owned: true, worn: true, canBuy: false, cost: [iron(80, 120)] },
+    { id: 'comet', name: 'Comet suit', owned: false, worn: false, canBuy: false, cost: [iron(100, 120), ice(60, 0)] },
+  ]);
+  assert.deepEqual(progress, before);
+});
+
+test('wardrobe says he can buy a suit exactly when buySuit would buy it', () => {
+  const seen = new Set();
+  for (const ironHeld of [0, 79, 80, 99, 100, 500]) {
+    for (const iceHeld of [0, 59, 60, 500]) {
+      for (const suits of [['starter'], ['starter', 'rocket'], ['starter', 'comet'], ['starter', 'rocket', 'comet']]) {
+        const progress = suited({ iron: ironHeld, ice: iceHeld }, suits);
+        for (const { id, canBuy } of wardrobe(progress)) {
+          assert.equal(canBuy, buySuit(progress, id).ok, `${id} ${JSON.stringify(progress)}`);
+          seen.add(canBuy);
+        }
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(), [false, true]);
+});
+
+test('a suit with no data is a mistake to buy or wear', () => {
+  for (const call of [() => buySuit(FRESH, 'jetpack'), () => wearSuit(FRESH, 'jetpack'), () => buySuit({}, 'jetpack'),
+    () => wearSuit({}, 'jetpack')]) {
+    assert.throws(call, (e) => e instanceof Error
+      && e.message.includes('Suit "jetpack" has no data') && e.message.includes('SUIT_DATA in src/world.js')
+      && e.message.includes('has data'));
   }
 });

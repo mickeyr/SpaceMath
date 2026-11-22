@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ORES, PLACES, SHIPS, MODULES, ORE_DATA, PLACE_DATA, SHIP_DATA, MODULE_DATA } from '../src/world.js';
+import {
+  ORES, PLACES, SHIPS, MODULES, SUITS, FREE_SUIT, ORE_DATA, PLACE_DATA, SHIP_DATA, MODULE_DATA, SUIT_DATA,
+} from '../src/world.js';
 import { FRESH } from '../src/progress.js';
 import { oreAt, reachable } from '../src/universe.js';
 
@@ -146,3 +148,59 @@ test('module costs are whole and positive, rise from pad to dome to mine, and co
 
 test('the module data cannot be changed', () =>
   assert.throws(() => { MODULE_DATA.pad.cost = 1; }, TypeError));
+
+const oreTotal = (cost) => Object.values(cost).reduce((a, b) => a + b, 0);
+const paidSuits = SUITS.filter((id) => id !== FREE_SUIT);
+
+test('every suit id has data, and every suit with data is a listed id', () => {
+  for (const id of Object.keys(SUIT_DATA)) assert.ok(SUITS.includes(id), id);
+  for (const id of SUITS) assert.ok(Object.hasOwn(SUIT_DATA, id), id);
+});
+
+test('there are 3 or 4 suits, the free starter suit comes first, and none is the jetpack', () => {
+  assert.ok(SUITS.length >= 3 && SUITS.length <= 4, SUITS.join());
+  assert.equal(FREE_SUIT, 'starter');
+  assert.equal(SUITS[0], FREE_SUIT);
+  assert.deepEqual(SUIT_DATA[FREE_SUIT].cost, {});
+  assert.ok(!SUITS.includes('jetpack'));
+});
+
+test('every suit has only a name of at most three words and a cost', () => {
+  for (const [id, suit] of Object.entries(SUIT_DATA)) {
+    assert.deepEqual(Object.keys(suit).sort(), ['cost', 'name'], id);
+    assert.ok(suit.name.trim().length > 0, id);
+    assert.ok(suit.name.trim().split(/\s+/).length <= 3, suit.name);
+  }
+});
+
+test('every suit cost names listed ores in whole, positive amounts', () => {
+  for (const [id, { cost }] of Object.entries(SUIT_DATA)) {
+    for (const [kind, n] of Object.entries(cost)) {
+      assert.ok(ORES.includes(kind), `${id} costs ${kind}`);
+      assert.ok(Number.isInteger(n) && n > 0, `${id} costs ${n} ${kind}`);
+    }
+  }
+});
+
+test('every paid suit costs some ore, and less in all than the Scout', () => {
+  for (const id of paidSuits) {
+    assert.ok(oreTotal(SUIT_DATA[id].cost) > 0, id);
+    assert.ok(oreTotal(SUIT_DATA[id].cost) < oreTotal(SHIP_DATA.scout.cost), id);
+  }
+});
+
+test('the cheapest paid suit costs only iron, so he can buy it on the Moon', () => {
+  const least = Math.min(...paidSuits.map((id) => oreTotal(SUIT_DATA[id].cost)));
+  const cheapest = paidSuits.filter((id) => oreTotal(SUIT_DATA[id].cost) === least);
+  assert.ok(cheapest.length > 0);
+  for (const id of cheapest) assert.deepEqual(Object.keys(SUIT_DATA[id].cost), ['iron'], id);
+});
+
+test('the suit data cannot be changed', () => {
+  for (const id of paidSuits) {
+    const [kind] = Object.keys(SUIT_DATA[id].cost);
+    assert.throws(() => { SUIT_DATA[id].cost[kind] = 1; }, TypeError, id);
+  }
+  assert.throws(() => { SUIT_DATA.starter.cost.iron = 1; }, TypeError);
+  assert.throws(() => { SUIT_DATA.starter.name = 'x'; }, TypeError);
+});

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FRESH } from '../src/progress.js';
 import { KEY, load, save } from '../src/store.js';
-import { buildModule } from '../src/universe.js';
+import { buildModule, buySuit, wearSuit } from '../src/universe.js';
 
 function fake(text) {
   const map = new Map();
@@ -112,6 +112,19 @@ test('places reached always include the moon and where he is', () => {
 
 test('suits owned always include the free suit', () =>
   assert.deepEqual(loaded({ suits: [] }), { progress: FRESH, status: 'loaded' }));
+
+test('a save holding a bought suit keeps it owned and worn', () =>
+  assert.deepEqual(loaded({ suits: ['starter', 'comet'], wearing: 'comet' }),
+    { progress: { ...FRESH, suits: ['starter', 'comet'], wearing: 'comet' }, status: 'loaded' }));
+
+test('a suit bought with buySuit and worn with wearSuit saves and loads unchanged', () => {
+  const bought = buySuit({ ...FRESH, ore: { iron: 300, ice: 60, methane: 0 } }, 'comet').progress;
+  const progress = wearSuit(buySuit(bought, 'rocket').progress, 'comet').progress;
+  assert.deepEqual([progress.suits, progress.wearing], [['starter', 'rocket', 'comet'], 'comet']);
+  const storage = fake();
+  assert.equal(save(storage, progress), true);
+  assert.deepEqual(load(storage), { progress, status: 'loaded' });
+});
 
 test('a suit worn that is unknown or not owned falls back to the free suit', () => {
   for (const wearing of ['jetpack', 7, null]) {

@@ -5,7 +5,7 @@ export const PLACES = Object.freeze([
 export const SHIPS = Object.freeze(['scout', 'hauler', 'cruiser', 'starship', 'megaship']);
 export const ORES = Object.freeze(['iron', 'ice', 'methane']);
 export const MODULES = Object.freeze(['pad', 'dome', 'mine']);
-export const SUITS = Object.freeze(['starter']);
+export const SUITS = Object.freeze(['starter', 'rocket', 'comet']);
 export const HELPERS = Object.freeze([]);
 export const LESSONS = Object.freeze([
   'numberline:+', 'numberline:-', 'numberline:countup',
@@ -116,4 +116,13 @@ export const MODULE_DATA = deepFreeze({
   pad: { name: 'Landing pad', cost: 40 },
   dome: { name: 'Habitat dome', cost: 60 },
   mine: { name: 'Mine', cost: 100 },
+});
+
+// The Rocket suit's 80 iron is about 5 to 8 solves, less than one sitting, and he can earn it on the Moon from the
+// start. The Comet suit's 100 iron and 60 ice is about 9 to 16 solves, with the ice earned once the Scout reaches Mars.
+// Each costs less than the Scout, so a suit is a small goal beside the ships.
+export const SUIT_DATA = deepFreeze({
+  starter: { name: 'Starter suit', cost: {} },
+  rocket: { name: 'Rocket suit', cost: { iron: 80 } },
+  comet: { name: 'Comet suit', cost: { iron: 100, ice: 60 } },
 });

@@ -1,4 +1,6 @@
-import { PLACES, SHIPS, ORES, MODULES, START_PLACE, ORE_DATA, PLACE_DATA, SHIP_DATA, MODULE_DATA } from './world.js';
+import {
+  PLACES, SHIPS, ORES, MODULES, SUITS, START_PLACE, ORE_DATA, PLACE_DATA, SHIP_DATA, MODULE_DATA, SUIT_DATA,
+} from './world.js';
 
 function shipData(shipId) {
   if (!Object.hasOwn(SHIP_DATA, shipId)) throw new Error(`Ship "${shipId}" has no data: add it to SHIP_DATA in src/world.js or pass a ship that has data.`);
@@ -39,6 +41,11 @@ export function buildShip(progress, shipId) {
   return { ok: true, progress: { ...progress, ore, ships: [...progress.ships, shipId] } };
 }
 
+const costList = (progress, cost) => ORES.filter((kind) => Object.hasOwn(cost, kind)).map((kind) => {
+  const held = progress.ore[kind];
+  return { kind, name: ORE_DATA[kind].name, amount: cost[kind], held, short: Math.max(0, cost[kind] - held) };
+});
+
 // Only ships with data are listed, so a saved ship with none yet (say, the starship) stays off the screen. A built
 // ship never needs anything, even when an old save lacks the ship before it or the bases it asks for.
 export const shipyard = (progress) =>
@@ -54,10 +61,7 @@ export const shipyard = (progress) =>
       canBuild: !built && needs === null && bases.length === 0 && canAfford(progress, id),
       needs,
       bases,
-      cost: ORES.filter((kind) => Object.hasOwn(cost, kind)).map((kind) => {
-        const held = progress.ore[kind];
-        return { kind, name: ORE_DATA[kind].name, amount: cost[kind], held, short: Math.max(0, cost[kind] - held) };
-      }),
+      cost: costList(progress, cost),
     };
   });
 
@@ -171,3 +175,35 @@ export const oreHeld = (progress) =>
   ORES.filter((kind) => Object.hasOwn(ORE_DATA, kind)).map((kind) => oreEntry(progress, kind));
 
 export const oreHere = (progress) => oreEntry(progress, oreAt(progress.at));
+
+function suitData(suitId) {
+  if (!Object.hasOwn(SUIT_DATA, suitId)) throw new Error(`Suit "${suitId}" has no data: add it to SUIT_DATA in src/world.js or pass a suit that has data.`);
+  return SUIT_DATA[suitId];
+}
+
+// Kept in SUITS order, as the save loader keeps them, so a bought suit saves and loads unchanged.
+export function buySuit(progress, suitId) {
+  const { cost } = suitData(suitId);
+  if (progress.suits.includes(suitId)) return { ok: false, reason: 'already-owned' };
+  if (Object.entries(cost).some(([kind, n]) => n > progress.ore[kind])) return { ok: false, reason: 'cannot-afford' };
+  const ore = { ...progress.ore };
+  for (const [kind, n] of Object.entries(cost)) ore[kind] -= n;
+  const owned = [...progress.suits, suitId];
+  return { ok: true, progress: { ...progress, ore, suits: SUITS.filter((id) => owned.includes(id)) } };
+}
+
+export function wearSuit(progress, suitId) {
+  suitData(suitId);
+  if (!progress.suits.includes(suitId)) return { ok: false, reason: 'not-owned' };
+  return { ok: true, progress: { ...progress, wearing: suitId } };
+}
+
+export const wardrobe = (progress) =>
+  SUITS.filter((id) => Object.hasOwn(SUIT_DATA, id)).map((id) => ({
+    id,
+    name: SUIT_DATA[id].name,
+    owned: progress.suits.includes(id),
+    worn: progress.wearing === id,
+    canBuy: buySuit(progress, id).ok,
+    cost: costList(progress, SUIT_DATA[id].cost),
+  }));
