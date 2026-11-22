@@ -30,11 +30,17 @@ test('every place pays exactly one ore, and it has a name', () => {
 test('the ore kinds are the ores a fresh game holds', () =>
   assert.deepEqual(ORES, Object.keys(FRESH.ore)));
 
-test('the Moon pays iron, Mars pays ice, Psyche pays iron, Europa pays ice, and every place has 2 or 3 facts', () => {
+test('there are exactly three ore kinds, and every one has a name', () => {
+  assert.deepEqual(ORES, ['iron', 'ice', 'methane']);
+  for (const kind of ORES) assert.equal(typeof ORE_DATA[kind]?.name, 'string', kind);
+});
+
+test('the Moon pays iron, Mars ice, Psyche iron, Europa ice, Titan methane, and every place has 2 or 3 facts', () => {
   assert.equal(PLACE_DATA.moon.ore, 'iron');
   assert.equal(PLACE_DATA.mars.ore, 'ice');
   assert.equal(PLACE_DATA.psyche.ore, 'iron');
   assert.equal(PLACE_DATA.europa.ore, 'ice');
+  assert.equal(PLACE_DATA.titan.ore, 'methane');
   for (const place of Object.values(PLACE_DATA)) {
     assert.ok(place.facts.length >= 2 && place.facts.length <= 3, place.name);
     for (const { text, source } of place.facts) {
@@ -68,14 +74,20 @@ test('the Hauler and the Cruiser reach Psyche and Europa, and the Scout does not
   }
 });
 
-test('the Hauler costs only iron and ice, and the Cruiser more of each and no methane', () => {
+test('only the Cruiser reaches Titan', () =>
+  assert.deepEqual(Object.keys(SHIP_DATA).filter((id) => SHIP_DATA[id].reaches.includes('titan')), ['cruiser']));
+
+test('the Hauler costs only iron and ice, and the Cruiser more of each', () => {
   const { hauler, cruiser } = SHIP_DATA;
   assert.deepEqual(Object.keys(hauler.cost).sort(), ['ice', 'iron']);
   for (const n of Object.values(hauler.cost)) assert.ok(Number.isInteger(n) && n > 0, n);
   assert.deepEqual(Object.keys(cruiser.cost).sort(), ['ice', 'iron']);
   assert.ok(cruiser.cost.iron > hauler.cost.iron);
   assert.ok(cruiser.cost.ice > hauler.cost.ice);
-  assert.ok(!Object.hasOwn(cruiser.cost, 'methane'));
+});
+
+test('no ship costs methane', () => {
+  for (const [id, ship] of Object.entries(SHIP_DATA)) assert.ok(!Object.hasOwn(ship.cost, 'methane'), id);
 });
 
 // The ships before a ship, nearest first, following each ship's after to the end of the chain.

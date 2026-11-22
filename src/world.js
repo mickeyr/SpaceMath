@@ -28,6 +28,7 @@ const deepFreeze = (value) => {
 export const ORE_DATA = deepFreeze({
   iron: { name: 'Iron' },
   ice: { name: 'Ice' },
+  methane: { name: 'Methane' },
 });
 
 const MOON_PAGE = 'https://spaceplace.nasa.gov/all-about-the-moon/en/';
@@ -35,6 +36,7 @@ const MARS_PAGE = 'https://spaceplace.nasa.gov/all-about-mars/en/';
 const PSYCHE_PAGE = 'https://science.nasa.gov/solar-system/asteroids/16-psyche/';
 const PSYCHE_MISSION_PAGE = 'https://science.nasa.gov/mission/psyche/';
 const EUROPA_PAGE = 'https://spaceplace.nasa.gov/europa/en/';
+const TITAN_PAGE = 'https://science.nasa.gov/saturn/moons/titan/';
 
 export const PLACE_DATA = deepFreeze({
   moon: {
@@ -73,13 +75,23 @@ export const PLACE_DATA = deepFreeze({
       { text: "Scientists think there is a huge, salty ocean under Europa's ice.", source: EUROPA_PAGE },
     ],
   },
+  titan: {
+    name: 'Titan',
+    ore: 'methane',
+    facts: [
+      { text: "Titan is Saturn's largest moon.", source: TITAN_PAGE },
+      { text: 'Titan is the only moon in our solar system known to have a thick atmosphere.', source: TITAN_PAGE },
+      { text: 'Titan has rain, rivers, lakes and seas of liquid methane and ethane.', source: TITAN_PAGE },
+    ],
+  },
 });
 
 // 200 iron is about 11 to 20 solves, roughly one sitting. The Hauler's 300 iron and 150 ice is about 23 to 45 solves,
 // roughly two sittings, and the Cruiser's 500 iron and 300 ice about 40 to 80, three or four. Each costs only ore found
-// where the ship before it reaches. The Scout reaches Mars; the Hauler and the Cruiser reach Mars, Psyche and Europa.
+// where the ship before it reaches. The Scout reaches Mars; the Hauler and the Cruiser reach Mars, Psyche and Europa,
+// and the Cruiser also reaches Titan.
 export const SHIP_DATA = deepFreeze({
   scout: { name: 'Scout', after: null, cost: { iron: 200 }, reaches: ['mars'] },
   hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars', 'psyche', 'europa'] },
-  cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche', 'europa'] },
+  cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche', 'europa', 'titan'] },
 });

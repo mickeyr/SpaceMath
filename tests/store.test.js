@@ -48,6 +48,20 @@ test('round trip of a version 2 save with every field set', () => {
   assert.deepEqual(load(storage), { progress, status: 'loaded' });
 });
 
+// Saves as the game wrote them before Titan paid methane load as they are, ore and all.
+test('a version 2 save from before Titan loads with its ore unchanged, and one at Titan stays there', () => {
+  const cruiser = ['scout', 'hauler', 'cruiser'];
+  for (const saved of [
+    { ...FRESH, ore: { iron: 40, ice: 7, methane: 3 }, ships: ['scout'] },
+    { ...FRESH, ore: { iron: 12, ice: 0, methane: 0 }, ships: cruiser, at: 'europa', reached: ['moon', 'europa'] },
+    { ...FRESH, ore: { iron: 5, ice: 9, methane: 2 }, ships: cruiser, at: 'titan', reached: ['moon', 'titan'] },
+  ]) {
+    const { progress, status } = load(stored(saved));
+    assert.equal(status, 'loaded', saved.at);
+    assert.deepEqual(progress, saved, saved.at);
+  }
+});
+
 test('unknown ids are dropped and the known ones beside them kept', () => {
   for (const [field, saved, kept] of [
     ['ships', ['scout', 'warpdrive', 'cruiser'], ['scout', 'cruiser']],
