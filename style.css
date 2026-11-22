@@ -84,12 +84,13 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 .start { min-height: 64px; padding: 0 40px; font-size: 30px; background: var(--go); color: var(--sky); }
 
-.ship, .base-panel, .suit { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 420px); padding: 16px 24px; border-radius: 18px; background: var(--panel); }
-.ship h2, .base-panel h2, .suit h2 { margin: 0; font-size: 34px; color: var(--gold); }
-.ship p, .base-panel p, .suit p { margin: 0; font-size: 24px; }
-.ship .ship-built, .base-panel .base-built, .suit .suit-worn { font-size: 30px; font-weight: 800; color: var(--go); }
-.ship .ship-short, .ship .ship-needs, .base-panel .base-short, .suit .suit-short { color: var(--hop); font-weight: 700; }
+.ship, .base-panel, .suit, .helper { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 420px); padding: 16px 24px; border-radius: 18px; background: var(--panel); }
+.ship h2, .base-panel h2, .suit h2, .helper h2 { margin: 0; font-size: 34px; color: var(--gold); }
+.ship p, .base-panel p, .suit p, .helper p { margin: 0; font-size: 24px; }
+.ship .ship-built, .base-panel .base-built, .suit .suit-worn, .helper .helper-owned { font-size: 30px; font-weight: 800; color: var(--go); }
+.ship .ship-short, .ship .ship-needs, .base-panel .base-short, .suit .suit-short, .helper .helper-short { color: var(--hop); font-weight: 700; }
 .suit .explorer-drawing { flex: none; width: auto; height: 120px; }
+.helper .helper-drawing { flex: none; width: auto; height: 100px; }
 
 /* The height cap keeps the panel below the drawing within a scroll on a phone on its side. */
 .base-drawing { flex: none; display: block; width: min(100%, 560px); height: auto; max-height: 40dvh; }
@@ -126,6 +127,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .explorer-drawing { display: block; width: 100%; height: 100%; min-height: 0; }
 .explorer-figure { stroke: var(--sky); stroke-width: 4; stroke-linejoin: round; }
 .explorer-shine { fill: #fff; stroke: none; opacity: 0.7; }
+
+.helper-figure { stroke: var(--sky); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.helper-eye { fill: #fff; }
+.helper-pupil { fill: var(--sky); stroke: none; }
 
 .map-place { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 420px); padding: 16px 24px; border-radius: 18px; background: var(--panel); }
 .map-place h2 { margin: 0; font-size: 34px; color: var(--gold); }

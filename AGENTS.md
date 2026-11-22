@@ -10,6 +10,9 @@ its drawing from `src/ui/base-view.js`.
 The Wardrobe screen's words and state come from `wardrobeScreen` in
 `src/wardrobe.js`, and its drawings from `drawExplorer` in
 `src/ui/explorer-view.js`.
+The Helpers screen's words and state come from `helpersScreen` in
+`src/helpers.js`, and its drawings from `drawHelper` in
+`src/ui/helper-view.js`, where a new helper needs a look.
 Mine deals through `dealProblem`, and which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 

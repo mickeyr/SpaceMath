@@ -2,15 +2,18 @@ import { recordSolve, setLevel } from './progress.js';
 import { load, save } from './store.js';
 import {
   placeName, oreHeld, oreHere, shipyard, buildShip, finishBases, buildModule, spaceMap, factCard, fly, buySuit, wearSuit,
+  buyHelper,
 } from './universe.js';
 import { baseScreen } from './base.js';
 import { wardrobeScreen } from './wardrobe.js';
+import { helpersScreen } from './helpers.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
 import { mountBreakApart } from './ui/breakapart-view.js';
 import { mountBonds } from './ui/bonds-view.js';
 import { drawBase } from './ui/base-view.js';
 import { drawExplorer } from './ui/explorer-view.js';
+import { drawHelper } from './ui/helper-view.js';
 import { cantShow, dealProblem, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, lessonToStart, finishLesson } from './lessons.js';
@@ -95,7 +98,7 @@ function choice(title, options, isOn, pick) {
 // 'secondary', in place of 'start'.
 const MISSION_BUTTONS = [
   ['Mine', showMine], ['Shipyard', showShipyard], ['Base', showBase], ['Map', showMap], ['Wardrobe', showWardrobe],
-  ['Practice', showPractice],
+  ['Helpers', showHelpers], ['Practice', showPractice],
   ['For grown-ups', showGrownUps, 'secondary'],
 ];
 
@@ -224,7 +227,7 @@ function suitBlock({ id, name, note, button: action, label, enabled, lines, shor
         notice = save(storage, progress) ? '' : UNSAVED;
       }
       showWardrobe();
-      backToSuit(id);
+      backToBlock(`.suit[data-suit="${id}"]`);
     }, 'start');
     b.setAttribute('aria-label', label);
     b.disabled = !enabled;
@@ -233,10 +236,11 @@ function suitBlock({ id, name, note, button: action, label, enabled, lines, shor
   return block;
 }
 
-// The redrawn Wardrobe starts at the top, where a suit lower down would change out of sight. So the suit just bought
-// or worn is scrolled back into view and focused: its new button, or its name once there is nothing left to press.
-function backToSuit(id) {
-  const block = app.querySelector(`.suit[data-suit="${id}"]`);
+// A redrawn Wardrobe or Helpers screen starts at the top, where a block lower down would change out of sight. So the
+// block just used is scrolled back into view and focused: its new button, or its name once there is nothing left to
+// press.
+function backToBlock(selector) {
+  const block = app.querySelector(selector);
   let target = block.querySelector('button:enabled');
   if (!target) {
     target = block.querySelector('h2');
@@ -244,6 +248,42 @@ function backToSuit(id) {
   }
   block.scrollIntoView({ block: 'nearest' });
   target.focus({ preventScroll: true });
+}
+
+function showHelpers() {
+  const room = h('div', 'home');
+  room.append(button('Home', showMission, 'home-button'), h('h1', '', 'Helpers'));
+  if (notice) room.append(h('p', 'notice', notice));
+  for (const helper of helpersScreen(progress)) room.append(helperBlock(helper));
+  show(room);
+}
+
+function helperBlock({ id, name, does, note, button: action, label, enabled, lines, short }) {
+  const block = h('section', 'helper');
+  block.dataset.helper = id;
+  // The h2 names the helper, so the drawing is hidden rather than read out twice.
+  const drawing = drawHelper(id);
+  drawing.removeAttribute('aria-label');
+  drawing.setAttribute('aria-hidden', 'true');
+  block.append(drawing, h('h2', '', name), h('p', '', does));
+  if (note) block.append(h('p', 'helper-owned', note));
+  for (const line of lines) block.append(h('p', '', line));
+  for (const line of short) block.append(h('p', 'helper-short', line));
+  if (action) {
+    const b = button(action, () => {
+      const result = buyHelper(progress, id);
+      if (result.ok) {
+        progress = result.progress;
+        notice = save(storage, progress) ? '' : UNSAVED;
+      }
+      showHelpers();
+      backToBlock(`.helper[data-helper="${id}"]`);
+    }, 'start');
+    b.setAttribute('aria-label', label);
+    b.disabled = !enabled;
+    block.append(b);
+  }
+  return block;
 }
 
 function showMap() {
