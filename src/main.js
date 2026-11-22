@@ -7,6 +7,7 @@ import { mountDiskTable } from './ui/disks-view.js';
 import { mountBreakApart } from './ui/breakapart-view.js';
 import { mountBonds } from './ui/bonds-view.js';
 import { drawBase } from './ui/base-view.js';
+import { drawExplorer } from './ui/explorer-view.js';
 import { cantShow, dealProblem, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, lessonToStart, finishLesson } from './lessons.js';
@@ -95,11 +96,14 @@ const MISSION_BUTTONS = [
 ];
 
 function showMission() {
-  const mission = h('div', 'home');
-  mission.append(h('h1', '', 'Space Math'), h('p', 'place', `You are at: ${placeName(progress.at)}`));
-  for (const { name, amount } of oreHeld(progress)) mission.append(h('p', 'ore', `${name} ${amount}`));
-  if (notice) mission.append(h('p', 'notice', notice));
-  for (const [label, screen, className = 'start'] of MISSION_BUTTONS) mission.append(button(label, screen, className));
+  const mission = h('div', 'home mission');
+  const info = h('div', 'mission-info');
+  info.append(h('h1', '', 'Space Math'), h('p', 'place', `You are at: ${placeName(progress.at)}`));
+  for (const { name, amount } of oreHeld(progress)) info.append(h('p', 'ore', `${name} ${amount}`));
+  if (notice) info.append(h('p', 'notice', notice));
+  const buttons = h('div', 'mission-buttons');
+  for (const [label, screen, className = 'start'] of MISSION_BUTTONS) buttons.append(button(label, screen, className));
+  mission.append(info, drawExplorer(progress.wearing), buttons);
   show(mission);
 }
 
