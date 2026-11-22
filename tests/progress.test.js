@@ -82,7 +82,7 @@ test('recordSolve pays the ore where he is and leaves the other ores and the new
 
 test('recordSolve at a place with no data yet pays iron', () => {
   for (const outcome of [good, slip]) {
-    const { progress, earned } = recordSolve({ ...built, at: 'andromeda' }, outcome);
+    const { progress, earned } = recordSolve({ ...built, at: 'vulcan' }, outcome);
     assert.deepEqual(progress.ore, { iron: 40 + earned, ice: 7, methane: 3 });
   }
 });
@@ -95,6 +95,21 @@ test('recordSolve at Proxima Centauri b pays ice and leaves iron and methane as 
     const { progress, earned } = recordSolve(atProxima, outcome);
     assert.ok(earned > 0);
     assert.deepEqual(progress.ore, { iron: 40, ice: 7 + earned, methane: 3 });
+  }
+});
+
+test('recordSolve at the Andromeda planet pays its ore and leaves the other two as they were', () => {
+  const atAndromeda = {
+    ...built,
+    ships: ['scout', 'hauler', 'cruiser', 'starship', 'megaship'],
+    at: 'andromeda',
+    reached: ['moon', 'mars', 'andromeda'],
+  };
+  const { ore } = PLACE_DATA.andromeda;
+  for (const outcome of [good, slip]) {
+    const { progress, earned } = recordSolve(atAndromeda, outcome);
+    assert.ok(earned > 0);
+    assert.deepEqual(progress.ore, { ...built.ore, [ore]: built.ore[ore] + earned });
   }
 });
 

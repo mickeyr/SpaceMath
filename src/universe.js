@@ -47,7 +47,7 @@ const costList = (progress, cost) => ORES.filter((kind) => Object.hasOwn(cost, k
   return { kind, name: ORE_DATA[kind].name, amount: cost[kind], held, short: Math.max(0, cost[kind] - held) };
 });
 
-// Only ships with data are listed, so a saved ship with none yet (say, the mega ship) stays off the screen. A built
+// Only ships with data are listed, so a saved ship with none stays off the screen. A built
 // ship never needs anything, even when an old save lacks the ship before it or the bases it asks for.
 export const shipyard = (progress) =>
   SHIPS.filter((id) => Object.hasOwn(SHIP_DATA, id)).map((id) => {
@@ -120,7 +120,7 @@ export function baseFinished(progress, placeId) {
 }
 
 // Built from the ships he owns, not from where he has been: ships are never lost, so he can always fly home.
-// A saved ship with no data yet (say, the mega ship) reaches nothing rather than breaking the save.
+// A saved ship with no data reaches nothing rather than breaking the save.
 export function reachable(progress) {
   const places = new Set([START_PLACE]);
   for (const shipId of progress.ships) {
@@ -145,7 +145,7 @@ export const imaginedParts = (place) => ({
   facts: place.facts.map((fact) => place.imagined === true || fact.imagined === true),
 });
 
-// Only places with data are listed, so a place with none yet (say, the Andromeda planet) stays off the map.
+// Only places with data are listed, so a place with none stays off the map.
 export function spaceMap(progress) {
   const open = reachable(progress);
   return PLACES.filter((id) => Object.hasOwn(PLACE_DATA, id)).map((id) => {
@@ -177,7 +177,7 @@ export function factCard(placeId) {
   };
 }
 
-// A place with no data yet (say, a saved Andromeda planet) counts as the start place, so a solve always pays
+// A place with no data counts as the start place, so a solve always pays
 // something and the screen names the place that pays.
 const placeData = (placeId) => (Object.hasOwn(PLACE_DATA, placeId) ? PLACE_DATA[placeId] : PLACE_DATA[START_PLACE]);
 

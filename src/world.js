@@ -23,7 +23,7 @@ const deepFreeze = (value) => {
   return value;
 };
 
-// Only these ids have data so far; every other id above stays a plain id. Each real fact keeps the address of the NASA
+// Only these ids have data; an id listed above without data stays a plain id. Each real fact keeps the address of the NASA
 // or ESA page that plainly states it, so anyone can check it. What no one knows is marked imagined rather than left
 // out: imagined: true on a place makes all of it imagined, on a fact just that fact, and oreImagined: true on a place
 // just its ore. No mark means real. An imagined fact needs no source and starts with one of IMAGINED_OPENINGS, so it
@@ -121,6 +121,16 @@ export const PLACE_DATA = deepFreeze({
       { text: 'There might be iron hidden in the ground there.', imagined: true },
     ],
   },
+  andromeda: {
+    name: 'Andromeda Dream',
+    imagined: true,
+    ore: 'methane',
+    facts: [
+      { text: 'Maybe its sky glows purple all day and all night.' },
+      { text: 'There might be methane snow drifting down on its hills.' },
+      { text: 'There could be giant crystal caves deep under the ground.' },
+    ],
+  },
 });
 
 // A solve pays 10 on a slip and up to 20 on a first-try streak, and 2 more where the base has its mine. Each ship also
@@ -129,14 +139,18 @@ export const PLACE_DATA = deepFreeze({
 // 200 ice is about 32 to 58 solves, two or three sittings, and the Cruiser's 500 iron and 300 ice with the Psyche and
 // Europa bases' 200 iron and 200 ice about 58 to 107, three to five. The Starship's 600 iron, 400 ice and 200 methane
 // with the Titan and Pluto bases' 200 methane and 200 ice is about 76 to 140 solves, four to seven sittings, all in ore
-// found where the Cruiser reaches. Each costs only ore found where the ship before it reaches. The Scout reaches Mars;
-// the Hauler and the Cruiser reach Mars, Psyche and Europa, the Cruiser also reaches Titan and Pluto, and the Starship
-// reaches everything the Cruiser reaches and, alone, Proxima Centauri b and TRAPPIST-1e.
+// found where the Cruiser reaches. The Mega ship's 900 iron, 600 ice and 400 methane with the Proxima Centauri b and
+// TRAPPIST-1e bases' 200 ice and 200 iron is about 110 to 200 solves, six to ten sittings, all in ore found where the
+// Starship reaches. Each costs only ore found where the ship before it reaches. The Scout reaches Mars; the Hauler and
+// the Cruiser reach Mars, Psyche and Europa, the Cruiser also reaches Titan and Pluto, the Starship reaches everything
+// the Cruiser reaches and, alone, Proxima Centauri b and TRAPPIST-1e, and the Mega ship reaches everything the
+// Starship reaches and, alone, the Andromeda planet.
 export const SHIP_DATA = deepFreeze({
   scout: { name: 'Scout', after: null, cost: { iron: 200 }, reaches: ['mars'] },
   hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars', 'psyche', 'europa'] },
   cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto'] },
   starship: { name: 'Starship', after: 'cruiser', cost: { iron: 600, ice: 400, methane: 200 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto', 'proxima-b', 'trappist-1e'] },
+  megaship: { name: 'Mega ship', after: 'starship', cost: { iron: 900, ice: 600, methane: 400 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto', 'proxima-b', 'trappist-1e', 'andromeda'] },
 });
 
 // The pad's 40, the dome's 60 and the mine's 100 come to 200, about 11 to 20 solves, roughly one sitting, and the

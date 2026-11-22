@@ -142,7 +142,8 @@ building the Scout is his first goal, about two sittings, and flying it to
 Mars is his second. A ship needs ore, the one below it built first, and a
 finished base at every place that ship opened: the Scout needs the Moon base,
 the Hauler the Mars base, and the Cruiser the Psyche and Europa bases.
-The Starship needs the Titan and Pluto bases. A
+The Starship needs the Titan and Pluto bases.
+The Mega ship needs the Proxima Centauri b and TRAPPIST-1e bases. A
 bigger ship reaches everything a smaller one does. Travel is free, instant
 and works in both directions: there is no fuel. Ships are invented; nothing
 on screen claims they are real. Exact costs are the builder's call.
