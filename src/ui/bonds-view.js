@@ -1,6 +1,7 @@
 import { newBond, tryFill, isDone } from '../bonds.js';
 import { say, ROUND_NAMES } from '../messages.js';
 import { createKeypad } from './keypad.js';
+import { speakerLine } from './speaker-view.js';
 
 const W = 1000;
 const H = 580;
@@ -79,12 +80,16 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
   const root = document.createElement('div');
   root.className = 'nb';
   el.append(root);
+  let aloud = null;
 
   function render() {
+    aloud?.stop();
     const msg = document.createElement('p');
     msg.className = 'message';
     msg.setAttribute('role', 'status');
     msg.textContent = message;
+    aloud = speakerLine(msg);
+    aloud.update(message);
 
     const prompt = document.createElement('p');
     prompt.className = 'ba-prompt';
@@ -96,10 +101,13 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
     pad.className = 'ba-pad';
     pad.append(prompt, keypad);
 
-    root.replaceChildren(drawing(), msg, pad);
+    root.replaceChildren(drawing(), aloud.line, pad);
     onStep?.({ bond });
   }
 
   render();
-  return () => root.remove();
+  return () => {
+    aloud.stop();
+    root.remove();
+  };
 }

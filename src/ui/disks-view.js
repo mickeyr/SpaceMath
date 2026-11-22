@@ -4,6 +4,7 @@ import { enclosed } from '../lasso.js';
 import { say } from '../messages.js';
 import { writtenForm } from '../written.js';
 import { createKeypad } from './keypad.js';
+import { speakerLine } from './speaker-view.js';
 
 const P = 52;
 const R = 23;
@@ -77,6 +78,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   let gesture = null;
   let fresh = null;
   let fading = null;
+  let aloud = null;
 
   const apply = (result) => {
     if (!result.ok) {
@@ -303,10 +305,13 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     const lead = document.createElement('p');
     lead.className = 'dk-prompt';
     lead.textContent = prompt();
+    aloud?.stop();
     const msg = document.createElement('p');
     msg.className = 'message';
     msg.setAttribute('role', 'status');
     msg.textContent = message;
+    aloud = speakerLine(msg);
+    aloud.update(message);
     const actions = document.createElement('div');
     actions.className = 'dk-actions';
     if (table.phase === 'build-a' || table.phase === 'build-b') {
@@ -324,12 +329,15 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     }
     const info = document.createElement('div');
     info.className = 'dk-info';
-    info.append(lead, msg, actions);
+    info.append(lead, aloud.line, actions);
     keypad.hidden = !(counting && table.phase === 'work');
     panel.replaceChildren(info, keypad);
     onStep?.({ table, counting });
   }
 
   render();
-  return () => root.remove();
+  return () => {
+    aloud.stop();
+    root.remove();
+  };
 }

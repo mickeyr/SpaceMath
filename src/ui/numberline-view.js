@@ -2,6 +2,7 @@ import { newLine, tryHop, submitTotal, isLanded, isDone } from '../numberline.js
 import { solve } from '../problems.js';
 import { say } from '../messages.js';
 import { createKeypad } from './keypad.js';
+import { speakerLine } from './speaker-view.js';
 
 const W = 1000;
 const H = 240;
@@ -149,6 +150,7 @@ export function mountNumberLine(el, problem, { onSolved, onStep, mode = 'direct'
   const msg = document.createElement('p');
   msg.className = 'message';
   msg.setAttribute('role', 'status');
+  const aloud = speakerLine(msg);
   const hops = document.createElement('div');
   hops.className = 'nl-hops';
   const prompt = document.createElement('p');
@@ -159,7 +161,7 @@ export function mountNumberLine(el, problem, { onSolved, onStep, mode = 'direct'
   pad.className = 'nl-pad';
   pad.append(prompt);
   if (problem.op === '-' && canChooseMode) root.append(modes);
-  root.append(msg, hops, pad);
+  root.append(aloud.line, hops, pad);
   el.append(root);
   let picture = null;
   let keypad = null;
@@ -173,7 +175,10 @@ export function mountNumberLine(el, problem, { onSolved, onStep, mode = 'direct'
     root.prepend(picture);
 
     // The message holds text only right after a refusal, so a repeated refusal is written again and read again, and an empty message is written only to clear one.
-    if (message || msg.textContent) msg.textContent = message;
+    if (message || msg.textContent) {
+      msg.textContent = message;
+      aloud.update(message);
+    }
 
     const flip = button('Flip ⇄', () => {
       dir = -dir;
@@ -209,5 +214,8 @@ export function mountNumberLine(el, problem, { onSolved, onStep, mode = 'direct'
   }
 
   render();
-  return () => root.remove();
+  return () => {
+    aloud.stop();
+    root.remove();
+  };
 }

@@ -23,3 +23,24 @@ export function speakerButton(text) {
 export function stopSpeaking() {
   speaker?.stop();
 }
+
+// A message rewritten in place gets a fresh button for each text, beside it rather than inside it, so a screen reader
+// never reads the button's label as part of the message. Only this line's own speech is stopped, so a rewrite never cuts
+// off another line speaking on the page.
+export function speakerLine(message) {
+  const line = document.createElement('div');
+  line.className = speaker ? 'message-line can-speak' : 'message-line';
+  line.append(message);
+  let button = null;
+  const stop = () => {
+    if (button?.getAttribute('aria-pressed') === 'true') stopSpeaking();
+    button?.remove();
+    button = null;
+  };
+  const update = (text) => {
+    stop();
+    button = text ? speakerButton(text) : null;
+    if (button) line.prepend(button);
+  };
+  return { line, update, stop };
+}

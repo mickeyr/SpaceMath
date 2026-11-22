@@ -2,6 +2,7 @@ import { newTree, tryFill, isDone } from '../breakapart.js';
 import { countRegroups } from '../problems.js';
 import { say } from '../messages.js';
 import { createKeypad } from './keypad.js';
+import { speakerLine } from './speaker-view.js';
 
 const W = 1000;
 const H = 580;
@@ -101,12 +102,16 @@ export function mountBreakApart(el, problem, { onSolved, onStep }) {
   const root = document.createElement('div');
   root.className = 'ba';
   el.append(root);
+  let aloud = null;
 
   function render() {
+    aloud?.stop();
     const msg = document.createElement('p');
     msg.className = 'message';
     msg.setAttribute('role', 'status');
     msg.textContent = message;
+    aloud = speakerLine(msg);
+    aloud.update(message);
 
     const prompt = document.createElement('p');
     prompt.className = 'ba-prompt';
@@ -118,10 +123,13 @@ export function mountBreakApart(el, problem, { onSolved, onStep }) {
     pad.className = 'ba-pad';
     pad.append(prompt, keypad);
 
-    root.replaceChildren(drawing(), msg, pad);
+    root.replaceChildren(drawing(), aloud.line, pad);
     onStep?.({ tree });
   }
 
   render();
-  return () => root.remove();
+  return () => {
+    aloud.stop();
+    root.remove();
+  };
 }

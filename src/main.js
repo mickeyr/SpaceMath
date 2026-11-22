@@ -14,7 +14,7 @@ import { mountBonds } from './ui/bonds-view.js';
 import { drawBase } from './ui/base-view.js';
 import { drawExplorer } from './ui/explorer-view.js';
 import { drawHelper } from './ui/helper-view.js';
-import { speakerButton, stopSpeaking } from './ui/speaker-view.js';
+import { speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
 import { cantShow, dealProblem, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, lessonToStart, finishLesson } from './lessons.js';
@@ -144,19 +144,22 @@ function showMine() {
   if (notice) mine.append(h('p', 'notice', notice));
   const why = h('p', 'notice');
   why.setAttribute('aria-live', 'polite');
+  const aloud = speakerLine(why);
   const methods = h('section', 'choice');
   methods.append(h('h2', '', 'How will you solve it?'));
   const row = h('div', 'choice-row');
   for (const [id, { label }] of Object.entries(TOOLS)) {
     row.append(button(label, () => {
       const refusal = cantShow(id, problem, progress);
-      if (refusal) why.textContent = say(refusal);
-      else play(id, problem, showMine, { lesson: lessonToStart(progress, id, problem), mine: true });
+      if (refusal) {
+        why.textContent = say(refusal);
+        aloud.update(why.textContent);
+      } else play(id, problem, showMine, { lesson: lessonToStart(progress, id, problem), mine: true });
     }));
   }
   methods.append(row);
-  mine.append(methods, why);
-  show(mine);
+  mine.append(methods, aloud.line);
+  show(mine, stopSpeaking);
 }
 
 function showShipyard() {
