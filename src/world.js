@@ -44,6 +44,7 @@ const EUROPA_PAGE = 'https://spaceplace.nasa.gov/europa/en/';
 const TITAN_PAGE = 'https://science.nasa.gov/saturn/moons/titan/';
 const PLUTO_PAGE = 'https://science.nasa.gov/dwarf-planets/pluto/facts/';
 const PROXIMA_B_PAGE = 'https://science.nasa.gov/exoplanet-catalog/proxima-centauri-b/';
+const TRAPPIST_1E_PAGE = 'https://science.nasa.gov/exoplanet-catalog/trappist-1-e/';
 
 export const PLACE_DATA = deepFreeze({
   moon: {
@@ -110,6 +111,16 @@ export const PLACE_DATA = deepFreeze({
       { text: 'There could be ice hidden deep under the ground there.', imagined: true },
     ],
   },
+  'trappist-1e': {
+    name: 'TRAPPIST-1e',
+    ore: 'iron',
+    oreImagined: true,
+    facts: [
+      { text: 'TRAPPIST-1e is a planet that goes around another star.', source: TRAPPIST_1E_PAGE },
+      { text: 'A year there is only about 6 days long.', source: TRAPPIST_1E_PAGE },
+      { text: 'There might be iron hidden in the ground there.', imagined: true },
+    ],
+  },
 });
 
 // A solve pays 10 on a slip and up to 20 on a first-try streak, and 2 more where the base has its mine. Each ship also
@@ -120,12 +131,12 @@ export const PLACE_DATA = deepFreeze({
 // with the Titan and Pluto bases' 200 methane and 200 ice is about 76 to 140 solves, four to seven sittings, all in ore
 // found where the Cruiser reaches. Each costs only ore found where the ship before it reaches. The Scout reaches Mars;
 // the Hauler and the Cruiser reach Mars, Psyche and Europa, the Cruiser also reaches Titan and Pluto, and the Starship
-// reaches everything the Cruiser reaches and, alone, Proxima Centauri b.
+// reaches everything the Cruiser reaches and, alone, Proxima Centauri b and TRAPPIST-1e.
 export const SHIP_DATA = deepFreeze({
   scout: { name: 'Scout', after: null, cost: { iron: 200 }, reaches: ['mars'] },
   hauler: { name: 'Hauler', after: 'scout', cost: { iron: 300, ice: 150 }, reaches: ['mars', 'psyche', 'europa'] },
   cruiser: { name: 'Cruiser', after: 'hauler', cost: { iron: 500, ice: 300 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto'] },
-  starship: { name: 'Starship', after: 'cruiser', cost: { iron: 600, ice: 400, methane: 200 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto', 'proxima-b'] },
+  starship: { name: 'Starship', after: 'cruiser', cost: { iron: 600, ice: 400, methane: 200 }, reaches: ['mars', 'psyche', 'europa', 'titan', 'pluto', 'proxima-b', 'trappist-1e'] },
 });
 
 // The pad's 40, the dome's 60 and the mine's 100 come to 200, about 11 to 20 solves, roughly one sitting, and the

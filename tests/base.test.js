@@ -63,7 +63,7 @@ test('at Titan the base is paid for in methane', () => {
 });
 
 test('a saved place with no data shows that no base can be built there, instead of throwing', () => {
-  const progress = based({ iron: 500 }, {}, 'trappist-1e', ['moon', 'trappist-1e']);
+  const progress = based({ iron: 500 }, {}, 'andromeda', ['moon', 'andromeda']);
   assert.doesNotThrow(() => baseScreen(progress));
   assert.deepEqual(baseScreen(progress), {
     heading: 'Base',

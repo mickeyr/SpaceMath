@@ -161,6 +161,24 @@ test('Proxima Centauri b is real, its ore is imagined, and it has one or two rea
   assert.deepEqual(misworded(place), []);
 });
 
+test('TRAPPIST-1e is real, its ore is imagined, and it has one or two real and one or two imagined facts', () => {
+  const place = PLACE_DATA['trappist-1e'];
+  assert.equal(place.name, 'TRAPPIST-1e');
+  assert.ok(!Object.hasOwn(place, 'imagined'));
+  assert.equal(place.oreImagined, true);
+  assert.ok(ORES.includes(place.ore), place.ore);
+  const parts = imaginedParts(place);
+  assert.equal(parts.place, false);
+  assert.equal(parts.ore, true);
+  const real = parts.facts.filter((imagined) => !imagined).length;
+  const imagined = parts.facts.filter((i) => i).length;
+  assert.ok(real >= 1 && real <= 2, `${real} real`);
+  assert.ok(imagined >= 1 && imagined <= 2, `${imagined} imagined`);
+  assert.ok(place.facts.length >= 2 && place.facts.length <= 3, place.facts.length);
+  assert.deepEqual(unsourced(place), []);
+  assert.deepEqual(misworded(place), []);
+});
+
 test('the Scout costs 200 iron and reaches Mars', () => {
   assert.deepEqual(SHIP_DATA.scout.cost, { iron: 200 });
   assert.deepEqual(SHIP_DATA.scout.reaches, ['mars']);
@@ -202,6 +220,9 @@ test('the Starship costs only iron, ice and methane, in whole positive amounts, 
 
 test('only the Starship reaches Proxima Centauri b', () =>
   assert.deepEqual(Object.keys(SHIP_DATA).filter((id) => SHIP_DATA[id].reaches.includes('proxima-b')), ['starship']));
+
+test('only the Starship reaches TRAPPIST-1e', () =>
+  assert.deepEqual(Object.keys(SHIP_DATA).filter((id) => SHIP_DATA[id].reaches.includes('trappist-1e')), ['starship']));
 
 test('the Starship reaches every place the Cruiser reaches, and only places with data', () => {
   for (const place of SHIP_DATA.cruiser.reaches) assert.ok(SHIP_DATA.starship.reaches.includes(place), place);

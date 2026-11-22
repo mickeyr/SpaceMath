@@ -145,7 +145,7 @@ export const imaginedParts = (place) => ({
   facts: place.facts.map((fact) => place.imagined === true || fact.imagined === true),
 });
 
-// Only places with data are listed, so a place with none yet (say, TRAPPIST-1e) stays off the map.
+// Only places with data are listed, so a place with none yet (say, the Andromeda planet) stays off the map.
 export function spaceMap(progress) {
   const open = reachable(progress);
   return PLACES.filter((id) => Object.hasOwn(PLACE_DATA, id)).map((id) => {
@@ -177,7 +177,7 @@ export function factCard(placeId) {
   };
 }
 
-// A place with no data yet (say, a saved TRAPPIST-1e) counts as the start place, so a solve always pays
+// A place with no data yet (say, a saved Andromeda planet) counts as the start place, so a solve always pays
 // something and the screen names the place that pays.
 const placeData = (placeId) => (Object.hasOwn(PLACE_DATA, placeId) ? PLACE_DATA[placeId] : PLACE_DATA[START_PLACE]);
 

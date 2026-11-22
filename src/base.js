@@ -4,7 +4,7 @@ import { baseAt } from './universe.js';
 // The words and state of the Base screen for the place he is at. tone says how the last line reads: 'short' when he
 // lacks ore, 'finished' when the base is done.
 export function baseScreen(progress) {
-  // A saved place with no data yet (say, TRAPPIST-1e) has no ore to build with, so there is nothing to draw.
+  // A saved place with no data yet (say, the Andromeda planet) has no ore to build with, so there is nothing to draw.
   if (!Object.hasOwn(PLACE_DATA, progress.at)) {
     return {
       heading: 'Base', modules: null, label: null, next: null, lines: ["You can't build a base here yet."], tone: null, canBuild: false,

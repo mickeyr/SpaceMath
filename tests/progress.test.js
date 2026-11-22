@@ -4,7 +4,7 @@ import {
   FRESH, MINE_BONUS, SMALLEST_SOLVE, TRICKLE_EVERY_MS, TRICKLE_LIMIT, helperBonus, mineBonus, payTrickle, recordSolve,
   setLevel,
 } from '../src/progress.js';
-import { HELPERS, HELPER_DATA } from '../src/world.js';
+import { HELPERS, HELPER_DATA, PLACE_DATA } from '../src/world.js';
 
 const good = { firstTry: true };
 const slip = { firstTry: false };
@@ -82,7 +82,7 @@ test('recordSolve pays the ore where he is and leaves the other ores and the new
 
 test('recordSolve at a place with no data yet pays iron', () => {
   for (const outcome of [good, slip]) {
-    const { progress, earned } = recordSolve({ ...built, at: 'trappist-1e' }, outcome);
+    const { progress, earned } = recordSolve({ ...built, at: 'andromeda' }, outcome);
     assert.deepEqual(progress.ore, { iron: 40 + earned, ice: 7, methane: 3 });
   }
 });
@@ -95,6 +95,18 @@ test('recordSolve at Proxima Centauri b pays ice and leaves iron and methane as 
     const { progress, earned } = recordSolve(atProxima, outcome);
     assert.ok(earned > 0);
     assert.deepEqual(progress.ore, { iron: 40, ice: 7 + earned, methane: 3 });
+  }
+});
+
+test("recordSolve at TRAPPIST-1e pays TRAPPIST-1e's ore and leaves the other two as they were", () => {
+  const atTrappist = {
+    ...built, ships: ['scout', 'hauler', 'cruiser', 'starship'], at: 'trappist-1e', reached: ['moon', 'mars', 'trappist-1e'],
+  };
+  const { ore } = PLACE_DATA['trappist-1e'];
+  for (const outcome of [good, slip]) {
+    const { progress, earned } = recordSolve(atTrappist, outcome);
+    assert.ok(earned > 0);
+    assert.deepEqual(progress.ore, { ...built.ore, [ore]: built.ore[ore] + earned });
   }
 });
 
