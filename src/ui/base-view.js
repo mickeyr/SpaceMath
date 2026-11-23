@@ -6,7 +6,7 @@ const GROUND_Y = 195;
 const LABEL_Y = 250;
 
 // The look of each place's ground stays here, out of PLACE_DATA, which holds only checked space facts.
-const GROUND = {
+export const GROUND = {
   moon: '#767b8c',
   mars: '#a4472a',
   psyche: '#6b5f58',

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FRESH } from '../src/progress.js';
-import { KEY, load, save } from '../src/store.js';
+import { KEY, STORY_KEY, load, loadStorySeen, save, saveStorySeen } from '../src/store.js';
 import { buildModule, buyHelper, buySuit, wearSuit } from '../src/universe.js';
 import { HELPERS } from '../src/world.js';
 
@@ -225,4 +225,51 @@ test('load never writes', () => {
   const storage = { getItem: () => '{"version":1,"ore":87,"level":3,"streak":2,"slips":1}',
     setItem: () => { throw new Error('load wrote'); } };
   assert.equal(load(storage).status, 'loaded');
+});
+
+test('the story is not seen in empty storage and is seen once marked', () => {
+  const storage = fake();
+  assert.equal(loadStorySeen(storage), false);
+  assert.equal(saveStorySeen(storage), true);
+  assert.equal(loadStorySeen(storage), true);
+});
+
+test('storage that throws, or none at all, never counts the story seen or marks it', () => {
+  const throwing = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('quota'); } };
+  assert.equal(loadStorySeen(throwing), false);
+  assert.equal(saveStorySeen(throwing), false);
+  assert.equal(loadStorySeen(null), false);
+  assert.equal(saveStorySeen(null), false);
+});
+
+test('the story record has its own key beside the save', () => assert.notEqual(STORY_KEY, KEY));
+
+test('marking the story seen leaves a version 1 and a full version 2 save exactly as they were', () => {
+  const full = JSON.stringify({
+    version: 2, ore: { iron: 87, ice: 12, methane: 5 }, level: 3, streak: 2, slips: 1,
+    ships: ['scout', 'hauler'], at: 'mars', reached: ['moon', 'mars'], bases: { moon: ['pad', 'dome'] },
+    suits: ['starter', 'rocket'], wearing: 'rocket', helpers: ['zib'], lessons: ['disks:+'],
+  });
+  for (const text of ['{"version":1,"ore":87,"level":3,"streak":2,"slips":1}', full]) {
+    const storage = fake(text);
+    const before = load(storage);
+    assert.equal(before.status, 'loaded');
+    assert.equal(saveStorySeen(storage), true);
+    assert.equal(storage.getItem(KEY), text);
+    assert.deepEqual(load(storage), before);
+  }
+});
+
+test('saving progress after marking the story keeps it seen', () => {
+  const storage = fake();
+  saveStorySeen(storage);
+  assert.equal(save(storage, FRESH), true);
+  assert.equal(loadStorySeen(storage), true);
+});
+
+test('save never writes the story record', () => {
+  const keys = [];
+  const storage = { getItem: () => null, setItem: (k) => void keys.push(k) };
+  assert.equal(save(storage, FRESH), true);
+  assert.deepEqual(keys, [KEY]);
 });

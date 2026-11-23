@@ -83,3 +83,24 @@ export function save(storage, progress) {
     return false;
   }
 }
+
+// Whether the opening story was shown sits in its own key beside the save, so writing it can never change or drop his
+// progress, and the save loader, which keeps only fields it knows, needs no change.
+export const STORY_KEY = 'space-math-story-seen';
+
+export function loadStorySeen(storage) {
+  try {
+    return storage.getItem(STORY_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function saveStorySeen(storage) {
+  try {
+    storage.setItem(STORY_KEY, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}

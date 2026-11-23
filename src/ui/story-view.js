@@ -1,0 +1,77 @@
+import { GROUND } from './base-view.js';
+import { drawExplorer } from './explorer-view.js';
+import { drawPlace, drawShip } from './map-view.js';
+import { drawSpace } from './space-view.js';
+
+// Earth's night sky has stars only. The space backdrop's made-up ringed planet is nothing anyone sees from Earth, so
+// this panel draws its own sky. Each star is [x%, y%, radius, twinkle], as in the space backdrop.
+const EARTH_STARS = [
+  [8, 12, 2, 1], [21, 30, 1.5, 0], [33, 9, 2.5, 2], [47, 24, 1.5, 0], [58, 8, 2, 1], [70, 33, 1.5, 2], [82, 14, 2.5, 0],
+  [93, 38, 1.5, 1], [12, 50, 1.5, 2], [39, 46, 2, 0], [64, 54, 1.5, 1], [88, 60, 2, 0],
+];
+
+const EARTH_GROUND = '#2f6b45';
+
+function svg(className, viewBox, inner, aspect = 'xMidYMid meet') {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `<svg class="${className}" viewBox="${viewBox}" preserveAspectRatio="${aspect}" aria-hidden="true">${inner}</svg>`;
+  return wrap.firstElementChild;
+}
+
+function earthSky() {
+  const stars = EARTH_STARS.map(([x, y, r, twinkle]) =>
+    `<circle class="space-star${twinkle ? ` space-twinkle-${twinkle}` : ''}" cx="${x}%" cy="${y}%" r="${r}"/>`).join('');
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `<svg class="space-drawing" aria-hidden="true"><rect class="story-night" width="100%" height="100%"/>${stars}</svg>`;
+  return wrap.firstElementChild;
+}
+
+// Stretched to the picture's width. Its top edge is flat and is the top of its row, so everything standing on it, which
+// ends at the bottom of the row above, touches it at any width.
+const ground = (colour, bumps) => svg('story-ground', '0 0 100 20',
+  `<path fill="${colour}" d="M0 0 H100 V20 H0 Z"/>${bumps}`, 'none');
+
+const moonGround = () => ground(GROUND.moon,
+  '<ellipse class="story-crater" cx="18" cy="11" rx="7" ry="2.5"/><ellipse class="story-crater" cx="78" cy="14" rx="9" ry="3"/>');
+
+// The words beside the picture say what it shows, so the explorer's label is dropped, as on the Wardrobe screen.
+function explorer(suitId) {
+  const drawing = drawExplorer(suitId);
+  drawing.removeAttribute('aria-label');
+  drawing.setAttribute('aria-hidden', 'true');
+  return drawing;
+}
+
+// The ore and the base reach the bottom of their drawings, so they rest on the ground rather than above it.
+const ore = () => svg('story-ore', '0 0 100 60', '<g class="story-ore-rocks">'
+  + '<path d="M8 60 L16 36 L34 30 L44 46 L40 60 Z"/><path d="M36 60 L46 24 L66 16 L80 34 L76 60 Z"/>'
+  + '<path d="M70 60 L78 40 L92 42 L96 60 Z"/></g>'
+  + '<g class="story-ore-shine"><circle cx="28" cy="42" r="3"/><circle cx="58" cy="32" r="4"/><circle cx="66" cy="46" r="2.5"/>'
+  + '<circle cx="86" cy="50" r="2.5"/></g>');
+
+// His own base, drawn here rather than with the Base screen's drawing, whose modules are buttons. The pad is beside the
+// dome, away from where the explorer stands, so it never reads as part of his boots.
+const base = () => svg('story-base', '0 0 160 90', '<g class="story-base-parts">'
+  + '<path class="story-base-dome" d="M4 90 A42 42 0 0 1 88 90 Z"/>'
+  + '<circle class="story-base-window" cx="32" cy="70" r="7"/><circle class="story-base-window" cx="60" cy="70" r="7"/>'
+  + '<ellipse class="story-base-pad" cx="126" cy="82" rx="30" ry="8"/>'
+  + '<ellipse class="story-base-pad-ring" cx="126" cy="82" rx="18" ry="4"/></g>');
+
+const DRAW = {
+  earth: (suitId) => [earthSky(), ground(EARTH_GROUND, ''), explorer(suitId)],
+  moon: () => [drawSpace(), drawPlace('moon'), drawShip()],
+  mine: (suitId) => [drawSpace(), moonGround(), explorer(suitId), ore()],
+  base: (suitId) => [drawSpace(), moonGround(), base(), explorer(suitId)],
+  ships: () => [drawSpace(), drawShip(), drawShip(), drawShip()],
+};
+
+export const STORY_PICTURES = Object.keys(DRAW);
+
+export function drawStoryPanel(id, suitId) {
+  if (!Object.hasOwn(DRAW, id)) throw new Error(`Story panel "${id}" has no picture: add one to DRAW in src/ui/story-view.js.`);
+  const picture = document.createElement('div');
+  picture.className = `story-picture story-panel-${id}`;
+  picture.setAttribute('aria-hidden', 'true');
+  picture.append(...DRAW[id](suitId));
+  return picture;
+}

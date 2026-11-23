@@ -93,6 +93,11 @@ The owner picked A.
 
 Each visit opens on a start screen: the name, his character, Play, For
 grown-ups, and "You are at" for a saved game. Play leads to the Mission screen.
+The first time a new player presses Play, a short opening story shows before
+the Mission screen: five pictures with a line each, from Earth to the Moon,
+mining, his own base and his own ships, with Next and Skip. It counts as seen
+once shown. A "Watch the story" button on the start screen replays it for any
+player whose Play goes straight to the Mission screen.
 
 1. **Mission screen** is the new home: where he is, what he owns, and his next
    goal on the path of bases, ships and places, with one large button to the
@@ -258,6 +263,9 @@ the hop rules stay as they are.
 Still one `localStorage` entry. It gains: ore by kind, ships built, where he
 is, places reached, base modules by place, suits owned and the one worn,
 helpers owned, lessons done.
+
+The save is still one entry. A separate key, `space-math-story-seen`, records
+only that the opening story was shown, so writing it never touches the save.
 
 The format is upgraded **once, early**, in a single issue that adds every
 field below and carries his existing ore, level, streak and slips over, the

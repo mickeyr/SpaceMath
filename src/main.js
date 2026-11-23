@@ -1,5 +1,5 @@
 import { recordSolve, setLevel, payTrickle, TRICKLE_EVERY_MS } from './progress.js';
-import { load, save } from './store.js';
+import { load, loadStorySeen, save, saveStorySeen } from './store.js';
 import {
   placeName, oreHeld, oreHere, shipyard, buildShip, finishBases, buildModule, spaceMap, factCard, fly, buySuit, wearSuit,
   buyHelper,
@@ -8,6 +8,7 @@ import { baseScreen } from './base.js';
 import { nextGoal } from './goal.js';
 import { wardrobeScreen } from './wardrobe.js';
 import { startScreen, UNREADABLE } from './start.js';
+import { STORY, nextPanel, storyOnPlay } from './story.js';
 import { helpersScreen } from './helpers.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
@@ -17,6 +18,7 @@ import { drawBase } from './ui/base-view.js';
 import { drawExplorer } from './ui/explorer-view.js';
 import { drawSpace } from './ui/space-view.js';
 import { drawHelper } from './ui/helper-view.js';
+import { drawStoryPanel } from './ui/story-view.js';
 import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, placeLabel } from './ui/map-view.js';
 import { speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
 import { cantShow, dealProblem, practiceProblem } from './mine.js';
@@ -57,6 +59,8 @@ let sitting = 0;
 let trickle = null;
 // The start screen changes nothing, so the helpers only start paying once he has left it.
 let paying = false;
+// Set as soon as the story is first shown, so a record that can't be written still never shows it twice in one load.
+let storySeen = false;
 
 // Saves quietly and draws nothing; the ore shows the next time a screen with ore on it is drawn.
 function payHelpers() {
@@ -133,6 +137,7 @@ const MISSION_BUTTONS = [
 
 // The first screen of every visit, drawn once per page load; every Home button goes to the Mission screen instead.
 function showStart() {
+  storySeen = loadStorySeen(storage);
   const lines = startScreen(progress, loaded.status);
   const start = h('div', 'home start-screen');
   const info = h('div', 'start-info');
@@ -141,13 +146,70 @@ function showStart() {
   if (lines.notice) info.append(h('p', 'notice', lines.notice));
   const scene = h('div', 'start-scene');
   scene.append(drawSpace(), drawExplorer(progress.wearing));
-  start.append(
-    info, scene, button('Play', showMission, 'start start-play'), button('For grown-ups', showGrownUps, 'secondary'),
-  );
+  start.append(info, scene, button('Play', pressPlay, 'start start-play'));
+  if (!storyOnPlay(loaded.status, storySeen)) start.append(button('Watch the story', showStory, 'secondary start-watch'));
+  start.append(button('For grown-ups', showGrownUps, 'secondary start-grown-ups'));
   show(start, () => {
     paying = true;
     runTrickle();
   });
+}
+
+// Recorded when the story is first shown rather than when it ends, so closing the page halfway never brings it back.
+function pressPlay() {
+  if (storyOnPlay(loaded.status, storySeen)) {
+    storySeen = true;
+    saveStorySeen(storage);
+    showStory();
+  } else {
+    showMission();
+  }
+}
+
+// Each panel replaces only the picture and the words, so the buttons stay the same elements and focus stays on Next.
+function showStory() {
+  const story = h('div', 'home story-screen');
+  let index = 0;
+  let picture = h('div');
+  let line = h('div');
+  let announce = null;
+  const quiet = () => {
+    clearTimeout(announce);
+    announcer.textContent = '';
+    stopSpeaking();
+  };
+  const next = button('Next', () => {
+    const after = nextPanel(index);
+    if (after === null) showMission();
+    else drawPanel(after);
+  }, 'start story-next');
+  const buttons = h('div', 'story-buttons');
+  buttons.append(button('Skip', showMission, 'secondary story-skip'), next);
+  story.append(picture, line, buttons);
+
+  function drawPanel(i) {
+    quiet();
+    index = i;
+    const { id, text } = STORY[i];
+    const newPicture = drawStoryPanel(id, progress.wearing);
+    const newLine = h('div', 'speaker-line story-line');
+    const speaker = speakerButton(text);
+    if (speaker) newLine.append(speaker);
+    newLine.append(h('p', 'story-text', text));
+    picture.replaceWith(newPicture);
+    line.replaceWith(newLine);
+    picture = newPicture;
+    line = newLine;
+    next.textContent = nextPanel(i) === null ? 'Start' : 'Next';
+    // Emptied by quiet and written a moment later, as on the Mission screen, so each panel's words are announced.
+    announce = setTimeout(() => {
+      announcer.textContent = text;
+    }, 100);
+  }
+
+  drawPanel(0);
+  show(story, quiet);
+  next.focus();
 }
 
 // Named Go to, so a screen reader never hears two buttons called Mine.
