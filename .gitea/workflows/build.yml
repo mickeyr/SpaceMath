@@ -1,0 +1,96 @@
+name: build-image
+# build: package-scoped REGISTRY_TOKEN PAT
+on:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run test suite
+        run: |
+          docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/app" -w /app node:24-alpine \
+            node --test "tests/*.test.js"
+
+  build:
+    needs: test
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to Gitea registry
+        # The auto GITEA_TOKEN lacks package:write; REGISTRY_TOKEN is a PAT set on this repo.
+        # Passed through env, not interpolated into the script, so the token never lands in the run's shell source.
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: echo "$REGISTRY_TOKEN" | docker login git.mroberts.dev -u mroberts --password-stdin
+      - name: Build, self-test and push
+        # The self-test serves the page and a game module from the built image, so an image that
+        # can't serve the game is never pushed.
+        run: |
+          set -euo pipefail
+          IMG=git.mroberts.dev/mroberts/spacemath
+          docker build -t "$IMG:${{ github.sha }}" -t "$IMG:latest" .
+          docker run --rm "$IMG:${{ github.sha }}" sh -c \
+            'nginx && wget -qO- http://127.0.0.1/ | grep -q "<title>Space Math</title>" && wget -q --spider http://127.0.0.1/src/main.js'
+          docker push "$IMG:${{ github.sha }}"
+          # Merges in quick succession build in parallel. Only the build of main's current tip may
+          # move :latest; an older commit finishing last would otherwise roll every deploy back.
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "${{ github.sha }}" ]; then
+            docker push "$IMG:latest"
+          else
+            echo "main has moved past ${{ github.sha }}; leaving :latest to the newer build"
+          fi
+      - name: Log out of Gitea registry
+        # The self-hosted runner is shared, so the PAT must not stay in its Docker credential store.
+        if: always()
+        run: docker logout git.mroberts.dev
+
+  # Recreates spacemath on the deploy host with the image the build job just pushed. The compose
+  # stack is laid down by the private home-lab repo; this job only swaps the image. The repo is
+  # public, so the host, its pinned key and the stack path live in secrets set by home-lab's
+  # infra/tofu/stacks/gitea.
+  deploy:
+    needs: build
+    runs-on: deploy
+    timeout-minutes: 15
+    steps:
+      - name: Recreate spacemath on the deploy host
+        env:
+          SSH_KEY: ${{ secrets.SSH_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TARGET: ${{ secrets.DEPLOY_TARGET }}
+          DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/deploy_known_hosts
+          # Values ride stdin with the script, never ssh's argv, so they stay out of ps.
+          { printf 'DEPLOY_DIR=%q\n' "$DEPLOY_DIR"; cat <<'REMOTE'; } |
+          set -euo pipefail
+          if [ ! -d "$DEPLOY_DIR" ]; then
+            echo "stack dir missing: home-lab lays the stack down first; the image is pushed, nothing to recreate yet"
+            exit 0
+          fi
+          cd "$DEPLOY_DIR"
+          # No registry login here: home-lab provisions the host's pull credentials, so the
+          # build job's write-scoped token never leaves the runner.
+          docker compose pull spacemath
+          docker compose up -d spacemath
+          # The image's healthcheck gates success, so a container that starts but can't serve the game fails the deploy.
+          cid=$(docker compose ps -q spacemath)
+          for i in $(seq 1 40); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' "$cid")
+            [ "$state" = healthy ] && { docker compose ps spacemath; exit 0; }
+            sleep 3
+          done
+          echo "spacemath did not become healthy within 120s (last status: $state); check docker compose logs spacemath on the deploy host"
+          exit 1
+          REMOTE
+            ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/deploy_known_hosts \
+              "$TARGET" bash -s
+      - name: Remove deploy key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/deploy_known_hosts
