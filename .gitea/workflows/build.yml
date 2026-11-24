@@ -18,12 +18,21 @@ jobs:
     runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
+      - name: Use a credential store of this job's own
+        # The self-hosted runner is shared: a login in its default ~/.docker would let other jobs
+        # on it push with the PAT while this one runs.
+        run: echo "DOCKER_CONFIG=$(mktemp -d)" >> "$GITHUB_ENV"
       - name: Log in to Gitea registry
         # The auto GITEA_TOKEN lacks package:write; REGISTRY_TOKEN is a PAT set on this repo.
         # Passed through env, not interpolated into the script, so the token never lands in the run's shell source.
         env:
           REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
-        run: echo "$REGISTRY_TOKEN" | docker login git.mroberts.dev -u mroberts --password-stdin
+        run: |
+          if [ -z "$REGISTRY_TOKEN" ]; then
+            echo "REGISTRY_TOKEN is not set on this repository; home-lab's infra/tofu/stacks/gitea sets it (a PAT with package:write)"
+            exit 1
+          fi
+          echo "$REGISTRY_TOKEN" | docker login git.mroberts.dev -u mroberts --password-stdin
       - name: Build, self-test and push
         # The self-test serves the page and a game module from the built image, so an image that
         # can't serve the game is never pushed.
@@ -42,9 +51,11 @@ jobs:
             echo "main has moved past ${{ github.sha }}; leaving :latest to the newer build"
           fi
       - name: Log out of Gitea registry
-        # The self-hosted runner is shared, so the PAT must not stay in its Docker credential store.
+        # The self-hosted runner is shared, so the PAT must not outlive the job.
         if: always()
-        run: docker logout git.mroberts.dev
+        run: |
+          docker logout git.mroberts.dev || true
+          rm -rf "${DOCKER_CONFIG:?}"
 
   # Recreates spacemath on the deploy host with the image the build job just pushed. The compose
   # stack is laid down by the private home-lab repo; this job only swaps the image. The repo is
