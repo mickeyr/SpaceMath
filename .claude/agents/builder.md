@@ -77,6 +77,10 @@ didn't ask for reaches you.
   `factory/config.json`; the gate fails the branch if you do. If the spec
   can't be met without changing a protected file, write a BLOCKED build.md
   that says which file and why.
+- Never add, change or delete anything under `.gitea/`. Gitea runs the
+  workflow files of every pushed branch with this repository's deploy
+  secrets, before the gate or any reviewer sees the branch. If the spec needs
+  a workflow change, write a BLOCKED build.md that says so.
 
 ## Dependency update jobs
 

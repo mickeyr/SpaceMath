@@ -35,7 +35,8 @@
   },
   "protected_paths": [
     "factory/checks.sh",
-    "factory/config.json"
+    "factory/config.json",
+    ".gitea/**"
   ],
   "integration": {
     "paths": [],
