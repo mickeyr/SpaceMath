@@ -91,17 +91,20 @@ The owner picked A.
                          … he works it … +12 iron           Hauler
 ```
 
-Each visit opens on a start screen: the name, his character, Play, For
+Each visit opens on a start screen: the name, the mission line ("Mission:
+follow the mystery signal", badged "Imagined"), his character, Play, For
 grown-ups, and "You are at" for a saved game. Play leads to the Mission screen.
 The first time a new player presses Play, a short opening story shows before
-the Mission screen: five pictures with a line each, from Earth to the Moon,
-mining, his own base and his own ships, with Next and Skip. It counts as seen
+the Mission screen: five pictures with a line each, with Next and Skip. One
+night a mystery signal comes from far out in space, and he follows it: a rocket
+takes him to the Moon, he mines ore, builds his own base and then his own
+ships, each bigger one taking him closer to the signal. It counts as seen
 once shown. A "Watch the story" button on the start screen replays it for any
 player whose Play goes straight to the Mission screen.
 
-1. **Mission screen** is the new home: where he is, what he owns, and his next
-   goal on the path of bases, ships and places, with one large button to the
-   screen where he takes it. The buttons for Mine, Shipyard, Map, Practice and
+1. **Mission screen** is the new home: the mission line, where he is, what he
+   owns, and his next goal on the path of bases, ships and places, with one
+   large button to the screen where he takes it. The buttons for Mine, Shipyard, Map, Practice and
    the rest sit below it.
 2. **Mine.** The game deals one problem, addition or subtraction at random, at
    his current level. Level still rises and falls on its own as it does today.
@@ -180,6 +183,9 @@ TRAPPIST-1e → a planet in the Andromeda galaxy.
   ("there could be…").
 - A real place we know little about (the two exoplanets) says what is known
   and marks the rest as imagined the same way, including the ore mined there.
+- **The mystery signal** the story follows is invented. Every mention of it on
+  screen, in the opening story and in the mission line, carries the
+  "Imagined" badge and says "Imagined." when read aloud.
 - **Facts are checked twice.** The factory's approver opens the source for
   each fact a pull request adds or changes, confirms the page says it, and
   lists every fact with one or more supporting links in its decision. The pull

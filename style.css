@@ -78,6 +78,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .home > .problem { flex: none; }
 .place, .ore { margin: 0; font-size: 26px; }
 .notice { margin: 0; color: var(--warn); font-size: 20px; }
+.mission-line { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance; }
+.mission-line.speaker-line { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .choice h2 { margin: 4px 0 8px; font-size: 20px; color: var(--muted); font-weight: 600; }
 .choice-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .choice-row button { min-width: 64px; min-height: 64px; font-size: 28px; }
@@ -117,7 +119,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    and the drawing takes only the height left over, giving way before any button is pushed off. */
 .mission { display: grid; grid-template: "info" auto "goal" auto "drawing" minmax(0, 1fr) "buttons" auto / minmax(0, 1fr); justify-items: center; }
 .mission-info { grid-area: info; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
-.mission-info h1, .mission-info .place, .mission-info .notice { flex-basis: 100%; }
+.mission-info h1, .mission-info .mission-line, .mission-info .place, .mission-info .notice { flex-basis: 100%; }
 .mission .explorer-drawing { grid-area: drawing; max-height: 50dvh; }
 .mission-buttons { grid-area: buttons; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 720px); }
 .mission-buttons button { min-height: 52px; padding: 0 8px; font-size: 22px; }
@@ -137,8 +139,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .mission-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* On a phone the goal is set tighter and, on its side, given a wider column, so the explorer keeps some room upright
-   and the Go button stays in view on its side. */
+/* On a phone the goal is set tighter, so the explorer keeps some room upright. On its side the goal sits beside the
+   words, with the explorer under them, so both rows of buttons stay in view. */
 @media (max-width: 500px), (max-height: 500px) {
   .goal { gap: 4px; padding: 8px 16px 12px; }
   .goal-text { font-size: 26px; }
@@ -146,7 +148,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
-  .mission { grid-template-columns: minmax(0, 220px) minmax(0, 420px); }
+  .mission { grid-template: "info goal" auto "drawing goal" minmax(0, 1fr) "buttons buttons" auto / minmax(0, 300px) minmax(0, 360px); }
+  .mission-info, .mission .goal { align-self: start; }
+  .mission-info h1 { font-size: 32px; }
 }
 
 /* As on the Mission screen, the scene takes only the height left over, so it shrinks before Play is pushed off. */
@@ -165,6 +169,20 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .start-screen { grid-template: "scene ." minmax(0, 1fr) "scene info" auto "scene play" auto "scene watch" auto "scene grown-ups" auto "scene ." minmax(0, 1fr) / minmax(0, 420px) minmax(0, 420px); justify-content: center; }
 }
 
+/* On a phone the mission line is set small, so the drawing under it keeps some room. On its side the start screen also
+   gives the line the width to stay on one line, taken from the scene, and a shorter Play, so its buttons stay in view. */
+@media (max-width: 500px), (max-height: 500px) {
+  .mission-line { font-size: 17px; }
+  .mission-line.speaker-line { gap: 8px; }
+  .mission-line .imagined { font-size: 16px; }
+  .mission-line .speaker { width: 36px; height: 36px; min-width: 0; min-height: 0; border-radius: 12px; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .start-screen { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); }
+  .start-screen .start-play { min-height: 64px; }
+}
+
 /* As on the start screen, the picture takes only the height left over, so it shrinks before the words or the buttons
    are pushed off. Its layers share one cell; the bottom row is the ground, and whoever stands sits on its top edge. */
 .story-screen { display: grid; grid-template: "picture" minmax(0, 1fr) "words" auto "buttons" auto / minmax(0, 1fr); justify-items: center; }
@@ -180,6 +198,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .story-ore { display: block; grid-row: 1; align-self: end; justify-self: end; width: 36%; height: auto; margin-right: 8%; }
 .story-ore-rocks { fill: #a0603c; stroke: var(--sky); stroke-width: 2; stroke-linejoin: round; }
 .story-ore-shine { fill: var(--gold); }
+.story-signal { display: block; grid-row: 1; align-self: start; justify-self: end; width: 22%; height: auto; margin: 3% 8% 0 0; }
+.story-signal-waves { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; }
+.story-signal-point { fill: var(--gold); }
 .story-base { display: block; grid-row: 1; align-self: end; justify-self: end; width: 58%; height: auto; margin-right: 2%; }
 .story-base-parts { stroke: var(--sky); stroke-width: 3; stroke-linejoin: round; }
 .story-base-pad { fill: var(--warn); }
@@ -739,8 +760,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .space-twinkle-2 { animation: space-twinkle 6s ease-in-out 2s infinite alternate; }
   .start-scene .explorer-drawing { animation: start-float 5s ease-in-out infinite alternate; }
   .story-picture { animation: story-fade 400ms ease-out; }
+  .story-signal-waves path { animation: story-signal 1.5s ease-in-out infinite alternate; }
+  .story-signal-waves path:nth-child(2) { animation-delay: 0.5s; }
+  .story-signal-waves path:nth-child(3) { animation-delay: 1s; }
 
   @keyframes space-twinkle { to { opacity: 0.25; } }
   @keyframes start-float { from { transform: translateY(6px); } to { transform: translateY(-6px); } }
   @keyframes story-fade { from { opacity: 0; } }
+  @keyframes story-signal { to { opacity: 0.25; } }
 }

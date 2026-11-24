@@ -3,10 +3,11 @@ import { drawExplorer } from './explorer-view.js';
 import { drawPlace, drawShip } from './map-view.js';
 import { drawSpace } from './space-view.js';
 
-// Earth's night sky has stars only. The space backdrop's made-up ringed planet is nothing anyone sees from Earth, so
-// this panel draws its own sky. Each star is [x%, y%, radius, twinkle], as in the space backdrop.
+// Earth's night sky has stars and the mystery signal, which the panel's words mark as imagined. The space backdrop's
+// made-up ringed planet is nothing anyone sees from Earth, so this panel draws its own sky. Each star is
+// [x%, y%, radius, twinkle], as in the space backdrop.
 const EARTH_STARS = [
-  [8, 12, 2, 1], [21, 30, 1.5, 0], [33, 9, 2.5, 2], [47, 24, 1.5, 0], [58, 8, 2, 1], [70, 33, 1.5, 2], [82, 14, 2.5, 0],
+  [8, 12, 2, 1], [21, 30, 1.5, 0], [33, 9, 2.5, 2], [47, 24, 1.5, 0], [58, 8, 2, 1], [70, 33, 1.5, 2], [84, 26, 2.5, 0],
   [93, 38, 1.5, 1], [12, 50, 1.5, 2], [39, 46, 2, 0], [64, 54, 1.5, 1], [88, 60, 2, 0],
 ];
 
@@ -25,6 +26,12 @@ function earthSky() {
   wrap.innerHTML = `<svg class="space-drawing" aria-hidden="true"><rect class="story-night" width="100%" height="100%"/>${stars}</svg>`;
   return wrap.firstElementChild;
 }
+
+// A bright point high in the sky with waves widening down towards Earth. The waves are drawn whole, so with no motion
+// the signal is still all there.
+const signal = () => svg('story-signal', '0 0 60 60', '<g class="story-signal-waves">'
+  + '<path d="M21.3 35 A10 10 0 0 0 38.7 35"/><path d="M15.3 38.5 A17 17 0 0 0 44.7 38.5"/>'
+  + '<path d="M9.2 42 A24 24 0 0 0 50.8 42"/></g><circle class="story-signal-point" cx="30" cy="30" r="5"/>');
 
 // Stretched to the picture's width. Its top edge is flat and is the top of its row, so everything standing on it, which
 // ends at the bottom of the row above, touches it at any width.
@@ -58,7 +65,7 @@ const base = () => svg('story-base', '0 0 160 90', '<g class="story-base-parts">
   + '<ellipse class="story-base-pad-ring" cx="126" cy="82" rx="18" ry="4"/></g>');
 
 const DRAW = {
-  earth: (suitId) => [earthSky(), ground(EARTH_GROUND, ''), explorer(suitId)],
+  earth: (suitId) => [earthSky(), signal(), ground(EARTH_GROUND, ''), explorer(suitId)],
   moon: () => [drawSpace(), drawPlace('moon'), drawShip()],
   mine: (suitId) => [drawSpace(), moonGround(), explorer(suitId), ore()],
   base: (suitId) => [drawSpace(), moonGround(), base(), explorer(suitId)],

@@ -8,7 +8,7 @@ import { baseScreen } from './base.js';
 import { nextGoal } from './goal.js';
 import { wardrobeScreen } from './wardrobe.js';
 import { startScreen, UNREADABLE } from './start.js';
-import { STORY, nextPanel, storyOnPlay } from './story.js';
+import { STORY, missionLine, nextPanel, storyOnPlay } from './story.js';
 import { helpersScreen } from './helpers.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
@@ -141,7 +141,7 @@ function showStart() {
   const lines = startScreen(progress, loaded.status);
   const start = h('div', 'home start-screen');
   const info = h('div', 'start-info');
-  info.append(h('h1', '', 'Space Math'));
+  info.append(h('h1', '', 'Space Math'), missionRow(lines.mission));
   if (lines.place) info.append(h('p', 'place', lines.place));
   if (lines.notice) info.append(h('p', 'notice', lines.notice));
   const scene = h('div', 'start-scene');
@@ -190,12 +190,15 @@ function showStory() {
   function drawPanel(i) {
     quiet();
     index = i;
-    const { id, text } = STORY[i];
+    const { id, text, imagined, aloud } = STORY[i];
     const newPicture = drawStoryPanel(id, progress.wearing);
     const newLine = h('div', 'speaker-line story-line');
-    const speaker = speakerButton(text);
+    const speaker = speakerButton(aloud);
     if (speaker) newLine.append(speaker);
-    newLine.append(h('p', 'story-text', text));
+    const words = h('p', 'story-text');
+    if (imagined) words.append(imaginedBadge(), ' ');
+    words.append(text);
+    newLine.append(words);
     picture.replaceWith(newPicture);
     line.replaceWith(newLine);
     picture = newPicture;
@@ -203,7 +206,7 @@ function showStory() {
     next.textContent = nextPanel(i) === null ? 'Start' : 'Next';
     // Emptied by quiet and written a moment later, as on the Mission screen, so each panel's words are announced.
     announce = setTimeout(() => {
-      announcer.textContent = text;
+      announcer.textContent = aloud;
     }, 100);
   }
 
@@ -232,11 +235,26 @@ function goalPanel(goal) {
   return panel;
 }
 
+// The start screen and the Mission screen both draw the mission here. Its badge follows the words, as on an ore line.
+function missionRow({ text, imagined, aloud }) {
+  const line = h('p', 'mission-line', text);
+  if (imagined) line.append(' ', imaginedBadge());
+  const speaker = speakerButton(aloud);
+  if (speaker) {
+    const words = inOneSpan(...line.childNodes);
+    line.classList.add('speaker-line');
+    line.append(speaker, words);
+  }
+  return line;
+}
+
 function showMission() {
   const goal = nextGoal(progress);
   const mission = h('div', 'home mission');
   const info = h('div', 'mission-info');
-  info.append(h('h1', '', 'Space Math'), h('p', 'place', `You are at: ${placeName(progress.at)}`));
+  info.append(
+    h('h1', '', 'Space Math'), missionRow(missionLine()), h('p', 'place', `You are at: ${placeName(progress.at)}`),
+  );
   for (const { name, amount } of oreHeld(progress)) info.append(h('p', 'ore', `${name} ${amount}`));
   if (notice) info.append(h('p', 'notice', notice));
   const buttons = h('div', 'mission-buttons');

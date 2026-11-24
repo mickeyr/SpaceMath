@@ -7,7 +7,10 @@ Screens live in `src/main.js`: a new screen is one screen function that draws
 through `show` plus one entry in the Mission button list, `MISSION_BUTTONS`.
 The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
-`src/ui/space-view.js`, kept apart there for other screens to reuse. New
+`src/ui/space-view.js`, kept apart there for other screens to reuse. The start
+screen and the Mission screen both show the mission line from `missionLine` in
+`src/story.js`. A story panel's imagined marking and read-aloud words are the
+`imagined` and `aloud` fields on its `STORY` entry. New
 animations go inside the `prefers-reduced-motion: no-preference` block in
 `style.css`, so a device that asks for reduced motion gets none.
 The Mission screen's next goal comes from `nextGoal` in `src/goal.js`, and a

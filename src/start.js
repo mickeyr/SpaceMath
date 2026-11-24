@@ -1,4 +1,5 @@
 import { placeName } from './universe.js';
+import { missionLine } from './story.js';
 
 export const UNREADABLE = "Couldn't read your saved game. Starting fresh.";
 
@@ -7,4 +8,5 @@ export const UNREADABLE = "Couldn't read your saved game. Starting fresh.";
 export const startScreen = (progress, status) => ({
   place: status === 'loaded' ? `You are at: ${placeName(progress.at)}` : null,
   notice: status === 'recovered' ? UNREADABLE : null,
+  mission: missionLine(),
 });
