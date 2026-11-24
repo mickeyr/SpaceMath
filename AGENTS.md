@@ -9,9 +9,12 @@ The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start
 screen and the Mission screen both show the mission line from `missionLine` in
-`src/story.js`. Story text (the `STORY` panels, the mission line and the story
-moments in `src/story.js`) is plain fiction with no "Imagined" badge and is read
-aloud as written. New
+`src/story.js`. Story text (the `STORY` and `ENDING` panels, the mission line,
+the done mission and story lines and the story moments in `src/story.js`) is
+plain fiction with no "Imagined" badge and is read aloud as written.
+`showStory` in `src/main.js` plays both the opening story and the ending, and
+`missionDone` in `src/story.js` decides the done lines and the start screen's
+"Watch the ending" button. New
 animations go inside the `prefers-reduced-motion: no-preference` block in
 `style.css`, so a device that asks for reduced motion gets none.
 The Mission screen's next goal comes from `nextGoal` in `src/goal.js`, and a

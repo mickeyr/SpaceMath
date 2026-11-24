@@ -4,6 +4,7 @@ import { FRESH } from '../src/progress.js';
 import { KEY, STORY_KEY, load, loadStorySeen, save, saveStorySeen } from '../src/store.js';
 import { buildModule, buyHelper, buySuit, wearSuit } from '../src/universe.js';
 import { HELPERS } from '../src/world.js';
+import { missionDone } from '../src/story.js';
 
 function fake(text) {
   const map = new Map();
@@ -273,3 +274,22 @@ test('save never writes the story record', () => {
   assert.equal(save(storage, FRESH), true);
   assert.deepEqual(keys, [KEY]);
 });
+
+// The ending stores no record of its own: reaching the last place is the record, so a save that got there before the
+// ending existed loads as done and gets the replay and the done lines.
+test('a version 2 save that reached the last place loads as a finished mission, with nothing stored for it', () => {
+  const text = JSON.stringify({
+    version: 2, ore: { iron: 0, ice: 0, methane: 0 }, level: 1, streak: 0, slips: 0,
+    ships: ['scout', 'hauler', 'cruiser', 'starship', 'megaship'], at: 'andromeda',
+    reached: ['moon', 'mars', 'psyche', 'europa', 'titan', 'pluto', 'proxima-b', 'trappist-1e', 'andromeda'], bases: {},
+    suits: ['starter'], wearing: 'starter', helpers: [], lessons: [],
+  });
+  const storage = fake(text);
+  const { progress, status } = load(storage);
+  assert.equal(status, 'loaded');
+  assert.equal(missionDone(progress), true);
+  assert.equal(storage.getItem(KEY), text);
+});
+
+test('a version 2 save short of the last place loads as a mission still going', () =>
+  assert.equal(missionDone(loaded({ ships: ['scout'], at: 'mars', reached: ['moon', 'mars'] }).progress), false));

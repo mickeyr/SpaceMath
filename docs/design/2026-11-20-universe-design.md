@@ -104,6 +104,15 @@ player whose Play goes straight to the Mission screen. On the first arrival at
 each place from Mars to TRAPPIST-1e, a short story line about the signal shows
 above that place's facts, under its own "Story" heading. The Mission screen
 shows the latest one, of the farthest place reached, under the mission line.
+The first arrival at Andromeda Dream plays a four-panel ending on the same
+screen as the opening story, then that place's fact card: he has found the
+signal, it was a song that friendly aliens sang to find a new friend, now they
+are friends, and he can keep mining, building and flying to visit them. Once
+Andromeda Dream has been reached, a "Watch the ending" button beside "Watch the
+story" on the start screen replays it, and from then on the mission line says
+"Mission done: you found the mystery signal", the Mission screen's story line
+says the signal was a song from new friends, and the final goal says "You found
+the signal and built it all!".
 
 1. **Mission screen** is the new home: the mission line, where he is, what he
    owns, and his next goal on the path of bases, ships and places, with one
@@ -186,8 +195,9 @@ TRAPPIST-1e → a planet in the Andromeda galaxy.
   ("there could be…").
 - A real place we know little about (the two exoplanets) says what is known
   and marks the rest as imagined the same way, including the ore mined there.
-- **Story text** (the opening story, the mission line, the story moments and
-  the mystery signal they follow) is plainly fiction about his own adventure,
+- **Story text** (the opening story, the mission line, the story moments, the
+  ending, the done mission line and story line, and the mystery signal they
+  follow) is plainly fiction about his own adventure,
   so it carries no "Imagined" badge and is read aloud as written. It still
   states no new fact about a real place, and space facts must be true.
 - **Facts are checked twice.** The factory's approver opens the source for
@@ -276,6 +286,8 @@ helpers owned, lessons done.
 
 The save is still one entry. A separate key, `space-math-story-seen`, records
 only that the opening story was shown, so writing it never touches the save.
+The ending needs no key of its own: reaching Andromeda Dream is the record, so a
+save that got there before the ending existed counts as done too.
 
 The format is upgraded **once, early**, in a single issue that adds every
 field below and carries his existing ore, level, streak and slips over, the

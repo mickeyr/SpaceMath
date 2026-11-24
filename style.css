@@ -167,7 +167,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .start-scene .space-drawing { position: absolute; inset: 0; }
 .start-scene .explorer-drawing { position: relative; height: 74%; }
 .start-screen .start-play { grid-area: play; min-height: 96px; padding: 0 72px; font-size: 44px; }
-.start-screen .start-watch { grid-area: watch; }
+.start-screen .start-watch { grid-area: watch; display: flex; justify-content: center; gap: 12px; }
 .start-screen .start-grown-ups { grid-area: grown-ups; }
 .start-screen button:focus-visible { outline: 4px solid var(--gold); outline-offset: 4px; }
 
@@ -229,6 +229,24 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .story-panel-ships .flight-ship:nth-child(2) { width: 18%; margin: 0 0 8% 6%; }
 .story-panel-ships .flight-ship:nth-child(3) { align-self: center; justify-self: center; width: 28%; margin-top: 10%; }
 .story-panel-ships .flight-ship:nth-child(4) { align-self: start; justify-self: end; width: 40%; margin: 26% 4% 0 0; }
+/* The planet's body is a fifth of its drawing in from the top, so the signal's turned point, at the middle of its own
+   drawing, is moved up to that edge. Sizes are of the smaller side of the picture, so both fit either way up. */
+.story-here { position: relative; container-type: size; }
+.story-picture .story-here > * { position: absolute; left: 50%; top: 50%; margin: 0; }
+.story-picture .story-here .place-drawing { width: 64cqmin; height: 64cqmin; transform: translate(-50%, -40%); }
+.story-picture .story-here .story-signal { width: 40cqmin; height: 40cqmin; transform: translate(-50%, calc(-50% - 12cqmin)) rotate(180deg); }
+.story-panel-found .flight-ship { width: 26%; margin: 0 0 6% 4%; }
+/* The helpers and the explorer stand side by side on the ground, sized by the picture's width so none overlaps. */
+.story-picture .helper-drawing { grid-row: 1; align-self: end; width: 28%; height: auto; transform: translateY(4%); }
+.story-panel-song .helper-drawing:nth-child(3), .story-panel-friends .helper-drawing:nth-child(3) { justify-self: start; margin-left: 3%; }
+.story-panel-song .helper-drawing:nth-child(4) { justify-self: center; width: 32%; }
+.story-panel-song .helper-drawing:nth-child(5), .story-panel-friends .helper-drawing:nth-child(5) { justify-self: end; margin-right: 3%; }
+.story-notes { display: block; grid-row: 1; align-self: start; justify-self: end; width: 40%; height: auto; margin: 14% 8% 0 0; }
+.story-notes-shapes { fill: var(--gold); }
+.story-panel-friends .explorer-drawing { width: 34%; height: auto; max-height: 80%; }
+.story-panel-more .flight-ship { align-self: start; justify-self: end; width: 36%; margin: 16% 8% 0 0; }
+.story-panel-more .helper-drawing:nth-child(4) { justify-self: start; margin-left: 8%; }
+.story-panel-more .helper-drawing:nth-child(5) { justify-self: center; margin-left: 12%; }
 .story-line { grid-area: words; display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 640px); }
 .story-text { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
 .story-buttons { grid-area: buttons; display: flex; align-items: center; justify-content: center; gap: 16px; }

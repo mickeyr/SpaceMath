@@ -1,6 +1,7 @@
 import { GROUND } from './base-view.js';
 import { drawExplorer } from './explorer-view.js';
-import { drawPlace, drawShip } from './map-view.js';
+import { drawHelper } from './helper-view.js';
+import { PLACE_LOOKS, drawPlace, drawShip } from './map-view.js';
 import { drawSpace } from './space-view.js';
 
 // Earth's night sky has stars and the mystery signal. The space backdrop's made-up ringed planet is nothing anyone sees
@@ -63,12 +64,47 @@ const base = () => svg('story-base', '0 0 160 90', '<g class="story-base-parts">
   + '<ellipse class="story-base-pad" cx="126" cy="82" rx="30" ry="8"/>'
   + '<ellipse class="story-base-pad-ring" cx="126" cy="82" rx="18" ry="4"/></g>');
 
+// The signal's point sits on the last place's surface, its waves turned to spread up and away from it, so it reads as
+// coming from there. Both are sized from the same box, so the point stays on the surface at any shape of picture.
+function signalHere() {
+  const here = document.createElement('div');
+  here.className = 'story-here';
+  here.append(drawPlace('andromeda'), signal());
+  return here;
+}
+
+// The ground of the last place, in the colours and with the crystals of its drawing on the map.
+const dreamGround = () => ground(PLACE_LOOKS.andromeda.colours.body,
+  `<path fill="${PLACE_LOOKS.andromeda.colours.detail}" d="M10 16 L13 5 L16 16 Z M46 18 L50 7 L54 18 Z`
+  + ' M82 15 L85 6 L88 15 Z"/>');
+
+// As with the explorer, the words say who is there, so each helper's name is dropped.
+function helper(helperId) {
+  const drawing = drawHelper(helperId);
+  drawing.removeAttribute('aria-label');
+  drawing.setAttribute('aria-hidden', 'true');
+  return drawing;
+}
+
+// Notes of the song the signal turned out to be. They are shapes only, so the picture holds no words.
+const notes = () => svg('story-notes', '0 0 100 50', '<g class="story-notes-shapes">'
+  + '<ellipse cx="18" cy="40" rx="9" ry="6.5" transform="rotate(-20 18 40)"/>'
+  + '<rect x="24.5" y="6" width="3.5" height="34"/><path d="M28 6 C36 10 40 16 38 26 C36 20 32 16 28 15 Z"/>'
+  + '<ellipse cx="64" cy="36" rx="9" ry="6.5" transform="rotate(-20 64 36)"/>'
+  + '<ellipse cx="88" cy="30" rx="9" ry="6.5" transform="rotate(-20 88 30)"/>'
+  + '<rect x="70.5" y="4" width="3.5" height="32"/><rect x="94.5" y="0" width="3.5" height="30"/>'
+  + '<path d="M70.5 4 L98 0 V7 L70.5 11 Z"/></g>');
+
 const DRAW = {
   earth: (suitId) => [earthSky(), signal(), ground(EARTH_GROUND, ''), explorer(suitId)],
   moon: () => [drawSpace(), drawPlace('moon'), drawShip()],
   mine: (suitId) => [drawSpace(), moonGround(), explorer(suitId), ore()],
   base: (suitId) => [drawSpace(), moonGround(), base(), explorer(suitId)],
   ships: () => [drawSpace(), drawShip(), drawShip(), drawShip()],
+  found: () => [drawSpace(), signalHere(), drawShip()],
+  song: () => [drawSpace(), dreamGround(), helper('zib'), helper('tumble'), helper('puff'), notes()],
+  friends: (suitId) => [drawSpace(), dreamGround(), helper('zib'), explorer(suitId), helper('tumble')],
+  more: () => [drawSpace(), dreamGround(), drawShip(), helper('zib'), helper('puff')],
 };
 
 export const STORY_PICTURES = Object.keys(DRAW);

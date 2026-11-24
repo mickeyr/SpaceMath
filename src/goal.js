@@ -43,5 +43,5 @@ export function nextGoal(progress) {
   if (owed.length > 0) return baseGoal(progress, owed);
   const unseen = spaceMap(progress).find((p) => p.canFly && !progress.reached.includes(p.id));
   if (unseen) return { text: `Fly to ${unseen.name}`, screen: 'map', target: unseen.id };
-  return { text: 'You built it all and went everywhere!', screen: null, target: null };
+  return { text: 'You found the signal and built it all!', screen: null, target: null };
 }

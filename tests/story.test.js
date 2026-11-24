@@ -1,7 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STORY, arrivalMoment, missionLine, momentFor, nextPanel, storyOnPlay, storySoFar } from '../src/story.js';
+import {
+  ENDING, STORY, arrivalMoment, endingOnArrival, missionDone, missionLine, momentFor, nextPanel, storyOnPlay, storySoFar,
+} from '../src/story.js';
 import { PLACES, PLACE_DATA } from '../src/world.js';
+import { FRESH } from '../src/progress.js';
+
+const ALL_REACHED = Object.freeze({ ...FRESH, reached: Object.freeze([...PLACES]) });
+const ALL_BUT_LAST = Object.freeze({ ...FRESH, reached: Object.freeze(PLACES.filter((id) => id !== 'andromeda')) });
 
 test('the five panels come in story order', () => {
   assert.deepEqual(STORY.map(({ id }) => id), ['earth', 'moon', 'mine', 'base', 'ships']);
@@ -28,15 +34,24 @@ test('each panel is frozen and holds only its id and words', () => {
 
 test('no story words and not the mission name a real place but the Moon', () => {
   const others = Object.values(PLACE_DATA).map(({ name }) => name).filter((name) => name !== 'Moon');
-  for (const words of [...STORY.map(({ text }) => text), missionLine().text]) {
+  for (const words of [...STORY.map(({ text }) => text), missionLine(FRESH).text]) {
     for (const name of others) assert.ok(!words.includes(name), `${name} in "${words}"`);
   }
 });
 
 test('the mission line follows the signal and is only its words', () => {
-  const mission = missionLine();
-  assert.deepEqual(mission, { text: 'Mission: follow the mystery signal' });
+  for (const progress of [FRESH, ALL_BUT_LAST]) {
+    const mission = missionLine(progress);
+    assert.deepEqual(mission, { text: 'Mission: follow the mystery signal' });
+    assert.ok(Object.isFrozen(mission));
+  }
+});
+
+test('once the last place is reached the mission line says the signal is found', () => {
+  const mission = missionLine(ALL_REACHED);
+  assert.deepEqual(mission, { text: 'Mission done: you found the mystery signal' });
   assert.ok(Object.isFrozen(mission));
+  assert.deepEqual(missionLine({ reached: ['moon', 'andromeda'] }), mission);
 });
 
 test('each panel is one or two sentences', () => {
@@ -47,18 +62,29 @@ test('each panel is one or two sentences', () => {
   }
 });
 
-test('next walks every panel in turn and then ends', () => {
+test('next walks every panel of the story in turn and then ends', () => {
   const seen = [];
-  for (let i = 0; i !== null; i = nextPanel(i)) seen.push(i);
+  for (let i = 0; i !== null; i = nextPanel(STORY, i)) seen.push(i);
   assert.deepEqual(seen, [0, 1, 2, 3, 4]);
-  assert.equal(nextPanel(4), null);
+  assert.equal(nextPanel(STORY, 4), null);
 });
 
-test('next refuses a panel that does not exist, naming it', () => {
-  assert.throws(() => nextPanel(-1), /-1/);
-  assert.throws(() => nextPanel(5), /5/);
-  assert.throws(() => nextPanel(1.5), /1\.5/);
-  assert.throws(() => nextPanel('1'), /"1"/);
+test('next walks every panel of the ending in turn and then ends', () => {
+  const seen = [];
+  for (let i = 0; i !== null; i = nextPanel(ENDING, i)) seen.push(i);
+  assert.deepEqual(seen, [0, 1, 2, 3]);
+  assert.equal(nextPanel(ENDING, 3), null);
+});
+
+test('next refuses a panel that does not exist in the list, naming it and the range', () => {
+  assert.throws(() => nextPanel(STORY, -1), /-1.*0 to 4/);
+  assert.throws(() => nextPanel(STORY, 5), /5.*0 to 4/);
+  assert.throws(() => nextPanel(STORY, 1.5), /1\.5/);
+  assert.throws(() => nextPanel(STORY, '1'), /"1"/);
+  assert.throws(() => nextPanel(ENDING, -1), /-1.*0 to 3/);
+  assert.throws(() => nextPanel(ENDING, 4), /4.*0 to 3/);
+  assert.throws(() => nextPanel(ENDING, 2.5), /2\.5/);
+  assert.throws(() => nextPanel(ENDING, '1'), /"1"/);
 });
 
 test('Play shows the story only to a player with no save that was read and no record of it', () => {
@@ -131,6 +157,65 @@ test('the story so far is the moment of the farthest place reached that has one'
   assert.equal(storySoFar({ reached: ['moon'] }), null);
   assert.equal(storySoFar({ reached: ['moon', 'mars'] }), momentFor('mars'));
   assert.equal(storySoFar({ reached: ['moon', 'europa', 'mars'] }), momentFor('europa'));
-  assert.equal(storySoFar({ reached: [...PLACES] }), momentFor('trappist-1e'));
-  assert.notEqual(storySoFar({ reached: [...PLACES] }), null);
+  assert.equal(storySoFar(ALL_BUT_LAST), momentFor('trappist-1e'));
+  assert.notEqual(storySoFar(ALL_BUT_LAST), null);
+});
+
+test('once the last place is reached the story so far says the signal is found', () => {
+  const done = storySoFar(ALL_REACHED);
+  assert.deepEqual(done, { id: 'found', text: 'The signal was a song from new friends. You found them!' });
+  assert.deepEqual(Object.keys(done), ['id', 'text']);
+  assert.ok(Object.isFrozen(done));
+  assert.deepEqual(storySoFar({ reached: ['moon', 'andromeda'] }), done);
+});
+
+test('the ending has four panels in order, each with exactly its words', () => {
+  assert.deepEqual(ENDING.map(({ id, text }) => [id, text]), [
+    ['found', 'You found it! The mystery signal comes from right here.'],
+    ['song', 'The signal was a song. Friendly aliens sang it to find a new friend.'],
+    ['friends', 'They are so happy you came all this way. Now you are friends!'],
+    ['more', 'You did it! Keep mining, building and flying to visit your new friends.'],
+  ]);
+  assert.ok(Object.isFrozen(ENDING));
+});
+
+test('each ending panel is frozen, holds only its id and words, and is one or two sentences', () => {
+  for (const entry of ENDING) {
+    assert.deepEqual(Object.keys(entry), ['id', 'text'], entry.id);
+    assert.ok(Object.isFrozen(entry), entry.id);
+    const sentences = entry.text.split(/(?<=[.!?])\s+/);
+    assert.ok(sentences.length >= 1 && sentences.length <= 2, entry.id);
+    for (const sentence of sentences) assert.match(sentence, /^[A-Z].*[.!?]$/, entry.id);
+  }
+});
+
+// Both lists are drawn through one table of pictures, so a shared id would give one of them the other's picture.
+test('no ending panel shares an id with a story panel', () => {
+  const story = STORY.map(({ id }) => id);
+  for (const { id } of ENDING) assert.ok(!story.includes(id), id);
+});
+
+test('the ending and the done lines name no real place, not even the Moon, and carry no badge', () => {
+  const names = Object.values(PLACE_DATA).map(({ name }) => name);
+  for (const words of [...ENDING.map(({ text }) => text), missionLine(ALL_REACHED).text, storySoFar(ALL_REACHED).text]) {
+    for (const name of names) assert.ok(!words.includes(name), `${name} in "${words}"`);
+    assert.ok(!words.includes('Imagined'), words);
+  }
+});
+
+test('the ending plays only on the first arrival at the last place', () => {
+  assert.equal(endingOnArrival(ALL_BUT_LAST, 'andromeda'), true);
+  assert.equal(endingOnArrival({ reached: ['moon'] }, 'andromeda'), true);
+  assert.equal(endingOnArrival(ALL_REACHED, 'andromeda'), false);
+  for (const id of PLACES.filter((p) => p !== 'andromeda')) {
+    for (const before of [FRESH, ALL_BUT_LAST, ALL_REACHED]) assert.equal(endingOnArrival(before, id), false, id);
+  }
+});
+
+test('the mission is done exactly when the last place has been reached', () => {
+  assert.equal(missionDone(FRESH), false);
+  assert.equal(missionDone(ALL_BUT_LAST), false);
+  for (const id of PLACES.filter((p) => p !== 'andromeda')) assert.equal(missionDone({ reached: ['moon', id] }), false, id);
+  assert.equal(missionDone(ALL_REACHED), true);
+  assert.equal(missionDone({ reached: ['andromeda'] }), true);
 });

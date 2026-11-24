@@ -34,7 +34,7 @@ function assertCanTake(progress, goal) {
   } else if (goal.screen === 'mine') {
     assert.equal(oreAt(progress.at), goal.target, goal.text);
   } else {
-    assert.deepEqual(goal, { text: 'You built it all and went everywhere!', screen: null, target: null });
+    assert.deepEqual(goal, { text: 'You found the signal and built it all!', screen: null, target: null });
   }
 }
 
@@ -70,7 +70,7 @@ test('each step of the path gives the goal its words say, on the screen where he
       'Fly to Andromeda Dream', 'map', 'andromeda'],
     [state({ ships: SHIPS_WITH_DATA, bases: finished(...WITH_DATA.filter((p) => p !== 'andromeda')), at: 'andromeda', reached: WITH_DATA }),
       'Mine methane to build your landing pad', 'mine', 'methane'],
-    [everything(), 'You built it all and went everywhere!', null, null],
+    [everything(), 'You found the signal and built it all!', null, null],
   ];
   for (const [progress, text, screen, target] of cases) {
     const goal = nextGoal(progress);

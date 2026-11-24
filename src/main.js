@@ -8,7 +8,9 @@ import { baseScreen } from './base.js';
 import { nextGoal } from './goal.js';
 import { wardrobeScreen } from './wardrobe.js';
 import { startScreen, UNREADABLE } from './start.js';
-import { STORY, arrivalMoment, missionLine, nextPanel, storyOnPlay, storySoFar } from './story.js';
+import {
+  ENDING, STORY, arrivalMoment, endingOnArrival, missionDone, missionLine, nextPanel, storyOnPlay, storySoFar,
+} from './story.js';
 import { helpersScreen } from './helpers.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
@@ -147,7 +149,10 @@ function showStart() {
   const scene = h('div', 'start-scene');
   scene.append(drawSpace(), drawExplorer(progress.wearing));
   start.append(info, scene, button('Play', pressPlay, 'start start-play'));
-  if (!storyOnPlay(loaded.status, storySeen)) start.append(button('Watch the story', showStory, 'secondary start-watch'));
+  const watch = h('div', 'start-watch');
+  if (!storyOnPlay(loaded.status, storySeen)) watch.append(button('Watch the story', watchStory, 'secondary'));
+  if (missionDone(progress)) watch.append(button('Watch the ending', watchEnding, 'secondary'));
+  if (watch.childElementCount > 0) start.append(watch);
   start.append(button('For grown-ups', showGrownUps, 'secondary start-grown-ups'));
   show(start, () => {
     paying = true;
@@ -160,14 +165,23 @@ function pressPlay() {
   if (storyOnPlay(loaded.status, storySeen)) {
     storySeen = true;
     saveStorySeen(storage);
-    showStory();
+    watchStory();
   } else {
     showMission();
   }
 }
 
-// Each panel replaces only the picture and the words, so the buttons stay the same elements and focus stays on Next.
-function showStory() {
+function watchStory() {
+  showStory(STORY, 'Start', showMission);
+}
+
+function watchEnding() {
+  showStory(ENDING, 'OK', showMission);
+}
+
+// Plays the opening story or the ending. Each panel replaces only the picture and the words, so the buttons stay the
+// same elements and focus stays on Next. Skip and the last panel's button both go to after.
+function showStory(panels, lastLabel, after) {
   const story = h('div', 'home story-screen');
   let index = 0;
   let picture = h('div');
@@ -179,18 +193,18 @@ function showStory() {
     stopSpeaking();
   };
   const next = button('Next', () => {
-    const after = nextPanel(index);
-    if (after === null) showMission();
-    else drawPanel(after);
+    const following = nextPanel(panels, index);
+    if (following === null) after();
+    else drawPanel(following);
   }, 'start story-next');
   const buttons = h('div', 'story-buttons');
-  buttons.append(button('Skip', showMission, 'secondary story-skip'), next);
+  buttons.append(button('Skip', after, 'secondary story-skip'), next);
   story.append(picture, line, buttons);
 
   function drawPanel(i) {
     quiet();
     index = i;
-    const { id, text } = STORY[i];
+    const { id, text } = panels[i];
     const newPicture = drawStoryPanel(id, progress.wearing);
     const newLine = h('div', 'speaker-line story-line');
     const speaker = speakerButton(text);
@@ -200,7 +214,7 @@ function showStory() {
     line.replaceWith(newLine);
     picture = newPicture;
     line = newLine;
-    next.textContent = nextPanel(i) === null ? 'Start' : 'Next';
+    next.textContent = nextPanel(panels, i) === null ? lastLabel : 'Next';
     // Emptied by quiet and written a moment later, as on the Mission screen, so each panel's words are announced.
     announce = setTimeout(() => {
       announcer.textContent = text;
@@ -250,7 +264,7 @@ function showMission() {
   const info = h('div', 'mission-info');
   // One block for the mission and the story so far, so their speaker buttons share a column.
   const lines = h('div', 'mission-lines');
-  lines.append(missionRow(missionLine()));
+  lines.append(missionRow(missionLine(progress)));
   const story = storySoFar(progress);
   if (story !== null) {
     const storyRow = missionRow(story);
@@ -516,10 +530,12 @@ function placeStop(place, spot) {
   return stop;
 }
 
-// The flight is saved before it is shown, so leaving mid-flight still lands him there.
+// The flight is saved before it is shown, so leaving mid-flight still lands him there, and leaving during the ending
+// never plays it again.
 function flyTo(id) {
   const from = progress.at;
   const moment = arrivalMoment(progress, id);
+  const ending = endingOnArrival(progress, id);
   const result = fly(progress, id);
   if (!result.ok) {
     showMap();
@@ -527,13 +543,15 @@ function flyTo(id) {
   }
   progress = result.progress;
   notice = save(storage, progress) ? '' : UNSAVED;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) showFactCard(progress.at, moment);
-  else showFlight(from, progress.at, moment);
+  const card = () => showFactCard(progress.at, moment);
+  const land = ending ? () => showStory(ENDING, 'OK', card) : card;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) land();
+  else showFlight(from, progress.at, land);
 }
 
 // Only a new press ends the flight: this screen is drawn while the choosing click is still on its way, so it listens
 // for pointerdown and keydown, never click, and a key's own keydown has already passed before its click.
-function showFlight(from, to, moment) {
+function showFlight(from, to, land) {
   const screen = h('div', 'home flight');
   const heading = h('h1', '', flightLabel(placeName(to)));
   heading.tabIndex = -1;
@@ -550,9 +568,12 @@ function showFlight(from, to, moment) {
   }
   scene.append(track);
   screen.append(heading, scene);
-  const land = () => showFactCard(progress.at, moment);
+  // The ending focuses its Next as it is drawn, and Enter presses a focused button after its keydown, so the key that
+  // lands is cancelled to keep it from also pressing Next.
   const onKey = (event) => {
-    if (!event.repeat) land();
+    if (event.repeat) return;
+    event.preventDefault();
+    land();
   };
   const timer = setTimeout(land, FLIGHT_MS);
   screen.addEventListener('pointerdown', land);
