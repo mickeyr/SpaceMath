@@ -8,7 +8,7 @@ import { baseScreen } from './base.js';
 import { nextGoal } from './goal.js';
 import { wardrobeScreen } from './wardrobe.js';
 import { startScreen, UNREADABLE } from './start.js';
-import { STORY, missionLine, nextPanel, storyOnPlay } from './story.js';
+import { STORY, arrivalMoment, missionLine, nextPanel, storyOnPlay, storySoFar } from './story.js';
 import { helpersScreen } from './helpers.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
@@ -190,15 +190,12 @@ function showStory() {
   function drawPanel(i) {
     quiet();
     index = i;
-    const { id, text, imagined, aloud } = STORY[i];
+    const { id, text } = STORY[i];
     const newPicture = drawStoryPanel(id, progress.wearing);
     const newLine = h('div', 'speaker-line story-line');
-    const speaker = speakerButton(aloud);
+    const speaker = speakerButton(text);
     if (speaker) newLine.append(speaker);
-    const words = h('p', 'story-text');
-    if (imagined) words.append(imaginedBadge(), ' ');
-    words.append(text);
-    newLine.append(words);
+    newLine.append(h('p', 'story-text', text));
     picture.replaceWith(newPicture);
     line.replaceWith(newLine);
     picture = newPicture;
@@ -206,7 +203,7 @@ function showStory() {
     next.textContent = nextPanel(i) === null ? 'Start' : 'Next';
     // Emptied by quiet and written a moment later, as on the Mission screen, so each panel's words are announced.
     announce = setTimeout(() => {
-      announcer.textContent = aloud;
+      announcer.textContent = text;
     }, 100);
   }
 
@@ -235,11 +232,10 @@ function goalPanel(goal) {
   return panel;
 }
 
-// The start screen and the Mission screen both draw the mission here. Its badge follows the words, as on an ore line.
-function missionRow({ text, imagined, aloud }) {
+// The start screen and the Mission screen both draw the mission here, and the Mission screen the story so far under it.
+function missionRow({ text }) {
   const line = h('p', 'mission-line', text);
-  if (imagined) line.append(' ', imaginedBadge());
-  const speaker = speakerButton(aloud);
+  const speaker = speakerButton(text);
   if (speaker) {
     const words = inOneSpan(...line.childNodes);
     line.classList.add('speaker-line');
@@ -252,9 +248,16 @@ function showMission() {
   const goal = nextGoal(progress);
   const mission = h('div', 'home mission');
   const info = h('div', 'mission-info');
-  info.append(
-    h('h1', '', 'Space Math'), missionRow(missionLine()), h('p', 'place', `You are at: ${placeName(progress.at)}`),
-  );
+  // One block for the mission and the story so far, so their speaker buttons share a column.
+  const lines = h('div', 'mission-lines');
+  lines.append(missionRow(missionLine()));
+  const story = storySoFar(progress);
+  if (story !== null) {
+    const storyRow = missionRow(story);
+    storyRow.classList.add('mission-story');
+    lines.append(storyRow);
+  }
+  info.append(h('h1', '', 'Space Math'), lines, h('p', 'place', `You are at: ${placeName(progress.at)}`));
   for (const { name, amount } of oreHeld(progress)) info.append(h('p', 'ore', `${name} ${amount}`));
   if (notice) info.append(h('p', 'notice', notice));
   const buttons = h('div', 'mission-buttons');
@@ -516,6 +519,7 @@ function placeStop(place, spot) {
 // The flight is saved before it is shown, so leaving mid-flight still lands him there.
 function flyTo(id) {
   const from = progress.at;
+  const moment = arrivalMoment(progress, id);
   const result = fly(progress, id);
   if (!result.ok) {
     showMap();
@@ -523,13 +527,13 @@ function flyTo(id) {
   }
   progress = result.progress;
   notice = save(storage, progress) ? '' : UNSAVED;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) showFactCard(progress.at);
-  else showFlight(from, progress.at);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) showFactCard(progress.at, moment);
+  else showFlight(from, progress.at, moment);
 }
 
 // Only a new press ends the flight: this screen is drawn while the choosing click is still on its way, so it listens
 // for pointerdown and keydown, never click, and a key's own keydown has already passed before its click.
-function showFlight(from, to) {
+function showFlight(from, to, moment) {
   const screen = h('div', 'home flight');
   const heading = h('h1', '', flightLabel(placeName(to)));
   heading.tabIndex = -1;
@@ -546,7 +550,7 @@ function showFlight(from, to) {
   }
   scene.append(track);
   screen.append(heading, scene);
-  const land = () => showFactCard(progress.at);
+  const land = () => showFactCard(progress.at, moment);
   const onKey = (event) => {
     if (!event.repeat) land();
   };
@@ -563,7 +567,7 @@ function showFlight(from, to) {
   heading.focus();
 }
 
-function showFactCard(placeId) {
+function showFactCard(placeId, moment) {
   const { name, imagined, ore, facts } = factCard(placeId);
   const card = h('div', 'home');
   const heading = h('h1', '', name);
@@ -588,10 +592,23 @@ function showFactCard(placeId) {
     line.append(fact.imagined ? inOneSpan(imaginedBadge(), ' ', fact.text) : fact.text);
     list.append(line);
   }
-  card.append(heading, oreLine, list);
+  card.append(heading);
+  if (moment !== null) card.append(storyMoment(moment));
+  card.append(oreLine, list);
   if (notice) card.append(h('p', 'notice', notice));
   card.append(button('OK', showMission, 'start'));
   show(card, stopSpeaking);
+}
+
+// Framed and headed apart from the facts below it, so a story line is never taken for a fact.
+function storyMoment({ text }) {
+  const section = h('section', 'story-moment');
+  const line = h('div', 'speaker-line');
+  const speaker = speakerButton(text);
+  if (speaker) line.append(speaker);
+  line.append(h('p', 'story-moment-text', text));
+  section.append(h('h2', '', 'Story'), line);
+  return section;
 }
 
 // Explains the methods only; the design rules out a progress report, so nothing about the player is shown here.

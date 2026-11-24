@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STORY, missionLine, nextPanel, storyOnPlay } from '../src/story.js';
-import { PLACE_DATA } from '../src/world.js';
+import { STORY, arrivalMoment, missionLine, momentFor, nextPanel, storyOnPlay, storySoFar } from '../src/story.js';
+import { PLACES, PLACE_DATA } from '../src/world.js';
 
 test('the five panels come in story order', () => {
   assert.deepEqual(STORY.map(({ id }) => id), ['earth', 'moon', 'mine', 'base', 'ships']);
@@ -18,17 +18,12 @@ test('each panel has exactly its words', () => {
   ]);
 });
 
-test('the panels that name the invented signal, and only those, are marked imagined', () => {
-  assert.deepEqual(STORY.map(({ imagined }) => imagined), [true, true, false, false, true]);
-  for (const { id, text, imagined } of STORY) assert.equal(imagined, /signal/i.test(text), id);
-});
-
-test('an imagined panel is read aloud starting with Imagined, any other just as written', () => {
-  for (const { id, text, imagined, aloud } of STORY) assert.equal(aloud, imagined ? `Imagined. ${text}` : text, id);
-});
-
-test('each panel is frozen', () => {
-  for (const entry of STORY) assert.ok(Object.isFrozen(entry), entry.id);
+// Story text is plain fiction with no badge, so an entry holds nothing to mark it or to read aloud in its place.
+test('each panel is frozen and holds only its id and words', () => {
+  for (const entry of STORY) {
+    assert.deepEqual(Object.keys(entry), ['id', 'text'], entry.id);
+    assert.ok(Object.isFrozen(entry), entry.id);
+  }
 });
 
 test('no story words and not the mission name a real place but the Moon', () => {
@@ -38,15 +33,10 @@ test('no story words and not the mission name a real place but the Moon', () => 
   }
 });
 
-test('the mission line follows the signal and is marked imagined, aloud too', () => {
+test('the mission line follows the signal and is only its words', () => {
   const mission = missionLine();
-  assert.deepEqual(mission, {
-    text: 'Mission: follow the mystery signal',
-    imagined: true,
-    aloud: 'Mission: follow the mystery signal. Imagined.',
-  });
+  assert.deepEqual(mission, { text: 'Mission: follow the mystery signal' });
   assert.ok(Object.isFrozen(mission));
-  assert.ok(mission.aloud.endsWith('Imagined.'));
 });
 
 test('each panel is one or two sentences', () => {
@@ -83,4 +73,64 @@ test('Play shows the story only to a player with no save that was read and no re
 test('an unknown load status is refused, naming it', () => {
   assert.throws(() => storyOnPlay('lost', false), /lost/);
   assert.throws(() => storyOnPlay(undefined, false), /undefined/);
+});
+
+const MOMENT_IDS = ['mars', 'psyche', 'europa', 'titan', 'pluto', 'proxima-b', 'trappist-1e'];
+const moments = () => MOMENT_IDS.map(momentFor);
+
+test('each place between the Moon and the last has exactly its story moment', () => {
+  assert.deepEqual(moments().map(({ id, text }) => [id, text]), [
+    ['mars', 'The signal beeps a little louder here. It is coming from farther out.'],
+    ['psyche', 'Your ship hears the signal again. Now it beeps twice as fast.'],
+    ['europa', 'The signal is getting stronger. It sounds a bit like a song.'],
+    ['titan', 'The signal is loud and clear now. Something far away is calling.'],
+    ['pluto', 'The signal points out past all the planets. It is coming from the stars.'],
+    ['proxima-b', 'The signal is so strong that your ship hums. It points to the next star.'],
+    ['trappist-1e', 'The signal is stronger than ever. It comes from a galaxy far, far away.'],
+  ]);
+});
+
+test('only those seven places have a moment, in travel order', () => {
+  assert.deepEqual(PLACES.filter((id) => momentFor(id) !== null), MOMENT_IDS);
+});
+
+test('the Moon, the last place and an unknown place have no moment', () => {
+  assert.equal(momentFor('moon'), null);
+  assert.equal(momentFor('andromeda'), null);
+  assert.equal(momentFor('nowhere'), null);
+});
+
+test('every moment is frozen and holds only its id and words', () => {
+  for (const moment of moments()) {
+    assert.deepEqual(Object.keys(moment), ['id', 'text'], moment.id);
+    assert.ok(Object.isFrozen(moment), moment.id);
+  }
+});
+
+test('every moment follows the signal in one or two sentences and names no real place, not even the Moon', () => {
+  const names = Object.values(PLACE_DATA).map(({ name }) => name);
+  for (const { id, text } of moments()) {
+    assert.match(text, /signal/, id);
+    const sentences = text.split(/(?<=[.!?])\s+/);
+    assert.ok(sentences.length >= 1 && sentences.length <= 2, id);
+    for (const sentence of sentences) assert.match(sentence, /^[A-Z].*[.!?]$/, id);
+    for (const name of names) assert.ok(!text.includes(name), `${name} in "${text}"`);
+  }
+});
+
+test('the arrival moment shows only on the first arrival at a place that has one', () => {
+  const before = { reached: ['moon', 'mars'] };
+  assert.equal(arrivalMoment(before, 'psyche'), momentFor('psyche'));
+  assert.notEqual(arrivalMoment(before, 'psyche'), null);
+  assert.equal(arrivalMoment(before, 'mars'), null);
+  assert.equal(arrivalMoment(before, 'moon'), null);
+  assert.equal(arrivalMoment({ reached: [...PLACES].filter((id) => id !== 'andromeda') }, 'andromeda'), null);
+});
+
+test('the story so far is the moment of the farthest place reached that has one', () => {
+  assert.equal(storySoFar({ reached: ['moon'] }), null);
+  assert.equal(storySoFar({ reached: ['moon', 'mars'] }), momentFor('mars'));
+  assert.equal(storySoFar({ reached: ['moon', 'europa', 'mars'] }), momentFor('europa'));
+  assert.equal(storySoFar({ reached: [...PLACES] }), momentFor('trappist-1e'));
+  assert.notEqual(storySoFar({ reached: [...PLACES] }), null);
 });
