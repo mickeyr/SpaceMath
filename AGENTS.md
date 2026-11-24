@@ -87,7 +87,7 @@ A lesson entry may name a number line `mode`: the count-up lesson, `numberline:c
 
 ## Software factory
 
-`/factory run` builds every open GitHub issue labeled `factory` through
+`/factory run` builds every open issue labeled `factory` through
 intake → spec → build → gate → review → approve, one PR per issue. State is in
 `factory/jobs/` (gitignored); `factory/bin/job` is its only writer. Checks:
 `factory/checks.sh`, run by the gate (`factory/bin/gate <job-id>`), which then
@@ -97,14 +97,18 @@ command for every platform, or one each for `linux`, `macos` and `windows`). Das
 then open http://127.0.0.1:8000/dashboard.html. Tests of the factory itself:
 `python3 -m unittest discover -s factory/tests`.
 
-To run the factory in a Claude Code cloud session, follow `factory/CLOUD.md`.
+The repository is on Gitea (https://git.mroberts.dev/mroberts/SpaceMath). The
+cloud-session setup in `factory/CLOUD.md` needs GitHub, so it does not apply
+here.
 
 Each job works in its own git worktree, a full checkout of the repo at
 `.worktrees/<job-id>` (gitignored). A tool run from the repo root that doesn't
 read `.gitignore` sees those copies too; exclude `.worktrees/` in its config.
 
-The factory and its agents reach GitHub only through `gh api` on REST paths,
-because Claude Code cloud sessions refuse GraphQL. With
+The factory reaches GitHub or Gitea (`forge` in `factory/config.json`) only
+through `factory/bin/job`: `gh api` on REST paths for GitHub, because Claude
+Code cloud sessions refuse GraphQL, and the REST API with `GITEA_TOKEN` for
+Gitea. With
 `FACTORY_STATE_BRANCH=factory-state` set, every save also publishes the job's
 `job.json` and `*.md` files to that branch; follow a factory running elsewhere
 with `FACTORY_STATE_BRANCH=factory-state factory/bin/store serve` and

@@ -14,8 +14,10 @@ Usage:
                                  holds; checks out a freshly fetched origin/<base> (detached) in
                                  the job's worktree for intake to read; prints the job id
   job advance <job> <stage>      move a job to <stage>, or refuse; `advance <job> spec` also files
-                                 the issues in intake.md's `## Follow-ups` (at most 5), and
-                                 `advance <job> split` files its `## Slices` (2 to 5) as sub-issues,
+                                 the issues in intake.md's `## Follow-ups`,
+                                 `advance <job> merging` and `merged` file the ones later steps
+                                 listed under `## Follow-ups` in their own files, and
+                                 `advance <job> split` files its `## Slices` (2 or more) as sub-issues,
                                  and `advance <job> gate` checks pr.md and writes the PR body from it
   job merge <job>                APPROVE → sync with the base branch, gate, push, wait for the
                                  PR's checks on that commit, merge the PR; a branch that conflicts
@@ -26,6 +28,10 @@ Usage:
   job update --all               `job update` every needs-human job with a PR (run after a PR merges)
   job feedback <job>             needs-human → build, with your feedback (stdin) as feedback-<k>.md
   job reject <job>               needs-info or needs-human → rejected, with your reason (stdin) as rejection.md
+  job pr <job>                   the job's pull request as `<number> <url>`; opens it as a draft
+                                 from the job branch when the branch has none
+  job issue <title>              new `factory` issue with your text (stdin) as its body; prints its number
+  job answer <issue>             post your text (stdin) as a comment on the issue; prints the comment's link
   job agents <job> <json>        record the routed agent set (called by factory/bin/route)
   job sync <job>                 refresh reviews, gate and cost from the job's files, and the model
                                  each reviewer ran on (agents.ran_on) from its subagent transcript
@@ -50,6 +56,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gitea  # noqa: E402
 import portable  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -60,6 +67,9 @@ CONFIG = json.loads((FACTORY / "config.json").read_text())
 LABELS = CONFIG["labels"]
 BASE = CONFIG["base_branch"]
 MARKER = "<!-- factory -->"
+# Where the issues and pull requests live: {"type": "github"}, or {"type": "gitea", "url": "https://git.example.com"}.
+FORGE = CONFIG.get("forge") or {"type": "github"}
+GITEA = FORGE.get("type") == "gitea"
 
 _loader = importlib.machinery.SourceFileLoader("factory_store", str(BIN / "store"))
 store = importlib.util.module_from_spec(importlib.util.spec_from_loader("factory_store", _loader))
@@ -110,6 +120,32 @@ def gh(*args):
     return run(["gh", *args]).stdout
 
 
+def forge(path, *args):
+    """One REST call, with `gh api`'s arguments, to whichever of GitHub and Gitea the repository is on."""
+    if not GITEA:
+        return gh("api", path, *args)
+    require(FORGE.get("url"), 'factory/config.json has `forge.type` "gitea" but no `forge.url`; set it to the '
+                              "address people open in a browser, such as https://git.example.com")
+    try:
+        return gitea.call(FORGE["url"], path, *args)
+    except gitea.Error as e:
+        raise Refused(str(e))
+
+
+def web(*parts):
+    """A link into the repository's pages."""
+    host = FORGE["url"].rstrip("/") if GITEA else "https://github.com"
+    return "/".join([host, repo(), *parts])
+
+
+def file_url(branch, path, raw=False):
+    """Where people read `path` on `branch`; with raw, the file itself, as an image link needs."""
+    branch = urllib.parse.quote(branch, safe="/")
+    if GITEA:
+        return web("raw" if raw else "src", "branch", branch, path)
+    return web("blob", branch, path) + ("?raw=true" if raw else "")
+
+
 # Every GitHub call is `gh api` on a REST path, because Claude Code cloud
 # sessions refuse GraphQL, which `gh issue` and `gh pr` use. Paths name the
 # repository explicitly: how `{owner}/{repo}` resolves behind the cloud proxy
@@ -138,14 +174,14 @@ def repo():
 
 
 def api(path, *args):
-    return gh("api", f"repos/{repo()}/{path}", *args)
+    return forge(f"repos/{repo()}/{path}", *args)
 
 
 def api_json(path, *args):
     return json.loads(api(path, *args))
 
 
-PAGE_SIZE = 100
+PAGE_SIZE = gitea.MAX_PAGE if GITEA else 100
 
 
 def api_pages(path):
@@ -157,7 +193,7 @@ def api_pages(path):
     refuses that path."""
     items = []
     for number in itertools.count(1):
-        page = json.loads(gh("api", f"repos/{repo()}/{path}&page={number}"))
+        page = json.loads(forge(f"repos/{repo()}/{path}&page={number}"))
         items += page
         if len(page) < PAGE_SIZE:
             return items
@@ -174,7 +210,7 @@ def operator():
     """The GitHub user running the factory. Its comments carry MARKER."""
     global _operator
     if _operator is None:
-        _operator = gh("api", "user", "--jq", ".login").strip()
+        _operator = json.loads(forge("user"))["login"] if GITEA else gh("api", "user", "--jq", ".login").strip()
     return _operator
 
 
@@ -423,15 +459,13 @@ def dependency_states(number, deps):
 # ---- Follow-ups and slices: issues intake has the factory file -------------
 
 
-MAX_ENTRIES = 5
 MAX_ENTRY_TITLE = 120
 ENTRY_HEADING = re.compile(r"### (\d+)\. (.*)")
-FOLLOW_UP_MARKER = re.compile(r"<!-- factory follow-up of #\d+, entry \d+ -->")
-SLICE_MARKER = re.compile(r"<!-- factory slice of #\d+, entry \d+ -->")
 
 
-def follow_up_marker(source, k):
-    return f"<!-- factory follow-up of #{source}, entry {k} -->"
+def follow_up_marker(source, k, origin=""):
+    """`origin` is the file a later step listed the entry in (`spec`, `build`, ...); intake's has none."""
+    return f"<!-- factory follow-up of #{source}, {origin + ' ' if origin else ''}entry {k} -->"
 
 
 def slice_marker(parent, k):
@@ -439,29 +473,29 @@ def slice_marker(parent, k):
 
 
 def entries(path, heading):
-    """Entries of intake.md's `## <heading>` section (Follow-ups or Slices) as
+    """Entries of the `## <heading>` section (Follow-ups or Slices) of intake.md,
+    or of a later step's file, as
     dicts with k, title, needs and body; refuses a section that breaks the
     format intake.md's template gives. The text comes from an agent that read
     untrusted issue text, so it may add no `Depends on` line and no factory
     marker."""
     text = section(path, heading) or ""
+    name = path.name
     parsed = []
     for line in text.splitlines():
         if line.startswith("### "):
             k = len(parsed) + 1
             m = ENTRY_HEADING.fullmatch(line)
             require(m and int(m.group(1)) == k,
-                    f"intake.md ## {heading}: heading {line.strip()!r} should be `### {k}. <title>`")
+                    f"{name} ## {heading}: heading {line.strip()!r} should be `### {k}. <title>`")
             parsed.append({"k": k, "title": m.group(2).strip(), "needs": [], "lines": []})
         elif parsed:
             parsed[-1]["lines"].append(line)
         else:
-            require(not line.strip(), f"intake.md ## {heading}: text before the first entry: {line.strip()!r}; "
+            require(not line.strip(), f"{name} ## {heading}: text before the first entry: {line.strip()!r}; "
                                       "every line must belong to a `### <k>. <title>` entry")
-    require(len(parsed) <= MAX_ENTRIES,
-            f"intake.md ## {heading} has {len(parsed)} entries; the limit is {MAX_ENTRIES}")
     for e in parsed:
-        where = f"intake.md ## {heading} entry {e['k']}"
+        where = f"{name} ## {heading} entry {e['k']}"
         lines = e.pop("lines")
         while lines and not lines[0].strip():
             lines.pop(0)
@@ -490,15 +524,9 @@ def file_follow_ups(job, entries):
     """Find or file one `factory` issue per entry; returns the section to append
     to the intake comment. A retry reuses the issues the operator already filed,
     found by their marker line."""
-    if not entries or job["title"].startswith("Dependabot #"):
+    if not entries:
         return ""
     source = job["issue"]
-    kind = factory_filed(api_json(f"issues/{source}"))
-    if kind:
-        what = {"follow-up": "a follow-up of another issue", "slice": "one part of a larger issue"}[kind]
-        return ("\n\n### Follow-up issues\n\nThe work left out of this change is not filed as new issues, "
-                f"because the factory filed this issue itself as {what}. A person can file any of it that is "
-                "worth doing.")
     mine = operator_issues()
     numbers = {}
     for e in entries:
@@ -514,18 +542,41 @@ def file_follow_ups(job, entries):
     return "\n\n### Follow-up issues\n\n" + "\n".join(f"- #{numbers[e['k']]} {e['title']}" for e in entries)
 
 
-def factory_filed(issue):
-    """'follow-up' or 'slice' when the operator filed `issue` with that factory
-    marker as a whole line of its body, else None. Such an issue never fans out
-    further, so one label can't file issues without bound."""
-    if issue["user"]["login"] != operator():
-        return None
-    lines = (issue["body"] or "").splitlines()
-    if any(FOLLOW_UP_MARKER.fullmatch(line) for line in lines):
-        return "follow-up"
-    if any(SLICE_MARKER.fullmatch(line) for line in lines):
-        return "slice"
-    return None
+def late_follow_ups(job):
+    """{origin: entries} from the `## Follow-ups` sections of the files the steps
+    after intake wrote: the spec, the build notes, the last round's reviews and
+    the decision. Refuses a section that breaks the format, naming the file."""
+    d = job_dir(job["id"])
+    files = [d / "spec.md", d / "build.md", *sorted(round_dir(job).glob("review-*.md")), d / "decision.md"]
+    found = {f.stem: entries(f, "Follow-ups") for f in files if f.exists()}
+    return {origin: listed for origin, listed in found.items() if listed}
+
+
+def file_late_follow_ups(job, late):
+    """Find or file one `factory` issue per entry and say so on the job's issue.
+    Runs before the merge and again once the PR is merged (a person may merge it),
+    so a retry reuses the issues already filed, found by their marker line."""
+    if not late:
+        return
+    source = job["issue"]
+    mine = operator_issues()
+    new = []
+    for origin, listed in late.items():
+        numbers = {}
+        for e in listed:
+            marker = follow_up_marker(source, e["k"], origin)
+            found = first_marked(mine, marker)
+            if found:
+                numbers[e["k"]] = found["number"]
+                continue
+            depends = f"Depends on #{source}" + "".join(f", #{numbers[n]}" for n in e["needs"])
+            body = (f"{e['body']}\n\nThis came up while building #{source} and was left out of that change. "
+                    f"The factory will pick it up once #{source} is closed.\n\n{depends}\n\n{marker}")
+            numbers[e["k"]] = create_issue(e["title"], body)["number"]
+            new.append(f"- #{numbers[e['k']]} {e['title']}")
+    if new:
+        comment(source, "### Factory: follow-up issues\n\nWork left out of this change, filed so it isn't lost:\n\n"
+                + "\n".join(new))
 
 
 def operator_issues():
@@ -585,8 +636,7 @@ def full_notes(job, name):
     branch = os.environ.get(store.ENV, "")
     if not branch:
         return ""
-    url = f"https://github.com/{repo()}/blob/{urllib.parse.quote(branch, safe='/')}/{job['id']}/{name}"
-    return f"\n\nFull notes: [`{name}`]({url})"
+    return f"\n\nFull notes: [`{name}`]({file_url(branch, job['id'] + '/' + name)})"
 
 
 def label(number, add=None, remove=()):
@@ -868,9 +918,12 @@ def post_pr_notes(job, text):
 def mark_ready(number):
     """Mark a draft PR ready. GitHub's REST API has no call for it; the cloud
     session proxy adds one, and elsewhere `gh pr ready` works."""
-    if not api_json(f"pulls/{number}")["draft"]:
+    pr = api_json(f"pulls/{number}")
+    if not pr["draft"]:
         return
-    if os.environ.get("CLAUDE_CODE_REMOTE") == "true":
+    if GITEA:
+        api(f"pulls/{number}", "-X", "PATCH", "-f", f"title={gitea.ready_title(pr['title'])}")
+    elif os.environ.get("CLAUDE_CODE_REMOTE") == "true":
         api(f"pulls/{number}/ccr/ready_for_review", "-X", "POST")
     else:
         gh("pr", "ready", str(number), "--repo", repo())
@@ -930,8 +983,7 @@ def pr_proof(job, prose):
         require(f.stat().st_size <= MAX_PROOF, f"`proof/{n}` is over {MAX_PROOF >> 20} MB; crop or shorten it")
     if names:
         publish_proof(job, names)
-    base = f"https://github.com/{repo()}/blob/{PROOF_BRANCH}/{job['id']}/"
-    return PROOF_LINK.sub(lambda m: f"]({base}{m.group(1)}?raw=true)", prose)
+    return PROOF_LINK.sub(lambda m: f"]({file_url(PROOF_BRANCH, job['id'] + '/' + m.group(1), raw=True)})", prose)
 
 
 def pr_body(job):
@@ -982,9 +1034,12 @@ def pr_body(job):
 
     rows = []
     for p, start, end, what in where:
-        link = f"{job['pr_url']}/files#diff-{hashlib.sha256(p.encode()).hexdigest()}"
-        if not changed[p].startswith("D"):
-            link += f"R{start}-R{end}"
+        if GITEA:  # its Files tab names a file by another hash, and has no anchor for a range of lines
+            link = f"{job['pr_url']}/files#diff-{hashlib.sha1(p.encode()).hexdigest()}"
+        else:
+            link = f"{job['pr_url']}/files#diff-{hashlib.sha256(p.encode()).hexdigest()}"
+            if not changed[p].startswith("D"):
+                link += f"R{start}-R{end}"
         what = what.replace("|", "\\|")
         rows.append(f"| [`{p}:{start}-{end}`]({link}) | {what} |")
     m = re.match(r"Dependabot #(\d+)", job["title"])
@@ -1024,6 +1079,8 @@ def advance(job, stage):
             f"{job['id']}: {old} → {stage} is not a legal transition")
     d = job_dir(job["id"])
     decision = header(d / "intake.md").get("DECISION") if (d / "intake.md").exists() else None
+    # Read on every move, so a section that can't be filed stops the step that wrote it.
+    late = late_follow_ups(job) if stage != "rejected" else {}
 
     if stage == "merged":
         require(job["pr"] and pr_merged(job), "the PR isn't merged")
@@ -1048,9 +1105,6 @@ def advance(job, stage):
                                   "(one slice is an ACCEPT)")
         require(section(d / "intake.md", "Follow-ups") is None,
                 "intake.md has a ## Follow-ups section; a split files only slices")
-        kind = factory_filed(api_json(f"issues/{job['issue']}"))
-        require(not kind, f"#{job['issue']} is a {kind} the factory filed, so it can't be split; "
-                          "intake should answer NEEDS-INFO instead")
         filed = file_slices(job, slices)
         job["slices"] = [i["number"] for i in filed]
         comment(job["issue"], "### Factory intake: SPLIT\n\n"
@@ -1203,6 +1257,10 @@ def advance(job, stage):
             comment(job["issue"], body)
         label(job["issue"], add=LABELS["needs_human"])
 
+    # Before the merge closes the issue; again at merged, for a PR a person merged.
+    if stage in {"merging", "merged"}:
+        file_late_follow_ups(job, late)
+
     if stage in TERMINAL:
         drop_worktree(job)
         run(["git", "branch", "-D", job["branch"]], check=False)
@@ -1295,7 +1353,12 @@ def cmd_queue():
     # A job is done once its PR is merged on GitHub, which also closes the issue.
     for j in jobs.values():
         if j["stage"] not in TERMINAL and j["pr"] and pr_merged(j):
-            save(advance(sync(j), "merged"))
+            try:
+                save(advance(sync(j), "merged"))
+            except Refused as e:
+                # One job that can't be closed must not hide the rest of the queue; it is
+                # tried again on the next run, so what it has left to file isn't dropped.
+                print(f"job: {j['id']}: its PR is merged, but the job can't be closed yet: {e}", file=sys.stderr)
     # The same for jobs on the state branch that another machine holds.
     for job_id in store.close_merged(JOBS, BASE, TERMINAL, lambda pr: pr_merged({"pr": pr}), now()):
         print(f"job: closed {job_id} on the state branch: its PR is merged", file=sys.stderr)
@@ -1709,6 +1772,17 @@ def cmd_summary(args):
     print(f"total ${sum(j['cost_usd'] for j in jobs):.2f} (API-equivalent, factory agents only)")
 
 
+def cmd_pr(job):
+    if not job["pr"]:
+        prs = open_prs(job["branch"]) or [api_json(
+            "pulls", "-X", "POST", "-f", f"title={job['title']}", "-f", f"head={job['branch']}", "-f", f"base={BASE}",
+            "-f", f"body=Closes #{job['issue']}", "-F", "draft=true")]
+        require(len(prs) == 1, f"expected one open PR from {job['branch']}, found {len(prs)}")
+        job["pr"], job["pr_url"] = prs[0]["number"], prs[0]["html_url"]
+        save(job)
+    print(f"{job['pr']} {job['pr_url']}")
+
+
 def main(argv):
     if not argv or argv[0] in {"-h", "--help"}:
         print(__doc__.strip())
@@ -1733,6 +1807,14 @@ def main(argv):
             cmd_feedback(resolve(args[0]), sys.stdin.read())
         elif cmd == "reject" and len(args) == 1:
             cmd_reject(resolve(args[0]), sys.stdin.read())
+        elif cmd == "pr" and len(args) == 1:
+            cmd_pr(resolve(args[0]))
+        elif cmd == "issue" and len(args) == 1:
+            print(create_issue(args[0], sys.stdin.read())["number"])
+        elif cmd == "answer" and len(args) == 1 and args[0].isdigit():
+            body = sys.stdin.read()
+            require(body.strip(), "the answer on stdin is empty")
+            print(api_json(f"issues/{args[0]}/comments", "-X", "POST", "-f", f"body={body}")["html_url"])
         elif cmd == "agents" and len(args) == 2:
             cmd_agents(sync(resolve(args[0])), args[1])
         elif cmd == "sync" and len(args) == 1:

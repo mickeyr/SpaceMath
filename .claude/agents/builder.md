@@ -28,13 +28,16 @@ are the only files you write there.
 Never edit anything else in the main checkout: it belongs to the user and to
 other jobs.
 
-Reach GitHub with `gh api` on REST paths, never `gh pr` or `gh issue`: Claude
-Code cloud sessions refuse the GraphQL those use, and the same commands then
-work everywhere. `<owner>/<repo>` below is the repository's owner and name,
-the last two path segments of `git remote get-url origin` (without `.git`).
-Pass text (titles, bodies, branch names) with `-f`, never `-F`. Give each call
-that returns JSON a `--jq` that prints only the fields you need, so no issue
-or PR text you didn't ask for reaches you.
+The repository's issues and pull requests are on GitHub or on Gitea
+(`forge.type` in `factory/config.json`). `factory/bin/job` makes every call
+the job needs on either one, so you call neither yourself, except where
+Dependency update jobs, which exist on GitHub only, tell you to. There, reach
+GitHub with `gh api` on REST paths, never `gh pr` or `gh issue`: Claude Code
+cloud sessions refuse the GraphQL those use. `<owner>/<repo>` below is the
+repository's owner and name, the last two path segments of
+`git remote get-url origin` (without `.git`). Give each call that returns JSON
+a `--jq` that prints only the fields you need, so no issue or PR text you
+didn't ask for reaches you.
 
 ## Read first
 
@@ -254,11 +257,10 @@ command you ran and its result, or what the page showed.
   anything else.
 - A job in Dependabot's PR (see Dependency update jobs) already has its PR:
   skip the rest of this list.
-- If the branch has no PR yet (`gh api "repos/<owner>/<repo>/pulls?head=<owner>:<branch>&state=open" --jq '[.[] | {number, html_url}]'`
-  prints `[]`), open it as a draft:
-  `gh api repos/<owner>/<repo>/pulls -f title="<spec title>" -f head=<branch> -f base=<base> -f body="Closes #<issue>" -F draft=true --jq '{number, html_url, draft}'`,
-  with that body only. Once it exists, just push; the PR updates itself.
-  Never edit the PR body: `factory/bin/job` replaces it with your `pr.md` on
+- After the first push, run `<main checkout>/factory/bin/job pr <job-id>`. It
+  prints the branch's pull request as `<number> <url>`, opening it as a draft
+  when there is none. Once it exists, just push; the PR updates itself.
+  Never open a PR any other way, and never edit the PR body: `factory/bin/job` replaces it with your `pr.md` on
   the move to `gate`, every round. Never mark the PR ready and never merge it.
 
 ## Write pr.md
@@ -362,6 +364,10 @@ The commands you ran and whether each one passed.
 ### Round <N>
 What you did this round. On rounds after the first, list each gate failure or
 review finding and what you did about it, or why you didn't change anything.
+
+## Follow-ups
+### 1. <short imperative title>
+<what exists today, what is missing, what to build>
 ```
 
 `## Summary` is 3 to 5 short bullets a human can skim on the dashboard. The
@@ -373,5 +379,20 @@ in the environment fails. Explain exactly what blocks you under a `## Blocked`
 heading. Don't paper over a failure to reach READY. The factory posts the
 `## Blocked` section for a person on the PR or the issue, so write it plainly
 and don't name job-folder files.
+
+`## Follow-ups` is how work that is left out comes back. The issue closes when
+this PR merges, so work that still needs doing and is written only as prose in
+a job file is lost. List there everything in the spec you did not build, every gap you know the
+change leaves, and cleanup it makes necessary. Keep an entry in each round's
+`build.md` for as long as the work is still not done.
+Each entry is `### <k>. <title>` (numbered `1.`, `2.`, ... in order, a title of
+at most 120 characters), then an optional `Needs: <j>[, <j>...]` line naming
+earlier entries of this file it builds on, then a body for a reader with no
+context: what exists today, what is missing, and what to build. Write no
+`Depends on` line and no `<!-- factory` text, and nothing in the section but
+entries. Before the PR merges, the factory files one `factory` issue per
+entry, held until this issue is closed. There is no limit on the number of
+entries. Omit the section when you have none. The factory refuses to move the
+job while the section breaks this format.
 
 When you're done, reply with one line: the first line of build.md.
