@@ -4,3 +4,5 @@
 # the factory matches a job to its issue by number, so they can't stay in jobs/.
 /factory/jobs-github/
 /.worktrees/
+# The pid and log of the dashboard that `mise run dashboard:start` runs.
+/.run/

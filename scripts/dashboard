@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Start and stop the factory dashboard in the background, for `mise run dashboard:start` and `dashboard:stop`.
+
+Usage:
+  [PORT=<n>] scripts/dashboard start
+      serve <checkout>/factory on 127.0.0.1 (default port 8000) in a session of
+      its own, so it outlives the terminal. Its pid and port go to
+      .run/dashboard.pid and its output to .run/dashboard.log
+  scripts/dashboard stop
+      stop the dashboard that start recorded, and only that one
+"""
+
+import contextlib
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "factory" / "bin"))
+import portable  # noqa: E402
+
+FACTORY = ROOT / "factory"
+RUN = ROOT / ".run"
+PIDFILE = RUN / "dashboard.pid"
+LOG = RUN / "dashboard.log"
+WAIT = 5
+POLL = 0.1
+
+
+def url(port):
+    return f"http://127.0.0.1:{port}/dashboard.html"
+
+
+def ours(pid):
+    """Whether pid is a live dashboard server for this checkout's factory/.
+
+    The command line is checked so a reused pid, or another checkout's dashboard,
+    is never taken for this one. A finished process that is not yet reaped shows
+    as <defunct> and so counts as gone.
+    """
+    ps = subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(pid)], capture_output=True, text=True)
+    command = ps.stdout.strip()
+    return ps.returncode == 0 and "http.server" in command and command.endswith(f"--directory {FACTORY}")
+
+
+def recorded():
+    """The (pid, port) in the pid file when it names this dashboard, else None."""
+    try:
+        pid, port = (int(line) for line in PIDFILE.read_text().split())
+    except (FileNotFoundError, ValueError):
+        return None
+    return (pid, port) if ours(pid) else None
+
+
+def port_from_env():
+    value = os.environ.get("PORT", "8000")
+    if not (value.isdigit() and 1 <= int(value) <= 65535):
+        sys.exit(f"PORT must be a whole number from 1 to 65535, not {value!r}.")
+    return int(value)
+
+
+def free(port):
+    with socket.socket() as s:
+        # http.server reuses addresses too, so a port left in TIME_WAIT counts as free.
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind(("127.0.0.1", port))
+        except OSError:
+            return False
+    return True
+
+
+def accepts(port):
+    try:
+        socket.create_connection(("127.0.0.1", port), timeout=POLL).close()
+    except OSError:
+        return False
+    return True
+
+
+def log_tail(lines=20):
+    return "\n".join(LOG.read_text(errors="replace").splitlines()[-lines:])
+
+
+def start():
+    port = port_from_env()
+    running = recorded()
+    if running:
+        pid, port = running
+        print(f"The dashboard is already running at {url(port)} (pid {pid}).")
+        return 0
+    PIDFILE.unlink(missing_ok=True)
+    if not free(port):
+        print(f"Port {port} on 127.0.0.1 is in use by another program, so the dashboard can't start there.\n"
+              "Stop that program, or pick another port: PORT=<n> mise run dashboard:start", file=sys.stderr)
+        return 1
+    RUN.mkdir(exist_ok=True)
+    with open(LOG, "w") as log:
+        proc = portable.popen_group(
+            [sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "--directory", str(FACTORY)],
+            stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+    deadline = time.monotonic() + WAIT
+    while proc.poll() is None and not accepts(port) and time.monotonic() < deadline:
+        time.sleep(POLL)
+    if proc.poll() is not None or not accepts(port):
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+        print(f"The dashboard server did not come up on port {port}. End of {LOG}:\n{log_tail()}", file=sys.stderr)
+        return 1
+    PIDFILE.write_text(f"{proc.pid}\n{port}\n")
+    print(f"The dashboard is running at {url(port)} (pid {proc.pid}, log {LOG}).")
+    return 0
+
+
+def signal_if_alive(pid, sig):
+    with contextlib.suppress(ProcessLookupError):
+        os.kill(pid, sig)
+
+
+def stop():
+    running = recorded()
+    if not running:
+        PIDFILE.unlink(missing_ok=True)
+        print("The dashboard is not running.")
+        return 0
+    pid, _ = running
+    signal_if_alive(pid, signal.SIGTERM)
+    deadline = time.monotonic() + WAIT
+    while ours(pid):
+        if time.monotonic() >= deadline:
+            signal_if_alive(pid, signal.SIGKILL)
+            deadline = float("inf")
+        time.sleep(POLL)
+    PIDFILE.unlink(missing_ok=True)
+    print(f"The dashboard stopped (pid {pid}).")
+    return 0
+
+
+def main(argv):
+    commands = {"start": start, "stop": stop}
+    if len(argv) != 1 or argv[0] not in commands:
+        sys.exit(__doc__.split("Usage:")[1].rstrip())
+    return commands[argv[0]]()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
