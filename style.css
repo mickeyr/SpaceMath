@@ -381,6 +381,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .story-sizer { display: flex; }
 }
 
+/* On a phone held sideways under 375px tall, the run's longest line at 24px, beside the picture, is taller than the
+   room left above Skip and Next. The line and its hidden copies share .story-text, so they shrink together. */
+@media (orientation: landscape) and (max-height: 374px) {
+  .story-text { font-size: 20px; }
+}
+
 /* The rocket stands on its tail beside its fuel gauge, both on the ground and sized from the picture's box, so they keep
    their shape and fit however much room it gets. The ship is drawn lying down, so its box is turned upright about its
    middle, as wide as its upright holder is tall. */
