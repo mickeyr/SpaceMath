@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  PLACE_LOOKS, FALLBACK_PLACE_LOOK, placeLook, mapSpots, placeLabel, flightLabel, FLIGHT_MS,
+  PLACE_LOOKS, FALLBACK_PLACE_LOOK, placeLook, mapSpots, placeLabel, flightLabel, FLIGHT_MS, shipMarkup,
 } from '../src/ui/map-view.js';
 import { PLACES, PLACE_DATA } from '../src/world.js';
 import { spaceMap } from '../src/universe.js';
@@ -64,4 +64,22 @@ test('an imagined place says so at the end of its name', () => {
 test('the flight is named for where he goes and lasts one to two seconds', () => {
   assert.equal(flightLabel('Mars'), 'Flying to Mars');
   assert.ok(FLIGHT_MS >= 1000 && FLIGHT_MS <= 2000, String(FLIGHT_MS));
+});
+
+const SHIP_PARTS = ['class="ship-fin"', 'class="ship-body"', 'class="ship-window"', 'viewBox="0 0 80 40"'];
+
+test('the flying ship has its flame as well as its fins, body and window', () => {
+  const markup = shipMarkup();
+  assert.ok(markup.includes('class="ship-flame"'));
+  for (const part of SHIP_PARTS) assert.ok(markup.includes(part), part);
+});
+
+test('the grounded ship has no flame but keeps the same size, fins, body and window', () => {
+  const markup = shipMarkup(false);
+  assert.ok(!markup.includes('ship-flame'));
+  for (const part of SHIP_PARTS) assert.ok(markup.includes(part), part);
+});
+
+test('the grounded ship is the flying ship with only its flame left out', () => {
+  assert.equal(shipMarkup().replace(/<path class="ship-flame"[^>]*\/>/, ''), shipMarkup(false));
 });

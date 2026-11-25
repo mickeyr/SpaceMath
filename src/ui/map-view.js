@@ -102,11 +102,16 @@ export function placeLabel({ name, imagined, here, canFly, needs }) {
 
 export const flightLabel = (name) => `Flying to ${name}`;
 
-function svg(className, viewBox, inner, aspect = 'xMidYMid meet') {
+const svgMarkup = (className, viewBox, inner, aspect = 'xMidYMid meet') =>
+  `<svg class="${className}" viewBox="${viewBox}" preserveAspectRatio="${aspect}" aria-hidden="true">${inner}</svg>`;
+
+function fromMarkup(markup) {
   const wrap = document.createElement('div');
-  wrap.innerHTML = `<svg class="${className}" viewBox="${viewBox}" preserveAspectRatio="${aspect}" aria-hidden="true">${inner}</svg>`;
+  wrap.innerHTML = markup;
   return wrap.firstElementChild;
 }
+
+const svg = (...args) => fromMarkup(svgMarkup(...args));
 
 // mark is 'here', 'locked' or null. The words beside the drawing say the same, so the drawing is hidden from a screen reader.
 export function drawPlace(placeId, mark = null) {
@@ -123,14 +128,17 @@ export function drawPlace(placeId, mark = null) {
   return svg(`place-drawing${mark ? ` place-${mark}` : ''}`, `0 0 ${W} ${H}`, parts.join(''));
 }
 
-// One ship for every flight, pointing the way it flies.
-export function drawShip() {
-  return svg('flight-ship', '0 0 80 40', '<g class="ship-figure">'
-    + '<path class="ship-flame" d="M14 14 L0 20 L14 26 Z"/>'
+// One ship for every flight, pointing the way it flies. A ship standing on the ground has no flame, so it can be drawn
+// without one. Only markup, so it is tested without a document.
+export function shipMarkup(flame = true) {
+  return svgMarkup('flight-ship', '0 0 80 40', '<g class="ship-figure">'
+    + (flame ? '<path class="ship-flame" d="M14 14 L0 20 L14 26 Z"/>' : '')
     + '<path class="ship-fin" d="M22 10 L12 0 L32 10 Z M22 30 L12 40 L32 30 Z"/>'
     + '<path class="ship-body" d="M12 12 H56 C66 12 74 16 78 20 C74 24 66 28 56 28 H12 Z"/>'
     + '<circle class="ship-window" cx="52" cy="20" r="5"/></g>');
 }
+
+export const drawShip = () => fromMarkup(shipMarkup());
 
 // A dotted trail from one place's drawing down to the next, which is a column over and a row down.
 export function drawTrail(from, to) {

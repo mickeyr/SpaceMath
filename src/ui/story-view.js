@@ -1,7 +1,7 @@
 import { GROUND } from './base-view.js';
 import { drawExplorer } from './explorer-view.js';
 import { drawHelper } from './helper-view.js';
-import { PLACE_LOOKS, drawPlace, drawShip } from './map-view.js';
+import { PLACE_LOOKS, drawPlace, drawShip, shipMarkup } from './map-view.js';
 import { drawSpace } from './space-view.js';
 import { TUTORIAL, readyLabel } from '../tutorial.js';
 
@@ -134,7 +134,12 @@ function rocketRow(beside) {
   return row;
 }
 
-const readyRow = (step) => rocketRow(fromMarkup(gaugeMarkup(step)));
+// The rocket standing on the ground beside its fuel gauge, with no flame until it lifts off. Only markup, so it is
+// tested without a document.
+export const readyRowMarkup = (step) => '<div class="ready-row"><div class="ready-rocket ready-grounded">'
+  + `${shipMarkup(false)}</div>${gaugeMarkup(step)}</div>`;
+
+const readyRow = (step) => fromMarkup(readyRowMarkup(step));
 
 const readyScene = (step) => [earthSky(), ground(EARTH_GROUND, ''), readyRow(step)];
 
@@ -226,7 +231,7 @@ const DRAW = {
   ready: () => readyScene(TUTORIAL.length),
   liftoff: () => [earthSky(), ground(EARTH_GROUND, ''), rocketRow(fromMarkup(countdownMarkup()))],
   flight: () => [drawSpace(), earthGlobe(), drawPlace('moon'), drawShip()],
-  landing: () => [drawSpace(), moonGround(), readyRow(0)],
+  landing: () => [drawSpace(), moonGround(), rocketRow(fromMarkup(gaugeMarkup(0)))],
   radio: (suitId) => [drawSpace(), moonGround(), earthGlobe(), explorer(suitId), radio()],
   orders: () => [drawSpace(), moonGround(), signal(), base(), ore(), drawShip()],
   found: () => [drawSpace(), signalHere(), drawShip()],

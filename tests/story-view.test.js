@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ENDING, STORY } from '../src/story.js';
-import { STORY_PICTURES, countdownMarkup, drawStoryPanel, gaugeMarkup, roomMarkup } from '../src/ui/story-view.js';
+import {
+  STORY_PICTURES, countdownMarkup, drawStoryPanel, gaugeMarkup, readyRowMarkup, roomMarkup,
+} from '../src/ui/story-view.js';
 
 test('the story pictures module loads without a document', () => {
   assert.equal(typeof globalThis.document, 'undefined');
@@ -38,6 +40,18 @@ test('a fuel gauge for a step that does not exist is refused, naming it and the 
   assert.throws(() => gaugeMarkup(-1), /-1.*0 to 10/);
   assert.throws(() => gaugeMarkup(11), /11.*0 to 10/);
   assert.throws(() => gaugeMarkup(1.5), /1\.5.*0 to 10/);
+});
+
+test('the rocket standing beside its fuel gauge has no flame at any step', () => {
+  for (let step = 0; step <= 10; step += 1) {
+    const markup = readyRowMarkup(step);
+    for (const part of ['ready-rocket ready-grounded', 'flight-ship', gaugeMarkup(step)]) assert.ok(markup.includes(part), `${step} ${part}`);
+    assert.ok(!markup.includes('ship-flame'), String(step));
+  }
+});
+
+test('a rocket beside a fuel gauge for a step that does not exist is refused as the gauge is', () => {
+  assert.throws(() => readyRowMarkup(11), /11.*0 to 10/);
 });
 
 // The signal scene's screen is lit and shows the signal with no motion at all, so its still matches its words.
