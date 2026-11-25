@@ -210,7 +210,8 @@ function showStart() {
 }
 
 // Recorded when the story is first shown rather than when it ends, so closing the page halfway never brings it back.
-// Only Earth is shown here: the tutorial problems are the trip, and the rest of the story plays when the rocket lands.
+// Only the opening scenes are shown here, from bed to the empty rocket: the tutorial problems are the trip, and the rest
+// of the story plays when the rocket lands.
 function pressPlay() {
   if (storyOnPlay(loaded.status, storySeen)) {
     storySeen = true;

@@ -6,7 +6,9 @@ import { PLACES } from './world.js';
 const panel = (id, text) => Object.freeze({ id, text });
 
 export const STORY = Object.freeze([
-  panel('earth', 'One night on Earth, a mystery signal comes from far out in space. Get your rocket ready to follow it!'),
+  panel('bed', 'It is night, and you are fast asleep. Stars twinkle outside your window.'),
+  panel('signal', 'Beep, beep! Your computer picks up a mystery signal from far out in space.'),
+  panel('yard', 'You run out to your rocket to follow the signal. Oh no, the fuel tank is empty!'),
   panel('ready', 'Each problem you solve gets your rocket more ready. When it is full of fuel, it blasts off!'),
   panel('moon', 'Your rocket flies to the Moon and lands. The signal is still far away.'),
   panel('mine', 'On the Moon you mine ore. Each problem you solve digs up more ore.'),
@@ -14,11 +16,13 @@ export const STORY = Object.freeze([
   panel('ships', 'Then build your own ships. Each bigger ship flies farther, closer to the signal.'),
 ]);
 
-// A new player's opening is told around the tutorial: Earth before its first problem, the ready panel's place taken by
-// the problems themselves, each getting the rocket ready, and the flight and the rest on arrival. Cut from STORY, so
-// their words are the replay's.
-export const OPENING = Object.freeze(STORY.slice(0, 1));
-export const ARRIVAL = Object.freeze(STORY.slice(2));
+// A new player's opening is told around the tutorial: the scenes before the ready panel come before its first problem,
+// the ready panel's place is taken by the problems themselves, each getting the rocket ready, and the flight and the
+// rest come on arrival. Cut from STORY around the ready panel, so their words are the replay's however many scenes
+// come before or after it.
+const READY_AT = STORY.findIndex(({ id }) => id === 'ready');
+export const OPENING = Object.freeze(STORY.slice(0, READY_AT));
+export const ARRIVAL = Object.freeze(STORY.slice(READY_AT + 1));
 
 // One job getting the rocket ready on Earth for each tutorial problem, keyed by its lesson in tutorial order, so a save
 // that did lessons out of order still gets the job for the tool it is about to use. None holds a digit, so none can

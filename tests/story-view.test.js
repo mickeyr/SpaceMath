@@ -1,16 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ENDING, STORY } from '../src/story.js';
-import { STORY_PICTURES, drawStoryPanel, gaugeMarkup } from '../src/ui/story-view.js';
+import { STORY_PICTURES, drawStoryPanel, gaugeMarkup, roomMarkup } from '../src/ui/story-view.js';
 
 test('the story pictures module loads without a document', () => {
   assert.equal(typeof globalThis.document, 'undefined');
   assert.equal(typeof drawStoryPanel, 'function');
 });
 
-test('every story panel has a picture, and the trip panel that the ready panel replaced has none', () => {
+test('every story panel has a picture, and the trip and Earth panels that were replaced have none', () => {
   for (const { id } of STORY) assert.ok(STORY_PICTURES.includes(id), id);
   assert.ok(!STORY_PICTURES.includes('trip'));
+  assert.ok(!STORY_PICTURES.includes('earth'));
 });
 
 test('every ending panel has a picture', () => {
@@ -32,4 +33,26 @@ test('a fuel gauge for a step that does not exist is refused, naming it and the 
   assert.throws(() => gaugeMarkup(-1), /-1.*0 to 10/);
   assert.throws(() => gaugeMarkup(11), /11.*0 to 10/);
   assert.throws(() => gaugeMarkup(1.5), /1\.5.*0 to 10/);
+});
+
+// The signal scene's screen is lit and shows the signal with no motion at all, so its still matches its words.
+test('the lit room has a lit screen showing the signal, and the dark room a dark screen with no signal', () => {
+  const lit = roomMarkup(true);
+  assert.ok(lit.includes('story-computer-lit'));
+  assert.ok(lit.includes('story-signal-waves'));
+  assert.ok(!lit.includes('story-computer-off'));
+  const dark = roomMarkup(false);
+  assert.ok(dark.includes('story-computer-off'));
+  assert.ok(!dark.includes('story-computer-lit'));
+  assert.ok(!dark.includes('story-signal-waves'));
+});
+
+test('the room holds no words', () => {
+  for (const lit of [true, false]) assert.ok(!roomMarkup(lit).includes('<text'), String(lit));
+});
+
+test('a room light that is not true or false is refused, naming it', () => {
+  assert.throws(() => roomMarkup('yes'), /"yes".*true.*false/);
+  assert.throws(() => roomMarkup(1), /1.*true.*false/);
+  assert.throws(() => roomMarkup(undefined), /undefined.*true.*false/);
 });

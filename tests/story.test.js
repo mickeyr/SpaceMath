@@ -11,14 +11,16 @@ import { FRESH } from '../src/progress.js';
 const ALL_REACHED = Object.freeze({ ...FRESH, reached: Object.freeze([...PLACES]) });
 const ALL_BUT_LAST = Object.freeze({ ...FRESH, reached: Object.freeze(PLACES.filter((id) => id !== 'andromeda')) });
 
-test('the six panels come in story order', () => {
-  assert.deepEqual(STORY.map(({ id }) => id), ['earth', 'ready', 'moon', 'mine', 'base', 'ships']);
+test('the eight panels come in story order', () => {
+  assert.deepEqual(STORY.map(({ id }) => id), ['bed', 'signal', 'yard', 'ready', 'moon', 'mine', 'base', 'ships']);
   assert.ok(Object.isFrozen(STORY));
 });
 
 test('each panel has exactly its words', () => {
   assert.deepEqual(STORY.map(({ text }) => text), [
-    'One night on Earth, a mystery signal comes from far out in space. Get your rocket ready to follow it!',
+    'It is night, and you are fast asleep. Stars twinkle outside your window.',
+    'Beep, beep! Your computer picks up a mystery signal from far out in space.',
+    'You run out to your rocket to follow the signal. Oh no, the fuel tank is empty!',
     'Each problem you solve gets your rocket more ready. When it is full of fuel, it blasts off!',
     'Your rocket flies to the Moon and lands. The signal is still far away.',
     'On the Moon you mine ore. Each problem you solve digs up more ore.',
@@ -68,8 +70,8 @@ test('each panel is one or two sentences', () => {
 test('next walks every panel of the story in turn and then ends', () => {
   const seen = [];
   for (let i = 0; i !== null; i = nextPanel(STORY, i)) seen.push(i);
-  assert.deepEqual(seen, [0, 1, 2, 3, 4, 5]);
-  assert.equal(nextPanel(STORY, 5), null);
+  assert.deepEqual(seen, [0, 1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(nextPanel(STORY, 7), null);
 });
 
 test('next walks every panel of the ending in turn and then ends', () => {
@@ -80,8 +82,8 @@ test('next walks every panel of the ending in turn and then ends', () => {
 });
 
 test('next refuses a panel that does not exist in the list, naming it and the range', () => {
-  assert.throws(() => nextPanel(STORY, -1), /-1.*0 to 5/);
-  assert.throws(() => nextPanel(STORY, 6), /6.*0 to 5/);
+  assert.throws(() => nextPanel(STORY, -1), /-1.*0 to 7/);
+  assert.throws(() => nextPanel(STORY, 8), /8.*0 to 7/);
   assert.throws(() => nextPanel(STORY, 1.5), /1\.5/);
   assert.throws(() => nextPanel(STORY, '1'), /"1"/);
   assert.throws(() => nextPanel(ENDING, -1), /-1.*0 to 3/);
@@ -91,17 +93,25 @@ test('next refuses a panel that does not exist in the list, naming it and the ra
 });
 
 // Cut from the replay, so a word changed in one is changed in both.
-test('the opening is the Earth panel and the arrival the four after the ready panel, the same entries as the replay', () => {
-  assert.deepEqual(OPENING.map(({ id }) => id), ['earth']);
+test('the opening is the three scenes before the ready panel and the arrival the four after it, the same entries as the replay', () => {
+  assert.deepEqual(OPENING.map(({ id }) => id), ['bed', 'signal', 'yard']);
   assert.deepEqual(ARRIVAL.map(({ id }) => id), ['moon', 'mine', 'base', 'ships']);
   assert.ok(Object.isFrozen(OPENING));
   assert.ok(Object.isFrozen(ARRIVAL));
-  assert.equal(OPENING[0], STORY[0]);
-  ARRIVAL.forEach((entry, i) => assert.equal(entry, STORY[i + 2], entry.id));
+  OPENING.forEach((entry, i) => assert.equal(entry, STORY[i], entry.id));
+  ARRIVAL.forEach((entry, i) => assert.equal(entry, STORY[i + 4], entry.id));
+});
+
+// The opening leads straight into the first problem, so, as with a ready line, a digit could state its answer.
+test('no opening line holds a digit', () => {
+  for (const { id, text } of OPENING) assert.doesNotMatch(text, /\d/, id);
 });
 
 test('next walks the opening and the arrival in turn and then ends', () => {
-  assert.equal(nextPanel(OPENING, 0), null);
+  const opened = [];
+  for (let i = 0; i !== null; i = nextPanel(OPENING, i)) opened.push(i);
+  assert.deepEqual(opened, [0, 1, 2]);
+  assert.equal(nextPanel(OPENING, 2), null);
   const seen = [];
   for (let i = 0; i !== null; i = nextPanel(ARRIVAL, i)) seen.push(i);
   assert.deepEqual(seen, [0, 1, 2, 3]);

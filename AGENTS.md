@@ -25,12 +25,15 @@ written.
 `showStory` in `src/main.js` plays both the opening story and the ending, and
 `missionDone` in `src/story.js` decides the done lines and the start screen's
 "Watch the ending" button. A new player's opening is woven into the tutorial:
-Play shows only the Earth panel (`OPENING`), then each tutorial problem is a
-job getting the rocket ready on Earth, and the Moon, mine, base and ships
-panels (`ARRIVAL`) play when the last lesson is finished. `OPENING` and
-`ARRIVAL` are cut from `STORY`, so "Watch the story" replays the same words:
-all six panels, with the `ready` panel (the rocket and a full fuel gauge)
-standing in for the problems.
+Play shows the three opening scenes (`OPENING`): asleep in bed, the signal
+on the computer, and the run out to the rocket with an empty fuel gauge. Then
+each tutorial problem is a job getting the rocket ready on Earth, and the
+Moon, mine, base and ships panels (`ARRIVAL`) play when the last lesson is
+finished. `OPENING` and `ARRIVAL` are cut from `STORY` around the `ready`
+panel, so "Watch the story" replays the same words: all eight panels, with
+the `ready` panel (the rocket and a full fuel gauge) standing in for the
+problems. The kid in the opening is drawn with `drawExplorer` in the chosen
+suit, and the bedroom comes from `roomMarkup` in `src/ui/story-view.js`.
 `onTrip` in `src/tutorial.js` decides whether a save gets the story: only while
 every place it has reached is the Moon. On the trip each tutorial ready screen
 shows its lesson's `READY` line (`src/story.js`, keyed by lesson id) and the

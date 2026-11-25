@@ -96,16 +96,17 @@ follow the mystery signal"), his character, Play, For
 grown-ups, and "You are at" for a saved game. Play leads to the Mission screen,
 by way of the method tutorial while any lesson is not done yet (see Lessons).
 The first time a new player presses Play, the opening story is told around
-the tutorial, as pictures with a line each, with Next and Skip. First one
-panel: he lives on Earth, and one night a mystery signal comes from far out in
-space. Its Next (or Skip) leads into the first tutorial problem, and the
+the tutorial, as pictures with a line each, with Next and Skip. First three
+scenes: he is asleep in bed at night, then his computer beeps with a mystery
+signal from far out in space. The last scene shows him running out to his
+rocket and finding its fuel tank empty. Its Next (or Skip) leads into the first tutorial problem, and the
 tutorial problems are the trip: each one flies his rocket a step from Earth
 towards the Moon. When he finishes the last lesson, its Next (or Skip) plays
 the arrival: the rocket lands on the Moon, he mines ore, builds his own base
 and then his own ships, each bigger one taking him closer to the signal; Start
 then opens the Mission screen. The story counts as seen once its first panel
 is shown. A "Watch the story" button on the start screen replays it, pictures
-and words only, for any player whose Play no longer shows it: the Earth panel,
+and words only, for any player whose Play no longer shows it: the three opening scenes,
 one panel for the trip ("Each problem you solve flies your rocket closer to the
 Moon.") with the rocket halfway, then the four arrival panels. On the first arrival at
 each place from Mars to TRAPPIST-1e, a short story line about the signal shows

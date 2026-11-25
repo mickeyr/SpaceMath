@@ -268,6 +268,36 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .story-panel-more .flight-ship { align-self: start; justify-self: end; width: 36%; margin: 16% 8% 0 0; }
 .story-panel-more .helper-drawing:nth-child(4) { justify-self: start; margin-left: 8%; }
 .story-panel-more .helper-drawing:nth-child(5) { justify-self: center; margin-left: 12%; }
+/* The bedroom keeps its shape and stands on the floor, as wide as the picture allows, so the bed and the computer never
+   meet. He and the blanket are placed in the room's own units, so they stay in bed at any size. */
+.story-panel-bed, .story-panel-signal, .story-panel-yard { container-type: size; }
+.story-picture .story-bedroom { grid-row: 1; align-self: end; justify-self: center; position: relative; width: min(100cqw, 93.33cqh); aspect-ratio: 10 / 9; }
+.story-bedroom > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.story-room { overflow: visible; }
+.story-wall { fill: #161c4a; }
+.story-window-frame { fill: var(--muted); }
+.story-window-sky { fill: var(--sky); }
+.story-window-bars { stroke: var(--muted); stroke-width: 4; }
+.story-bed, .story-desk { fill: #8a5a3c; }
+.story-sheet { fill: #4a5bb0; }
+.story-pillow { fill: #c58bd8; }
+.story-computer { fill: var(--panel-hi); stroke: var(--muted); stroke-width: 2; }
+.story-computer-off { fill: #05071a; }
+.story-computer-lit { fill: #2e86d0; }
+.story-screen-glow { fill: var(--hop); opacity: 0.16; }
+.story-blanket-cover { fill: #2e9e78; stroke: #3ddc97; stroke-width: 3; stroke-linejoin: round; }
+.story-blanket-cover .story-blanket-fold { fill: none; stroke: #e9e3c8; stroke-width: 12; stroke-linecap: round; }
+.story-picture .story-bedroom .explorer-drawing { inset: auto; left: 12.25%; top: 54.39%; width: 34%; height: 43.44%; transform: rotate(-90deg); }
+.story-picture.story-panel-signal .story-bedroom .explorer-drawing { left: 10.5%; top: 44.44%; transform: rotate(8deg); }
+/* Outside, the lit door of home is at the left, he stands between it and the rocket, and the rocket and its empty gauge
+   keep to the right. Each is sized from the picture's width as well as its height, so the three never meet. */
+.story-door { grid-row: 1; align-self: end; justify-self: start; width: auto; height: min(30cqw, 66cqh); aspect-ratio: 70 / 120; margin-left: 4cqw; overflow: visible; }
+.story-house { fill: #2a2f5e; }
+.story-roof { fill: #4a3328; }
+.story-doorway { fill: #ffd97a; }
+.story-door-leaf { fill: #8a5a3c; }
+.story-panel-yard .explorer-drawing { justify-self: start; margin-left: 23cqw; height: min(44cqh, 28cqw); }
+.story-panel-yard .ready-row { justify-self: end; margin-right: 4cqw; height: min(70cqh, 48cqw); }
 .story-line { grid-area: words; display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 640px); }
 .story-text { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
 .story-buttons { grid-area: buttons; display: flex; align-items: center; justify-content: center; gap: 16px; }
@@ -867,9 +897,17 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .story-signal-waves path { animation: story-signal 1.5s ease-in-out infinite alternate; }
   .story-signal-waves path:nth-child(2) { animation-delay: 0.5s; }
   .story-signal-waves path:nth-child(3) { animation-delay: 1s; }
+  /* The blanket only ever rises above where it rests, so he stays covered; the screen only ever gets brighter than its
+     still colour; and the run ends where he stands still. */
+  .story-panel-bed .story-blanket-cover { transform-box: fill-box; transform-origin: bottom; animation: story-breathe 3s ease-in-out infinite alternate; }
+  .story-computer-lit { animation: story-glow 1.6s ease-in-out infinite alternate; }
+  .story-panel-yard .explorer-drawing { animation: story-run 1.2s ease-out; }
 
   @keyframes space-twinkle { to { opacity: 0.25; } }
   @keyframes start-float { from { transform: translateY(6px); } to { transform: translateY(-6px); } }
   @keyframes story-fade { from { opacity: 0; } }
   @keyframes story-signal { to { opacity: 0.25; } }
+  @keyframes story-breathe { to { transform: scaleY(1.06); } }
+  @keyframes story-glow { to { fill: #6cc4ff; } }
+  @keyframes story-run { from { transform: translate(-18cqw, 3%); } }
 }
