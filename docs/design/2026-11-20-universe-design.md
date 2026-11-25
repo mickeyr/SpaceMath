@@ -99,16 +99,20 @@ The first time a new player presses Play, the opening story is told around
 the tutorial, as pictures with a line each, with Next and Skip. First three
 scenes: he is asleep in bed at night, then his computer beeps with a mystery
 signal from far out in space. The last scene shows him running out to his
-rocket and finding its fuel tank empty. Its Next (or Skip) leads into the first tutorial problem, and the
-tutorial problems are the trip: each one flies his rocket a step from Earth
-towards the Moon. When he finishes the last lesson, its Next (or Skip) plays
-the arrival: the rocket lands on the Moon, he mines ore, builds his own base
-and then his own ships, each bigger one taking him closer to the signal; Start
-then opens the Mission screen. The story counts as seen once its first panel
-is shown. A "Watch the story" button on the start screen replays it, pictures
-and words only, for any player whose Play no longer shows it: the three opening scenes,
-one panel for the trip ("Each problem you solve flies your rocket closer to the
-Moon.") with the rocket halfway, then the four arrival panels. On the first arrival at
+rocket and finding its fuel tank empty. Its Next (or Skip) leads into the first tutorial problem, and each
+tutorial problem is a job getting the rocket ready on Earth. When he finishes
+the last lesson, its Next (or Skip) plays the arrival as five panels: liftoff,
+the flight towards the Moon following the signal, the landing on the Moon with
+the engine out of fuel, a message from Mission Control that the signal comes
+from much deeper in space, and the orders to mine ore and build a base and
+bigger ships, each one flying farther; Start then opens the Mission screen.
+The story counts as seen once its first panel is shown. A "Watch the story"
+button on the start screen replays all nine panels, pictures and words only,
+for any player whose Play no longer shows it: the three opening scenes, then
+the ready panel, then the five arrival panels. The ready panel stands in for
+the problems: it shows the rocket beside a full fuel gauge, with the words
+"Each problem you solve gets your rocket more ready. When it is full of fuel, it blasts off!"
+On the first arrival at
 each place from Mars to TRAPPIST-1e, a short story line about the signal shows
 above that place's facts, under its own "Story" heading. The Mission screen
 shows the latest one, of the farthest place reached, under the mission line.
@@ -203,7 +207,8 @@ TRAPPIST-1e → a planet in the Andromeda galaxy.
   ("there could be…").
 - A real place we know little about (the two exoplanets) says what is known
   and marks the rest as imagined the same way, including the ore mined there.
-- **Story text** (the opening story, the mission line, the story moments, the
+- **Story text** (the opening story, the tutorial's ready lines, each a job
+  getting the rocket ready on Earth, the mission line, the story moments, the
   ending, the done mission line and story line, and the mystery signal they
   follow) is plainly fiction about his own adventure,
   so it carries no "Imagined" badge and is read aloud as written. It still
@@ -273,31 +278,29 @@ taking away with regrouping: ten in all.
 - It pays ore like any problem.
 
 Every lesson is taught in a tutorial before free play: after the opening
-story's first panel and before the Mission screen, one lesson at a time, in a fixed order
+story's three scenes and before the Mission screen, one lesson at a time, in a fixed order
 (number line adding, taking away and count up; disk table adding and taking
 away; break apart adding, taking away and taking away with regrouping; number
 bonds adding and taking away).
 
-- Each tutorial problem shows the lesson's problem and all four methods, with
-  a line naming the one to tap ("Tap Number line to solve this one."), read
-  aloud by its speaker button and announced to a screen reader. For count up
-  the line also says which way to count ("Tap Number line to count up from 47
-  to 52."), and the lesson opens in count-up mode.
-- While every place a save has reached is the Moon, the tutorial is the trip
-  to the Moon. Each tutorial problem then also shows a picture of the rocket
-  between Earth and the Moon, one step closer for each lesson done (gliding on
-  from the step before, unless the device asks for less motion), and a story
-  line for that step with its own speaker button ("Liftoff! Your rocket climbs
-  up into space."). A screen reader hears the picture as "Rocket: 1 of 10
-  steps to the Moon"; only the line naming the method is announced. A save
-  that has been past the Moon gets the plain tutorial, with no picture, story
-  line or arrival.
-- Tapping another method only brings a nudge under the methods ("This time,
-  tap Number line."); the problem stays.
-- The right method plays the lesson on that problem. Solving it, or pressing
-  Skip, records the lesson and goes on to the next tutorial problem, and after
-  the last one to the Mission screen; on the trip, the last one plays the
-  arrival panels first. The arrival plays only from that Next or Skip, so a
+- Each tutorial problem opens on a ready screen: the lesson's problem, one line
+  read aloud by its speaker button, and one Start button that opens the
+  lesson's tool on the lesson's own problem. There is no method to choose. The
+  line is announced to a screen reader.
+- While every place a save has reached is the Moon, the line is the lesson's
+  job getting the rocket ready on Earth, for example
+  "Your rocket needs fuel. Hop along the number line to find the fuel cans."
+  The screen also shows the rocket on Earth beside a ten-cell fuel gauge, one
+  cell fuller for each lesson done. A screen reader hears the picture as
+  "Getting the rocket ready: 1 of 10 steps done"; only the line is announced.
+- A save that has been past the Moon gets a plain line naming the tool, such
+  as "Solve this one on the number line.", with no rocket, gauge or arrival.
+- The count-up lesson opens in count-up mode, and its line says to count up.
+  Its plain line is "Count up on the number line to solve this one."
+- Solving the lesson, or pressing Skip in it, records the lesson and goes on
+  to the next tutorial problem, and after the last one to the Mission screen;
+  for a save that has reached only the Moon, the last one plays the arrival
+  panels first. The arrival plays only from that Next or Skip, so a
   player who leaves before pressing it sees it again only through "Watch the
   story". There is no button to skip the whole tutorial.
 - Home during the tutorial goes to the start screen. Pressing Play again
