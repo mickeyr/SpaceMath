@@ -249,6 +249,23 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .story-panel-more .flight-ship { align-self: start; justify-self: end; width: 36%; margin: 16% 8% 0 0; }
 .story-panel-more .helper-drawing:nth-child(4) { justify-self: start; margin-left: 8%; }
 .story-panel-more .helper-drawing:nth-child(5) { justify-self: center; margin-left: 12%; }
+/* Earth, the track and the Moon in one row, sized from the row's box so they keep their shape however much room the
+   picture gets. The ship moves its own width back for each part of the way, so from Earth to the Moon it stays on the
+   track. */
+.story-trip { display: flex; align-items: center; gap: 2%; padding: 0 4%; container-type: size; }
+.story-trip .story-earth, .story-trip .place-drawing { display: block; flex: none; align-self: center; width: min(64cqh, 18cqw); height: min(64cqh, 18cqw); margin: 0; transform: none; }
+.story-trip-track { position: relative; flex: 1; height: min(20cqh, 6cqw); }
+.story-trip .flight-ship { position: absolute; top: 0; left: calc(var(--trip-at) * 100%); width: auto; height: 100%; aspect-ratio: 2; margin: 0; transform: translateX(calc(var(--trip-at) * -100%)); }
+/* The story panel has a whole picture to fill, so it sets the same pieces corner to corner: Earth low on the left, the
+   Moon high on the right, clear of the backdrop's planet, and a bigger rocket halfway, pointing up from one to the other.
+   Sizes are of the smaller side of the picture, so all three fit either way up. */
+.story-panel-trip .story-trip { display: block; position: relative; padding: 0; }
+.story-panel-trip .story-trip > * { position: absolute; }
+.story-panel-trip .story-trip .story-earth { left: 6cqw; bottom: 6cqh; width: 36cqmin; height: 36cqmin; }
+.story-panel-trip .story-trip .place-drawing { right: 0; top: 4cqh; width: 52cqmin; height: 52cqmin; }
+.story-panel-trip .story-trip-track { left: 50%; top: 50%; width: 30cqmin; height: auto; aspect-ratio: 2; transform: translate(-50%, -50%) rotate(-36deg); }
+.story-earth-sea { fill: var(--hop); }
+.story-earth-land { fill: var(--go); }
 .story-line { grid-area: words; display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 640px); }
 .story-text { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
 .story-buttons { grid-area: buttons; display: flex; align-items: center; justify-content: center; gap: 16px; }
@@ -263,6 +280,31 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 @media (max-width: 500px), (max-height: 500px) {
   .story-text { font-size: 24px; }
   .story-buttons .start { min-height: 60px; font-size: 30px; }
+}
+
+/* On the trip the method screen's picture takes only the height left over, so it shrinks before a method is pushed off. */
+.trip-picture { flex: 1 1 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: min(100%, 560px); min-height: 0; max-height: 240px; border-radius: 18px; overflow: hidden; }
+.trip-picture > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+.trip-line { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.trip-text { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+
+/* On its side a phone has little height, so Home moves up beside the problem, the rows close up and the methods share
+   one smaller row, leaving the picture some room. */
+@media (max-height: 500px) {
+  .trip-methods { position: relative; gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+  .trip-methods > .home-button { position: absolute; top: 12px; left: 16px; }
+  .trip-methods > .problem { min-height: 44px; }
+  .trip-methods .trip-text { font-size: 18px; }
+  .trip-methods .tutorial-text { font-size: 20px; }
+  .trip-methods .speaker { width: 40px; height: 40px; min-width: 0; min-height: 0; border-radius: 12px; }
+  .trip-methods .choice h2 { margin: 0 0 6px; font-size: 18px; }
+  .trip-methods .choice-row button { min-height: 52px; padding: 0 12px; font-size: 22px; }
+}
+
+@media (max-width: 500px) {
+  .trip-methods { gap: 10px; }
+  .trip-methods .trip-text { font-size: 18px; }
+  .trip-methods .tutorial-text { font-size: 22px; }
 }
 
 .space-drawing { display: block; width: 100%; height: 100%; }
@@ -804,9 +846,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .story-signal-waves path { animation: story-signal 1.5s ease-in-out infinite alternate; }
   .story-signal-waves path:nth-child(2) { animation-delay: 0.5s; }
   .story-signal-waves path:nth-child(3) { animation-delay: 1s; }
+  /* Only on the method screen: the story panel's rocket has no step before it to glide from. */
+  .trip-picture .flight-ship { animation: trip-glide 1.2s ease-in-out 200ms backwards; }
 
   @keyframes space-twinkle { to { opacity: 0.25; } }
   @keyframes start-float { from { transform: translateY(6px); } to { transform: translateY(-6px); } }
   @keyframes story-fade { from { opacity: 0; } }
   @keyframes story-signal { to { opacity: 0.25; } }
+  @keyframes trip-glide { from { left: calc(var(--trip-from) * 100%); transform: translateX(calc(var(--trip-from) * -100%)); } }
 }

@@ -3,6 +3,7 @@ import { drawExplorer } from './explorer-view.js';
 import { drawHelper } from './helper-view.js';
 import { PLACE_LOOKS, drawPlace, drawShip } from './map-view.js';
 import { drawSpace } from './space-view.js';
+import { tripLabel } from '../tutorial.js';
 
 // Earth's night sky has stars and the mystery signal. The space backdrop's made-up ringed planet is nothing anyone sees
 // from Earth, so this panel draws its own sky. Each star is [x%, y%, radius, twinkle], as in the space backdrop.
@@ -95,8 +96,28 @@ const notes = () => svg('story-notes', '0 0 100 50', '<g class="story-notes-shap
   + '<rect x="70.5" y="4" width="3.5" height="32"/><rect x="94.5" y="0" width="3.5" height="30"/>'
   + '<path d="M70.5 4 L98 0 V7 L70.5 11 Z"/></g>');
 
+// Earth seen from space, blue with green land, where the trip starts. The Moon's drawing comes from the map.
+const earth = () => svg('story-earth', '0 0 100 100', '<circle class="story-earth-sea" cx="50" cy="50" r="46"/>'
+  + '<path class="story-earth-land" d="M22 30 C30 18 46 18 50 28 C54 38 42 44 44 54 C46 64 34 70 26 62 C18 54 14 40 22 30 Z'
+  + ' M60 58 C68 50 82 54 84 64 C86 74 74 84 64 80 C56 76 54 64 60 58 Z"/>');
+
+// Earth, the rocket and the Moon in one row. The rocket rides a track between them and sits at how far it has come,
+// starting from where it was so it can glide on from there.
+function tripRow(at, from) {
+  const track = document.createElement('div');
+  track.className = 'story-trip-track';
+  track.style.setProperty('--trip-at', String(at));
+  track.style.setProperty('--trip-from', String(from));
+  track.append(drawShip());
+  const row = document.createElement('div');
+  row.className = 'story-trip';
+  row.append(earth(), track, drawPlace('moon'));
+  return row;
+}
+
 const DRAW = {
   earth: (suitId) => [earthSky(), signal(), ground(EARTH_GROUND, ''), explorer(suitId)],
+  trip: () => [drawSpace(), tripRow(0.5, 0.5)],
   moon: () => [drawSpace(), drawPlace('moon'), drawShip()],
   mine: (suitId) => [drawSpace(), moonGround(), explorer(suitId), ore()],
   base: (suitId) => [drawSpace(), moonGround(), base(), explorer(suitId)],
@@ -115,5 +136,16 @@ export function drawStoryPanel(id, suitId) {
   picture.className = `story-picture story-panel-${id}`;
   picture.setAttribute('aria-hidden', 'true');
   picture.append(...DRAW[id](suitId));
+  return picture;
+}
+
+// The tutorial's method screen shows how far the trip has come. Unlike a story panel it has no words beside it saying
+// so, so the picture is one image with its own label, and the drawings in it stay hidden.
+export function drawTrip(step, total) {
+  const picture = document.createElement('div');
+  picture.className = 'trip-picture';
+  picture.setAttribute('role', 'img');
+  picture.setAttribute('aria-label', tripLabel(step));
+  picture.append(drawSpace(), tripRow(step / total, Math.max(step - 1, 0) / total));
   return picture;
 }

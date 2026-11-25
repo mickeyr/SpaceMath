@@ -13,12 +13,26 @@ The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start
 screen and the Mission screen both show the mission line from `missionLine` in
-`src/story.js`. Story text (the `STORY` and `ENDING` panels, the mission line,
-the done mission and story lines and the story moments in `src/story.js`) is
-plain fiction with no "Imagined" badge and is read aloud as written.
+`src/story.js`. Story text (the `STORY` and `ENDING` panels, the `TRIP` lines,
+the mission line, the done mission and story lines and the story moments in
+`src/story.js`) is plain fiction with no "Imagined" badge and is read aloud as
+written.
 `showStory` in `src/main.js` plays both the opening story and the ending, and
 `missionDone` in `src/story.js` decides the done lines and the start screen's
-"Watch the ending" button. New
+"Watch the ending" button. A new player's opening is woven into the tutorial:
+Play shows only the Earth panel (`OPENING`), then the tutorial problems are
+the trip from Earth to the Moon, and the Moon, mine, base and ships panels
+(`ARRIVAL`) play when the trip's last lesson is finished. `OPENING` and
+`ARRIVAL` are cut from `STORY`, so "Watch the story" replays the same words:
+all six panels, with the `trip` panel standing in for the problems.
+`onTrip` in `src/tutorial.js` decides whether a save gets the trip: only while
+every place it has reached is the Moon; a save that has been farther gets the
+plain tutorial. On the trip each tutorial method screen also shows the rocket
+picture, `drawTrip` in `src/ui/story-view.js`, one step farther for each
+lesson done, and that step's `TRIP` line with its own speaker button.
+`tripArrives` decides when Next or Skip plays `ARRIVAL` instead of going
+straight on, so the arrival plays only when the last lesson is finished on the
+trip. New
 animations go inside the `prefers-reduced-motion: no-preference` block in
 `style.css`, so a device that asks for reduced motion gets none.
 The Mission screen's next goal comes from `nextGoal` in `src/goal.js`, and a

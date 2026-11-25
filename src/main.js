@@ -9,7 +9,8 @@ import { nextGoal } from './goal.js';
 import { wardrobeScreen } from './wardrobe.js';
 import { startScreen, UNREADABLE } from './start.js';
 import {
-  ENDING, STORY, arrivalMoment, endingOnArrival, missionDone, missionLine, nextPanel, storyOnPlay, storySoFar,
+  ARRIVAL, ENDING, OPENING, STORY, arrivalMoment, endingOnArrival, missionDone, missionLine, nextPanel, storyOnPlay,
+  storySoFar, tripLine,
 } from './story.js';
 import { helpersScreen } from './helpers.js';
 import { mountNumberLine } from './ui/numberline-view.js';
@@ -20,13 +21,13 @@ import { drawBase } from './ui/base-view.js';
 import { drawExplorer } from './ui/explorer-view.js';
 import { drawSpace } from './ui/space-view.js';
 import { drawHelper } from './ui/helper-view.js';
-import { drawStoryPanel } from './ui/story-view.js';
+import { drawStoryPanel, drawTrip } from './ui/story-view.js';
 import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, placeLabel } from './ui/map-view.js';
 import { speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
 import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
-import { nextTutorial, tutorialLine } from './tutorial.js';
+import { TUTORIAL, nextTutorial, onTrip, tripArrives, tripStep, tutorialLine } from './tutorial.js';
 import { CURRICULUM, STANDARDS, curriculumFor } from './curriculum.js';
 
 const TOOLS = {
@@ -177,11 +178,12 @@ function showStart() {
 }
 
 // Recorded when the story is first shown rather than when it ends, so closing the page halfway never brings it back.
+// Only Earth is shown here: the tutorial problems are the trip, and the rest of the story plays when the rocket lands.
 function pressPlay() {
   if (storyOnPlay(loaded.status, storySeen)) {
     storySeen = true;
     saveStorySeen(storage);
-    watchStory();
+    showStory(OPENING, 'Next', showMission);
   } else {
     showMission();
   }
@@ -316,20 +318,34 @@ function showMine() {
 }
 
 // One guided problem for the first lesson not done. Next and Skip both go back through showMission, which draws the
-// following one, or the Mission screen once every lesson is done.
+// following one, or the Mission screen once every lesson is done. On the trip, finishing its last lesson lands the
+// rocket first.
 function showTutorial() {
   const lesson = nextTutorial(progress);
-  showMethods(LESSON_DATA[lesson].problem, lesson, showStart, (picked) => play(picked.tool, picked.problem, showMission, {
-    lesson: picked.lesson, home: showStart, skipTo: showMission,
-  }));
+  const drawn = progress;
+  const after = () => (tripArrives(drawn, progress) ? showStory(ARRIVAL, 'Start', showMission) : showMission());
+  const trip = onTrip(progress) ? tripStep(progress) : null;
+  showMethods(LESSON_DATA[lesson].problem, lesson, showStart, (picked) => play(picked.tool, picked.problem, after, {
+    lesson: picked.lesson, home: showStart, skipTo: after,
+  }), trip);
 }
 
 // Mine and the tutorial share this screen. In the tutorial (a lesson set) a line above the methods names the one to tap,
-// and a wrong one is answered on the same line under them as a method that can't show Mine's problem.
-function showMethods(problem, lesson, home, open) {
-  const screen = h('div', 'home');
+// and a wrong one is answered on the same line under them as a method that can't show Mine's problem. On the trip (a
+// step set) the rocket's picture and its story line come between the problem and that line. The story line is not
+// announced, so a screen reader hears only what to tap.
+function showMethods(problem, lesson, home, open, trip = null) {
+  const screen = h('div', trip === null ? 'home' : 'home trip-methods');
   screen.append(button('Home', home, 'home-button'), h('p', 'problem', `${problem.a} ${OPS[problem.op]} ${problem.b} = ?`));
   if (notice) screen.append(h('p', 'notice', notice));
+  if (trip !== null) {
+    const { text } = tripLine(trip);
+    const line = h('div', 'speaker-line trip-line');
+    const speaker = speakerButton(text);
+    if (speaker) line.append(speaker);
+    line.append(h('p', 'trip-text', text));
+    screen.append(drawTrip(trip, TUTORIAL.length), line);
+  }
   let announce = null;
   if (lesson !== null) {
     const text = tutorialLine(lesson);

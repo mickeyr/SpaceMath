@@ -7,11 +7,39 @@ const panel = (id, text) => Object.freeze({ id, text });
 
 export const STORY = Object.freeze([
   panel('earth', 'You live on Earth. One night, a mystery signal comes from far out in space.'),
-  panel('moon', 'To follow the signal, a rocket takes you all the way to the Moon.'),
+  panel('trip', 'Each problem you solve flies your rocket closer to the Moon.'),
+  panel('moon', 'Your rocket lands on the Moon. The signal is still far away.'),
   panel('mine', 'On the Moon you mine ore. Each problem you solve digs up more ore.'),
   panel('base', 'Spend your ore to build your own base on the Moon.'),
   panel('ships', 'Then build your own ships. Each bigger ship flies farther, closer to the signal.'),
 ]);
+
+// A new player's opening is told around the tutorial: Earth before its first problem, the trip panel's place taken by
+// the problems themselves, and the rest on arrival. Cut from STORY, so their words are the replay's.
+export const OPENING = Object.freeze(STORY.slice(0, 1));
+export const ARRIVAL = Object.freeze(STORY.slice(2));
+
+// One line for each tutorial problem of the trip, by the lessons done before it. Like the panels, each names Earth and
+// the Moon only as where the rocket starts and lands.
+export const TRIP = Object.freeze([
+  'Your rocket is ready on Earth. Solve each problem to fly it to the Moon.',
+  'Liftoff! Your rocket climbs up into space.',
+  'The rocket zooms on. The mystery signal beeps softly.',
+  'Good flying! The signal is calling from far away.',
+  'The rocket hums along. You are on your way.',
+  'Halfway there! Keep solving to keep the rocket going.',
+  'The signal beeps again. The rocket flies on.',
+  'Great work! The rocket speeds toward the Moon.',
+  'Almost there! Get ready to land.',
+  'One last problem, and the rocket lands on the Moon!',
+].map((text) => Object.freeze({ text })));
+
+export function tripLine(step) {
+  if (!Number.isInteger(step) || step < 0 || step >= TRIP.length) {
+    throw new Error(`Trip step ${JSON.stringify(step)} does not exist: pass a whole number from 0 to ${TRIP.length - 1}.`);
+  }
+  return TRIP[step];
+}
 
 // Played on the first arrival at the last place. It names no place, not even the one he stands on, because that name is
 // also a real galaxy's; the picture shows where he is.

@@ -95,13 +95,19 @@ Each visit opens on a start screen: the name, the mission line ("Mission:
 follow the mystery signal"), his character, Play, For
 grown-ups, and "You are at" for a saved game. Play leads to the Mission screen,
 by way of the method tutorial while any lesson is not done yet (see Lessons).
-The first time a new player presses Play, a short opening story shows before
-the tutorial: five pictures with a line each, with Next and Skip. One
-night a mystery signal comes from far out in space, and he follows it: a rocket
-takes him to the Moon, he mines ore, builds his own base and then his own
-ships, each bigger one taking him closer to the signal. It counts as seen
-once shown. A "Watch the story" button on the start screen replays it for any
-player whose Play no longer shows it. On the first arrival at
+The first time a new player presses Play, the opening story is told around
+the tutorial, as pictures with a line each, with Next and Skip. First one
+panel: he lives on Earth, and one night a mystery signal comes from far out in
+space. Its Next (or Skip) leads into the first tutorial problem, and the
+tutorial problems are the trip: each one flies his rocket a step from Earth
+towards the Moon. When he finishes the last lesson, its Next (or Skip) plays
+the arrival: the rocket lands on the Moon, he mines ore, builds his own base
+and then his own ships, each bigger one taking him closer to the signal; Start
+then opens the Mission screen. The story counts as seen once its first panel
+is shown. A "Watch the story" button on the start screen replays it, pictures
+and words only, for any player whose Play no longer shows it: the Earth panel,
+one panel for the trip ("Each problem you solve flies your rocket closer to the
+Moon.") with the rocket halfway, then the four arrival panels. On the first arrival at
 each place from Mars to TRAPPIST-1e, a short story line about the signal shows
 above that place's facts, under its own "Story" heading. The Mission screen
 shows the latest one, of the farthest place reached, under the mission line.
@@ -266,7 +272,7 @@ taking away with regrouping: ten in all.
 - It pays ore like any problem.
 
 Every lesson is taught in a tutorial before free play: after the opening
-story and before the Mission screen, one lesson at a time, in a fixed order
+story's first panel and before the Mission screen, one lesson at a time, in a fixed order
 (number line adding, taking away and count up; disk table adding and taking
 away; break apart adding, taking away and taking away with regrouping; number
 bonds adding and taking away).
@@ -276,12 +282,23 @@ bonds adding and taking away).
   aloud by its speaker button and announced to a screen reader. For count up
   the line also says which way to count ("Tap Number line to count up from 47
   to 52."), and the lesson opens in count-up mode.
+- While every place a save has reached is the Moon, the tutorial is the trip
+  to the Moon. Each tutorial problem then also shows a picture of the rocket
+  between Earth and the Moon, one step closer for each lesson done (gliding on
+  from the step before, unless the device asks for less motion), and a story
+  line for that step with its own speaker button ("Liftoff! Your rocket climbs
+  up into space."). A screen reader hears the picture as "Rocket: 1 of 10
+  steps to the Moon"; only the line naming the method is announced. A save
+  that has been past the Moon gets the plain tutorial, with no picture, story
+  line or arrival.
 - Tapping another method only brings a nudge under the methods ("This time,
   tap Number line."); the problem stays.
 - The right method plays the lesson on that problem. Solving it, or pressing
   Skip, records the lesson and goes on to the next tutorial problem, and after
-  the last one to the Mission screen. There is no button to skip the whole
-  tutorial.
+  the last one to the Mission screen; on the trip, the last one plays the
+  arrival panels first. The arrival plays only from that Next or Skip, so a
+  player who leaves before pressing it sees it again only through "Watch the
+  story". There is no button to skip the whole tutorial.
 - Home during the tutorial goes to the start screen. Pressing Play again
   resumes at the first lesson not done, without the story again.
 - The lessons done are the tutorial's progress, so nothing new is saved. A
