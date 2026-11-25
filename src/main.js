@@ -250,7 +250,14 @@ function showStory(panels, lastLabel, after) {
   }, 'start story-next');
   const buttons = h('div', 'story-buttons');
   buttons.append(button('Skip', after, 'secondary story-skip'), next);
-  story.append(picture, line, buttons);
+  const words = h('div', 'story-words');
+  words.append(line);
+  for (const panel of panels) {
+    const sizer = h('div', 'speaker-line story-line story-sizer');
+    sizer.append(h('p', 'story-text', panel.text));
+    words.append(sizer);
+  }
+  story.append(picture, words, buttons);
 
   function drawPanel(i) {
     quiet();

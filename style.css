@@ -345,8 +345,13 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .story-door-leaf { fill: #8a5a3c; }
 .story-panel-yard .explorer-drawing { justify-self: start; margin-left: 23cqw; height: min(44cqh, 28cqw); }
 .story-panel-yard .ready-row { justify-self: end; margin-right: 4cqw; height: min(70cqh, 48cqw); }
-.story-line { grid-area: words; display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 640px); }
+.story-words { grid-area: words; display: grid; width: min(100%, 640px); }
+.story-line { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 640px); }
 .story-text { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
+/* A hidden copy of every panel's line shares the line's cell, so on an upright phone the words row is as tall as the
+   run's longest line and the picture keeps one size from panel to panel. */
+.story-sizer { display: none; visibility: hidden; }
+.story-words:has(.speaker) .story-sizer::before { content: ''; flex: none; width: 48px; }
 .story-buttons { grid-area: buttons; display: flex; align-items: center; justify-content: center; gap: 16px; }
 .story-buttons .secondary { min-height: 56px; }
 .story-buttons .start { min-width: 200px; min-height: 72px; font-size: 34px; }
@@ -359,6 +364,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 @media (max-width: 500px), (max-height: 500px) {
   .story-text { font-size: 24px; }
   .story-buttons .start { min-height: 60px; font-size: 30px; }
+}
+
+@media (orientation: portrait) and (max-width: 500px) {
+  .story-sizer { display: flex; }
 }
 
 /* The rocket stands on its tail beside its fuel gauge, both on the ground and sized from the picture's box, so they keep
