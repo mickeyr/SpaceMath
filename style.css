@@ -618,6 +618,15 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 .play { height: 100%; display: flex; flex-direction: column; touch-action: none; }
+.play :is(button, a):focus-visible { outline: 4px solid var(--gold); outline-offset: 4px; }
+/* Keys sit as close as 4px apart, so their ring stays within 2px of the key. */
+.play .key:focus-visible { outline-offset: -2px; }
+/* The mode and hop buttons sit 6px apart on a narrow screen, and 1px keeps dark between the ring and a chosen gold button. */
+.play :is(.nl-modes, .nl-hops) button:focus-visible { outline-offset: 1px; }
+/* The lesson row sits 8px below the bar, so the rings of Home and of the row's buttons stop short of each other. */
+.play > :is(.bar, .lesson) :is(button, a):focus-visible { outline-offset: 3px; }
+/* A tool's message line can be no taller than its speaker, with the rows above and below it as close as 6px. */
+.play .message-line .speaker:focus-visible { outline-offset: 1px; }
 
 .bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
 .problem { flex: 1; margin: 0; text-align: center; font-size: 40px; font-weight: 800; }
@@ -883,6 +892,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .tool:has(.ba, .nb, .dk) .earned { font-size: 30px; }
   .tool:has(.ba, .nb, .dk) .from-mine { font-size: 18px; }
   .tool:has(.ba, .nb, .dk) .banner .start { min-height: 48px; font-size: 24px; }
+  /* The strip's 6px padding is all the room below Next before the bottom of the screen. */
+  .tool:has(.ba, .nb, .dk) .banner .start:focus-visible { outline-offset: 2px; }
 }
 
 @media (max-height: 500px) {
@@ -915,6 +926,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .play:has(.lesson .speaker) .stats { line-height: 1.1; }
   .play:has(.lesson) > .lesson:has(.speaker) { padding-top: 2px; padding-bottom: 2px; }
   .lesson:has(.speaker) .lesson-line { line-height: 1; }
+  /* The top line's buttons sit 4px below the top of the screen, and the lesson speaker 2px, so their rings stay inside it. */
+  .play > :is(.bar, .lesson) :is(button, a):focus-visible { outline-offset: 0; }
+  .play > .lesson .speaker:focus-visible { outline-offset: -2px; }
 }
 
 @media (max-width: 500px) {
