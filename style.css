@@ -947,8 +947,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* From 761px tall the default sizes come back, but taking away adds the Count back / Count up row, so with the problem on
    two lines the drawing has no height left until about 854px. Up to there that screen keeps the short-phone sizes, so the
-   line keeps its full height and the keys stay where they are. */
-@media (max-width: 500px) and (min-height: 761px) and (max-height: 853px) {
+   line keeps its full height and the keys stay where they are. On a phone up to 344px wide the problem takes three lines,
+   so there the line needs these sizes until 873px. */
+@media (max-width: 500px) and (min-height: 761px) and (max-height: 853px), (min-width: 320px) and (max-width: 344px) and (min-height: 854px) and (max-height: 872px) {
   .nl:has(.nl-modes) { --key: 56px; gap: 6px; padding-bottom: 8px; }
   .nl:has(.nl-modes) .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
   .nl:has(.nl-modes) .message-line.can-speak { min-height: 40px; }
@@ -962,6 +963,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .nl:has(.nl-modes) .keypad-display { height: 44px; line-height: 44px; font-size: 32px; }
   .nl:has(.nl-modes) .keypad-keys { gap: 6px; }
   .nl:has(.nl-modes) .key { font-size: 26px; }
+}
+
+/* From 733px tall the keys go back to four rows, but on a phone up to 344px wide the problem takes three lines, so taking
+   away leaves the line 20px short of its full height until 752px. Keys 5px smaller give it that back. */
+@media (min-width: 320px) and (max-width: 344px) and (min-height: 733px) and (max-height: 751px) {
+  .nl:has(.nl-modes) { --key: 51px; }
 }
 
 /* On a short phone the lesson row takes its height from the tree, so the rows below the tree give it back and the tree's
