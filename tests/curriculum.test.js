@@ -71,6 +71,33 @@ test('number bonds have no Illustrative Mathematics link, because it never uses 
   assert.deepEqual(CURRICULUM.filter((entry) => entry.im === null), [CURRICULUM[4], CURRICULUM[5]]);
 });
 
+test('the first five entries link the Khan Academy video of their own method', () => {
+  const videos = [
+    'correct-number-lines-for-addition-and-subtraction',
+    'breaking-apart-two-digit-addition-problems',
+    'breaking-apart-three-digit-addition-problems',
+    'addition-with-regrouping',
+    'adding-by-getting-to-group-of-10-first',
+  ];
+  videos.forEach((slug, i) => {
+    const url = new URL(CURRICULUM[i].khan);
+    assert.equal(url.protocol, 'https:', CURRICULUM[i].name);
+    assert.equal(url.hostname, 'www.khanacademy.org', CURRICULUM[i].name);
+    assert.ok(url.pathname.startsWith('/math/cc-2nd-grade-math/'), CURRICULUM[i].name);
+    assert.ok(url.pathname.endsWith(`/v/${slug}`), CURRICULUM[i].name);
+  });
+});
+
+test('number bonds: taking away has no Khan Academy video, because Khan has none of taking from a ten', () => {
+  assert.deepEqual(CURRICULUM.filter((entry) => entry.khan === null), [CURRICULUM[5]]);
+});
+
+test('the disk table explanation says both the IM page and the Khan video use blocks', () => {
+  const { explanation } = CURRICULUM[3];
+  assert.ok(!explanation.includes('The linked page'));
+  assert.ok(explanation.includes('Illustrative Mathematics page and the Khan Academy video use blocks'));
+});
+
 test('no entry keeps the old single link', () => {
   for (const entry of CURRICULUM) assert.ok(!Object.hasOwn(entry, 'link'), entry.name);
 });

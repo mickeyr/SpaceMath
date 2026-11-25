@@ -23,6 +23,16 @@ const UNIT_2_PAGE = 'https://im.kendallhunt.com/K5/families/grade-2/unit-2/famil
 const UNIT_4_PAGE = 'https://im.kendallhunt.com/K5/families/grade-2/unit-4/family-materials.html';
 // Illustrative Mathematics K–5, grade 2, Unit 7 family materials (first edition, CC BY 4.0)
 const UNIT_7_PAGE = 'https://im.kendallhunt.com/K5/families/grade-2/unit-7/family-materials.html';
+// Khan Academy, 2nd grade math, "Addition and subtraction with number lines" (linked only, not copied)
+const NUMBER_LINES_VIDEO = 'https://www.khanacademy.org/math/cc-2nd-grade-math/cc-2nd-add-subtract-100/cc-2nd-add-100/v/correct-number-lines-for-addition-and-subtraction';
+// Khan Academy, 2nd grade math, "Breaking apart 2-digit addition problems" (linked only, not copied)
+const BREAK_APART_TWO_DIGIT_VIDEO = 'https://www.khanacademy.org/math/cc-2nd-grade-math/cc-2nd-add-subtract-100/cc-2nd-math-strategies-for-adding-within-100/v/breaking-apart-two-digit-addition-problems';
+// Khan Academy, 2nd grade math, "Breaking apart 3-digit addition problems" (linked only, not copied)
+const BREAK_APART_THREE_DIGIT_VIDEO = 'https://www.khanacademy.org/math/cc-2nd-grade-math/cc-2nd-add-subtract-1000/cc-2nd-strategies-for-adding-two-and-three-digit-numbers/v/breaking-apart-three-digit-addition-problems';
+// Khan Academy, 2nd grade math, "Adding with regrouping" (linked only, not copied)
+const REGROUPING_VIDEO = 'https://www.khanacademy.org/math/cc-2nd-grade-math/cc-2nd-add-subtract-100/cc-2nd-add-100/v/addition-with-regrouping';
+// Khan Academy, 2nd grade math, "Adding by making a group of 10" (linked only, not copied)
+const GROUP_OF_TEN_VIDEO = 'https://www.khanacademy.org/math/cc-2nd-grade-math/cc-2nd-add-subtract-100/cc-2nd-math-strategies-for-adding-within-100/v/adding-by-getting-to-group-of-10-first';
 
 export const STANDARDS = deepFreeze({
   '2.NBT.B.5': 'Add and take away numbers up to 100 using tens and ones.',
@@ -31,6 +41,7 @@ export const STANDARDS = deepFreeze({
 
 // One entry per method, in the order the page for grown-ups lists them. Each links the Eureka Math sheet for its method
 // first, and an Illustrative Mathematics page second only where that page shows the same method, else im is null.
+// A Khan Academy video comes last only where Khan has a video of the same method, else khan is null.
 export const CURRICULUM = deepFreeze([
   {
     tool: 'numberline',
@@ -40,6 +51,7 @@ export const CURRICULUM = deepFreeze([
       + 'To take away, hop back to the left. Or count up: from 47, hop 3 to 50, then 2 to 52. You hopped 5, so 52 − 47 = 5.',
     eureka: M7_TOPIC_E_SHEET,
     im: UNIT_4_PAGE,
+    khan: NUMBER_LINES_VIDEO,
   },
   {
     tool: 'breakapart',
@@ -49,6 +61,7 @@ export const CURRICULUM = deepFreeze([
       + '43 + 25: 40 + 20 = 60 and 3 + 5 = 8, so 60 + 8 = 68. Taking away works the same way: 87 − 23 is 80 − 20 = 60 and 7 − 3 = 4, so 64.',
     eureka: M1_TOPIC_B_SHEET,
     im: UNIT_2_PAGE,
+    khan: BREAK_APART_TWO_DIGIT_VIDEO,
   },
   {
     tool: 'breakapart',
@@ -58,6 +71,7 @@ export const CURRICULUM = deepFreeze([
       + '243 + 125: 200 + 100 = 300, 40 + 20 = 60 and 3 + 5 = 8, so 368.',
     eureka: M4_TOPIC_F_SHEET,
     im: UNIT_7_PAGE,
+    khan: BREAK_APART_THREE_DIGIT_VIDEO,
   },
   {
     tool: 'disks',
@@ -66,9 +80,10 @@ export const CURRICULUM = deepFreeze([
     explanation: 'Each disk is worth 1, 10 or 100. Ten 1s make one 10, so circle ten disks and move them up a column. '
       + 'To take away from a column that is short, break one disk from the next column into ten. '
       + '38 + 27 has 15 ones. That is 1 ten and 5 ones, so 6 tens and 5 ones: 65. '
-      + 'The linked page uses blocks, not disks. They show the same tens and ones.',
+      + 'The Illustrative Mathematics page and the Khan Academy video use blocks, which show the same tens and ones.',
     eureka: M4_TOPIC_C_SHEET,
     im: UNIT_2_PAGE,
+    khan: REGROUPING_VIDEO,
   },
   {
     tool: 'bonds',
@@ -78,6 +93,7 @@ export const CURRICULUM = deepFreeze([
       + 'Split 25 into 2 and 23. 38 + 2 = 40, then 40 + 23 = 63.',
     eureka: M4_TOPIC_D_SHEET,
     im: null,
+    khan: GROUP_OF_TEN_VIDEO,
   },
   {
     tool: 'bonds',
@@ -87,6 +103,7 @@ export const CURRICULUM = deepFreeze([
       + 'Split 52 into 20 and 32. 20 − 17 = 3, then 3 + 32 = 35.',
     eureka: M1_TOPIC_B_SHEET,
     im: null,
+    khan: null,
   },
 ]);
 

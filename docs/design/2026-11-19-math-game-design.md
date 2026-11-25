@@ -233,6 +233,10 @@ is the one from class.
   7, are the supplement. Each address is written once, as a constant with a
   comment naming its source and its copyright or license. The Great Minds page
   that lists the tip sheets is not linked, because it asks for a form first.
+  Each entry also has a Khan Academy video link (Khan Academy's 2nd grade
+  course, linked only) where Khan has a video of the same method. Number
+  bonds, taking away, has none, because Khan has no take-from-a-ten video and
+  its nearest ones subtract down to ten or count, which is a different method.
 - **Two standards.** `2.NBT.B.5`: add and take away numbers up to 100 using
   tens and ones. `2.NBT.B.7`: add and take away numbers up to 1000 using
   hundreds, tens and ones, making and breaking apart tens and hundreds. The
@@ -242,8 +246,9 @@ is the one from class.
   Module 7, Topic E and IM Unit 4, in either mode. Break apart links Module 1,
   Topic B and IM Unit 2 when both numbers are below 100, and Module 4, Topic F
   and IM Unit 7 when either has three digits. The disk table links Module 4,
-  Topic C and IM Unit 2; the IM page uses blocks rather than disks, and the
-  explanation says they show the same tens and ones. Number bonds links
+  Topic C and IM Unit 2; the IM page and the Khan video use blocks rather
+  than disks, and the explanation says blocks show the same tens and ones.
+  Number bonds links
   Module 4, Topic D when adding and Module 1, Topic B when taking away, and no
   IM page, because IM never uses number bonds. The choice is made from the
   problem on screen.
@@ -260,8 +265,11 @@ is the one from class.
 - **A page for grown-ups.** "For grown-ups", a smaller button below Practice
   on the home screen, opens "How each method works": the six entries in
   order, each with its standards and explanation, then its links: the Eureka
-  Math tip sheet first and the Illustrative Mathematics page after it where
-  there is one, each named by its source. The page explains the
+  Math tip sheet first, the Illustrative Mathematics page where there is one,
+  then the Khan Academy video where there is one, each named by its source.
+  The video link is on this page only: "How does this work?" and the lesson
+  "?" stay on the Eureka sheet, because Khan's pages suggest more videos and
+  ask the viewer to sign in. The page explains the
   methods; it is not the parent dashboard or progress report listed under
   Non-goals, and it shows nothing about the player.
 - **Link, never copy.** The game links to curriculum pages and never copies,

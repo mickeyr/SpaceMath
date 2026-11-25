@@ -740,7 +740,7 @@ function showGrownUps() {
   show(page);
 }
 
-function methodBlock({ name, standards, explanation, eureka, im }) {
+function methodBlock({ name, standards, explanation, eureka, im, khan }) {
   const block = h('section', 'method');
   block.append(h('h2', '', name));
   for (const code of standards) {
@@ -757,6 +757,11 @@ function methodBlock({ name, standards, explanation, eureka, im }) {
     const page = outLink(im, 'Illustrative Mathematics page');
     page.setAttribute('aria-label', `${name}: Illustrative Mathematics page`);
     block.append(page);
+  }
+  if (khan !== null) {
+    const video = outLink(khan, 'Khan Academy video');
+    video.setAttribute('aria-label', `${name}: Khan Academy video`);
+    block.append(video);
   }
   return block;
 }
