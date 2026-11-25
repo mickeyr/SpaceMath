@@ -871,10 +871,22 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
     skip?.remove();
     showStats();
     const banner = h('div', 'banner');
-    banner.append(h('p', 'earned', `+${result.earned} ${oreHere(progress).name}!`));
-    if (result.fromMine > 0) banner.append(h('p', 'from-mine', `Your mine dug ${result.fromMine} more.`));
-    if (!save(storage, progress)) banner.append(h('p', 'notice', UNSAVED));
+    const earned = h('p', 'earned', `+${result.earned} ${oreHere(progress).name}!`);
+    earned.id = 'solved-earned';
+    banner.append(earned);
+    if (result.fromMine > 0) {
+      const fromMine = h('p', 'from-mine', `Your mine dug ${result.fromMine} more.`);
+      fromMine.id = 'solved-mine';
+      banner.append(fromMine);
+    }
+    if (!save(storage, progress)) {
+      const notice = h('p', 'notice', UNSAVED);
+      notice.id = 'solved-notice';
+      banner.append(notice);
+    }
     const onward = button('Next', next, 'start');
+    // Spoken with the focus move to Next, which would cut off or race a live region.
+    onward.setAttribute('aria-describedby', [...banner.querySelectorAll('p')].map((line) => line.id).join(' '));
     // A held Enter that pressed ✓ repeats on Next once it has focus, and would skip the banner unread.
     onward.addEventListener('keydown', (event) => {
       if (event.repeat) event.preventDefault();
