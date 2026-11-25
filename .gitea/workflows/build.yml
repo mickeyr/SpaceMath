@@ -59,9 +59,10 @@ jobs:
           rm -rf "${DOCKER_CONFIG:?}"
 
   # Recreates spacemath on the deploy host with the image the build job just pushed. The compose
-  # stack is laid down by the private home-lab repo; this job only swaps the image. The repo is
-  # public, so the host, its pinned key and the stack path live in secrets set by home-lab's
-  # infra/tofu/stacks/gitea.
+  # stack is laid down by the private home-lab repo. SSH_DEPLOY_KEY is SpaceMath's own key: the
+  # host accepts it only from the CI runner and only runs `compose-redeploy.sh spacemath` with it
+  # (pull, recreate, wait for the healthcheck), whatever command is sent. The repo is public, so
+  # the host and its pinned key live in secrets set by home-lab's infra/tofu/stacks/gitea.
   deploy:
     needs: build
     runs-on: deploy
@@ -72,37 +73,14 @@ jobs:
           SSH_KEY: ${{ secrets.SSH_DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           TARGET: ${{ secrets.DEPLOY_TARGET }}
-          DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/deploy_known_hosts
-          # Values ride stdin with the script, never ssh's argv, so they stay out of ps.
-          { printf 'DEPLOY_DIR=%q\n' "$DEPLOY_DIR"; cat <<'REMOTE'; } |
-          set -euo pipefail
-          if [ ! -d "$DEPLOY_DIR" ]; then
-            echo "stack dir missing: home-lab lays the stack down first; the image is pushed, nothing to recreate yet"
-            exit 0
-          fi
-          cd "$DEPLOY_DIR"
-          # No registry login here: home-lab provisions the host's pull credentials, so the
-          # build job's write-scoped token never leaves the runner.
-          docker compose pull spacemath
-          docker compose up -d spacemath
-          # The image's healthcheck gates success, so a container that starts but can't serve the game fails the deploy.
-          cid=$(docker compose ps -q spacemath)
-          for i in $(seq 1 40); do
-            state=$(docker inspect --format '{{.State.Health.Status}}' "$cid")
-            [ "$state" = healthy ] && { docker compose ps spacemath; exit 0; }
-            sleep 3
-          done
-          echo "spacemath did not become healthy within 120s (last status: $state); check docker compose logs spacemath on the deploy host"
-          exit 1
-          REMOTE
-            ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/deploy_known_hosts \
-              "$TARGET" bash -s
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=~/.ssh/deploy_known_hosts "$TARGET" < /dev/null
       - name: Remove deploy key
         if: always()
         run: rm -f ~/.ssh/deploy_key ~/.ssh/deploy_known_hosts

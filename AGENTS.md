@@ -78,13 +78,14 @@ The image holds only `index.html`, `style.css` and `src/`, served by a pinned
 stock nginx image (`Dockerfile`). The page itself loads nothing from the
 network.
 
-Every push to `main` runs `.gitea/workflows/build.yml` on Gitea: the tests,
-then a build of `git.mroberts.dev/spacemath/spacemath` that must serve the game
-before it is pushed as `:<commit>` and `:latest`, then a redeploy of the
-`spacemath` service on the deploy host. The home-lab repo lays down that
-compose stack and sets the repo's secrets (`REGISTRY_TOKEN`, `SSH_DEPLOY_KEY`,
-`DEPLOY_KNOWN_HOSTS`, `DEPLOY_TARGET`, `DEPLOY_DIR`); until the stack exists the
-deploy step only pushes the image.
+Every push to `main`, merged PRs included, runs `.gitea/workflows/build.yml`
+on Gitea: the tests, then a build of `git.mroberts.dev/spacemath/spacemath`
+that must serve the game before it is pushed as `:<commit>` and `:latest`,
+then a redeploy of the `spacemath` service at https://spacemath.mroberts.dev/.
+The home-lab repo runs that compose stack and sets the repo's secrets
+(`REGISTRY_TOKEN`, `SSH_DEPLOY_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_TARGET`).
+The deploy key can only redeploy `spacemath`: the host decides what it runs,
+so the deploy step only connects.
 
 ## Validation
 
