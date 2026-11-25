@@ -191,6 +191,11 @@ class CallTest(GiteaTest):
         statuses = self.call(f"{REPO}/commits/abc/status?per_page=50")["statuses"]
         self.assertEqual([(s["context"], s["state"]) for s in statuses], [("ci", "success"), ("lint", "pending")])
 
+    def test_a_commit_with_no_statuses_has_an_empty_list(self):
+        # Gitea answers `"statuses": null` for a commit no check has reported on; GitHub answers [].
+        self.answer(**{f"GET_{REPO}/commits/abc/status": {"state": "", "statuses": None}})
+        self.assertEqual(self.call(f"{REPO}/commits/abc/status?per_page=50")["statuses"], [])
+
     def test_comments_come_once(self):
         self.answer(**{f"GET_{REPO}/issues/5/comments": [{"id": n} for n in range(60)]})
         self.assertEqual(len(self.call(f"{REPO}/issues/5/comments?per_page=100&page=1")), 60)

@@ -128,7 +128,8 @@ def call(url, path, *args):
         return json.dumps({"total_count": 0, "check_runs": []})
     if re.fullmatch(r"commits/[^/]+/status", rest):
         combined = send("GET", rest, limit=MAX_PAGE)
-        for status in combined.get("statuses") or []:
+        combined["statuses"] = combined.get("statuses") or []  # null when nothing has reported yet
+        for status in combined["statuses"]:
             status["state"] = status.get("status")  # the same values under another name
         return json.dumps(combined)
     # Comments come all at once, whatever page is asked for.
