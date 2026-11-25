@@ -170,6 +170,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .mission { grid-template: "info goal" auto "drawing goal" minmax(0, 1fr) "buttons buttons" auto / minmax(0, 300px) minmax(0, 360px); }
   .mission-info, .mission .goal { align-self: start; }
   .mission-info h1 { font-size: 32px; }
+  /* A warning takes two lines in the narrow column, so the place and ore lines are set smaller while it shows. The
+     three ore lines then share one row, keeping every button in view. */
+  .mission:has(.mission-info .notice) :is(.place, .ore) { font-size: 18px; }
 }
 
 /* As on the Mission screen, the scene takes only the height left over, so it shrinks before Play is pushed off. */
