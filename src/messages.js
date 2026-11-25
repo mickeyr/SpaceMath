@@ -31,6 +31,7 @@ const SENTENCES = {
   'bond-too-small': ({ a, b, round }) => `${a} + ${b} does not go past ${round}. Try another way.`,
   'bond-round-too-big': ({ a, b, round }) => `${b} rounds up to ${round}, and ${a} is not bigger. Try another way.`,
   'breakapart-not-yet': () => "Break apart can't split this one yet. Try another way.",
+  'tutorial-pick': ({ label }) => `This time, tap ${label}.`,
 };
 
 export function say(refusal) {

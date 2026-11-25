@@ -1,5 +1,6 @@
 import { generateProblem, countRegroups } from './problems.js';
 import { bondRefusal } from './bonds.js';
+import { LESSON_DATA } from './lessons.js';
 
 const showsEverything = () => null;
 
@@ -17,11 +18,39 @@ const METHODS = {
   bonds: bondRefusal,
 };
 
-export function cantShow(method, problem, progress) {
+// The name on each method's button, which the tutorial also uses to say which one to tap: a new tool adds its label here.
+export const METHOD_LABELS = Object.freeze({
+  numberline: 'Number line',
+  disks: 'Disk table',
+  breakapart: 'Break apart',
+  bonds: 'Number bonds',
+});
+
+const checkMethod = (method) => {
   if (!Object.hasOwn(METHODS, method)) {
     throw new Error(`Unknown method "${method}": use one of ${Object.keys(METHODS).join(', ')}.`);
   }
+};
+
+export function cantShow(method, problem, progress) {
+  checkMethod(method);
   return METHODS[method](problem, progress);
+}
+
+// What tapping a method button opens. In Mine (no lesson) it is always the problem dealt, or a refusal. In the tutorial
+// only the lesson's own method opens, on the lesson's own problem, without asking cantShow: every lesson is taught there,
+// even the regrouped break apart one that Mine keeps for Mars.
+export function pickMethod(method, problem, progress, lesson = null) {
+  checkMethod(method);
+  if (lesson === null) {
+    const refusal = cantShow(method, problem, progress);
+    return refusal ? { refusal } : { tool: method, problem, lesson: null };
+  }
+  if (!Object.hasOwn(LESSON_DATA, lesson)) {
+    throw new Error(`Unknown lesson "${lesson}": use one of ${Object.keys(LESSON_DATA).join(', ')}.`);
+  }
+  const { tool, problem: taught } = LESSON_DATA[lesson];
+  return method === tool ? { tool, problem: taught, lesson } : { refusal: { reason: 'tutorial-pick', label: METHOD_LABELS[tool] } };
 }
 
 export function dealProblem(level, rng = Math.random) {
