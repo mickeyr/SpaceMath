@@ -3,12 +3,18 @@ import assert from 'node:assert/strict';
 import { makeSpeaker, speakerLabel } from '../src/speech.js';
 import { TUTORIAL, tutorialLine } from '../src/tutorial.js';
 import { STORY, ENDING, missionLine, storySoFar, tripLine } from '../src/story.js';
-import { LESSON_DATA } from '../src/lessons.js';
+import { LESSON_DATA, STEP_READERS, countUpStep, lessonLine } from '../src/lessons.js';
 import { pickMethod } from '../src/mine.js';
 import { say } from '../src/messages.js';
 import { nextGoal } from '../src/goal.js';
 import { FRESH } from '../src/progress.js';
 import { PLACES } from '../src/world.js';
+import { newLine, tryHop, submitTotal as submitHopTotal, isLanded, isDone as isLineDone } from '../src/numberline.js';
+import {
+  newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal as submitDiskTotal,
+} from '../src/disks.js';
+import { newTree, tryFill as tryTreeFill, isDone as isTreeDone } from '../src/breakapart.js';
+import { newBond, tryFill as tryBondFill, isDone as isBondDone } from '../src/bonds.js';
 
 class FakeUtterance {
   constructor(text) {
@@ -274,4 +280,119 @@ test('on the Mission screen the mission, story so far and next goal buttons all 
 test('each story panel button sounds different from the others in its story', () => {
   assertDistinct(STORY.map(({ text }) => text), 'STORY');
   assertDistinct(ENDING.map(({ text }) => text), 'ENDING');
+});
+
+const KEYPAD = Array.from({ length: 1000 }, (_, n) => n);
+const COLS = [0, 1, 2];
+const after = (result, next) => (result.ok ? { state: next(result) } : { refusal: result });
+
+// Each tool opens a lesson the way its view does and lists the moves its view offers in each phase, so say() never
+// gets 'wrong-phase'. Every column is tried in each phase, so a refusal the rules word for an empty column is heard too.
+// A refused move leaves the state as it was, so its message sits beside that state's line.
+const TOOLS = {
+  numberline: {
+    open: ({ problem, mode = 'direct' }) => ({
+      line: newLine(problem, mode), dir: problem.op === '+' || mode === 'count-up' ? 1 : -1, pending: null,
+    }),
+    moves: (s) => {
+      if (isLineDone(s.line)) return [];
+      if (isLanded(s.line)) return KEYPAD.map((n) => after(submitHopTotal(s.line, n), ({ line }) => ({ ...s, line })));
+      const flip = { state: { ...s, dir: -s.dir, pending: null } };
+      if (s.pending === null) {
+        return [flip, ...KEYPAD.map((size) => {
+          const probe = tryHop(s.line, s.dir * size, NaN);
+          return probe.reason === 'wrong-landing' ? { state: { ...s, pending: size } } : { refusal: probe };
+        })];
+      }
+      const target = s.line.at + s.dir * s.pending;
+      return [flip, ...[target + 1, target].map((landing) => after(
+        tryHop(s.line, s.dir * s.pending, landing), ({ line }) => ({ ...s, line, pending: null })))];
+    },
+    reasons: ({ mode }) => ['bad-size', 'mixed-places', 'off-line', 'wrong-landing',
+      ...(mode === 'count-up' ? ['wrong-hop-total'] : [])],
+  },
+  disks: {
+    open: ({ problem }) => ({ table: newTable(problem), counting: false }),
+    moves: ({ table, counting }) => {
+      const keep = (result) => after(result, (r) => ({ table: r.table, counting }));
+      if (table.phase === 'build-a' || table.phase === 'build-b') {
+        return [...COLS.flatMap((col) => [addDisk(table, col), removeDisk(table, col)]), confirmBuild(table)].map(keep);
+      }
+      if (table.phase !== 'work') return [];
+      const tries = table.problem.op === '-'
+        ? COLS.flatMap((col) => [takeDisk(table, col), ...COLS.filter((d) => d !== col).map((d) => unbundle(table, col, d))])
+        : COLS.flatMap((col) => [
+          ...Array.from({ length: table.cols[col] }, (_, i) => Array(i + 1).fill(col)).flatMap((circle) =>
+            // Only a circle of exactly 10 can be dragged; any other is refused where it was drawn.
+            (circle.length === 10 ? COLS.filter((d) => d !== col) : [col]).map((d) => bundle(table, circle, d))),
+          ...(col < 2 && table.cols[col] > 0 && table.cols[col + 1] > 0 ? [bundle(table, [col, col + 1], col)] : []),
+        ]);
+      const totals = counting
+        ? KEYPAD.map((n) => after(submitDiskTotal(table, n), (r) => ({ table: r.table, counting: false })))
+        : [];
+      return [{ state: { table, counting: !counting } }, ...tries.map(keep), ...totals];
+    },
+    reasons: ({ problem }) => (problem.op === '+'
+      ? ['column-full', 'nothing-there', 'wrong-build', 'mixed-columns', 'not-ten', 'wrong-column', 'regroup-first',
+        'wrong-total']
+      : ['nothing-there', 'wrong-build', 'wrong-column', 'took-enough', 'take-first', 'not-needed', 'wrong-total']),
+  },
+  breakapart: {
+    open: ({ problem }) => ({ tree: newTree(problem) }),
+    moves: ({ tree }) => (isTreeDone(tree) ? [] : KEYPAD.map((n) => after(tryTreeFill(tree, n), (r) => ({ tree: r.tree })))),
+    reasons: ({ regroups }) => ['wrong-part', 'wrong-place', 'wrong-combine',
+      ...(regroups ? ['needs-regroup', 'needs-give'] : [])],
+  },
+  bonds: {
+    open: ({ problem }) => ({ bond: newBond(problem) }),
+    moves: ({ bond }) => (isBondDone(bond) ? [] : KEYPAD.map((n) => after(tryBondFill(bond, n), (r) => ({ bond: r.bond })))),
+    reasons: ({ problem }) => [problem.op === '+' ? 'wrong-gap' : 'wrong-round', 'wrong-rest', 'wrong-place'],
+  },
+};
+
+// A line's past hops matter to its words only in whether there are any, so states that differ only there are one state.
+const stateKey = (state) => JSON.stringify(state, (key, value) => (key === 'hops' ? value.length > 0 : value));
+
+// Every state the lesson's moves reach from its opening, each visited once: the line shown there, with its step, and
+// every refusal a move from there gets, with its reason.
+function explore(id) {
+  const lesson = LESSON_DATA[id];
+  const { open, moves } = TOOLS[lesson.tool];
+  const read = lesson.mode === 'count-up' ? countUpStep : STEP_READERS[lesson.tool];
+  const lines = new Map();
+  const messages = new Map();
+  const seen = new Set();
+  const queue = [open(lesson)];
+  while (queue.length > 0) {
+    const state = queue.pop();
+    const key = stateKey(state);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    lines.set(lessonLine(id, state), read(lesson.problem, state).step);
+    for (const { state: next, refusal } of moves(state)) {
+      if (refusal) messages.set(say(refusal), refusal.reason);
+      else queue.push(next);
+    }
+  }
+  return { lines, messages };
+}
+
+test('during each lesson the lesson line and tool message buttons all sound different', () => {
+  for (const [id, lesson] of Object.entries(LESSON_DATA)) {
+    const { lines, messages } = explore(id);
+    const steps = new Set(lines.values());
+    const reasons = new Set(messages.values());
+    assert.deepEqual(Object.keys(lesson.lines).filter((step) => !steps.has(step)), [], `${id}: steps never reached`);
+    assert.deepEqual(TOOLS[lesson.tool].reasons(lesson).filter((reason) => !reasons.has(reason)), [],
+      `${id}: refusals never met`);
+    // Every line meets every message by name, not one pair at a time: the walk reaches thousands of each.
+    const named = new Map([...messages].map(([message, reason]) => [speakerLabel(message), { message, reason }]));
+    for (const [line, step] of lines) {
+      const clash = named.get(speakerLabel(line));
+      if (clash) {
+        assert.fail(`${id}: the ${step} line "${line}" and the ${clash.reason} message "${clash.message}" `
+          + 'get the same button name');
+      }
+    }
+  }
 });
