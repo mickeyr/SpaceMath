@@ -380,7 +380,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .map-go { background: var(--panel); border-color: var(--hop); }
 .map-go:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .map-stop .place-drawing { flex: none; width: 88px; height: 88px; }
-.map-name { font-size: 22px; font-weight: 800; color: var(--gold); overflow-wrap: anywhere; }
+.map-name { font-size: 22px; font-weight: 800; color: var(--gold); }
 .map-here, .map-needs { font-size: 18px; font-weight: 700; }
 .map-here { color: var(--go); }
 .map-needs { color: var(--hop); }
@@ -389,6 +389,15 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    middle to the other's, moved down to the middle of the drawings. The stops come after it, so they cover it. */
 .map-trail { position: absolute; grid-column: 1 / span 2; top: calc(3px + 8px + 44px); left: calc((100% - 12px) / 4); width: calc((100% + 12px) / 2); height: 100%; overflow: visible; }
 .map-trail path { fill: none; stroke: var(--muted); stroke-width: 3; stroke-dasharray: 2 10; stroke-linecap: round; }
+
+/* A 7-year-old reads a word split across two lines as two words, so names shrink to fit before they ever break. */
+@media (max-width: 374px) {
+  .map-stop .map-name { font-size: 20px; }
+}
+
+@media (max-width: 319px) {
+  .map-name { overflow-wrap: anywhere; }
+}
 
 .place-figure { stroke: var(--sky); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 .place-haze { stroke: none; opacity: 0.7; }
