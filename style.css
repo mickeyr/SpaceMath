@@ -193,7 +193,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 @media (max-width: 500px), (max-height: 500px) {
   .mission-line { font-size: 17px; }
   .mission-line.speaker-line { gap: 8px; }
-  .mission-line .speaker { width: 36px; height: 36px; min-width: 0; min-height: 0; border-radius: 12px; }
+  .mission-line .speaker { width: 36px; height: 36px; min-width: 0; min-height: 0; border-radius: 12px; position: relative; }
+  /* The drawn speaker stays small so the rows keep their height on a short phone, and this invisible layer around it
+     still gives a finger the 44px the design asks for. */
+  .mission-line .speaker::before { content: ""; position: absolute; inset: -4px; }
   .mission-lines { column-gap: 8px; }
   .mission-story { font-size: 16px; line-height: 1.25; }
 }
