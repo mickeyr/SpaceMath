@@ -41,6 +41,7 @@ class FakeGitea(http.server.BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(length)) if length else None
         path = url.path.removeprefix("/api/v1/")
         self.server.calls.append((self.command, path, query, body, self.headers.get("Authorization")))
+        self.server.agents.append(self.headers.get("User-Agent"))
         answer = self.server.answers.get(f"{self.command} {path}", (404, {"message": "not found"}))
         status, data = answer if isinstance(answer, tuple) else (200, answer)
         if isinstance(data, list) and "limit" in query:
@@ -61,7 +62,7 @@ class FakeGitea(http.server.BaseHTTPRequestHandler):
 class GiteaTest(unittest.TestCase):
     def setUp(self):
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeGitea)
-        self.server.calls, self.server.answers = [], {}
+        self.server.calls, self.server.answers, self.server.agents = [], {}, []
         threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -86,6 +87,12 @@ class CallTest(GiteaTest):
         self.server.answers["GET user"] = {"login": "op"}
         self.assertEqual(self.call("user"), {"login": "op"})
         self.assertEqual(self.server.calls[0][4], "token secret")
+
+    def test_names_itself_instead_of_pythons_default_user_agent(self):
+        # Cloudflare in front of a Gitea refuses urllib's default "Python-urllib/x.y" (error 1010).
+        self.server.answers["GET user"] = {"login": "op"}
+        self.call("user")
+        self.assertEqual(self.server.agents, ["software-factory"])
 
     def test_refuses_without_a_token(self):
         del os.environ[gitea.TOKEN_ENV]

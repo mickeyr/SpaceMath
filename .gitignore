@@ -1,3 +1,6 @@
 .superpowers/
 /factory/jobs/
+# Jobs from when the repo was on GitHub. Gitea's issue numbers start over, and
+# the factory matches a job to its issue by number, so they can't stay in jobs/.
+/factory/jobs-github/
 /.worktrees/

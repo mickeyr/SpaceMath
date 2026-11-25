@@ -51,7 +51,9 @@ def request(url, method, path, body=None):
     req = urllib.request.Request(
         f"{url.rstrip('/')}/api/v1/{path}", method=method,
         data=None if body is None else json.dumps(body).encode(),
-        headers={"Authorization": f"token {token}", "Accept": "application/json", "Content-Type": "application/json"})
+        # A Cloudflare in front of Gitea refuses urllib's default "Python-urllib/x.y" agent (error 1010).
+        headers={"Authorization": f"token {token}", "Accept": "application/json", "Content-Type": "application/json",
+                 "User-Agent": "software-factory"})
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as res:
             text = res.read().decode()
