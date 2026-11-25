@@ -14,6 +14,10 @@ through `focusText`, which wraps its words in one `span.focus-text`, and
 `style.css` draws the gold `:focus-visible` ring on that span. When the words
 wrap, `focusText` sets the span's width to the widest line (`widestLine` in
 `src/ui/focus-text.js`), clears it on blur and refits it on resize.
+On the play screen, `solved` in `play` focuses the solved banner's Next,
+without scrolling, because the tool's keypad goes inert or hidden as the
+problem is solved; Next ignores a held key's repeats, so they never skip the
+banner.
 The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start

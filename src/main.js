@@ -872,8 +872,15 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
     banner.append(h('p', 'earned', `+${result.earned} ${oreHere(progress).name}!`));
     if (result.fromMine > 0) banner.append(h('p', 'from-mine', `Your mine dug ${result.fromMine} more.`));
     if (!save(storage, progress)) banner.append(h('p', 'notice', UNSAVED));
-    banner.append(button('Next', next, 'start'));
+    const onward = button('Next', next, 'start');
+    // A held Enter that pressed ✓ repeats on Next once it has focus, and would skip the banner unread.
+    onward.addEventListener('keydown', (event) => {
+      if (event.repeat) event.preventDefault();
+    });
+    banner.append(onward);
     area.append(banner);
+    // The tool's keypad goes inert or hidden as the problem is solved, which would drop a keyboard user's focus to the page.
+    onward.focus({ preventScroll: true });
   }
 
   showStats();
