@@ -208,6 +208,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .mission .mission-info h1 { font-size: 32px; }
   .mission :is(.place, .ore) { font-size: 22px; }
   .mission-story { font-size: 14px; }
+  /* A warning takes rows the drawing no longer has, so it is set smaller and the rows closer while it shows. */
+  .mission-info .notice { font-size: 16px; line-height: 1.2; }
+  .mission:has(.mission-info .notice) { row-gap: 4px; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
