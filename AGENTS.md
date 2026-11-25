@@ -24,6 +24,10 @@ problem is solved; Next ignores a held key's repeats, so they never skip the
 banner. Next's `aria-describedby` names the banner's lines by id, so a screen
 reader speaks them with the focus move instead of through a live region; a new
 banner line gets its own `solved-` id, which adds it there.
+A tool view whose redraw rebuilds or moves its keypad puts focus back on the
+keypad's `1`, without scrolling, when the keypad held focus; on the disk table,
+focus on the action button stays on the redrawn button, or goes to the keypad
+when "Count it" opens it.
 The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start

@@ -330,8 +330,13 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     const info = document.createElement('div');
     info.className = 'dk-info';
     info.append(lead, aloud.line, actions);
+    // Redrawing the panel drops focus, so a keyboard user stays on the keypad's 1, or on the action button it replaced.
+    const onKeypad = keypad.contains(document.activeElement);
+    const onAction = panel.querySelector('.dk-actions')?.contains(document.activeElement) ?? false;
     keypad.hidden = !(counting && table.phase === 'work');
     panel.replaceChildren(info, keypad);
+    if ((onKeypad || onAction) && !keypad.hidden) keypad.querySelector('.key-digit').focus({ preventScroll: true });
+    else if (onAction) actions.querySelector('button')?.focus({ preventScroll: true });
     onStep?.({ table, counting });
   }
 

@@ -81,6 +81,7 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
   root.className = 'nb';
   el.append(root);
   let aloud = null;
+  let keypad = null;
 
   function render() {
     aloud?.stop();
@@ -94,7 +95,9 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
     const prompt = document.createElement('p');
     prompt.className = 'ba-prompt';
     prompt.textContent = ask();
-    const keypad = createKeypad({ onSubmit: fill });
+    // Every redraw builds a new keypad, so a keyboard user who pressed ✓ is put back on its 1 instead of the page.
+    const keepFocus = keypad !== null && keypad.contains(document.activeElement);
+    keypad = createKeypad({ onSubmit: fill });
     // Hidden rather than dimmed once solved, so the finished bond has room above the reward strip on a phone.
     keypad.hidden = isDone(bond);
     const pad = document.createElement('div');
@@ -102,6 +105,7 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
     pad.append(prompt, keypad);
 
     root.replaceChildren(drawing(), aloud.line, pad);
+    if (keepFocus && !isDone(bond)) keypad.querySelector('.key-digit').focus({ preventScroll: true });
     onStep?.({ bond });
   }
 
