@@ -387,9 +387,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .ready-picture, .story-panel-ready { container-type: size; }
 .ready-row { grid-row: 1; align-self: end; justify-self: center; display: flex; align-items: end; gap: 6cqmin; height: min(76cqh, 100cqw); }
 .ready-rocket { position: relative; height: 100%; aspect-ratio: 1 / 2; }
-/* The ship keeps the room its flame takes behind the tail, 12 of its 80 units, so a rocket with no flame is moved down by
-   that much to stand its fins on the ground. */
-.ready-rocket.ready-grounded { transform: translateY(15%); }
+/* The ship keeps the room its flame takes behind the tail, 12 of its 80 units, so a rocket with no flame, or the landed
+   one whose flame is there but hidden, is moved down by that much to stand its fins on the ground. */
+.ready-rocket.ready-grounded, .story-panel-landing .ready-rocket { transform: translateY(15%); }
 .ready-row .ready-rocket .flight-ship { position: absolute; left: 50%; top: 50%; width: 200%; height: auto; aspect-ratio: 2; margin: 0; transform: translate(-50%, -50%) rotate(-90deg); }
 .ready-gauge { display: block; height: 100%; width: auto; aspect-ratio: 40 / 129; }
 .ready-tank { fill: var(--sky); stroke: var(--muted); stroke-width: 3; }
@@ -1002,7 +1002,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .story-panel-liftoff .ship-flame { animation: story-unlit 2.4s step-end, story-flicker 150ms ease-in-out 2.4s infinite alternate; }
   .story-panel-flight .ship-flame, .story-panel-orders .ship-flame { animation: story-flicker 150ms ease-in-out infinite alternate; }
   .story-panel-flight .flight-ship { animation: story-fly 2.6s ease-in-out 0.3s both; }
-  .story-panel-landing .ready-rocket { animation: story-land 1.8s ease-out both; }
+  /* The landing rocket hovers with its flame's tip on the ground and settles onto its fins only once the flame is out,
+     so a lit flame never shows below the ground line. */
+  .story-panel-landing .ready-rocket { animation: story-land 3.6s ease-out both; }
   .story-panel-landing .ship-flame { animation: story-sputter 3.6s linear both; }
   .story-radio-waves path { animation: story-signal 1.5s ease-in-out infinite alternate; }
   .story-radio-waves path:nth-child(2) { animation-delay: 0.5s; }
@@ -1024,8 +1026,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   @keyframes story-flicker { to { opacity: 0.4; } }
   @keyframes story-unlit { from, to { opacity: 0; } }
   @keyframes story-fly { from { transform: translate(-20cqw, 14cqh) rotate(-24deg); } }
-  @keyframes story-land { from { transform: translateY(-70cqh); } }
-  @keyframes story-sputter { 0%, 50% { opacity: 1; } 58% { opacity: 0.2; } 64% { opacity: 1; } 72% { opacity: 0.1; } 78% { opacity: 0.8; } 86% { opacity: 0; } 92% { opacity: 0.5; } 100% { opacity: 0; } }
+  @keyframes story-land { from { transform: translateY(-70cqh); } 50%, 86% { transform: translateY(0); animation-timing-function: ease-in; } }
+  @keyframes story-sputter { 0%, 50% { opacity: 1; } 58% { opacity: 0.2; } 64% { opacity: 1; } 72% { opacity: 0.1; } 78% { opacity: 0.8; } 86%, 100% { opacity: 0; } }
   @keyframes story-blink { 50% { opacity: 0.2; } }
   @keyframes story-climb { from { transform: translate(-8cqw, 22cqh) rotate(-30deg); } }
   @keyframes story-breathe { to { transform: scaleY(1.06); } }
