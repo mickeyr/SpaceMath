@@ -211,6 +211,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   /* A warning takes rows the drawing no longer has, so it is set smaller and the rows closer while it shows. */
   .mission-info .notice { font-size: 16px; line-height: 1.2; }
   .mission:has(.mission-info .notice) { row-gap: 4px; }
+  /* The story line and the two-line mission-done line take rows the drawing no longer has, so the goal panel gives up
+     the room. */
+  .mission .goal { padding-bottom: 8px; }
+  .mission .goal h2 { line-height: 1; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
