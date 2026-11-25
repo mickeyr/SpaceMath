@@ -1790,6 +1790,27 @@ class MergeTest(JobFilesTest):
         self.assertIn("- #42 Not yet filed", said)
         self.assertNotIn("#41", said)
 
+    def test_work_several_steps_or_jobs_name_alike_is_filed_once(self):
+        """Reviewers list what they see on their own, so they often name the same work."""
+        self.gh.answers["GET repos/o/r/pulls/7"] = {"merged": True, "draft": False}
+        earlier = {**issue(30, author="op", state="closed",
+                           body="x\n\n<!-- factory follow-up of #2, build entry 1 -->"), "title": "Fit the phone"}
+        self.gh.answers[self.LIST] = [[earlier]]
+        self.gh.answers[self.CREATE] = iter([{"number": 42}])
+        j = self.make_job(stage="needs-human", pr=7)
+        self.write("build.md", "DONE\n\n## Follow-ups\n### 1. Fit  the PHONE\nBody.\n")
+        self.write("round-1/review-code.md", "PASS\n\n## Follow-ups\n### 1. Name the buttons\nBody.\n")
+        self.write("round-1/review-ui.md", "PASS\n\n## Follow-ups\n### 1. Name the buttons\nAgain.\n"
+                                           "\n### 2. Then test them\nNeeds: 1\nBody.\n")
+        self.write("decision.md", "ESCALATE\n\n## Why\nx\n")
+        replace(self, create_issue=lambda title, body: {"number": {"Name the buttons": 42,
+                                                                    "Then test them": 43}[title]})
+        job.save(job.advance(job.sync(j), "merged"))
+        [said] = [c[-1] for c in self.gh.calls if self.gh.key(c) == self.COMMENT]
+        self.assertEqual(said.count("- #"), 2)
+        self.assertIn("- #42 Name the buttons\n- #43 Then test them", said)
+        self.assertNotIn("#30", said)
+
     def test_section_that_cannot_be_filed_stops_the_move(self):
         j = self.make_job(stage="approve", pr=7)
         self.write("decision.md", "APPROVE\n\n## Follow-ups\nDo the rest later.\n")

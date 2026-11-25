@@ -546,14 +546,14 @@ def file_follow_ups(job, entries):
     numbers = {}
     for e in entries:
         marker = follow_up_marker(source, e["k"])
-        found = first_marked(mine, marker)
+        found = first_marked(mine, marker) or same_follow_up(mine, e["title"])
         if found:
             numbers[e["k"]] = found["number"]
             continue
         depends = f"Depends on #{source}" + "".join(f", #{numbers[n]}" for n in e["needs"])
         body = (f"{e['body']}\n\nThis was part of the request in #{source}, left out of that change to keep it "
                 f"small. The factory will pick it up once #{source} is closed.\n\n{depends}\n\n{marker}")
-        numbers[e["k"]] = create_issue(e["title"], body)["number"]
+        numbers[e["k"]] = filed(mine, e["title"], body)
     return "\n\n### Follow-up issues\n\n" + "\n".join(f"- #{numbers[e['k']]} {e['title']}" for e in entries)
 
 
@@ -580,14 +580,14 @@ def file_late_follow_ups(job, late):
         numbers = {}
         for e in listed:
             marker = follow_up_marker(source, e["k"], origin)
-            found = first_marked(mine, marker)
+            found = first_marked(mine, marker) or same_follow_up(mine, e["title"])
             if found:
                 numbers[e["k"]] = found["number"]
                 continue
             depends = f"Depends on #{source}" + "".join(f", #{numbers[n]}" for n in e["needs"])
             body = (f"{e['body']}\n\nThis came up while building #{source} and was left out of that change. "
                     f"The factory will pick it up once #{source} is closed.\n\n{depends}\n\n{marker}")
-            numbers[e["k"]] = create_issue(e["title"], body)["number"]
+            numbers[e["k"]] = filed(mine, e["title"], body)
             new.append(f"- #{numbers[e['k']]} {e['title']}")
     if new:
         comment(source, "### Factory: follow-up issues\n\nWork left out of this change, filed so it isn't lost:\n\n"
@@ -605,6 +605,23 @@ def first_marked(issues, marker):
     """The lowest-numbered issue with `marker` as a whole body line, or None."""
     return min((i for i in issues if marker in (i["body"] or "").splitlines()),
                key=lambda i: i["number"], default=None)
+
+
+def same_follow_up(issues, title):
+    """The lowest-numbered follow-up already filed, by any job and in any state, under the
+    same title. The spec, the build notes and each reviewer list what they saw on their
+    own, so several of them often name the same work, and so do the jobs that build it."""
+    want = " ".join(title.split()).casefold()
+    return min((i for i in issues if " ".join(i["title"].split()).casefold() == want
+                and "<!-- factory follow-up of #" in (i["body"] or "")),
+               key=lambda i: i["number"], default=None)
+
+
+def filed(issues, title, body):
+    """File a follow-up and add it to `issues`, so a later entry with the same title reuses it."""
+    number = create_issue(title, body)["number"]
+    issues.append({"number": number, "title": title, "body": body})
+    return number
 
 
 def create_issue(title, body):
