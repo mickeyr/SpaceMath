@@ -927,6 +927,18 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .ba .keypad-keys { grid-area: keys; grid-template-columns: repeat(6, var(--key)); justify-content: center; }
 }
 
+/* Taking away outside a lesson adds the Count back / Count up row, and with the problem on two lines four rows of keys
+   leave the number line no height at all. The keys go into two rows of six as in break-apart, so the line gets it back.
+   With the keypad's box gone its dimming moves to the display and keys. */
+@media (min-width: 390px) and (max-width: 500px) and (min-height: 501px) and (max-height: 640px) {
+  .nl:has(.nl-modes) .nl-pad { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prompt display" "keys keys"; }
+  .nl:has(.nl-modes) .keypad:not([hidden]) { display: contents; }
+  .nl:has(.nl-modes) .keypad[inert] > * { opacity: 0.35; }
+  .nl:has(.nl-modes) .nl-prompt { grid-area: prompt; max-width: none; }
+  .nl:has(.nl-modes) .keypad-display { grid-area: display; width: calc(2 * var(--key)); }
+  .nl:has(.nl-modes) .keypad-keys { grid-area: keys; grid-template-columns: repeat(6, var(--key)); justify-content: center; }
+}
+
 /* On its side below 360px tall (the same phone with the browser's bars showing) the prompt and four rows of keys are taller
    than the space beside the tree, so ✓ falls off the bottom. The display moves left of the keys and the gaps shrink, which
    keeps every key on screen without taking any height from the tree. */
