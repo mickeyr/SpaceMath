@@ -10,7 +10,7 @@ import { wardrobeScreen } from './wardrobe.js';
 import { startScreen, UNREADABLE } from './start.js';
 import {
   ARRIVAL, ENDING, OPENING, STORY, arrivalMoment, endingOnArrival, missionDone, missionLine, nextPanel, storyOnPlay,
-  storySoFar, tripLine,
+  storySoFar,
 } from './story.js';
 import { helpersScreen } from './helpers.js';
 import { mountNumberLine } from './ui/numberline-view.js';
@@ -21,14 +21,14 @@ import { drawBase } from './ui/base-view.js';
 import { drawExplorer } from './ui/explorer-view.js';
 import { drawSpace } from './ui/space-view.js';
 import { drawHelper } from './ui/helper-view.js';
-import { drawStoryPanel, drawTrip } from './ui/story-view.js';
+import { drawReady, drawStoryPanel } from './ui/story-view.js';
 import { widestLine } from './ui/focus-text.js';
 import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, placeLabel } from './ui/map-view.js';
 import { nameSpeaker, speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
 import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
-import { TUTORIAL, nextTutorial, onTrip, tripArrives, tripStep, tutorialLine } from './tutorial.js';
+import { nextTutorial, tripArrives, tutorialScreen } from './tutorial.js';
 import { CURRICULUM, STANDARDS, curriculumFor } from './curriculum.js';
 
 const TOOLS = {
@@ -346,52 +346,42 @@ function showMission() {
 }
 
 function showMine() {
-  showMethods(dealProblem(progress.level), null, showMission, (picked) => play(picked.tool, picked.problem, showMine));
+  showMethods(dealProblem(progress.level), showMission, (picked) => play(picked.tool, picked.problem, showMine));
 }
 
-// One guided problem for the first lesson not done. Next and Skip both go back through showMission, which draws the
-// following one, or the Mission screen once every lesson is done. On the trip, finishing its last lesson lands the
-// rocket first.
+// One guided problem for the first lesson not done, which Start opens straight into the lesson's tool. Next and Skip
+// both go back through showMission, which draws the following one, or the Mission screen once every lesson is done. On
+// the trip, finishing its last lesson lands the rocket first.
 function showTutorial() {
-  const lesson = nextTutorial(progress);
+  const { lesson, tool, problem, text, step } = tutorialScreen(progress);
   const drawn = progress;
   const after = () => (tripArrives(drawn, progress) ? showStory(ARRIVAL, 'Start', showMission) : showMission());
-  const trip = onTrip(progress) ? tripStep(progress) : null;
-  showMethods(LESSON_DATA[lesson].problem, lesson, showStart, (picked) => play(picked.tool, picked.problem, after, {
-    lesson: picked.lesson, home: showStart, skipTo: after,
-  }), trip);
+  const screen = h('div', 'home ready-screen');
+  screen.append(button('Home', showStart, 'home-button'), h('p', 'problem', `${problem.a} ${OPS[problem.op]} ${problem.b} = ?`));
+  if (notice) screen.append(h('p', 'notice', notice));
+  if (step !== null) screen.append(drawReady(step));
+  const line = h('div', 'speaker-line ready-line');
+  const speaker = speakerButton(text);
+  if (speaker) line.append(speaker);
+  line.append(h('p', 'ready-text', text));
+  screen.append(line, button('Start', () => play(tool, problem, after, { lesson, home: showStart, skipTo: after }), 'start'));
+  // Emptied first and written a moment later, as on the Mission screen, so each new problem's line is announced.
+  announcer.textContent = '';
+  const announce = setTimeout(() => {
+    announcer.textContent = text;
+  }, 100);
+  show(screen, () => {
+    clearTimeout(announce);
+    announcer.textContent = '';
+    stopSpeaking();
+  });
 }
 
-// Mine and the tutorial share this screen. In the tutorial (a lesson set) a line above the methods names the one to tap,
-// and a wrong one is answered on the same line under them as a method that can't show Mine's problem. On the trip (a
-// step set) the rocket's picture and its story line come between the problem and that line. The story line is not
-// announced, so a screen reader hears only what to tap.
-function showMethods(problem, lesson, home, open, trip = null) {
-  const screen = h('div', trip === null ? 'home' : 'home trip-methods');
+// Mine's screen: the problem dealt and the methods. A method that can't show it is answered on the line under them.
+function showMethods(problem, home, open) {
+  const screen = h('div', 'home');
   screen.append(button('Home', home, 'home-button'), h('p', 'problem', `${problem.a} ${OPS[problem.op]} ${problem.b} = ?`));
   if (notice) screen.append(h('p', 'notice', notice));
-  if (trip !== null) {
-    const { text } = tripLine(trip);
-    const line = h('div', 'speaker-line trip-line');
-    const speaker = speakerButton(text);
-    if (speaker) line.append(speaker);
-    line.append(h('p', 'trip-text', text));
-    screen.append(drawTrip(trip, TUTORIAL.length), line);
-  }
-  let announce = null;
-  if (lesson !== null) {
-    const text = tutorialLine(lesson);
-    const line = h('div', 'speaker-line tutorial-line');
-    const speaker = speakerButton(text);
-    if (speaker) line.append(speaker);
-    line.append(h('p', 'tutorial-text', text));
-    screen.append(line);
-    // Emptied first and written a moment later, as on the Mission screen, so each new problem's line is announced.
-    announcer.textContent = '';
-    announce = setTimeout(() => {
-      announcer.textContent = text;
-    }, 100);
-  }
   const why = h('p', 'notice');
   why.setAttribute('aria-live', 'polite');
   const aloud = speakerLine(why);
@@ -400,7 +390,7 @@ function showMethods(problem, lesson, home, open, trip = null) {
   const row = h('div', 'choice-row');
   for (const [id, { label }] of Object.entries(TOOLS)) {
     row.append(button(label, () => {
-      const picked = pickMethod(id, problem, progress, lesson);
+      const picked = pickMethod(id, problem, progress);
       if (picked.refusal) {
         why.textContent = say(picked.refusal);
         aloud.update(why.textContent);
@@ -410,7 +400,6 @@ function showMethods(problem, lesson, home, open, trip = null) {
   methods.append(row);
   screen.append(methods, aloud.line);
   show(screen, () => {
-    clearTimeout(announce);
     announcer.textContent = '';
     stopSpeaking();
   });

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ARRIVAL, ENDING, OPENING, STORY, TRIP, arrivalMoment, endingOnArrival, missionDone, missionLine, momentFor, nextPanel,
-  storyOnPlay, storySoFar, tripLine,
+  ARRIVAL, ENDING, OPENING, READY, STORY, arrivalMoment, endingOnArrival, missionDone, missionLine, momentFor, nextPanel,
+  storyOnPlay, storySoFar,
 } from '../src/story.js';
 import { TUTORIAL } from '../src/tutorial.js';
 import { PLACES, PLACE_DATA } from '../src/world.js';
@@ -12,15 +12,15 @@ const ALL_REACHED = Object.freeze({ ...FRESH, reached: Object.freeze([...PLACES]
 const ALL_BUT_LAST = Object.freeze({ ...FRESH, reached: Object.freeze(PLACES.filter((id) => id !== 'andromeda')) });
 
 test('the six panels come in story order', () => {
-  assert.deepEqual(STORY.map(({ id }) => id), ['earth', 'trip', 'moon', 'mine', 'base', 'ships']);
+  assert.deepEqual(STORY.map(({ id }) => id), ['earth', 'ready', 'moon', 'mine', 'base', 'ships']);
   assert.ok(Object.isFrozen(STORY));
 });
 
 test('each panel has exactly its words', () => {
   assert.deepEqual(STORY.map(({ text }) => text), [
-    'You live on Earth. One night, a mystery signal comes from far out in space.',
-    'Each problem you solve flies your rocket closer to the Moon.',
-    'Your rocket lands on the Moon. The signal is still far away.',
+    'One night on Earth, a mystery signal comes from far out in space. Get your rocket ready to follow it!',
+    'Each problem you solve gets your rocket more ready. When it is full of fuel, it blasts off!',
+    'Your rocket flies to the Moon and lands. The signal is still far away.',
     'On the Moon you mine ore. Each problem you solve digs up more ore.',
     'Spend your ore to build your own base on the Moon.',
     'Then build your own ships. Each bigger ship flies farther, closer to the signal.',
@@ -91,7 +91,7 @@ test('next refuses a panel that does not exist in the list, naming it and the ra
 });
 
 // Cut from the replay, so a word changed in one is changed in both.
-test('the opening is the Earth panel and the arrival the four after the trip, the same entries as the replay', () => {
+test('the opening is the Earth panel and the arrival the four after the ready panel, the same entries as the replay', () => {
   assert.deepEqual(OPENING.map(({ id }) => id), ['earth']);
   assert.deepEqual(ARRIVAL.map(({ id }) => id), ['moon', 'mine', 'base', 'ships']);
   assert.ok(Object.isFrozen(OPENING));
@@ -107,45 +107,35 @@ test('next walks the opening and the arrival in turn and then ends', () => {
   assert.deepEqual(seen, [0, 1, 2, 3]);
 });
 
-test('the trip has one line for each tutorial problem, each with exactly its words', () => {
-  assert.equal(TRIP.length, TUTORIAL.length);
-  assert.deepEqual(TRIP.map(({ text }) => text), [
-    'Your rocket is ready on Earth. Solve each problem to fly it to the Moon.',
-    'Liftoff! Your rocket climbs up into space.',
-    'The rocket zooms on. The mystery signal beeps softly.',
-    'Good flying! The signal is calling from far away.',
-    'The rocket hums along. You are on your way.',
-    'Halfway there! Keep solving to keep the rocket going.',
-    'The signal beeps again. The rocket flies on.',
-    'Great work! The rocket speeds toward the Moon.',
-    'Almost there! Get ready to land.',
-    'One last problem, and the rocket lands on the Moon!',
+test('there is one ready line for each tutorial lesson, keyed in tutorial order, each with exactly its words', () => {
+  assert.deepEqual(Object.keys(READY), TUTORIAL);
+  assert.deepEqual(Object.values(READY).map(({ text }) => text), [
+    'Your rocket needs fuel. Hop along the number line to find the fuel cans.',
+    'Some fuel cans rolled back down the trail. Hop back along the number line to get them.',
+    'How far away is the last fuel can? Count up along the number line to find out.',
+    'Gather the fuel cells into the tray. Bundle every ten cells together.',
+    'The engine needs some fuel cells from the tray. Take them away and see how many are left.',
+    "Pour fuel into the rocket's tanks. Break the numbers into tens and ones to pour it in.",
+    'One tank is too full. Break the numbers apart to pour some fuel out.',
+    'Pour out a little more fuel. This time, move a ten over to the ones first.',
+    'Match the two halves of the launch code. Make a ten to fit them together.',
+    'One last launch code starts the engines! Take away from a ten to crack it.',
   ]);
-  assert.ok(Object.isFrozen(TRIP));
+  assert.ok(Object.isFrozen(READY));
 });
 
-test('each trip line is frozen, holds only its words, is one or two sentences and names no real place but the Moon', () => {
+// A digit could state the answer to the problem the line sits above.
+test('each ready line is frozen, holds only its words, is one or two sentences, names no real place but the Moon and holds no digit', () => {
   const others = Object.values(PLACE_DATA).map(({ name }) => name).filter((name) => name !== 'Moon');
-  TRIP.forEach((line, step) => {
-    assert.deepEqual(Object.keys(line), ['text'], String(step));
-    assert.ok(Object.isFrozen(line), String(step));
+  for (const [id, line] of Object.entries(READY)) {
+    assert.deepEqual(Object.keys(line), ['text'], id);
+    assert.ok(Object.isFrozen(line), id);
     const sentences = line.text.split(/(?<=[.!?])\s+/);
-    assert.ok(sentences.length >= 1 && sentences.length <= 2, String(step));
-    for (const sentence of sentences) assert.match(sentence, /^[A-Z].*[.!?]$/, String(step));
+    assert.ok(sentences.length >= 1 && sentences.length <= 2, id);
+    for (const sentence of sentences) assert.match(sentence, /^[A-Z].*[.!?]$/, id);
     for (const name of others) assert.ok(!line.text.includes(name), `${name} in "${line.text}"`);
-    assert.ok(!line.text.includes('Imagined'), line.text);
-  });
-});
-
-test('the trip line for each step is that entry of the trip', () => {
-  for (let step = 0; step < TRIP.length; step += 1) assert.equal(tripLine(step), TRIP[step], String(step));
-});
-
-test('a trip step that does not exist is refused, naming it and the range', () => {
-  assert.throws(() => tripLine(-1), /-1.*0 to 9/);
-  assert.throws(() => tripLine(10), /10.*0 to 9/);
-  assert.throws(() => tripLine(1.5), /1\.5.*0 to 9/);
-  assert.throws(() => tripLine('1'), /"1".*0 to 9/);
+    assert.doesNotMatch(line.text, /\d/, id);
+  }
 });
 
 test('Play shows the story only to a player with no save that was read and no record of it', () => {

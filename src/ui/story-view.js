@@ -3,7 +3,7 @@ import { drawExplorer } from './explorer-view.js';
 import { drawHelper } from './helper-view.js';
 import { PLACE_LOOKS, drawPlace, drawShip } from './map-view.js';
 import { drawSpace } from './space-view.js';
-import { tripLabel } from '../tutorial.js';
+import { TUTORIAL, readyLabel } from '../tutorial.js';
 
 // Earth's night sky has stars and the mystery signal. The space backdrop's made-up ringed planet is nothing anyone sees
 // from Earth, so this panel draws its own sky. Each star is [x%, y%, radius, twinkle], as in the space backdrop.
@@ -96,28 +96,37 @@ const notes = () => svg('story-notes', '0 0 100 50', '<g class="story-notes-shap
   + '<rect x="70.5" y="4" width="3.5" height="32"/><rect x="94.5" y="0" width="3.5" height="30"/>'
   + '<path d="M70.5 4 L98 0 V7 L70.5 11 Z"/></g>');
 
-// Earth seen from space, blue with green land, where the trip starts. The Moon's drawing comes from the map.
-const earth = () => svg('story-earth', '0 0 100 100', '<circle class="story-earth-sea" cx="50" cy="50" r="46"/>'
-  + '<path class="story-earth-land" d="M22 30 C30 18 46 18 50 28 C54 38 42 44 44 54 C46 64 34 70 26 62 C18 54 14 40 22 30 Z'
-  + ' M60 58 C68 50 82 54 84 64 C86 74 74 84 64 80 C56 76 54 64 60 58 Z"/>');
+// A tank of one cell for each tutorial problem, filled from the bottom. The empty cells keep their outline, so every
+// count from none to full looks different. Only markup, so it is tested without a document.
+export function gaugeMarkup(step) {
+  const cells = TUTORIAL.length;
+  if (!Number.isInteger(step) || step < 0 || step > cells) {
+    throw new Error(`Gauge step ${JSON.stringify(step)} does not exist: pass a whole number from 0 to ${cells}.`);
+  }
+  const rects = Array.from({ length: cells }, (_, i) => `<rect class="${i < step ? 'ready-cell-full' : 'ready-cell-empty'}"`
+    + ` x="7" y="${6 + (cells - 1 - i) * 12}" width="26" height="9" rx="2"/>`).join('');
+  return `<svg class="ready-gauge" viewBox="0 0 40 ${cells * 12 + 9}" aria-hidden="true">`
+    + `<rect class="ready-tank" x="2" y="2" width="36" height="${cells * 12 + 5}" rx="8"/>${rects}</svg>`;
+}
 
-// Earth, the rocket and the Moon in one row. The rocket rides a track between them and sits at how far it has come,
-// starting from where it was so it can glide on from there.
-function tripRow(at, from) {
-  const track = document.createElement('div');
-  track.className = 'story-trip-track';
-  track.style.setProperty('--trip-at', String(at));
-  track.style.setProperty('--trip-from', String(from));
-  track.append(drawShip());
+// The rocket stands on its tail on the ground beside its fuel gauge.
+function readyRow(step) {
+  const rocket = document.createElement('div');
+  rocket.className = 'ready-rocket';
+  rocket.append(drawShip());
+  const gauge = document.createElement('div');
+  gauge.innerHTML = gaugeMarkup(step);
   const row = document.createElement('div');
-  row.className = 'story-trip';
-  row.append(earth(), track, drawPlace('moon'));
+  row.className = 'ready-row';
+  row.append(rocket, gauge.firstElementChild);
   return row;
 }
 
+const readyScene = (step) => [earthSky(), ground(EARTH_GROUND, ''), readyRow(step)];
+
 const DRAW = {
   earth: (suitId) => [earthSky(), signal(), ground(EARTH_GROUND, ''), explorer(suitId)],
-  trip: () => [drawSpace(), tripRow(0.5, 0.5)],
+  ready: () => readyScene(TUTORIAL.length),
   moon: () => [drawSpace(), drawPlace('moon'), drawShip()],
   mine: (suitId) => [drawSpace(), moonGround(), explorer(suitId), ore()],
   base: (suitId) => [drawSpace(), moonGround(), base(), explorer(suitId)],
@@ -139,13 +148,13 @@ export function drawStoryPanel(id, suitId) {
   return picture;
 }
 
-// The tutorial's method screen shows how far the trip has come. Unlike a story panel it has no words beside it saying
-// so, so the picture is one image with its own label, and the drawings in it stay hidden.
-export function drawTrip(step, total) {
+// The ready screen before each tutorial problem shows how ready the rocket is. Unlike a story panel it has no words
+// beside it saying so, so the picture is one image with its own label, and the drawings in it stay hidden.
+export function drawReady(step) {
   const picture = document.createElement('div');
-  picture.className = 'trip-picture';
+  picture.className = 'ready-picture';
   picture.setAttribute('role', 'img');
-  picture.setAttribute('aria-label', tripLabel(step));
-  picture.append(drawSpace(), tripRow(step / total, Math.max(step - 1, 0) / total));
+  picture.setAttribute('aria-label', readyLabel(step));
+  picture.append(...readyScene(step));
   return picture;
 }

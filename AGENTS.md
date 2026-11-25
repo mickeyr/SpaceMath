@@ -18,23 +18,25 @@ The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start
 screen and the Mission screen both show the mission line from `missionLine` in
-`src/story.js`. Story text (the `STORY` and `ENDING` panels, the `TRIP` lines,
+`src/story.js`. Story text (the `STORY` and `ENDING` panels, the `READY` lines,
 the mission line, the done mission and story lines and the story moments in
 `src/story.js`) is plain fiction with no "Imagined" badge and is read aloud as
 written.
 `showStory` in `src/main.js` plays both the opening story and the ending, and
 `missionDone` in `src/story.js` decides the done lines and the start screen's
 "Watch the ending" button. A new player's opening is woven into the tutorial:
-Play shows only the Earth panel (`OPENING`), then the tutorial problems are
-the trip from Earth to the Moon, and the Moon, mine, base and ships panels
-(`ARRIVAL`) play when the trip's last lesson is finished. `OPENING` and
+Play shows only the Earth panel (`OPENING`), then each tutorial problem is a
+job getting the rocket ready on Earth, and the Moon, mine, base and ships
+panels (`ARRIVAL`) play when the last lesson is finished. `OPENING` and
 `ARRIVAL` are cut from `STORY`, so "Watch the story" replays the same words:
-all six panels, with the `trip` panel standing in for the problems.
-`onTrip` in `src/tutorial.js` decides whether a save gets the trip: only while
-every place it has reached is the Moon; a save that has been farther gets the
-plain tutorial. On the trip each tutorial method screen also shows the rocket
-picture, `drawTrip` in `src/ui/story-view.js`, one step farther for each
-lesson done, and that step's `TRIP` line with its own speaker button.
+all six panels, with the `ready` panel (the rocket and a full fuel gauge)
+standing in for the problems.
+`onTrip` in `src/tutorial.js` decides whether a save gets the story: only while
+every place it has reached is the Moon. On the trip each tutorial ready screen
+shows its lesson's `READY` line (`src/story.js`, keyed by lesson id) and the
+fuel gauge, `drawReady` in `src/ui/story-view.js`, one cell fuller for each
+lesson done; the gauge's drawing is the pure `gaugeMarkup`. A save that has
+been farther gets a plain line naming the tool and no gauge.
 Every speaker button is named by `speakerLabel` in `src/speech.js`: "Read
 aloud: " plus the first four words its line shows. A caller whose spoken words
 differ from the shown words passes the shown words as `speakerButton`'s second
@@ -58,9 +60,9 @@ The Helpers screen's words and state come from `helpersScreen` in
 Mine deals through `dealProblem`, and which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 The method buttons' names are `METHOD_LABELS` in `src/mine.js`, so a new tool
-adds its label there too. What tapping a method opens is `pickMethod` in
-`src/mine.js`: in Mine always the dealt problem (or a `cantShow` refusal),
-never a lesson.
+adds its label there too. What tapping a method in Mine opens is `pickMethod`
+in `src/mine.js`: always the dealt problem (or a `cantShow` refusal), never a
+lesson.
 
 Lessons live in `src/lessons.js`. A new lesson is one `LESSON_DATA` entry (its
 id must be in `LESSONS` in `src/world.js`) plus its wording, one line per step,
@@ -72,9 +74,11 @@ how. During a lesson the number line hides its Count back / Count up choice
 Every lesson is taught first in the tutorial: `showMission` in `src/main.js`
 draws `showTutorial` instead while `nextTutorial` (`src/tutorial.js`) finds a
 lesson not done, so every way into the game passes through it. Each tutorial
-problem names the method to tap with `tutorialLine`, and `pickMethod` with the
-lesson id opens only that method on the lesson's own problem. Home during the
-tutorial goes to the start screen.
+problem gets a ready screen whose words and state come from `tutorialScreen`
+in `src/tutorial.js`: the problem, the gauge on the trip, the line with its
+speaker button, and `Start`, which opens the lesson's tool on the lesson's own
+problem through `play`, with no method to choose. Home during the tutorial
+goes to the start screen.
 Show me how replays a lesson chosen by tool, operation, mode and, where the
 entry says so with `regroups`, whether the problem regroups (`lessonFor` in
 `src/lessons.js`).

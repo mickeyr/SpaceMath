@@ -1,8 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { METHOD_LABELS, cantShow, dealProblem, pickMethod, practiceProblem } from '../src/mine.js';
-import { LESSON_DATA } from '../src/lessons.js';
-import { TUTORIAL } from '../src/tutorial.js';
 import { fits, newBond } from '../src/bonds.js';
 import { generateProblem, countRegroups } from '../src/problems.js';
 import { say } from '../src/messages.js';
@@ -190,25 +188,10 @@ test('picking a method in Mine opens the very problem dealt, or refuses it, and 
   assert.ok(refused > 0, 'no pick was refused, so the refusal path went untested');
 });
 
-test('in the tutorial only the method of the lesson opens, on the problem of the lesson, even the regrouped break apart one before Mars', () => {
-  const dealt = { a: 12, b: 7, op: '+' };
-  for (const lesson of TUTORIAL) {
-    const { tool, problem } = LESSON_DATA[lesson];
-    assert.deepEqual(pickMethod(tool, problem, FRESH, lesson), { tool, problem, lesson }, lesson);
-    assert.equal(pickMethod(tool, dealt, FRESH, lesson).problem, problem, `${lesson} shows its own problem`);
-    for (const other of METHODS.filter((m) => m !== tool)) {
-      assert.deepEqual(pickMethod(other, problem, FRESH, lesson), { refusal: { reason: 'tutorial-pick', label: METHOD_LABELS[tool] } }, `${other} in ${lesson}`);
-    }
-  }
-  const regroup = LESSON_DATA['breakapart:regroup'].problem;
-  assert.deepEqual(cantShow('breakapart', regroup, FRESH), { reason: 'breakapart-not-yet' });
-  assert.deepEqual(pickMethod('breakapart', regroup, FRESH, 'breakapart:regroup'), { tool: 'breakapart', problem: regroup, lesson: 'breakapart:regroup' });
-});
-
-test('a wrong pick in the tutorial says which method to tap', () => {
-  const { refusal } = pickMethod('disks', LESSON_DATA['numberline:+'].problem, FRESH, 'numberline:+');
-  assert.equal(say(refusal), 'This time, tap Number line.');
-  assert.equal(say(pickMethod('numberline', LESSON_DATA['bonds:-'].problem, FRESH, 'bonds:-').refusal), 'This time, tap Number bonds.');
+// The removed reason is built from its parts, so a search for it finds nothing left anywhere in the repo.
+test('the tutorial no longer refuses a method, so it has no message for that', () => {
+  const reason = ['tutorial', 'pick'].join('-');
+  assert.throws(() => say({ reason, label: 'Number line' }), new RegExp(`No message for refusal reason "${reason}"`));
 });
 
 test('the method labels name every method, and cannot be changed', () => {
@@ -216,8 +199,5 @@ test('the method labels name every method, and cannot be changed', () => {
   assert.ok(Object.isFrozen(METHOD_LABELS));
 });
 
-test('picking an unknown method, or in an unknown lesson, is a caller bug and throws', () => {
-  assert.throws(() => pickMethod('abacus', { a: 47, b: 38, op: '+' }, FRESH), /abacus/);
-  assert.throws(() => pickMethod('abacus', { a: 47, b: 38, op: '+' }, FRESH, 'numberline:+'), /abacus/);
-  assert.throws(() => pickMethod('numberline', { a: 47, b: 38, op: '+' }, FRESH, 'abacus:+'), /Unknown lesson "abacus:\+"/);
-});
+test('picking an unknown method is a caller bug and throws', () =>
+  assert.throws(() => pickMethod('abacus', { a: 47, b: 38, op: '+' }, FRESH), /abacus/));

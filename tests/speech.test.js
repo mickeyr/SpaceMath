@@ -1,10 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeSpeaker, speakerLabel } from '../src/speech.js';
-import { TUTORIAL, tutorialLine } from '../src/tutorial.js';
-import { STORY, ENDING, missionLine, storySoFar, tripLine } from '../src/story.js';
+import { STORY, ENDING, missionLine, storySoFar } from '../src/story.js';
 import { LESSON_DATA, STEP_READERS, countUpStep, lessonLine } from '../src/lessons.js';
-import { pickMethod } from '../src/mine.js';
 import { say } from '../src/messages.js';
 import { nextGoal } from '../src/goal.js';
 import { FRESH } from '../src/progress.js';
@@ -248,23 +246,6 @@ const assertDistinct = (texts, where) => {
   const labels = texts.map(speakerLabel);
   assert.equal(new Set(labels).size, labels.length, `${where}: ${JSON.stringify(labels)}`);
 };
-
-test('on each trip method screen the trip, tutorial and wrong-method buttons all sound different', () => {
-  TUTORIAL.forEach((id, i) => {
-    const refusals = ['numberline', 'disks', 'breakapart', 'bonds']
-      .map((method) => pickMethod(method, LESSON_DATA[id].problem, FRESH, id).refusal)
-      .filter(Boolean)
-      .map(say);
-    assert.ok(refusals.length > 0, id);
-    const trip = speakerLabel(tripLine(i).text);
-    const tutorial = speakerLabel(tutorialLine(id));
-    assert.notEqual(trip, tutorial, id);
-    for (const refusal of refusals.map(speakerLabel)) {
-      assert.notEqual(trip, refusal, id);
-      assert.notEqual(tutorial, refusal, id);
-    }
-  });
-});
 
 const reachedUpTo = (at) => ({ ...FRESH, at, reached: PLACES.slice(0, PLACES.indexOf(at) + 1) });
 

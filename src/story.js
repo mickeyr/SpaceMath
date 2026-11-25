@@ -6,40 +6,37 @@ import { PLACES } from './world.js';
 const panel = (id, text) => Object.freeze({ id, text });
 
 export const STORY = Object.freeze([
-  panel('earth', 'You live on Earth. One night, a mystery signal comes from far out in space.'),
-  panel('trip', 'Each problem you solve flies your rocket closer to the Moon.'),
-  panel('moon', 'Your rocket lands on the Moon. The signal is still far away.'),
+  panel('earth', 'One night on Earth, a mystery signal comes from far out in space. Get your rocket ready to follow it!'),
+  panel('ready', 'Each problem you solve gets your rocket more ready. When it is full of fuel, it blasts off!'),
+  panel('moon', 'Your rocket flies to the Moon and lands. The signal is still far away.'),
   panel('mine', 'On the Moon you mine ore. Each problem you solve digs up more ore.'),
   panel('base', 'Spend your ore to build your own base on the Moon.'),
   panel('ships', 'Then build your own ships. Each bigger ship flies farther, closer to the signal.'),
 ]);
 
-// A new player's opening is told around the tutorial: Earth before its first problem, the trip panel's place taken by
-// the problems themselves, and the rest on arrival. Cut from STORY, so their words are the replay's.
+// A new player's opening is told around the tutorial: Earth before its first problem, the ready panel's place taken by
+// the problems themselves, each getting the rocket ready, and the flight and the rest on arrival. Cut from STORY, so
+// their words are the replay's.
 export const OPENING = Object.freeze(STORY.slice(0, 1));
 export const ARRIVAL = Object.freeze(STORY.slice(2));
 
-// One line for each tutorial problem of the trip, by the lessons done before it. Like the panels, each names Earth and
-// the Moon only as where the rocket starts and lands.
-export const TRIP = Object.freeze([
-  'Your rocket is ready on Earth. Solve each problem to fly it to the Moon.',
-  'Liftoff! Your rocket climbs up into space.',
-  'The rocket zooms on. The mystery signal beeps softly.',
-  'Good flying! The signal is calling from far away.',
-  'The rocket hums along. You are on your way.',
-  'Halfway there! Keep solving to keep the rocket going.',
-  'The signal beeps again. The rocket flies on.',
-  'Great work! The rocket speeds toward the Moon.',
-  'Almost there! Get ready to land.',
-  'One last problem, and the rocket lands on the Moon!',
-].map((text) => Object.freeze({ text })));
+// One job getting the rocket ready on Earth for each tutorial problem, keyed by its lesson in tutorial order, so a save
+// that did lessons out of order still gets the job for the tool it is about to use. None holds a digit, so none can
+// state an answer, and none names a place but the Moon.
+const ready = (text) => Object.freeze({ text });
 
-export function tripLine(step) {
-  if (!Number.isInteger(step) || step < 0 || step >= TRIP.length) {
-    throw new Error(`Trip step ${JSON.stringify(step)} does not exist: pass a whole number from 0 to ${TRIP.length - 1}.`);
-  }
-  return TRIP[step];
-}
+export const READY = Object.freeze({
+  'numberline:+': ready('Your rocket needs fuel. Hop along the number line to find the fuel cans.'),
+  'numberline:-': ready('Some fuel cans rolled back down the trail. Hop back along the number line to get them.'),
+  'numberline:countup': ready('How far away is the last fuel can? Count up along the number line to find out.'),
+  'disks:+': ready('Gather the fuel cells into the tray. Bundle every ten cells together.'),
+  'disks:-': ready('The engine needs some fuel cells from the tray. Take them away and see how many are left.'),
+  'breakapart:+': ready("Pour fuel into the rocket's tanks. Break the numbers into tens and ones to pour it in."),
+  'breakapart:-': ready('One tank is too full. Break the numbers apart to pour some fuel out.'),
+  'breakapart:regroup': ready('Pour out a little more fuel. This time, move a ten over to the ones first.'),
+  'bonds:+': ready('Match the two halves of the launch code. Make a ten to fit them together.'),
+  'bonds:-': ready('One last launch code starts the engines! Take away from a ten to crack it.'),
+});
 
 // Played on the first arrival at the last place. It names no place, not even the one he stands on, because that name is
 // also a real galaxy's; the picture shows where he is.

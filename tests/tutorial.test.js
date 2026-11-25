@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  TUTORIAL, nextTutorial, onTrip, tripArrives, tripLabel, tripStep, tutorialLine,
+  TUTORIAL, nextTutorial, onTrip, readyLabel, tripArrives, tripStep, tutorialScreen,
 } from '../src/tutorial.js';
 import { LESSON_DATA, finishLesson } from '../src/lessons.js';
-import { METHOD_LABELS } from '../src/mine.js';
+import { READY } from '../src/story.js';
 import { LESSONS } from '../src/world.js';
 import { FRESH } from '../src/progress.js';
 import { load, save } from '../src/store.js';
@@ -57,17 +57,6 @@ test('the next tutorial lesson is the same after the save is written and read ba
   }
 });
 
-test('the tutorial line names the method to tap, and for count up which way to count', () => {
-  assert.equal(tutorialLine('numberline:+'), 'Tap Number line to solve this one.');
-  assert.equal(tutorialLine('numberline:countup'), 'Tap Number line to count up from 47 to 52.');
-  for (const id of TUTORIAL) {
-    assert.ok(tutorialLine(id).includes(METHOD_LABELS[LESSON_DATA[id].tool]), id);
-  }
-});
-
-test('an unknown tutorial lesson is a caller bug and throws, naming the lessons there are', () =>
-  assert.throws(() => tutorialLine('abacus:+'), /Unknown tutorial lesson "abacus:\+".*numberline:\+, numberline:-/));
-
 const pastMoon = (progress) => ({ ...progress, reached: ['moon', 'mars'] });
 
 test('a save is on the trip while a lesson is left and every place it has reached is the Moon', () => {
@@ -88,16 +77,75 @@ test('the trip step counts the tutorial lessons done, in any order', () => {
   assert.equal(tripStep(done([...ORDER].reverse())), 10);
 });
 
-test('the trip label says how many of the steps to the Moon are flown', () => {
-  assert.equal(tripLabel(0), 'Rocket: 0 of 10 steps to the Moon');
-  assert.equal(tripLabel(3), 'Rocket: 3 of 10 steps to the Moon');
-  assert.equal(tripLabel(9), 'Rocket: 9 of 10 steps to the Moon');
+test('the ready label says how many of the ten steps getting the rocket ready are done, a different one for each', () => {
+  assert.equal(readyLabel(0), 'Getting the rocket ready: 0 of 10 steps done');
+  assert.equal(readyLabel(3), 'Getting the rocket ready: 3 of 10 steps done');
+  assert.equal(readyLabel(10), 'Getting the rocket ready: 10 of 10 steps done');
+  const labels = Array.from({ length: 11 }, (_, step) => readyLabel(step));
+  assert.equal(new Set(labels).size, 11);
 });
 
-test('a trip label for a step that does not exist is refused, naming it and the range', () => {
-  assert.throws(() => tripLabel(-1), /-1.*0 to 9/);
-  assert.throws(() => tripLabel(10), /10.*0 to 9/);
-  assert.throws(() => tripLabel(1.5), /1\.5.*0 to 9/);
+test('a ready label for a step that does not exist is refused, naming it and the range', () => {
+  assert.throws(() => readyLabel(-1), /-1.*0 to 10/);
+  assert.throws(() => readyLabel(11), /11.*0 to 10/);
+  assert.throws(() => readyLabel(1.5), /1\.5.*0 to 10/);
+  assert.throws(() => readyLabel('1'), /"1".*0 to 10/);
+});
+
+test('a fresh save\'s tutorial screen is the number line adding lesson, its problem, its ready line and no step done', () => {
+  assert.deepEqual(tutorialScreen(FRESH), {
+    lesson: 'numberline:+', tool: 'numberline', problem: LESSON_DATA['numberline:+'].problem,
+    text: 'Your rocket needs fuel. Hop along the number line to find the fuel cans.', step: 0,
+  });
+});
+
+test('on the trip each tutorial screen is the next lesson, with its ready line and the lessons done as its step', () => {
+  for (let i = 0; i < TUTORIAL.length; i += 1) {
+    const id = TUTORIAL[i];
+    const screen = tutorialScreen(done(TUTORIAL.slice(0, i)));
+    assert.equal(screen.lesson, id);
+    assert.equal(screen.tool, LESSON_DATA[id].tool, id);
+    assert.equal(screen.problem, LESSON_DATA[id].problem, id);
+    assert.equal(screen.text, READY[id].text, id);
+    assert.equal(screen.step, i, id);
+  }
+});
+
+test('a save that did lessons out of order gets the first lesson missing with its own line, and counts every lesson done', () => {
+  const screen = tutorialScreen(done(['bonds:-', 'disks:-']));
+  assert.equal(screen.lesson, 'numberline:+');
+  assert.equal(screen.text, READY['numberline:+'].text);
+  assert.equal(screen.step, 2);
+});
+
+test('a save that has been past the Moon gets the plain line for each lesson and no step', () => {
+  const plain = {
+    'numberline:+': 'Solve this one on the number line.',
+    'numberline:-': 'Solve this one on the number line.',
+    'numberline:countup': 'Count up on the number line to solve this one.',
+    'disks:+': 'Solve this one with the disk table.',
+    'disks:-': 'Solve this one with the disk table.',
+    'breakapart:+': 'Solve this one by breaking the numbers apart.',
+    'breakapart:-': 'Solve this one by breaking the numbers apart.',
+    'breakapart:regroup': 'Solve this one by breaking the numbers apart.',
+    'bonds:+': 'Solve this one with number bonds.',
+    'bonds:-': 'Solve this one with number bonds.',
+  };
+  TUTORIAL.forEach((id, i) => {
+    const screen = tutorialScreen(pastMoon(done(TUTORIAL.slice(0, i))));
+    assert.equal(screen.lesson, id);
+    assert.equal(screen.problem, LESSON_DATA[id].problem, id);
+    assert.equal(screen.text, plain[id], id);
+    assert.equal(screen.step, null, id);
+  });
+});
+
+test('a save with every lesson done has no tutorial screen, and asking for one throws', () =>
+  assert.throws(() => tutorialScreen(done(ORDER)), /tutorial is finished/));
+
+test('the tutorial screen cannot be changed', () => {
+  assert.ok(Object.isFrozen(tutorialScreen(FRESH)));
+  assert.ok(Object.isFrozen(tutorialScreen(pastMoon(FRESH))));
 });
 
 test('the rocket lands only when the trip\'s last lesson is finished', () => {
