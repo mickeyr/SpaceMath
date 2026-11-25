@@ -1,5 +1,5 @@
 name: build-image
-# build: package-scoped REGISTRY_TOKEN PAT
+# build: REGISTRY_TOKEN is spacemath-bot's PAT, which can push only to the spacemath org
 on:
   push:
     branches: [main]
@@ -23,22 +23,23 @@ jobs:
         # on it push with the PAT while this one runs.
         run: echo "DOCKER_CONFIG=$(mktemp -d)" >> "$GITHUB_ENV"
       - name: Log in to Gitea registry
-        # The auto GITEA_TOKEN lacks package:write; REGISTRY_TOKEN is a PAT set on this repo.
+        # The auto GITEA_TOKEN lacks package:write. REGISTRY_TOKEN is spacemath-bot's PAT: the bot is in
+        # the spacemath org only, so a branch workflow holding it can't reach any other image.
         # Passed through env, not interpolated into the script, so the token never lands in the run's shell source.
         env:
           REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
         run: |
           if [ -z "$REGISTRY_TOKEN" ]; then
-            echo "REGISTRY_TOKEN is not set on this repository; home-lab's infra/tofu/stacks/gitea sets it (a PAT with package:write)"
+            echo "REGISTRY_TOKEN is not set on this repository; home-lab's infra/tofu/stacks/gitea sets it (spacemath-bot's PAT with write:package)"
             exit 1
           fi
-          echo "$REGISTRY_TOKEN" | docker login git.mroberts.dev -u mroberts --password-stdin
+          echo "$REGISTRY_TOKEN" | docker login git.mroberts.dev -u spacemath-bot --password-stdin
       - name: Build, self-test and push
         # The self-test serves the page and a game module from the built image, so an image that
         # can't serve the game is never pushed.
         run: |
           set -euo pipefail
-          IMG=git.mroberts.dev/mroberts/spacemath
+          IMG=git.mroberts.dev/spacemath/spacemath
           docker build -t "$IMG:${{ github.sha }}" -t "$IMG:latest" .
           docker run --rm "$IMG:${{ github.sha }}" sh -c \
             'nginx && wget -qO- http://127.0.0.1/ | grep -q "<title>Space Math</title>" && wget -q --spider http://127.0.0.1/src/main.js'

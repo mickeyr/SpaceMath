@@ -79,7 +79,7 @@ stock nginx image (`Dockerfile`). The page itself loads nothing from the
 network.
 
 Every push to `main` runs `.gitea/workflows/build.yml` on Gitea: the tests,
-then a build of `git.mroberts.dev/mroberts/spacemath` that must serve the game
+then a build of `git.mroberts.dev/spacemath/spacemath` that must serve the game
 before it is pushed as `:<commit>` and `:latest`, then a redeploy of the
 `spacemath` service on the deploy host. The home-lab repo lays down that
 compose stack and sets the repo's secrets (`REGISTRY_TOKEN`, `SSH_DEPLOY_KEY`,
