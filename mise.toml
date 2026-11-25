@@ -1,0 +1,38 @@
+# Tools and tasks for working on the repo. Each task runs from the root of the
+# checkout it belongs to, the main checkout or a job worktree. `mise tasks` lists them.
+
+[tools]
+node = "24" # the Node CI tests with (.gitea/workflows/build.yml)
+python = "3.14"
+
+[tasks.dev]
+description = "Serve the game at http://127.0.0.1:8090/ (PORT=<n> to change it)"
+run = 'python3 -m http.server "${PORT:-8090}" --bind 127.0.0.1'
+
+[tasks.check]
+description = "Run the project checks (factory/checks.sh: the tests; the repo has no linter)"
+run = "bash factory/checks.sh"
+
+[tasks."test:factory"]
+description = "Run the factory's own tests"
+run = "python3 -m unittest discover -s factory/tests"
+
+[tasks."dashboard:start"]
+description = "Start the factory dashboard in the background on port 8000 (PORT=<n> to change it)"
+run = "python3 scripts/dashboard start"
+
+[tasks."dashboard:stop"]
+description = "Stop the factory dashboard that dashboard:start started"
+run = "python3 scripts/dashboard stop"
+
+[tasks."dashboard:follow"]
+description = "Follow a factory running elsewhere through its state branch, at http://127.0.0.1:8001/dashboard.html"
+run = 'FACTORY_STATE_BRANCH="${FACTORY_STATE_BRANCH:-factory-state}" factory/bin/store serve'
+
+[tasks."deploy:up"]
+description = "Build the image and start the game in Docker (port SPACE_MATH_PORT, default 8080)"
+run = "docker compose up -d --build"
+
+[tasks."deploy:down"]
+description = "Stop the game's Docker deployment"
+run = "docker compose down"
