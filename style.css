@@ -76,6 +76,11 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .home > .home-button { align-self: flex-start; }
 /* The dealt problem sits in the column, so it must not stretch the way it does in the play bar. */
 .home > .problem { flex: none; }
+/* A focused heading or problem line can span its whole row, so the ring goes around the span holding its words. The
+   span is one inline block, so words that wrap get one ring rather than one per line. */
+#app :is(h1, h2, p.problem)[tabindex="-1"]:focus-visible { outline: none; }
+#app :is(h1, h2, p.problem)[tabindex="-1"]:focus-visible > .focus-text { outline: 4px solid var(--gold); outline-offset: 3px; }
+.focus-text { display: inline-block; }
 .place, .ore { margin: 0; font-size: 26px; }
 .notice { margin: 0; color: var(--warn); font-size: 20px; }
 .mission-line { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance; }
@@ -164,6 +169,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* As on the Mission screen, the scene takes only the height left over, so it shrinks before Play is pushed off. */
 .start-screen { display: grid; grid-template: "info" auto "scene" minmax(0, 1fr) "play" auto "watch" auto "grown-ups" auto / minmax(0, 1fr); justify-items: center; }
 .start-info { grid-area: info; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+/* The ring around a focused heading reaches 7px, past the 4px gap, so the heading keeps it clear of the mission line. */
+.start-info h1, .mission-info h1 { margin-bottom: 4px; }
 /* The explorer stands in the lower three quarters, below the backdrop's planet, whatever shape the scene takes. */
 .start-scene { grid-area: scene; position: relative; display: grid; place-items: end center; align-self: stretch; width: min(100%, 640px); min-height: 0; padding-bottom: 12px; border-radius: 18px; overflow: hidden; }
 .start-scene .space-drawing { position: absolute; inset: 0; }

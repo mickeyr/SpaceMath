@@ -99,7 +99,16 @@ function show(screen, cleanup = () => {}) {
   }
   const target = screen.querySelector('h1') ?? screen.querySelector('p.problem') ?? screen.querySelector('button:enabled');
   if (!target) return;
-  if (target.tagName !== 'BUTTON') target.tabIndex = -1;
+  if (target.tagName === 'BUTTON') target.focus({ preventScroll: true });
+  else focusText(target);
+}
+
+// A heading or problem line spans its whole row, so its words go in one span that the focus ring is drawn around.
+function focusText(target) {
+  target.tabIndex = -1;
+  const words = inOneSpan(...target.childNodes);
+  words.className = 'focus-text';
+  target.replaceChildren(words);
   target.focus({ preventScroll: true });
 }
 
@@ -514,13 +523,10 @@ function suitBlock({ id, name, note, button: action, label, enabled, lines, shor
 // press.
 function backToBlock(selector) {
   const block = app.querySelector(selector);
-  let target = block.querySelector('button:enabled');
-  if (!target) {
-    target = block.querySelector('h2');
-    target.tabIndex = -1;
-  }
+  const target = block.querySelector('button:enabled');
   block.scrollIntoView({ block: 'nearest' });
-  target.focus({ preventScroll: true });
+  if (target) target.focus({ preventScroll: true });
+  else focusText(block.querySelector('h2'));
 }
 
 function showHelpers() {
