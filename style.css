@@ -446,10 +446,11 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* The ship rides a track from the middle of one drawing to the middle of the other. Its mover is as wide as the track,
    so moving it by its own width takes the ship the whole way at any screen size. */
 .flight { justify-content: center; }
-/* Clipped, because the ship's mover, as wide as the track, is pushed past the scene's edge as it moves. */
-/* 160px columns fit the longest word, "Andromeda", at 22px with room for wider system fonts, so names wrap only
-   between words. Never more than half the scene, so both columns fit on a narrow phone. */
-.flight-scene { --flight-column: min(160px, 50%); position: relative; display: flex; justify-content: space-between; width: min(100%, 560px); overflow: hidden; }
+/* Clipped, because the ship's mover, as wide as the track, is pushed past the scene's edge as it moves.
+   160px columns fit the longest word, "Andromeda", at 22px with room for wider system fonts, so names wrap only
+   between words. On a narrow phone a column is 4px under half the scene: the 8px gap between the columns keeps two
+   names on the same line from running together, and a 320px phone's 140px column still holds "TRAPPIST-1e" whole. */
+.flight-scene { --flight-column: min(160px, calc(50% - 4px)); position: relative; display: flex; justify-content: space-between; width: min(100%, 560px); overflow: hidden; }
 .flight-place { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; width: var(--flight-column); }
 .flight-place .place-drawing { width: 120px; height: 120px; }
 .flight-track { position: absolute; top: 40px; left: calc(var(--flight-column) / 2); right: calc(var(--flight-column) / 2); height: 40px; }
