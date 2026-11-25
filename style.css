@@ -252,6 +252,15 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .mission .goal { padding-left: 8px; padding-right: 8px; }
 }
 
+/* On its side under 360px tall the info column is what pushes the buttons down, and a warning in a font wider than the
+   fallback can take two lines. While a warning shows, the mission lines, the place line, the ore lines and the warning
+   close up, which frees 12px whatever the font. The mission lines' top margin keeps the heading's 4px margin plus 4px,
+   so the heading's 7px focus ring stays clear of them. */
+@media (orientation: landscape) and (max-height: 359px) {
+  .mission:has(.mission-info .notice) .mission-info { row-gap: 0; }
+  .mission:has(.mission-info .notice) .mission-lines { margin-top: 4px; }
+}
+
 /* Under 360px wide the 14px warning has little room to spare, so in a font wider than the fallback it can take two
    lines. While a warning shows, the screen's top and bottom padding give up 8px each, so every button stays in view
    whatever the font. The heading's focus ring reaches 7px, so 8px still keeps it in view. */
