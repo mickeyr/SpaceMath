@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   LESSON_DATA, STEP_READERS, lessonFor, numberLineStep, countUpStep, diskStep, breakApartStep, bondStep, lessonLine,
-  lessonToStart, finishLesson,
+  finishLesson,
 } from '../src/lessons.js';
+import { TUTORIAL, nextTutorial } from '../src/tutorial.js';
 import { newLine, tryHop, submitTotal, isHopSize, isDone, isLanded } from '../src/numberline.js';
 import { newTree, tryFill } from '../src/breakapart.js';
 import { newBond, tryFill as tryBondFill } from '../src/bonds.js';
@@ -307,26 +308,6 @@ test('lessonFor finds the number line adding and taking away lessons, by mode th
   assert.notEqual(lessonFor('numberline', regrouping, 'direct'), 'numberline:countup');
 });
 
-test('lessonToStart starts each number line lesson once, for its own operation', () => {
-  const adding = { a: 12, b: 7, op: '+' };
-  const takingAway = { a: 12, b: 7, op: '-' };
-  assert.equal(lessonToStart(FRESH, 'numberline', adding), 'numberline:+');
-  assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:+'] }, 'numberline', adding), null);
-  assert.equal(lessonToStart(FRESH, 'numberline', takingAway), 'numberline:-');
-  assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:-'] }, 'numberline', takingAway), null);
-  assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:+'] }, 'numberline', takingAway), 'numberline:-');
-  assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:-'] }, 'numberline', adding), 'numberline:+');
-});
-
-test('lessonToStart starts the count-up lesson once, and only in count-up mode', () => {
-  const takingAway = { a: 40, b: 12, op: '-' };
-  assert.equal(lessonToStart(FRESH, 'numberline', takingAway, 'count-up'), 'numberline:countup');
-  assert.equal(lessonToStart({ ...FRESH, lessons: ['numberline:countup'] }, 'numberline', takingAway, 'count-up'), null);
-  assert.notEqual(lessonToStart(FRESH, 'numberline', takingAway), 'numberline:countup');
-  assert.notEqual(lessonToStart(FRESH, 'numberline', takingAway, 'direct'), 'numberline:countup');
-  assert.equal(lessonToStart(FRESH, 'numberline', { a: 12, b: 7, op: '+' }, 'count-up'), null);
-});
-
 test('finishLesson adds once, leaves its input alone, refuses unknown ids, and survives a save', () => {
   const once = finishLesson(FRESH, 'numberline:+');
   assert.deepEqual(once.lessons, ['numberline:+']);
@@ -604,31 +585,15 @@ test('lessonFor finds the break apart adding lesson, the plain taking away lesso
   assert.equal(lessonFor('breakapart', baRegroupProblem), BA_REGROUP);
 });
 
-test('lessonToStart starts each break apart lesson once and independently: adding, plain taking away and regrouped taking away', () => {
-  const adding = { a: 31, b: 46, op: '+' };
-  const takingAway = { a: 46, b: 31, op: '-' };
-  const regrouping = { a: 73, b: 47, op: '-' };
-  assert.equal(lessonToStart(FRESH, 'breakapart', adding), BA);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [BA] }, 'breakapart', adding), null);
-  assert.equal(lessonToStart(FRESH, 'breakapart', takingAway), BA_TAKE);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [BA_TAKE] }, 'breakapart', takingAway), null);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [BA] }, 'breakapart', takingAway), BA_TAKE);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [BA_TAKE] }, 'breakapart', adding), BA);
-  assert.equal(lessonToStart(FRESH, 'breakapart', regrouping), BA_REGROUP);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [BA_REGROUP] }, 'breakapart', regrouping), null);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [BA_REGROUP] }, 'breakapart', takingAway), BA_TAKE);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [BA, BA_REGROUP] }, 'breakapart', adding), null);
-});
-
-test('a save that holds only the plain taking away lesson still starts the regrouped one, and not the plain one again', () => {
-  const done = finishLesson(FRESH, BA_TAKE);
+test('a save that holds the lessons up to the plain taking away one goes on to the regrouped one, not the plain one again', () => {
+  const upTo = TUTORIAL.slice(0, TUTORIAL.indexOf(BA_TAKE) + 1);
+  const done = upTo.reduce(finishLesson, FRESH);
   const map = new Map();
   const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
   assert.ok(save(storage, done));
   const loaded = load(storage).progress;
-  assert.deepEqual(loaded.lessons, [BA_TAKE]);
-  assert.equal(lessonToStart(loaded, 'breakapart', { a: 46, b: 31, op: '-' }), null);
-  assert.equal(lessonToStart(loaded, 'breakapart', { a: 73, b: 47, op: '-' }), BA_REGROUP);
+  assert.deepEqual(loaded.lessons, upTo);
+  assert.equal(nextTutorial(loaded), BA_REGROUP);
 });
 
 test('finishing the break apart lesson survives a save', () => {
@@ -858,17 +823,6 @@ test('lessonFor finds the number bonds adding and taking away lessons', () => {
   assert.equal(lessonFor('bonds', { a: 78, b: 25, op: '-' }), NB_TAKE);
 });
 
-test('lessonToStart starts each number bonds lesson once, for its own operation', () => {
-  const adding = { a: 47, b: 38, op: '+' };
-  const takingAway = { a: 73, b: 47, op: '-' };
-  assert.equal(lessonToStart(FRESH, 'bonds', adding), NB);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [NB] }, 'bonds', adding), null);
-  assert.equal(lessonToStart(FRESH, 'bonds', takingAway), NB_TAKE);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [NB_TAKE] }, 'bonds', takingAway), null);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [NB] }, 'bonds', takingAway), NB_TAKE);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [NB_TAKE] }, 'bonds', adding), NB);
-});
-
 test('finishing each number bonds lesson survives a save', () => {
   for (const id of [NB, NB_TAKE]) {
     const done = finishLesson(FRESH, id);
@@ -1042,12 +996,7 @@ test('seeded random walks on the disk table: every state has a line, the closing
   }
 });
 
-test('lessonToStart starts the disk table adding lesson once, for adding only, and finishing it survives a save', () => {
-  const adding = { a: 45, b: 38, op: '+' };
-  assert.equal(lessonToStart(FRESH, 'disks', adding), DISKS);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [DISKS] }, 'disks', adding), null);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [DISKS] }, 'disks', { a: 45, b: 38, op: '-' }), 'disks:-');
-
+test('finishing the disk table adding lesson survives a save', () => {
   const done = finishLesson(FRESH, DISKS);
   assert.deepEqual(done.lessons, [DISKS]);
   const map = new Map();
@@ -1200,12 +1149,7 @@ test('seeded random walks on the take away disk table: every line names a move t
   }
 });
 
-test('lessonToStart starts the disk table take away lesson once, apart from the adding one, and finishing it survives a save', () => {
-  const takingAway = { a: 45, b: 38, op: '-' };
-  assert.equal(lessonToStart(FRESH, 'disks', takingAway), TAKE);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [TAKE] }, 'disks', takingAway), null);
-  assert.equal(lessonToStart({ ...FRESH, lessons: [TAKE] }, 'disks', { a: 45, b: 38, op: '+' }), DISKS);
-
+test('finishing the disk table take away lesson survives a save', () => {
   const done = finishLesson(FRESH, TAKE);
   assert.deepEqual(done.lessons, [TAKE]);
   const map = new Map();

@@ -23,16 +23,17 @@ import { drawHelper } from './ui/helper-view.js';
 import { drawStoryPanel } from './ui/story-view.js';
 import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, placeLabel } from './ui/map-view.js';
 import { speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
-import { cantShow, dealProblem, practiceProblem } from './mine.js';
+import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
 import { say } from './messages.js';
-import { LESSON_DATA, lessonFor, lessonLine, lessonToStart, finishLesson } from './lessons.js';
+import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
+import { nextTutorial, tutorialLine } from './tutorial.js';
 import { CURRICULUM, STANDARDS, curriculumFor } from './curriculum.js';
 
 const TOOLS = {
-  numberline: { label: 'Number line', mount: mountNumberLine },
-  disks: { label: 'Disk table', mount: mountDiskTable },
-  breakapart: { label: 'Break apart', mount: mountBreakApart },
-  bonds: { label: 'Number bonds', mount: mountBonds },
+  numberline: { label: METHOD_LABELS.numberline, mount: mountNumberLine },
+  disks: { label: METHOD_LABELS.disks, mount: mountDiskTable },
+  breakapart: { label: METHOD_LABELS.breakapart, mount: mountBreakApart },
+  bonds: { label: METHOD_LABELS.bonds, mount: mountBonds },
 };
 
 const OPS = { '+': '+', '-': '−' };
@@ -137,9 +138,10 @@ const MISSION_BUTTONS = [
   ['For grown-ups', showGrownUps, 'secondary'],
 ];
 
-// The first screen of every visit, drawn once per page load; every Home button goes to the Mission screen instead.
+// The first screen of every visit. Home during the tutorial draws it again; every other Home button goes to the Mission
+// screen. Once the story has been shown it stays seen for this load, even when storage could not record it.
 function showStart() {
-  storySeen = loadStorySeen(storage);
+  storySeen = storySeen || loadStorySeen(storage);
   const lines = startScreen(progress, loaded.status);
   const start = h('div', 'home start-screen');
   const info = h('div', 'start-info');
@@ -258,7 +260,12 @@ function missionRow({ text }) {
   return line;
 }
 
+// Every way into the game comes through here, so while a lesson is still open the tutorial is drawn instead.
 function showMission() {
+  if (nextTutorial(progress) !== null) {
+    showTutorial();
+    return;
+  }
   const goal = nextGoal(progress);
   const mission = h('div', 'home mission');
   const info = h('div', 'mission-info');
@@ -291,10 +298,38 @@ function showMission() {
 }
 
 function showMine() {
-  const problem = dealProblem(progress.level);
-  const mine = h('div', 'home');
-  mine.append(button('Home', showMission, 'home-button'), h('p', 'problem', `${problem.a} ${OPS[problem.op]} ${problem.b} = ?`));
-  if (notice) mine.append(h('p', 'notice', notice));
+  showMethods(dealProblem(progress.level), null, showMission, (picked) => play(picked.tool, picked.problem, showMine));
+}
+
+// One guided problem for the first lesson not done. Next and Skip both go back through showMission, which draws the
+// following one, or the Mission screen once every lesson is done.
+function showTutorial() {
+  const lesson = nextTutorial(progress);
+  showMethods(LESSON_DATA[lesson].problem, lesson, showStart, (picked) => play(picked.tool, picked.problem, showMission, {
+    lesson: picked.lesson, home: showStart, skipTo: showMission,
+  }));
+}
+
+// Mine and the tutorial share this screen. In the tutorial (a lesson set) a line above the methods names the one to tap,
+// and a wrong one is answered on the same line under them as a method that can't show Mine's problem.
+function showMethods(problem, lesson, home, open) {
+  const screen = h('div', 'home');
+  screen.append(button('Home', home, 'home-button'), h('p', 'problem', `${problem.a} ${OPS[problem.op]} ${problem.b} = ?`));
+  if (notice) screen.append(h('p', 'notice', notice));
+  let announce = null;
+  if (lesson !== null) {
+    const text = tutorialLine(lesson);
+    const line = h('div', 'speaker-line tutorial-line');
+    const speaker = speakerButton(text);
+    if (speaker) line.append(speaker);
+    line.append(h('p', 'tutorial-text', text));
+    screen.append(line);
+    // Emptied first and written a moment later, as on the Mission screen, so each new problem's line is announced.
+    announcer.textContent = '';
+    announce = setTimeout(() => {
+      announcer.textContent = text;
+    }, 100);
+  }
   const why = h('p', 'notice');
   why.setAttribute('aria-live', 'polite');
   const aloud = speakerLine(why);
@@ -303,16 +338,20 @@ function showMine() {
   const row = h('div', 'choice-row');
   for (const [id, { label }] of Object.entries(TOOLS)) {
     row.append(button(label, () => {
-      const refusal = cantShow(id, problem, progress);
-      if (refusal) {
-        why.textContent = say(refusal);
+      const picked = pickMethod(id, problem, progress, lesson);
+      if (picked.refusal) {
+        why.textContent = say(picked.refusal);
         aloud.update(why.textContent);
-      } else play(id, problem, showMine, { lesson: lessonToStart(progress, id, problem), mine: true });
+      } else open(picked);
     }));
   }
   methods.append(row);
-  mine.append(methods, aloud.line);
-  show(mine, stopSpeaking);
+  screen.append(methods, aloud.line);
+  show(screen, () => {
+    clearTimeout(announce);
+    announcer.textContent = '';
+    stopSpeaking();
+  });
 }
 
 function showShipyard() {
@@ -681,16 +720,16 @@ function practise() {
   play(tool, practiceProblem(progress.level, op, tool, progress), practise);
 }
 
-// Mine and Practice share this screen; each says what the banner's Next does. A lesson sets the problem aside and
-// teaches on its own one; Skip comes back to the problem set aside, in the lesson's mode. Only a problem from Mine
-// (mine: true) starts a lesson by itself.
-function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = false } = {}) {
+// Mine, Practice and the tutorial share this screen; each says what the banner's Next does and where Home goes. A
+// lesson teaches on its own problem. Show me how sets the problem aside for it, and Skip comes back to that problem in
+// the lesson's mode; a tutorial lesson's Skip goes to skipTo instead, so it never opens a different problem.
+function play(toolId, problem, next, { lesson = null, mode = 'direct', home = showMission, skipTo = null } = {}) {
   const shown = lesson ? LESSON_DATA[lesson].problem : problem;
   const { link } = curriculumFor(toolId, shown);
   const screen = h('div', 'play');
   const bar = h('header', 'bar');
   const stats = h('p', 'stats');
-  bar.append(button('Home', showMission, 'home-button'), h('p', 'problem', `${shown.a} ${OPS[shown.op]} ${shown.b}`), stats);
+  bar.append(button('Home', home, 'home-button'), h('p', 'problem', `${shown.a} ${OPS[shown.op]} ${shown.b}`), stats);
   const area = h('div', 'tool');
   screen.append(bar);
   if (notice) screen.append(h('p', 'notice', notice));
@@ -709,7 +748,8 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
     skip = button('Skip', () => {
       progress = finishLesson(progress, lesson);
       notice = save(storage, progress) ? '' : UNSAVED;
-      play(toolId, problem, next, { mode: startMode, mine });
+      if (skipTo) skipTo();
+      else play(toolId, problem, next, { mode: startMode, home });
     });
     // Beside the live region, not in it, so a screen reader announces only the instruction. It reads the line on screen at the tap.
     const speaker = speakerButton(() => instruction.textContent);
@@ -737,7 +777,7 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
     const how = link === null ? [] : [outLink(link, 'How does this work?')];
     const offer = (current) => {
       const offered = lessonFor(toolId, problem, current);
-      const replay = offered === null ? [] : [button('Show me how', () => play(toolId, problem, next, { lesson: offered, mine }))];
+      const replay = offered === null ? [] : [button('Show me how', () => play(toolId, problem, next, { lesson: offered, home }))];
       if (replay.length + how.length === 0) {
         row.remove();
         return;
@@ -746,11 +786,7 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', mine = fa
       area.before(row);
     };
     offer(mode);
-    onMode = (chosen) => {
-      const start = mine && chosen === 'count-up' ? lessonToStart(progress, toolId, problem, chosen) : null;
-      if (start !== null) play(toolId, problem, next, { lesson: start, mine });
-      else offer(chosen);
-    };
+    onMode = offer;
   }
 
   let unmount = () => {};

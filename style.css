@@ -80,6 +80,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .notice { margin: 0; color: var(--warn); font-size: 20px; }
 .mission-line { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance; }
 .mission-line.speaker-line { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.tutorial-line { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.tutorial-text { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.2; color: var(--gold); text-wrap: balance; }
 .choice h2 { margin: 4px 0 8px; font-size: 20px; color: var(--muted); font-weight: 600; }
 .choice-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .choice-row button { min-width: 64px; min-height: 64px; font-size: 28px; }

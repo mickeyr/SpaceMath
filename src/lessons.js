@@ -295,11 +295,6 @@ export function lessonLine(id, state) {
   return lesson.lines[values.step](values);
 }
 
-export function lessonToStart(progress, toolId, problem, mode = 'direct') {
-  const id = lessonFor(toolId, problem, mode);
-  return id !== null && !progress.lessons.includes(id) ? id : null;
-}
-
 export function finishLesson(progress, id) {
   if (!LESSONS.includes(id)) {
     throw new Error(`Unknown lesson "${id}": the save loader drops ids missing from LESSONS in src/world.js, so add it there first.`);
