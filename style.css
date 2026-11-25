@@ -952,8 +952,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* Taking away outside a lesson adds the Count back / Count up row, and with the problem on two lines four rows of keys
    leave the number line no height at all. The keys go into two rows of six as in break-apart, so the line gets it back.
-   With the keypad's box gone its dimming moves to the display and keys. */
-@media (min-width: 390px) and (max-width: 500px) and (min-height: 501px) and (max-height: 640px) {
+   With the keypad's box gone its dimming moves to the display and keys. From 733px tall four rows of keys leave the line
+   its full height even with the problem on two lines, so the keys go back to four rows there. */
+@media (min-width: 390px) and (max-width: 500px) and (min-height: 501px) and (max-height: 732px) {
   .nl:has(.nl-modes) .nl-pad { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prompt display" "keys keys"; }
   .nl:has(.nl-modes) .keypad:not([hidden]) { display: contents; }
   .nl:has(.nl-modes) .keypad[inert] > * { opacity: 0.35; }
