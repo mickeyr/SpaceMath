@@ -50,9 +50,15 @@ The ids of places, ships, base modules, suits, helpers and lessons live in `src/
 A fresh checkout needs nothing installed beyond Node (for the tests) and
 Python 3 (to serve the files). There are no dependencies and no env files.
 
+[mise](https://mise.jdx.dev/) is optional. `mise.toml` pins Node and Python and
+names a task for each command below. In each checkout (the main one and every
+job worktree), run `mise trust` and then `mise install` once. `mise tasks`
+lists the tasks; each runs from the root of its own checkout.
+
 ## Dev server
 
-`python3 -m http.server <port> --bind 127.0.0.1` from the repo root, then open
+`python3 -m http.server <port> --bind 127.0.0.1` from the repo root, or
+`mise run dev` (port 8090, `PORT=<n> mise run dev` to change it), then open
 `http://127.0.0.1:<port>/`. The page talks to no service, so there is no
 separate canned preview: progress is kept in the browser's localStorage.
 
@@ -63,7 +69,8 @@ not.
 
 From the repo root, `docker compose up -d --build` builds the image and starts
 the game at `http://<host>:8080/`. `docker compose down` stops it. After
-pulling new code, run `docker compose up -d --build` again.
+pulling new code, run `docker compose up -d --build` again. With mise,
+`mise run deploy:up` and `mise run deploy:down` run the same two commands.
 
 The host port is `SPACE_MATH_PORT` (default `8080`). Set it inline,
 `SPACE_MATH_PORT=9000 docker compose up -d --build`, or in a `.env` file next
@@ -89,8 +96,9 @@ so the deploy step only connects.
 
 ## Validation
 
-`bash factory/checks.sh`, which runs `node --test "tests/*.test.js"`. There is
-no lint, typecheck or build.
+`bash factory/checks.sh` (or `mise run check`), which runs
+`node --test "tests/*.test.js"`. There is no lint, typecheck or build. The
+factory's own tests are `mise run test:factory` (see Software factory).
 
 A lesson entry may name a number line `mode`: the count-up lesson, `numberline:countup`, is read by `countUpStep` and starts when he taps "Count up from …" in a Mine problem (the view's `onMode`), not from the method list.
 
@@ -103,8 +111,11 @@ intake → spec → build → gate → review → approve, one PR per issue. Sta
 runs the integration tests for the branch's changed integration test files
 (`integration.paths` and `integration.command` in `factory/config.json`; one
 command for every platform, or one each for `linux`, `macos` and `windows`). Dashboard: `python3 -m http.server 8000 --bind 127.0.0.1 --directory factory`,
-then open http://127.0.0.1:8000/dashboard.html. Tests of the factory itself:
-`python3 -m unittest discover -s factory/tests`.
+then open http://127.0.0.1:8000/dashboard.html. `mise run dashboard:start`
+starts that dashboard in the background instead (`PORT=<n>` to change the port)
+and `mise run dashboard:stop` stops it; their pid and log live in `.run/`
+(gitignored). Tests of the factory itself:
+`python3 -m unittest discover -s factory/tests` (or `mise run test:factory`).
 
 The repository is on Gitea (https://git.mroberts.dev/mroberts/SpaceMath). The
 cloud-session setup in `factory/CLOUD.md` needs GitHub, so it does not apply
@@ -120,5 +131,5 @@ Code cloud sessions refuse GraphQL, and the REST API with `GITEA_TOKEN` for
 Gitea. With
 `FACTORY_STATE_BRANCH=factory-state` set, every save also publishes the job's
 `job.json` and `*.md` files to that branch; follow a factory running elsewhere
-with `FACTORY_STATE_BRANCH=factory-state factory/bin/store serve` and
-http://127.0.0.1:8001/dashboard.html.
+with `FACTORY_STATE_BRANCH=factory-state factory/bin/store serve` (or
+`mise run dashboard:follow`) and http://127.0.0.1:8001/dashboard.html.
