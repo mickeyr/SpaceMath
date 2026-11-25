@@ -84,11 +84,22 @@ document.addEventListener('visibilitychange', runTrickle);
 
 // The screen being left gets to clean up (the play screen unmounts its tool) before the next one is drawn.
 let leave = () => {};
+// The pressed button goes with the old screen, so every later draw moves focus into the new one rather than leaving it
+// on the page. The first draw of a load leaves focus where the browser put it.
+let drawn = false;
 
 function show(screen, cleanup = () => {}) {
   leave();
   leave = cleanup;
   app.replaceChildren(screen);
+  if (!drawn) {
+    drawn = true;
+    return;
+  }
+  const target = screen.querySelector('h1') ?? screen.querySelector('p.problem') ?? screen.querySelector('button:enabled');
+  if (!target) return;
+  if (target.tagName !== 'BUTTON') target.tabIndex = -1;
+  target.focus({ preventScroll: true });
 }
 
 function h(tag, className, text) {
@@ -119,9 +130,12 @@ function choice(title, options, isOn, pick) {
   group.append(h('h2', '', title));
   const row = h('div', 'choice-row');
   for (const [value, label] of options) {
+    // The groups always draw the same options in the same order, so the pressed one is found again by its place.
     const b = button(label, () => {
+      const at = [...app.querySelectorAll('.choice-row button')].indexOf(b);
       pick(value);
       showPractice();
+      app.querySelectorAll('.choice-row button')[at].focus();
     });
     b.setAttribute('aria-pressed', String(isOn(value)));
     row.append(b);
@@ -364,6 +378,7 @@ function showShipyard() {
 
 function shipBlock({ id, name, built, canBuild, needs, bases, cost }) {
   const block = h('section', 'ship');
+  block.dataset.ship = id;
   block.append(h('h2', '', name));
   for (const { amount, held, name: ore } of cost) {
     block.append(h('p', '', `Costs ${amount} ${ore.toLowerCase()}`), h('p', '', `You have ${held} ${ore.toLowerCase()}`));
@@ -382,6 +397,7 @@ function shipBlock({ id, name, built, canBuild, needs, bases, cost }) {
         notice = save(storage, progress) ? '' : UNSAVED;
       }
       showShipyard();
+      backToBlock(`.ship[data-ship="${id}"]`);
     }, 'start'));
   } else {
     for (const { short, name: ore } of cost) {
@@ -477,7 +493,7 @@ function suitBlock({ id, name, note, button: action, label, enabled, lines, shor
   return block;
 }
 
-// A redrawn Wardrobe or Helpers screen starts at the top, where a block lower down would change out of sight. So the
+// A redrawn Shipyard, Wardrobe or Helpers screen starts at the top, where a block lower down would change out of sight. So the
 // block just used is scrolled back into view and focused: its new button, or its name once there is nothing left to
 // press.
 function backToBlock(selector) {

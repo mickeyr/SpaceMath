@@ -5,6 +5,10 @@ subtraction. Static files, no build step, no dependencies. Game rules are in
 `src/*.js`, views in `src/ui/`, styles in `style.css`, tests in `tests/`.
 Screens live in `src/main.js`: a new screen is one screen function that draws
 through `show` plus one entry in the Mission button list, `MISSION_BUTTONS`.
+`show` moves keyboard focus to the new screen's `h1`, else its `p.problem`,
+else its first enabled button, but not on the first draw of a page load. A
+screen that needs a different target focuses it after `show` returns, as
+`showStory`, `showFlight`, `buildHere` and `backToBlock` do.
 The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start
