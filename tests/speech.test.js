@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeSpeaker } from '../src/speech.js';
+import { makeSpeaker, speakerLabel } from '../src/speech.js';
+import { TUTORIAL, tutorialLine } from '../src/tutorial.js';
+import { STORY, ENDING, missionLine, storySoFar, tripLine } from '../src/story.js';
+import { LESSON_DATA } from '../src/lessons.js';
+import { pickMethod } from '../src/mine.js';
+import { say } from '../src/messages.js';
+import { nextGoal } from '../src/goal.js';
+import { FRESH } from '../src/progress.js';
+import { PLACES } from '../src/world.js';
 
 class FakeUtterance {
   constructor(text) {
@@ -210,4 +218,60 @@ test('stop() reports false to a speaking function line', () => {
   speaker.stop();
   assert.deepEqual(calls.slice(-2), [['speak', 'One'], ['cancel']]);
   assert.deepEqual(a.seen, [true, false]);
+});
+
+test('speakerLabel names a button after the first four words of its line', () => {
+  assert.equal(speakerLabel('Tap Number line to solve this one.'), 'Read aloud: Tap Number line to');
+  assert.equal(speakerLabel('Liftoff!'), 'Read aloud: Liftoff!');
+  assert.equal(speakerLabel('Now hop 10.'), 'Read aloud: Now hop 10.');
+  assert.equal(speakerLabel('One two three four'), 'Read aloud: One two three four');
+  assert.equal(speakerLabel('  Ore:\n Iron   Imagined\t now '), 'Read aloud: Ore: Iron Imagined now');
+});
+
+test('speakerLabel gives the plain name for a blank line', () => {
+  assert.equal(speakerLabel(''), 'Read aloud');
+  assert.equal(speakerLabel('   '), 'Read aloud');
+});
+
+test('speakerLabel throws for anything but the shown text', () => {
+  assert.throws(() => speakerLabel(undefined), /got undefined: pass the line's shown text/);
+  assert.throws(() => speakerLabel(() => 'One'), /got a function: pass the line's shown text/);
+});
+
+const assertDistinct = (texts, where) => {
+  const labels = texts.map(speakerLabel);
+  assert.equal(new Set(labels).size, labels.length, `${where}: ${JSON.stringify(labels)}`);
+};
+
+test('on each trip method screen the trip, tutorial and wrong-method buttons all sound different', () => {
+  TUTORIAL.forEach((id, i) => {
+    const refusals = ['numberline', 'disks', 'breakapart', 'bonds']
+      .map((method) => pickMethod(method, LESSON_DATA[id].problem, FRESH, id).refusal)
+      .filter(Boolean)
+      .map(say);
+    assert.ok(refusals.length > 0, id);
+    const trip = speakerLabel(tripLine(i).text);
+    const tutorial = speakerLabel(tutorialLine(id));
+    assert.notEqual(trip, tutorial, id);
+    for (const refusal of refusals.map(speakerLabel)) {
+      assert.notEqual(trip, refusal, id);
+      assert.notEqual(tutorial, refusal, id);
+    }
+  });
+});
+
+const reachedUpTo = (at) => ({ ...FRESH, at, reached: PLACES.slice(0, PLACES.indexOf(at) + 1) });
+
+test('on the Mission screen the mission, story so far and next goal buttons all sound different', () => {
+  for (const progress of [FRESH, ...PLACES.map(reachedUpTo)]) {
+    const story = storySoFar(progress);
+    const texts = [missionLine(progress).text, nextGoal(progress).text];
+    if (story !== null) texts.push(story.text);
+    assertDistinct(texts, progress.at);
+  }
+});
+
+test('each story panel button sounds different from the others in its story', () => {
+  assertDistinct(STORY.map(({ text }) => text), 'STORY');
+  assertDistinct(ENDING.map(({ text }) => text), 'ENDING');
 });

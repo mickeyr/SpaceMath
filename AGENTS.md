@@ -33,6 +33,11 @@ every place it has reached is the Moon; a save that has been farther gets the
 plain tutorial. On the trip each tutorial method screen also shows the rocket
 picture, `drawTrip` in `src/ui/story-view.js`, one step farther for each
 lesson done, and that step's `TRIP` line with its own speaker button.
+Every speaker button is named by `speakerLabel` in `src/speech.js`: "Read
+aloud: " plus the first four words its line shows. A caller whose spoken words
+differ from the shown words passes the shown words as `speakerButton`'s second
+argument, and a line rewritten in place under the same button calls
+`nameSpeaker`.
 `tripArrives` decides when Next or Skip plays `ARRIVAL` instead of going
 straight on, so the arrival plays only when the last lesson is finished on the
 trip. New

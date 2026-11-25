@@ -36,3 +36,14 @@ export function makeSpeaker(env) {
 
   return { line, stop };
 }
+
+// A button's name is its line's first words, so buttons side by side never sound alike, and short, so the line itself
+// is not heard twice in full. A blank line, such as a lesson's before its first step, gets the plain name.
+export function speakerLabel(shown) {
+  if (typeof shown !== 'string') {
+    const got = typeof shown === 'function' ? 'a function' : JSON.stringify(shown) ?? String(shown);
+    throw new Error(`A speaker button is named from its line, but got ${got}: pass the line's shown text as a string.`);
+  }
+  const words = shown.trim().split(/\s+/).slice(0, 4).join(' ');
+  return words === '' ? 'Read aloud' : `Read aloud: ${words}`;
+}

@@ -23,7 +23,7 @@ import { drawSpace } from './ui/space-view.js';
 import { drawHelper } from './ui/helper-view.js';
 import { drawStoryPanel, drawTrip } from './ui/story-view.js';
 import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, placeLabel } from './ui/map-view.js';
-import { speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
+import { nameSpeaker, speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
 import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
@@ -672,7 +672,7 @@ function showFactCard(placeId, moment) {
   if (imagined) heading.append(' ', imaginedBadge());
   const oreLine = h('p', 'ore', `Ore: ${ore.name}`);
   if (ore.imagined) oreLine.append(' ', imaginedBadge());
-  const oreSpeaker = ore.aloud === null ? null : speakerButton(ore.aloud);
+  const oreSpeaker = ore.aloud === null ? null : speakerButton(ore.aloud, oreLine.textContent);
   if (oreSpeaker) {
     const words = inOneSpan(...oreLine.childNodes);
     oreLine.classList.add('speaker-line');
@@ -680,7 +680,7 @@ function showFactCard(placeId, moment) {
   }
   const list = h('ul', 'facts');
   for (const fact of facts) {
-    const speaker = speakerButton(fact.aloud);
+    const speaker = speakerButton(fact.aloud, fact.imagined ? `Imagined ${fact.text}` : fact.text);
     if (!speaker && !fact.imagined) {
       list.append(h('li', '', fact.text));
       continue;
@@ -790,7 +790,7 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
       else play(toolId, problem, next, { mode: startMode, home });
     });
     // Beside the live region, not in it, so a screen reader announces only the instruction. It reads the line on screen at the tap.
-    const speaker = speakerButton(() => instruction.textContent);
+    const speaker = speakerButton(() => instruction.textContent, instruction.textContent);
     const row = h('div', 'lesson');
     if (speaker) row.append(speaker);
     row.append(instruction, skip);
@@ -807,6 +807,7 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
       if (instruction.textContent !== text) {
         stopSpeaking();
         instruction.textContent = text;
+        if (speaker) nameSpeaker(speaker, text);
       }
     };
   } else {
