@@ -348,8 +348,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .story-words { grid-area: words; display: grid; width: min(100%, 640px); }
 .story-line { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 640px); }
 .story-text { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.25; text-wrap: balance; }
-/* A hidden copy of every panel's line shares the line's cell, so on an upright phone the words row is as tall as the
-   run's longest line and the picture keeps one size from panel to panel. */
+/* A hidden copy of every panel's line shares the line's cell, so the words row is as tall as the run's longest line.
+   On an upright phone that keeps the picture one size from panel to panel, and in landscape, where the words and
+   buttons are centred beside the picture, it keeps Skip and Next in one place. */
 .story-sizer { display: none; visibility: hidden; }
 .story-words:has(.speaker) .story-sizer::before { content: ''; flex: none; width: 48px; }
 .story-buttons { grid-area: buttons; display: flex; align-items: center; justify-content: center; gap: 16px; }
@@ -366,7 +367,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .story-buttons .start { min-height: 60px; font-size: 30px; }
 }
 
-@media (orientation: portrait) and (max-width: 500px) {
+@media (orientation: portrait) and (max-width: 500px), (orientation: landscape) {
   .story-sizer { display: flex; }
 }
 
