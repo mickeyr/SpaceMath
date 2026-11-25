@@ -135,7 +135,11 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .mission-lines > .mission-line { grid-column: 1 / -1; }
 .mission-lines > .mission-line.speaker-line { display: grid; grid-template-columns: subgrid; }
 .mission-story { font-size: 18px; font-weight: 600; }
-.mission .explorer-drawing { grid-area: drawing; max-height: 50dvh; }
+/* The drawing's row takes only the height left over, and a drawing under 40px can't be recognised, so it is hidden.
+   The wrapper is a size container, so its height comes from the row alone: hiding the drawing leaves the row as it was. */
+.mission-drawing { grid-area: drawing; place-self: stretch; display: grid; align-items: center; container-type: size; }
+.mission .explorer-drawing { max-height: 50dvh; }
+@container (height < 40px) { .mission .explorer-drawing { display: none; } }
 .mission-buttons { grid-area: buttons; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 720px); }
 .mission-buttons button { min-height: 52px; padding: 0 8px; font-size: 22px; }
 .mission-buttons .secondary { font-size: 20px; }

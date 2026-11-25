@@ -332,7 +332,9 @@ function showMission() {
   if (notice) info.append(h('p', 'notice', notice));
   const buttons = h('div', 'mission-buttons');
   for (const [label, screen, className = ''] of MISSION_BUTTONS) buttons.append(button(label, screen, className));
-  mission.append(info, goalPanel(goal), drawExplorer(progress.wearing), buttons);
+  const drawing = h('div', 'mission-drawing');
+  drawing.append(drawExplorer(progress.wearing));
+  mission.append(info, goalPanel(goal), drawing, buttons);
   // The region stays in the page and only its text changes, because a screen reader misses one that is re-inserted.
   // Emptied first and written a moment later, so coming back to the same goal is still a change it announces.
   announcer.textContent = '';
