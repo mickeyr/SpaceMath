@@ -93,14 +93,15 @@ The owner picked A.
 
 Each visit opens on a start screen: the name, the mission line ("Mission:
 follow the mystery signal"), his character, Play, For
-grown-ups, and "You are at" for a saved game. Play leads to the Mission screen.
+grown-ups, and "You are at" for a saved game. Play leads to the Mission screen,
+by way of the method tutorial while any lesson is not done yet (see Lessons).
 The first time a new player presses Play, a short opening story shows before
-the Mission screen: five pictures with a line each, with Next and Skip. One
+the tutorial: five pictures with a line each, with Next and Skip. One
 night a mystery signal comes from far out in space, and he follows it: a rocket
 takes him to the Moon, he mines ore, builds his own base and then his own
 ships, each bigger one taking him closer to the signal. It counts as seen
 once shown. A "Watch the story" button on the start screen replays it for any
-player whose Play goes straight to the Mission screen. On the first arrival at
+player whose Play no longer shows it. On the first arrival at
 each place from Mars to TRAPPIST-1e, a short story line about the signal shows
 above that place's facts, under its own "Story" heading. The Mission screen
 shows the latest one, of the farthest place reached, under the mission line.
@@ -254,18 +255,48 @@ Count up stays where it is today, a choice inside the number line when
 subtracting.
 
 A lesson is one guided problem. There is one for each method and operation,
-because the steps differ, plus one for count up: nine in all, each its own
-small issue *(my call)*.
+because the steps differ, plus one for count up and one for break apart
+taking away with regrouping: ten in all.
 
 - The problem is fixed, chosen to show the method well.
 - Each step has one line telling him what to do. He does the step himself in
   the real tool; the existing checker decides when it is done and the next
   line appears. Which line to show for a given state of the problem is a pure
   function, so it can be tested.
-- It runs the first time he picks that method for that operation in Mine (for
-  count up, the first time he chooses it), with a Skip button. It can be
-  replayed from a button on the tool.
 - It pays ore like any problem.
+
+Every lesson is taught in a tutorial before free play: after the opening
+story and before the Mission screen, one lesson at a time, in a fixed order
+(number line adding, taking away and count up; disk table adding and taking
+away; break apart adding, taking away and taking away with regrouping; number
+bonds adding and taking away).
+
+- Each tutorial problem shows the lesson's problem and all four methods, with
+  a line naming the one to tap ("Tap Number line to solve this one."), read
+  aloud by its speaker button and announced to a screen reader. For count up
+  the line also says which way to count ("Tap Number line to count up from 47
+  to 52."), and the lesson opens in count-up mode.
+- Tapping another method only brings a nudge under the methods ("This time,
+  tap Number line."); the problem stays.
+- The right method plays the lesson on that problem. Solving it, or pressing
+  Skip, records the lesson and goes on to the next tutorial problem, and after
+  the last one to the Mission screen. There is no button to skip the whole
+  tutorial.
+- Home during the tutorial goes to the start screen. Pressing Play again
+  resumes at the first lesson not done, without the story again.
+- The lessons done are the tutorial's progress, so nothing new is saved. A
+  save that has done every lesson never sees it; an older save that has done
+  some gets only the missing ones.
+- Every way into the game goes through the Mission screen, and it shows the
+  tutorial instead while a lesson is still open, so free play waits for the
+  tutorial.
+
+In Mine, picking a method always opens the problem dealt, and choosing count up
+keeps the current problem: neither starts a lesson. Break apart there still
+turns down regrouped take-aways until Mars, though the tutorial teaches the
+regrouped lesson before then.
+A lesson can be replayed from the Show me how button on the tool: it teaches on
+the lesson's own problem, and its Skip comes back to the problem he was on.
 
 This also serves as the "worked example on request" from the first design.
 
@@ -317,7 +348,8 @@ sub-issues it can.
 1. **Thin loop.** Hop entry change; save format upgrade; world data and rules
    for iron, Scout, Moon and Mars; mission screen; Mine with method choice;
    shipyard; map with fact cards. After this he can play the real game.
-2. **Lessons.** Nine, one per method and operation plus count up.
+2. **Lessons.** Ten, one per method and operation plus count up and break
+   apart taking away with regrouping, taught in a tutorial before free play.
 3. **Wider solar system.** Ice and methane; Hauler and Cruiser; Psyche,
    Europa, Titan, Pluto.
 4. **Bases.** Modules and the mine bonus.

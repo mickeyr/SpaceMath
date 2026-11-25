@@ -171,8 +171,9 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
   `60 + 4 = 64`. Its lesson teaches that split only.
 - Taking away with regrouping splits the first number so every place can be
   subtracted: `52 − 17` splits `52` into `40` and `12`, then `40 − 10 = 30`,
-  `12 − 7 = 5`, `30 + 5 = 35`. It unlocks once Mars has been reached, with
-  its own lesson on `52 − 17`.
+  `12 − 7 = 5`, `30 + 5 = 35`. Its lesson on `52 − 17` is taught in the
+  tutorial before free play, but in Mine it unlocks once Mars has been
+  reached.
 - Before then break apart turns a take-away that needs regrouping down with
   "Break apart can't split this one yet. Try another way.", so he picks
   another tool. In Practice it draws take-aways of the same size that need

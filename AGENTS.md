@@ -29,15 +29,27 @@ The Helpers screen's words and state come from `helpersScreen` in
 `src/ui/helper-view.js`, where a new helper needs a look.
 Mine deals through `dealProblem`, and which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
+The method buttons' names are `METHOD_LABELS` in `src/mine.js`, so a new tool
+adds its label there too. What tapping a method opens is `pickMethod` in
+`src/mine.js`: in Mine always the dealt problem (or a `cantShow` refusal),
+never a lesson.
 
 Lessons live in `src/lessons.js`. A new lesson is one `LESSON_DATA` entry (its
-id must be in `LESSONS` in `src/world.js`) plus its wording, one line per step.
+id must be in `LESSONS` in `src/world.js`) plus its wording, one line per step,
+plus its place in `TUTORIAL` in `src/tutorial.js`.
 A new tool adds its step reader to `STEP_READERS` and calls `onStep` from its
 view. `play()` in `src/main.js` shows the instruction line, Skip and Show me
 how. During a lesson the number line hides its Count back / Count up choice
 (`canChooseMode`), because a lesson teaches one method.
-A lesson is chosen by tool, operation, mode and, where the entry says so with
-`regroups`, whether the problem regroups (`lessonFor` in `src/lessons.js`).
+Every lesson is taught first in the tutorial: `showMission` in `src/main.js`
+draws `showTutorial` instead while `nextTutorial` (`src/tutorial.js`) finds a
+lesson not done, so every way into the game passes through it. Each tutorial
+problem names the method to tap with `tutorialLine`, and `pickMethod` with the
+lesson id opens only that method on the lesson's own problem. Home during the
+tutorial goes to the start screen.
+Show me how replays a lesson chosen by tool, operation, mode and, where the
+entry says so with `regroups`, whether the problem regroups (`lessonFor` in
+`src/lessons.js`).
 
 The game's design is `docs/design/2026-11-19-math-game-design.md`: who it is
 for, its goals and anti-goals, and how each tool and mode should behave. Read
@@ -100,7 +112,7 @@ so the deploy step only connects.
 `node --test "tests/*.test.js"`. There is no lint, typecheck or build. The
 factory's own tests are `mise run test:factory` (see Software factory).
 
-A lesson entry may name a number line `mode`: the count-up lesson, `numberline:countup`, is read by `countUpStep` and starts when he taps "Count up from …" in a Mine problem (the view's `onMode`), not from the method list.
+A lesson entry may name a number line `mode`: the count-up lesson, `numberline:countup`, is read by `countUpStep`, and the tutorial opens it in count-up mode with the mode choice hidden. Choosing count up in a Mine problem (the view's `onMode`) only changes which lesson Show me how offers.
 
 ## Software factory
 
