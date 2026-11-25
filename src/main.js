@@ -740,7 +740,7 @@ function showGrownUps() {
   show(page);
 }
 
-function methodBlock({ name, standards, explanation, link }) {
+function methodBlock({ name, standards, explanation, eureka, im }) {
   const block = h('section', 'method');
   block.append(h('h2', '', name));
   for (const code of standards) {
@@ -749,9 +749,12 @@ function methodBlock({ name, standards, explanation, link }) {
     block.append(line);
   }
   block.append(h('p', '', explanation));
-  if (link !== null) {
-    // Five panels share the visible text, so the accessible name says which method's page it is.
-    const page = outLink(link, 'Illustrative Mathematics page');
+  // Several blocks share each visible text, so the accessible name says which method's page it is.
+  const sheet = outLink(eureka, 'Eureka Math tip sheet (PDF)');
+  sheet.setAttribute('aria-label', `${name}: Eureka Math tip sheet (PDF)`);
+  block.append(sheet);
+  if (im !== null) {
+    const page = outLink(im, 'Illustrative Mathematics page');
     page.setAttribute('aria-label', `${name}: Illustrative Mathematics page`);
     block.append(page);
   }
@@ -785,7 +788,7 @@ function practise() {
 // the lesson's mode; a tutorial lesson's Skip goes to skipTo instead, so it never opens a different problem.
 function play(toolId, problem, next, { lesson = null, mode = 'direct', home = showMission, skipTo = null } = {}) {
   const shown = lesson ? LESSON_DATA[lesson].problem : problem;
-  const { link } = curriculumFor(toolId, shown);
+  const { eureka } = curriculumFor(toolId, shown);
   const screen = h('div', 'play');
   const bar = h('header', 'bar');
   const stats = h('p', 'stats');
@@ -818,11 +821,9 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
     row.append(instruction, skip);
     area.before(row);
     // The bar has room for a small link beside the stats; the lesson row has none without moving the tool.
-    if (link !== null) {
-      const how = outLink(link, '?');
-      how.setAttribute('aria-label', 'How does this work?');
-      bar.append(how);
-    }
+    const how = outLink(eureka, '?');
+    how.setAttribute('aria-label', 'How does this work?');
+    bar.append(how);
     onStep = (state) => {
       const text = lessonLine(lesson, state);
       // A new line stops the old one being read; he taps to hear the new one.
@@ -835,17 +836,13 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
   } else {
     // Which lesson Show me how replays depends on the mode he is in, so the row follows every switch.
     const row = h('div', 'lesson');
-    const how = link === null ? [] : [outLink(link, 'How does this work?')];
+    const how = outLink(eureka, 'How does this work?');
     const offer = (current) => {
       const offered = lessonFor(toolId, problem, current);
       const replay = offered === null ? [] : [button('Show me how', () => play(toolId, problem, next, { lesson: offered, home }))];
-      if (replay.length + how.length === 0) {
-        row.remove();
-        return;
-      }
-      row.replaceChildren(...replay, ...how);
-      area.before(row);
+      row.replaceChildren(...replay, how);
     };
+    area.before(row);
     offer(mode);
     onMode = offer;
   }

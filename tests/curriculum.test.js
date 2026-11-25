@@ -39,23 +39,40 @@ test('every written sum in an explanation is right', () => {
   assert.ok(sums >= 10, `only ${sums} sums found`);
 });
 
-test('every link is an https Illustrative Mathematics page', () => {
-  for (const { name, link } of CURRICULUM.filter((entry) => entry.link !== null)) {
-    const url = new URL(link);
-    assert.equal(url.protocol, 'https:', name);
-    assert.equal(url.hostname, 'im.kendallhunt.com', name);
-  }
-});
-
-test('only number bonds taking away has no link', () => {
-  assert.deepEqual(CURRICULUM.filter((entry) => entry.link === null), [CURRICULUM[5]]);
-});
-
-test('each link is the unit that teaches its method', () => {
-  const units = ['unit-4', 'unit-2', 'unit-7', 'unit-2', 'unit-1'];
-  units.forEach((unit, i) => {
-    assert.ok(new URL(CURRICULUM[i].link).pathname.endsWith(`/grade-2/${unit}/family-materials.html`), CURRICULUM[i].name);
+test('every entry links the Eureka Math tip sheet for its method', () => {
+  const sheets = [
+    'G2_M7_PTS/EM_G2_M7_TE_Parent_TipSheet.pdf',
+    'G2_M1_PTS/EM_G2_M1_TB_Parent_TipSheet.pdf',
+    'G2_M4_PTS/EM_G2_M4_TF_Parent_TipSheet.pdf',
+    'G2_M4_PTS/EM_G2_M4_TC_Parent_TipSheet.pdf',
+    'G2_M4_PTS/EM_G2_M4_TD_Parent_TipSheet.pdf',
+    'G2_M1_PTS/EM_G2_M1_TB_Parent_TipSheet.pdf',
+  ];
+  assert.equal(CURRICULUM.length, sheets.length);
+  sheets.forEach((sheet, i) => {
+    const url = new URL(CURRICULUM[i].eureka);
+    assert.equal(url.protocol, 'https:', CURRICULUM[i].name);
+    assert.equal(url.hostname, 'greatminds.org', CURRICULUM[i].name);
+    assert.ok(url.pathname.endsWith(`/G2_PTS/${sheet}`), CURRICULUM[i].name);
   });
+});
+
+test('the first four entries link the Illustrative Mathematics unit that shows their method', () => {
+  const units = ['unit-4', 'unit-2', 'unit-7', 'unit-2'];
+  units.forEach((unit, i) => {
+    const url = new URL(CURRICULUM[i].im);
+    assert.equal(url.protocol, 'https:', CURRICULUM[i].name);
+    assert.equal(url.hostname, 'im.kendallhunt.com', CURRICULUM[i].name);
+    assert.ok(url.pathname.endsWith(`/grade-2/${unit}/family-materials.html`), CURRICULUM[i].name);
+  });
+});
+
+test('number bonds have no Illustrative Mathematics link, because it never uses them', () => {
+  assert.deepEqual(CURRICULUM.filter((entry) => entry.im === null), [CURRICULUM[4], CURRICULUM[5]]);
+});
+
+test('no entry keeps the old single link', () => {
+  for (const entry of CURRICULUM) assert.ok(!Object.hasOwn(entry, 'link'), entry.name);
 });
 
 test('curriculumFor picks the entry for the tool and problem on screen', () => {
@@ -96,7 +113,7 @@ test('an unknown tool is a caller bug and throws', () => {
 });
 
 test('the list cannot be changed', () => {
-  assert.throws(() => { CURRICULUM[0].link = 'https://example.com/'; }, TypeError);
+  assert.throws(() => { CURRICULUM[0].eureka = 'https://example.com/'; }, TypeError);
   assert.throws(() => CURRICULUM.push({}), TypeError);
   assert.throws(() => CURRICULUM[1].standards.push('2.NBT.B.7'), TypeError);
   assert.throws(() => { STANDARDS['2.NBT.B.5'] = 'x'; }, TypeError);

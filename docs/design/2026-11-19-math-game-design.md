@@ -224,25 +224,29 @@ is the one from class.
 - **One list.** `src/curriculum.js` holds one entry per method: number line;
   break apart, two-digit; break apart, three-digit; disk table; number bonds,
   adding; number bonds, taking away. Each entry has a name, its standards, a
-  short explanation in the game's own words with one worked example, and a
-  link or none. Each address is written once, as a constant with a comment
-  naming its source: the grade 2 family materials of Illustrative Mathematics
-  K–5 (first edition, CC BY 4.0), units 1, 2, 4 and 7.
+  short explanation in the game's own words with one worked example, one
+  Eureka Math link, and an Illustrative Mathematics link only where that page
+  shows the same method. Eureka Math (Great Minds, *A Story of Units*), the
+  source of the game's methods, is the main source: its grade 2 parent tip
+  sheets (PDF, © 2016 Great Minds, linked only). The grade 2 family materials
+  of Illustrative Mathematics K–5 (first edition, CC BY 4.0), units 2, 4 and
+  7, are the supplement. Each address is written once, as a constant with a
+  comment naming its source and its copyright or license. The Great Minds page
+  that lists the tip sheets is not linked, because it asks for a form first.
 - **Two standards.** `2.NBT.B.5`: add and take away numbers up to 100 using
   tens and ones. `2.NBT.B.7`: add and take away numbers up to 1000 using
   hundreds, tens and ones, making and breaking apart tens and hundreds. The
   number line, disk table and both number bonds entries list both, because
   the game uses them at every level. Break apart is split by size.
-- **Which page each tool links.** The number line links Unit 4, in either
-  mode. The disk table links Unit 2; that page uses blocks rather than disks,
-  and the explanation says they show the same tens and ones. Break apart
-  links Unit 2 when both numbers are below 100 and Unit 7 when either has
-  three digits. Number bonds links Unit 1 when adding and nothing when taking
-  away. The choice is made from the problem on screen.
-- **Number bonds taking away has no link.** It is Eureka Math's "take from
-  a ten", and no stable free page for it was found. The
-  game explains it in its own words and shows no link and no placeholder,
-  rather than a dead link or a stand-in from another site.
+- **Which page each tool links.** The number line links the Eureka sheet for
+  Module 7, Topic E and IM Unit 4, in either mode. Break apart links Module 1,
+  Topic B and IM Unit 2 when both numbers are below 100, and Module 4, Topic F
+  and IM Unit 7 when either has three digits. The disk table links Module 4,
+  Topic C and IM Unit 2; the IM page uses blocks rather than disks, and the
+  explanation says they show the same tens and ones. Number bonds links
+  Module 4, Topic D when adding and Module 1, Topic B when taking away, and no
+  IM page, because IM never uses number bonds. The choice is made from the
+  problem on screen.
 - **On the play screen.** Outside a lesson, a "How does this work?" link sits
   in the row with "Show me how", and stays there when the number line switches
   mode. During a lesson it is a small "?" in the top bar beside the stats,
@@ -251,11 +255,13 @@ is the one from class.
   the lesson is skipped or finished. There the bar and the lesson row mostly
   share the top line and a link there pushed the keypad's bottom row off
   screen; only the number line on an upright phone 450px tall or more puts
-  the lesson row under the bar instead. The link opens in a new tab and leaves the game as
-  it was.
+  the lesson row under the bar instead. The link opens the method's Eureka
+  Math tip sheet in a new tab and leaves the game as it was.
 - **A page for grown-ups.** "For grown-ups", a smaller button below Practice
   on the home screen, opens "How each method works": the six entries in
-  order, each with its standards, explanation and link. The page explains the
+  order, each with its standards and explanation, then its links: the Eureka
+  Math tip sheet first and the Illustrative Mathematics page after it where
+  there is one, each named by its source. The page explains the
   methods; it is not the parent dashboard or progress report listed under
   Non-goals, and it shows nothing about the player.
 - **Link, never copy.** The game links to curriculum pages and never copies,

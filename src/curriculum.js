@@ -7,8 +7,16 @@ const deepFreeze = (value) => {
 };
 
 // The game links these pages and never copies or loads them, so a grown-up reads each method's source in its own words.
-// Illustrative Mathematics K–5, grade 2, Unit 1 family materials (first edition, CC BY 4.0)
-const UNIT_1_PAGE = 'https://im.kendallhunt.com/K5/families/grade-2/unit-1/family-materials.html';
+// Eureka Math (Great Minds), grade 2, Module 1, Topic B parent tip sheet (© 2016 Great Minds, linked only, not copied)
+const M1_TOPIC_B_SHEET = 'https://greatminds.org/hubfs/3454910/knowledge/resources/math/EM_Parent_Tip_Sheets/G2_PTS/G2_M1_PTS/EM_G2_M1_TB_Parent_TipSheet.pdf';
+// Eureka Math (Great Minds), grade 2, Module 4, Topic C parent tip sheet (© 2016 Great Minds, linked only, not copied)
+const M4_TOPIC_C_SHEET = 'https://greatminds.org/hubfs/3454910/knowledge/resources/math/EM_Parent_Tip_Sheets/G2_PTS/G2_M4_PTS/EM_G2_M4_TC_Parent_TipSheet.pdf';
+// Eureka Math (Great Minds), grade 2, Module 4, Topic D parent tip sheet (© 2016 Great Minds, linked only, not copied)
+const M4_TOPIC_D_SHEET = 'https://greatminds.org/hubfs/3454910/knowledge/resources/math/EM_Parent_Tip_Sheets/G2_PTS/G2_M4_PTS/EM_G2_M4_TD_Parent_TipSheet.pdf';
+// Eureka Math (Great Minds), grade 2, Module 4, Topic F parent tip sheet (© 2016 Great Minds, linked only, not copied)
+const M4_TOPIC_F_SHEET = 'https://greatminds.org/hubfs/3454910/knowledge/resources/math/EM_Parent_Tip_Sheets/G2_PTS/G2_M4_PTS/EM_G2_M4_TF_Parent_TipSheet.pdf';
+// Eureka Math (Great Minds), grade 2, Module 7, Topic E parent tip sheet (© 2016 Great Minds, linked only, not copied)
+const M7_TOPIC_E_SHEET = 'https://greatminds.org/hubfs/3454910/knowledge/resources/math/EM_Parent_Tip_Sheets/G2_PTS/G2_M7_PTS/EM_G2_M7_TE_Parent_TipSheet.pdf';
 // Illustrative Mathematics K–5, grade 2, Unit 2 family materials (first edition, CC BY 4.0)
 const UNIT_2_PAGE = 'https://im.kendallhunt.com/K5/families/grade-2/unit-2/family-materials.html';
 // Illustrative Mathematics K–5, grade 2, Unit 4 family materials (first edition, CC BY 4.0)
@@ -21,8 +29,8 @@ export const STANDARDS = deepFreeze({
   '2.NBT.B.7': 'Add and take away numbers up to 1000 using hundreds, tens and ones, making and breaking apart tens and hundreds.',
 });
 
-// One entry per method, in the order the page for grown-ups lists them. Number bonds taking away is Eureka Math's
-// "take from a ten", which has no stable free page, so its link is null and nothing is shown in its place.
+// One entry per method, in the order the page for grown-ups lists them. Each links the Eureka Math sheet for its method
+// first, and an Illustrative Mathematics page second only where that page shows the same method, else im is null.
 export const CURRICULUM = deepFreeze([
   {
     tool: 'numberline',
@@ -30,7 +38,8 @@ export const CURRICULUM = deepFreeze([
     standards: ['2.NBT.B.5', '2.NBT.B.7'],
     explanation: 'Start at the first number and hop. Hop the tens first, then the ones. 34 + 25: hop 20 to 54, then 5 to 59. '
       + 'To take away, hop back to the left. Or count up: from 47, hop 3 to 50, then 2 to 52. You hopped 5, so 52 − 47 = 5.',
-    link: UNIT_4_PAGE,
+    eureka: M7_TOPIC_E_SHEET,
+    im: UNIT_4_PAGE,
   },
   {
     tool: 'breakapart',
@@ -38,7 +47,8 @@ export const CURRICULUM = deepFreeze([
     standards: ['2.NBT.B.5'],
     explanation: 'Split each number into tens and ones. Add the tens. Add the ones. Then put the parts together. '
       + '43 + 25: 40 + 20 = 60 and 3 + 5 = 8, so 60 + 8 = 68. Taking away works the same way: 87 − 23 is 80 − 20 = 60 and 7 − 3 = 4, so 64.',
-    link: UNIT_2_PAGE,
+    eureka: M1_TOPIC_B_SHEET,
+    im: UNIT_2_PAGE,
   },
   {
     tool: 'breakapart',
@@ -46,7 +56,8 @@ export const CURRICULUM = deepFreeze([
     standards: ['2.NBT.B.7'],
     explanation: 'Big numbers split the same way, into hundreds, tens and ones. Work one place at a time, then put the parts together. '
       + '243 + 125: 200 + 100 = 300, 40 + 20 = 60 and 3 + 5 = 8, so 368.',
-    link: UNIT_7_PAGE,
+    eureka: M4_TOPIC_F_SHEET,
+    im: UNIT_7_PAGE,
   },
   {
     tool: 'disks',
@@ -56,7 +67,8 @@ export const CURRICULUM = deepFreeze([
       + 'To take away from a column that is short, break one disk from the next column into ten. '
       + '38 + 27 has 15 ones. That is 1 ten and 5 ones, so 6 tens and 5 ones: 65. '
       + 'The linked page uses blocks, not disks. They show the same tens and ones.',
-    link: UNIT_2_PAGE,
+    eureka: M4_TOPIC_C_SHEET,
+    im: UNIT_2_PAGE,
   },
   {
     tool: 'bonds',
@@ -64,7 +76,8 @@ export const CURRICULUM = deepFreeze([
     standards: ['2.NBT.B.5', '2.NBT.B.7'],
     explanation: 'Make the next ten, because adding to a ten is easy. 38 + 25: 38 needs 2 more to make 40. '
       + 'Split 25 into 2 and 23. 38 + 2 = 40, then 40 + 23 = 63.',
-    link: UNIT_1_PAGE,
+    eureka: M4_TOPIC_D_SHEET,
+    im: null,
   },
   {
     tool: 'bonds',
@@ -72,7 +85,8 @@ export const CURRICULUM = deepFreeze([
     standards: ['2.NBT.B.5', '2.NBT.B.7'],
     explanation: 'Take from a ten, because taking from a ten is easy. 52 − 17: the ten just after 17 is 20. '
       + 'Split 52 into 20 and 32. 20 − 17 = 3, then 3 + 32 = 35.',
-    link: null,
+    eureka: M1_TOPIC_B_SHEET,
+    im: null,
   },
 ]);
 
