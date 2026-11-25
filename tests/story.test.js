@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ARRIVAL, ENDING, OPENING, READY, STORY, arrivalMoment, endingOnArrival, missionDone, missionLine, momentFor, nextPanel,
-  storyOnPlay, storySoFar,
+  ARRIVAL, ENDING, OPENING, READY, STORY, arrivalMoment, cutAtReady, endingOnArrival, missionDone, missionLine, momentFor,
+  nextPanel, storyOnPlay, storySoFar,
 } from '../src/story.js';
 import { TUTORIAL } from '../src/tutorial.js';
 import { PLACES, PLACE_DATA } from '../src/world.js';
@@ -104,6 +104,27 @@ test('the opening is the three scenes before the ready panel and the arrival eve
   assert.equal(STORY[STORY.indexOf(ARRIVAL[0]) - 1].id, 'ready');
   assert.equal(ARRIVAL.length, STORY.length - ready - 1);
   ARRIVAL.forEach((entry, i) => assert.equal(entry, STORY[ready + 1 + i], entry.id));
+});
+
+// Without the ready panel there is nowhere to cut, and a silent cut would play the wrong scenes.
+test('cutting a story with no ready panel throws, saying to keep one in STORY', () => {
+  const panels = [{ id: 'bed', text: 'Asleep.' }, { id: 'liftoff', text: 'Blast off!' }];
+  assert.throws(
+    () => cutAtReady(panels),
+    /no panel with the id "ready".*cut around that panel.*keep a panel with the id "ready" in STORY/,
+  );
+});
+
+test('cutting a story at its ready panel gives the panels before it and the panels after it, frozen', () => {
+  const panels = ['a', 'ready', 'b', 'c'].map((id) => ({ id, text: id }));
+  const [opening, arrival] = cutAtReady(panels);
+  assert.equal(opening.length, 1);
+  assert.equal(opening[0], panels[0]);
+  assert.equal(arrival.length, 2);
+  assert.equal(arrival[0], panels[2]);
+  assert.equal(arrival[1], panels[3]);
+  assert.ok(Object.isFrozen(opening));
+  assert.ok(Object.isFrozen(arrival));
 });
 
 // The arrival's pictures once showed the mining, the base and the ships; its words now carry what they told.

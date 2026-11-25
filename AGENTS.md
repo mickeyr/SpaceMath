@@ -30,7 +30,8 @@ on the computer, and the run out to the rocket with an empty fuel gauge. Then
 each tutorial problem is a job getting the rocket ready on Earth, and the
 five animated arrival scenes (`ARRIVAL`: `liftoff`, `flight`, `landing`,
 `radio` and `orders`) play when the last lesson is finished. `OPENING` and
-`ARRIVAL` are cut from `STORY` around the `ready` panel, the arrival as every
+`ARRIVAL` are cut from `STORY` around the `ready` panel by `cutAtReady` in
+`src/story.js`, which throws at load if `STORY` has no `ready` panel, the arrival as every
 panel after it, so "Watch the story" replays the same words: all nine panels,
 with the `ready` panel (the rocket and a full fuel gauge) standing in for the
 problems. The kid in the opening is drawn with `drawExplorer` in the chosen

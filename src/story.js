@@ -20,10 +20,16 @@ export const STORY = Object.freeze([
 // A new player's opening is told around the tutorial: the scenes before the ready panel come before its first problem,
 // the ready panel's place is taken by the problems themselves, each getting the rocket ready, and liftoff and the
 // rest come on arrival. Cut from STORY around the ready panel, so their words are the replay's however many scenes
-// come before or after it.
-const READY_AT = STORY.findIndex(({ id }) => id === 'ready');
-export const OPENING = Object.freeze(STORY.slice(0, READY_AT));
-export const ARRIVAL = Object.freeze(STORY.slice(READY_AT + 1));
+// come before or after it, and the module fails at load if STORY has no ready panel.
+export function cutAtReady(panels) {
+  const at = panels.findIndex(({ id }) => id === 'ready');
+  if (at === -1) {
+    throw new Error('The story has no panel with the id "ready": the opening and the arrival are cut around that panel, so keep a panel with the id "ready" in STORY.');
+  }
+  return [Object.freeze(panels.slice(0, at)), Object.freeze(panels.slice(at + 1))];
+}
+
+export const [OPENING, ARRIVAL] = cutAtReady(STORY);
 
 // One job getting the rocket ready on Earth for each tutorial problem, keyed by its lesson in tutorial order, so a save
 // that did lessons out of order still gets the job for the tool it is about to use. None holds a digit, so none can
