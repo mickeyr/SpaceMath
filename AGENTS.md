@@ -28,10 +28,11 @@ written.
 Play shows the three opening scenes (`OPENING`): asleep in bed, the signal
 on the computer, and the run out to the rocket with an empty fuel gauge. Then
 each tutorial problem is a job getting the rocket ready on Earth, and the
-Moon, mine, base and ships panels (`ARRIVAL`) play when the last lesson is
-finished. `OPENING` and `ARRIVAL` are cut from `STORY` around the `ready`
-panel, so "Watch the story" replays the same words: all eight panels, with
-the `ready` panel (the rocket and a full fuel gauge) standing in for the
+five animated arrival scenes (`ARRIVAL`: `liftoff`, `flight`, `landing`,
+`radio` and `orders`) play when the last lesson is finished. `OPENING` and
+`ARRIVAL` are cut from `STORY` around the `ready` panel, the arrival as every
+panel after it, so "Watch the story" replays the same words: all nine panels,
+with the `ready` panel (the rocket and a full fuel gauge) standing in for the
 problems. The kid in the opening is drawn with `drawExplorer` in the chosen
 suit, and the bedroom comes from `roomMarkup` in `src/ui/story-view.js`.
 `onTrip` in `src/tutorial.js` decides whether a save gets the story: only while
@@ -49,7 +50,9 @@ argument, and a line rewritten in place under the same button calls
 straight on, so the arrival plays only when the last lesson is finished on the
 trip. New
 animations go inside the `prefers-reduced-motion: no-preference` block in
-`style.css`, so a device that asks for reduced motion gets none.
+`style.css`, so a device that asks for reduced motion gets none. An animated
+scene's resting style, the one reduced motion sees, is its finished still
+picture, and its animation ends on that picture or loops through it.
 The Mission screen's next goal comes from `nextGoal` in `src/goal.js`, and a
 screen reader hears it through the `#announcer` live region in `index.html`.
 The Base screen's words and state come from `baseScreen` in `src/base.js`, and

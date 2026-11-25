@@ -241,8 +241,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .story-ground { display: block; grid-row: 2; width: 100%; height: 100%; }
 .story-crater { fill: rgba(11, 16, 48, 0.25); }
 .story-picture .explorer-drawing { grid-row: 1; align-self: end; justify-self: center; width: auto; height: 80%; transform: translateY(3%); }
-/* Beside the ore or the base he keeps to the left third, so neither drawing ever sits behind his boots. */
-.story-panel-mine .explorer-drawing, .story-panel-base .explorer-drawing { justify-self: start; margin-left: 4%; width: 34%; height: auto; max-height: 66%; }
+/* Beside the radio he keeps to the left third, so it never sits behind his boots. */
+.story-panel-radio .explorer-drawing { justify-self: start; margin-left: 4%; width: 34%; height: auto; max-height: 66%; }
 .story-ore { display: block; grid-row: 1; align-self: end; justify-self: end; width: 36%; height: auto; margin-right: 8%; }
 .story-ore-rocks { fill: #a0603c; stroke: var(--sky); stroke-width: 2; stroke-linejoin: round; }
 .story-ore-shine { fill: var(--gold); }
@@ -257,10 +257,40 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .story-base-window { fill: var(--hop); }
 .story-picture .place-drawing { display: block; align-self: start; justify-self: end; width: auto; height: 56%; aspect-ratio: 1; margin: 4% 4% 0 0; }
 .story-picture .flight-ship { display: block; align-self: end; justify-self: start; height: auto; margin: 0; transform: rotate(-24deg); }
-.story-panel-moon .flight-ship { width: 40%; margin: 0 0 14% 8%; }
-.story-panel-ships .flight-ship:nth-child(2) { width: 18%; margin: 0 0 8% 6%; }
-.story-panel-ships .flight-ship:nth-child(3) { align-self: center; justify-self: center; width: 28%; margin-top: 10%; }
-.story-panel-ships .flight-ship:nth-child(4) { align-self: start; justify-self: end; width: 40%; margin: 26% 4% 0 0; }
+/* The arrival's scenes. Each style here is the scene's finished still picture, and the motion block at the end plays
+   into it. Sizes are of the picture's box, mostly its smaller side, so each drawing keeps its shape and stays whole
+   whichever way up the picture is. Nothing in them reaches into the top left, so none covers the backdrop's ringed
+   planet. */
+.story-panel-liftoff, .story-panel-flight, .story-panel-landing, .story-panel-radio, .story-panel-orders { container-type: size; }
+/* At liftoff the rocket is a little shorter, so lifted clear of the ground it is still wholly in the picture. */
+.story-panel-liftoff .ready-row { height: min(50cqh, 60cqw); gap: 10cqmin; }
+.story-panel-liftoff .ready-rocket { transform: translateY(-26cqh); }
+.story-countdown { display: flex; flex-direction: column; align-items: center; }
+.story-countdown-board { display: flex; gap: 3cqmin; padding: 1.5cqmin 3cqmin; border: 1cqmin solid var(--muted); border-radius: 3cqmin; background: var(--sky); color: var(--gold); font-size: 12cqmin; font-weight: 800; line-height: 1; }
+.story-countdown-legs { width: 60%; height: 14cqh; border: solid var(--muted); border-width: 0 1.2cqmin; }
+.story-earth { display: block; grid-row: 1; width: 46cqmin; height: 46cqmin; }
+.story-earth-sea { fill: #2f7de1; stroke: var(--sky); stroke-width: 3; }
+.story-earth-land { fill: #49b85c; }
+.story-panel-flight .story-earth { grid-row: 1 / -1; align-self: end; justify-self: start; margin: 0 0 5cqmin 5cqmin; }
+.story-panel-flight .place-drawing { width: 34cqmin; height: 34cqmin; margin: 5cqmin 5cqmin 0 0; }
+.story-panel-flight .flight-ship { align-self: center; justify-self: center; width: 30cqmin; transform: translate(10cqw, -6cqh) rotate(-24deg); }
+/* On the Moon the row stays below the top fifth, where the backdrop's ringed planet is. */
+.story-panel-landing .ready-row { height: min(58cqh, 80cqw); }
+.story-panel-landing .ship-flame { opacity: 0; }
+.story-panel-radio .story-earth { align-self: start; justify-self: end; width: 22cqmin; height: 22cqmin; margin: 5cqmin 6cqmin 0 0; }
+/* As tall as half the sky, but never wider than the gap between him and its margin, so it stays clear of his glove. */
+.story-radio { display: block; grid-row: 1; align-self: end; justify-self: end; width: min(44%, 39cqh); height: auto; aspect-ratio: 100 / 120; margin-right: 12%; }
+.story-radio-set { stroke: var(--sky); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.story-radio-box { fill: var(--muted); }
+.story-radio-antenna { stroke: var(--muted); stroke-width: 4; }
+.story-radio-grille { fill: none; }
+.story-radio-dial { fill: var(--text); }
+.story-radio-light { fill: var(--warn); }
+.story-radio-waves { fill: none; stroke: var(--hop); stroke-width: 3; stroke-linecap: round; }
+.story-panel-orders .story-signal { width: 16%; margin: 4% 5% 0 0; }
+.story-panel-orders .story-base { justify-self: start; width: 54%; margin-left: 2%; }
+.story-panel-orders .story-ore { width: 30%; margin-right: 4%; }
+.story-panel-orders .flight-ship { align-self: center; justify-self: center; width: 26cqmin; transform: translate(12cqw, -10cqh) rotate(-30deg); }
 /* The planet's body is a fifth of its drawing in from the top, so the signal's turned point, at the middle of its own
    drawing, is moved up to that edge. Sizes are of the smaller side of the picture, so both fit either way up. */
 .story-here { position: relative; container-type: size; }
@@ -917,6 +947,20 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .story-signal-waves path { animation: story-signal 1.5s ease-in-out infinite alternate; }
   .story-signal-waves path:nth-child(2) { animation-delay: 0.5s; }
   .story-signal-waves path:nth-child(3) { animation-delay: 1s; }
+  /* The arrival's one-shot moves fill both ways, so each holds its first frame until it starts and ends on the still. */
+  .story-countdown-board span { animation: story-count 300ms ease-out 0.2s both; }
+  .story-countdown-board span:nth-child(2) { animation-delay: 1s; }
+  .story-countdown-board span:nth-child(3) { animation-delay: 1.8s; }
+  .story-panel-liftoff .ready-rocket { animation: story-rise 1.4s ease-in 2.4s both; }
+  .story-panel-liftoff .ship-flame, .story-panel-flight .ship-flame, .story-panel-orders .ship-flame { animation: story-flicker 150ms ease-in-out infinite alternate; }
+  .story-panel-flight .flight-ship { animation: story-fly 2.6s ease-in-out 0.3s both; }
+  .story-panel-landing .ready-rocket { animation: story-land 1.8s ease-out both; }
+  .story-panel-landing .ship-flame { animation: story-sputter 3.6s linear both; }
+  .story-radio-waves path { animation: story-signal 1.5s ease-in-out infinite alternate; }
+  .story-radio-waves path:nth-child(2) { animation-delay: 0.5s; }
+  .story-radio-waves path:nth-child(1) { animation-delay: 1s; }
+  .story-radio-light { animation: story-blink 1s step-end infinite; }
+  .story-panel-orders .flight-ship { animation: story-climb 2.6s ease-out 0.3s both; }
   /* The blanket only ever rises above where it rests, so he stays covered; the screen only ever gets brighter than its
      still colour; and the run ends where he stands still. */
   .story-panel-bed .story-blanket-cover { transform-box: fill-box; transform-origin: bottom; animation: story-breathe 3s ease-in-out infinite alternate; }
@@ -927,6 +971,14 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   @keyframes start-float { from { transform: translateY(6px); } to { transform: translateY(-6px); } }
   @keyframes story-fade { from { opacity: 0; } }
   @keyframes story-signal { to { opacity: 0.25; } }
+  @keyframes story-count { from { opacity: 0; transform: scale(1.6); } }
+  @keyframes story-rise { from { transform: none; } }
+  @keyframes story-flicker { to { opacity: 0.4; } }
+  @keyframes story-fly { from { transform: translate(-20cqw, 14cqh) rotate(-24deg); } }
+  @keyframes story-land { from { transform: translateY(-70cqh); } }
+  @keyframes story-sputter { 0%, 50% { opacity: 1; } 58% { opacity: 0.2; } 64% { opacity: 1; } 72% { opacity: 0.1; } 78% { opacity: 0.8; } 86% { opacity: 0; } 92% { opacity: 0.5; } 100% { opacity: 0; } }
+  @keyframes story-blink { 50% { opacity: 0.2; } }
+  @keyframes story-climb { from { transform: translate(-8cqw, 22cqh) rotate(-30deg); } }
   @keyframes story-breathe { to { transform: scaleY(1.06); } }
   @keyframes story-glow { to { fill: #6cc4ff; } }
   @keyframes story-run { from { transform: translate(-18cqw, 3%); } }

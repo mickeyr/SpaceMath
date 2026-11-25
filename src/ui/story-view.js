@@ -112,20 +112,49 @@ export function gaugeMarkup(step) {
     + `<rect class="ready-tank" x="2" y="2" width="36" height="${cells * 12 + 5}" rx="8"/>${rects}</svg>`;
 }
 
-// The rocket stands on its tail on the ground beside its fuel gauge.
-function readyRow(step) {
+// The countdown at liftoff, on a board standing on its legs. The line beside the picture says the countdown in words, so
+// the board holds only the three numbers, in the order they are called. Only markup, so it is tested without a document.
+export const countdownMarkup = () => '<div class="story-countdown"><div class="story-countdown-board">'
+  + '<span>3</span><span>2</span><span>1</span></div><div class="story-countdown-legs"></div></div>';
+
+const fromMarkup = (markup) => {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = markup;
+  return wrap.firstElementChild;
+};
+
+// The rocket stands on its tail on the ground beside its fuel gauge, or beside the countdown board at liftoff.
+function rocketRow(beside) {
   const rocket = document.createElement('div');
   rocket.className = 'ready-rocket';
   rocket.append(drawShip());
-  const gauge = document.createElement('div');
-  gauge.innerHTML = gaugeMarkup(step);
   const row = document.createElement('div');
   row.className = 'ready-row';
-  row.append(rocket, gauge.firstElementChild);
+  row.append(rocket, beside);
   return row;
 }
 
+const readyRow = (step) => rocketRow(fromMarkup(gaugeMarkup(step)));
+
 const readyScene = (step) => [earthSky(), ground(EARTH_GROUND, ''), readyRow(step)];
+
+// Earth seen from space: a blue globe with made-up green land, so it shows no real coast.
+const earthGlobe = () => svg('story-earth', '0 0 100 100', '<circle class="story-earth-sea" cx="50" cy="50" r="46"/>'
+  + '<g class="story-earth-land"><path d="M22 30 C30 20 44 18 48 26 C52 34 42 38 44 48 C46 58 34 62 28 54 C22 46 16 40 22 30 Z"/>'
+  + '<path d="M58 56 C66 50 78 54 80 64 C82 74 72 84 62 80 C54 76 52 62 58 56 Z"/>'
+  + '<path d="M62 20 C68 16 76 20 74 28 C72 34 64 32 62 26 Z"/></g>');
+
+// A made-up radio set, a box with a dial and an antenna, with the waves of the message arriving at the antenna's tip.
+// The waves are not gold, so they never read as the mystery signal, and are drawn whole, so with no motion they are all
+// there.
+const radio = () => svg('story-radio', '0 0 100 120', '<g class="story-radio-waves">'
+  + '<path d="M64.9 28.9 A10 10 0 0 1 79.1 28.9"/><path d="M59.2 23.2 A18 18 0 0 1 84.8 23.2"/>'
+  + '<path d="M53.6 17.6 A26 26 0 0 1 90.4 17.6"/></g>'
+  + '<g class="story-radio-set"><path class="story-radio-antenna" d="M72 72 V40"/>'
+  + '<rect class="story-radio-box" x="8" y="70" width="84" height="46" rx="6"/>'
+  + '<path class="story-radio-grille" d="M18 82 H46 M18 92 H46 M18 102 H46"/>'
+  + '<circle class="story-radio-dial" cx="70" cy="93" r="12"/><path class="story-radio-grille" d="M70 93 L77 86"/></g>'
+  + '<circle class="story-radio-light" cx="72" cy="36" r="4"/>');
 
 // Each star in the bedroom window is [x, y, radius, twinkle], in the room's own units.
 const WINDOW_STARS = [
@@ -195,10 +224,11 @@ const DRAW = {
   signal: (suitId) => [room(true, suitId), ground(FLOOR, '')],
   yard: (suitId) => [earthSky(), ground(EARTH_GROUND, ''), door(), explorer(suitId), readyRow(0)],
   ready: () => readyScene(TUTORIAL.length),
-  moon: () => [drawSpace(), drawPlace('moon'), drawShip()],
-  mine: (suitId) => [drawSpace(), moonGround(), explorer(suitId), ore()],
-  base: (suitId) => [drawSpace(), moonGround(), base(), explorer(suitId)],
-  ships: () => [drawSpace(), drawShip(), drawShip(), drawShip()],
+  liftoff: () => [earthSky(), ground(EARTH_GROUND, ''), rocketRow(fromMarkup(countdownMarkup()))],
+  flight: () => [drawSpace(), earthGlobe(), drawPlace('moon'), drawShip()],
+  landing: () => [drawSpace(), moonGround(), readyRow(0)],
+  radio: (suitId) => [drawSpace(), moonGround(), earthGlobe(), explorer(suitId), radio()],
+  orders: () => [drawSpace(), moonGround(), signal(), base(), ore(), drawShip()],
   found: () => [drawSpace(), signalHere(), drawShip()],
   song: () => [drawSpace(), dreamGround(), helper('zib'), helper('tumble'), helper('puff'), notes()],
   friends: (suitId) => [drawSpace(), dreamGround(), helper('zib'), explorer(suitId), helper('tumble')],

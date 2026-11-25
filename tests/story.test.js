@@ -11,8 +11,8 @@ import { FRESH } from '../src/progress.js';
 const ALL_REACHED = Object.freeze({ ...FRESH, reached: Object.freeze([...PLACES]) });
 const ALL_BUT_LAST = Object.freeze({ ...FRESH, reached: Object.freeze(PLACES.filter((id) => id !== 'andromeda')) });
 
-test('the eight panels come in story order', () => {
-  assert.deepEqual(STORY.map(({ id }) => id), ['bed', 'signal', 'yard', 'ready', 'moon', 'mine', 'base', 'ships']);
+test('the nine panels come in story order', () => {
+  assert.deepEqual(STORY.map(({ id }) => id), ['bed', 'signal', 'yard', 'ready', 'liftoff', 'flight', 'landing', 'radio', 'orders']);
   assert.ok(Object.isFrozen(STORY));
 });
 
@@ -22,10 +22,11 @@ test('each panel has exactly its words', () => {
     'Beep, beep! Your computer picks up a mystery signal from far out in space.',
     'You run out to your rocket to follow the signal. Oh no, the fuel tank is empty!',
     'Each problem you solve gets your rocket more ready. When it is full of fuel, it blasts off!',
-    'Your rocket flies to the Moon and lands. The signal is still far away.',
-    'On the Moon you mine ore. Each problem you solve digs up more ore.',
-    'Spend your ore to build your own base on the Moon.',
-    'Then build your own ships. Each bigger ship flies farther, closer to the signal.',
+    'Three, two, one, blast off! Your rocket roars up into the sky.',
+    'Your rocket zooms through space towards the Moon, following the signal.',
+    'Your rocket lands on the Moon. Then the engine sputters and stops, out of fuel!',
+    'A message comes from Mission Control! The signal comes from much deeper in space than anyone thought.',
+    'Mine ore to build a base and bigger ships. Each bigger ship flies farther, closer to the signal.',
   ]);
 });
 
@@ -70,8 +71,8 @@ test('each panel is one or two sentences', () => {
 test('next walks every panel of the story in turn and then ends', () => {
   const seen = [];
   for (let i = 0; i !== null; i = nextPanel(STORY, i)) seen.push(i);
-  assert.deepEqual(seen, [0, 1, 2, 3, 4, 5, 6, 7]);
-  assert.equal(nextPanel(STORY, 7), null);
+  assert.deepEqual(seen, [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.equal(nextPanel(STORY, 8), null);
 });
 
 test('next walks every panel of the ending in turn and then ends', () => {
@@ -82,8 +83,8 @@ test('next walks every panel of the ending in turn and then ends', () => {
 });
 
 test('next refuses a panel that does not exist in the list, naming it and the range', () => {
-  assert.throws(() => nextPanel(STORY, -1), /-1.*0 to 7/);
-  assert.throws(() => nextPanel(STORY, 8), /8.*0 to 7/);
+  assert.throws(() => nextPanel(STORY, -1), /-1.*0 to 8/);
+  assert.throws(() => nextPanel(STORY, 9), /9.*0 to 8/);
   assert.throws(() => nextPanel(STORY, 1.5), /1\.5/);
   assert.throws(() => nextPanel(STORY, '1'), /"1"/);
   assert.throws(() => nextPanel(ENDING, -1), /-1.*0 to 3/);
@@ -93,13 +94,24 @@ test('next refuses a panel that does not exist in the list, naming it and the ra
 });
 
 // Cut from the replay, so a word changed in one is changed in both.
-test('the opening is the three scenes before the ready panel and the arrival the four after it, the same entries as the replay', () => {
+test('the opening is the three scenes before the ready panel and the arrival every panel after it, the same entries as the replay', () => {
   assert.deepEqual(OPENING.map(({ id }) => id), ['bed', 'signal', 'yard']);
-  assert.deepEqual(ARRIVAL.map(({ id }) => id), ['moon', 'mine', 'base', 'ships']);
+  assert.deepEqual(ARRIVAL.map(({ id }) => id), ['liftoff', 'flight', 'landing', 'radio', 'orders']);
   assert.ok(Object.isFrozen(OPENING));
   assert.ok(Object.isFrozen(ARRIVAL));
   OPENING.forEach((entry, i) => assert.equal(entry, STORY[i], entry.id));
-  ARRIVAL.forEach((entry, i) => assert.equal(entry, STORY[i + 4], entry.id));
+  const ready = STORY.findIndex(({ id }) => id === 'ready');
+  assert.equal(STORY[STORY.indexOf(ARRIVAL[0]) - 1].id, 'ready');
+  assert.equal(ARRIVAL.length, STORY.length - ready - 1);
+  ARRIVAL.forEach((entry, i) => assert.equal(entry, STORY[ready + 1 + i], entry.id));
+});
+
+// The arrival's pictures once showed the mining, the base and the ships; its words now carry what they told.
+test('the arrival is at most five panels, tells of ore, a base and ships that fly farther, and ends on the signal', () => {
+  assert.ok(ARRIVAL.length <= 5, String(ARRIVAL.length));
+  const words = ARRIVAL.map(({ text }) => text).join(' ');
+  for (const word of ['ore', 'base', 'ship', 'farther']) assert.match(words, new RegExp(`\\b${word}`), word);
+  assert.match(ARRIVAL.at(-1).text, /signal/);
 });
 
 // The opening leads straight into the first problem, so, as with a ready line, a digit could state its answer.
@@ -114,7 +126,7 @@ test('next walks the opening and the arrival in turn and then ends', () => {
   assert.equal(nextPanel(OPENING, 2), null);
   const seen = [];
   for (let i = 0; i !== null; i = nextPanel(ARRIVAL, i)) seen.push(i);
-  assert.deepEqual(seen, [0, 1, 2, 3]);
+  assert.deepEqual(seen, [0, 1, 2, 3, 4]);
 });
 
 test('there is one ready line for each tutorial lesson, keyed in tutorial order, each with exactly its words', () => {

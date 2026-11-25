@@ -10,14 +10,15 @@ export const STORY = Object.freeze([
   panel('signal', 'Beep, beep! Your computer picks up a mystery signal from far out in space.'),
   panel('yard', 'You run out to your rocket to follow the signal. Oh no, the fuel tank is empty!'),
   panel('ready', 'Each problem you solve gets your rocket more ready. When it is full of fuel, it blasts off!'),
-  panel('moon', 'Your rocket flies to the Moon and lands. The signal is still far away.'),
-  panel('mine', 'On the Moon you mine ore. Each problem you solve digs up more ore.'),
-  panel('base', 'Spend your ore to build your own base on the Moon.'),
-  panel('ships', 'Then build your own ships. Each bigger ship flies farther, closer to the signal.'),
+  panel('liftoff', 'Three, two, one, blast off! Your rocket roars up into the sky.'),
+  panel('flight', 'Your rocket zooms through space towards the Moon, following the signal.'),
+  panel('landing', 'Your rocket lands on the Moon. Then the engine sputters and stops, out of fuel!'),
+  panel('radio', 'A message comes from Mission Control! The signal comes from much deeper in space than anyone thought.'),
+  panel('orders', 'Mine ore to build a base and bigger ships. Each bigger ship flies farther, closer to the signal.'),
 ]);
 
 // A new player's opening is told around the tutorial: the scenes before the ready panel come before its first problem,
-// the ready panel's place is taken by the problems themselves, each getting the rocket ready, and the flight and the
+// the ready panel's place is taken by the problems themselves, each getting the rocket ready, and liftoff and the
 // rest come on arrival. Cut from STORY around the ready panel, so their words are the replay's however many scenes
 // come before or after it.
 const READY_AT = STORY.findIndex(({ id }) => id === 'ready');

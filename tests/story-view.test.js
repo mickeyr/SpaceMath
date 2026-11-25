@@ -1,17 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ENDING, STORY } from '../src/story.js';
-import { STORY_PICTURES, drawStoryPanel, gaugeMarkup, roomMarkup } from '../src/ui/story-view.js';
+import { STORY_PICTURES, countdownMarkup, drawStoryPanel, gaugeMarkup, roomMarkup } from '../src/ui/story-view.js';
 
 test('the story pictures module loads without a document', () => {
   assert.equal(typeof globalThis.document, 'undefined');
   assert.equal(typeof drawStoryPanel, 'function');
 });
 
-test('every story panel has a picture, and the trip and Earth panels that were replaced have none', () => {
+test('every story panel has a picture, and the trip, Earth and old arrival panels that were replaced have none', () => {
   for (const { id } of STORY) assert.ok(STORY_PICTURES.includes(id), id);
-  assert.ok(!STORY_PICTURES.includes('trip'));
-  assert.ok(!STORY_PICTURES.includes('earth'));
+  for (const id of ['trip', 'earth', 'moon', 'mine', 'base', 'ships']) assert.ok(!STORY_PICTURES.includes(id), id);
+});
+
+test('the countdown board shows 3, 2 and 1 in the order they are called, and no other digit', () => {
+  const markup = countdownMarkup();
+  assert.deepEqual(markup.match(/\d/g), ['3', '2', '1']);
+  assert.deepEqual(markup.match(/<span>[^<]*<\/span>/g), ['<span>3</span>', '<span>2</span>', '<span>1</span>']);
 });
 
 test('every ending panel has a picture', () => {
