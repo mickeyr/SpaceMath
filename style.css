@@ -926,8 +926,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 /* On a short phone the drawing is the only row that can shrink, so the rows below it get smaller to keep a line to hop on
-   and the keypad on screen. Two lines stay reserved for the prompt and message so the keypad never moves. */
-@media (max-width: 500px) and (min-height: 501px) and (max-height: 760px) {
+   and the keypad on screen. Two lines stay reserved for the prompt and message so the keypad never moves.
+   It reaches 813px because, when adding with the problem on two lines, the default sizes leave the line its full height
+   only from 814px once the prompt takes two lines. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 813px) {
   .nl { --key: 56px; gap: 6px; padding-bottom: 8px; }
   .nl .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
   .nl .message-line.can-speak { min-height: 40px; }
