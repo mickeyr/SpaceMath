@@ -247,10 +247,11 @@ is the one from class.
   in the row with "Show me how", and stays there when the number line switches
   mode. During a lesson it is a small "?" in the top bar beside the stats,
   because the lesson row has no room for it without moving the tool. On
-  screens 500px tall or less (a phone on its side) the bar and the lesson row
-  already share the top line and a link there pushed the keypad's bottom row
-  off screen, so it is hidden for the lesson and comes back once the lesson
-  is skipped or finished. The link opens in a new tab and leaves the game as
+  screens 500px tall or less it is hidden for the lesson and comes back once
+  the lesson is skipped or finished. There the bar and the lesson row mostly
+  share the top line and a link there pushed the keypad's bottom row off
+  screen; only the number line on an upright phone 450px tall or more puts
+  the lesson row under the bar instead. The link opens in a new tab and leaves the game as
   it was.
 - **A page for grown-ups.** "For grown-ups", a smaller button below Practice
   on the home screen, opens "How each method works": the six entries in
