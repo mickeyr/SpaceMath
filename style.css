@@ -77,10 +77,14 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* The dealt problem sits in the column, so it must not stretch the way it does in the play bar. */
 .home > .problem { flex: none; }
 /* A focused heading or problem line can span its whole row, so the ring goes around the span holding its words. The
-   span is one inline block, so words that wrap get one ring rather than one per line. */
+   span is one inline block, so words that wrap get one ring rather than one per line. An inline block whose words wrap
+   fills its row, so focusText sets the span's width to its longest line. */
 #app :is(h1, h2, p.problem)[tabindex="-1"]:focus-visible { outline: none; }
 #app :is(h1, h2, p.problem)[tabindex="-1"]:focus-visible > .focus-text { outline: 4px solid var(--gold); outline-offset: 3px; }
 .focus-text { display: inline-block; }
+/* A heading takes its row's full width either way, so narrowing its span to the longest line leaves the heading's own
+   box where it was. */
+.home > h1 { align-self: stretch; }
 .place, .ore { margin: 0; font-size: 26px; }
 .notice { margin: 0; color: var(--warn); font-size: 20px; }
 .mission-line { margin: 0; font-size: 22px; font-weight: 700; text-wrap: balance; }

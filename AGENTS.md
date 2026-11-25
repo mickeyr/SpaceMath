@@ -11,7 +11,9 @@ screen that needs a different target focuses it after `show` returns, as
 `showStory`, `showFlight`, `buildHere` and `backToBlock` do.
 `show`, and `backToBlock` for a block's name, focus a heading or problem line
 through `focusText`, which wraps its words in one `span.focus-text`, and
-`style.css` draws the gold `:focus-visible` ring on that span.
+`style.css` draws the gold `:focus-visible` ring on that span. When the words
+wrap, `focusText` sets the span's width to the widest line (`widestLine` in
+`src/ui/focus-text.js`), clears it on blur and refits it on resize.
 The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start

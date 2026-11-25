@@ -22,6 +22,7 @@ import { drawExplorer } from './ui/explorer-view.js';
 import { drawSpace } from './ui/space-view.js';
 import { drawHelper } from './ui/helper-view.js';
 import { drawStoryPanel, drawTrip } from './ui/story-view.js';
+import { widestLine } from './ui/focus-text.js';
 import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, placeLabel } from './ui/map-view.js';
 import { nameSpeaker, speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
 import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
@@ -109,8 +110,30 @@ function focusText(target) {
   const words = inOneSpan(...target.childNodes);
   words.className = 'focus-text';
   target.replaceChildren(words);
+  target.addEventListener('blur', unfitFocusText);
   target.focus({ preventScroll: true });
+  fitFocusText(words);
 }
+
+// An inline block whose words wrap fills its row, so the ring would stand far off the words. Narrowed to its widest
+// line, every line still fits and the word that broke each line still doesn't, so the lines stay where they were.
+function fitFocusText(span) {
+  span.style.removeProperty('width');
+  const range = document.createRange();
+  range.selectNodeContents(span);
+  const width = widestLine([...range.getClientRects()]);
+  if (width <= span.getBoundingClientRect().width - 1) span.style.width = `${width}px`;
+}
+
+// The width only fits the lines of the moment, so it goes when the ring does, before a resize can break them again.
+function unfitFocusText(event) {
+  event.currentTarget.querySelector(':scope > .focus-text')?.style.removeProperty('width');
+}
+
+window.addEventListener('resize', () => {
+  const span = document.activeElement?.querySelector(':scope > .focus-text');
+  if (span) fitFocusText(span);
+});
 
 function h(tag, className, text) {
   const node = document.createElement(tag);
