@@ -215,6 +215,17 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .mission .goal h2 { line-height: 1; }
 }
 
+/* On a short narrow phone held upright the drawing is already gone, so the gaps, the place and ore lines and the goal
+   panel give up room to keep all four rows of buttons in view. The smaller column gap keeps the three ore lines on one
+   row. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 600px) {
+  .mission { row-gap: 4px; }
+  .mission .mission-info { column-gap: 12px; }
+  .mission :is(.place, .ore) { font-size: 18px; }
+  .mission .goal-text { font-size: 22px; }
+  .mission .goal .start { min-height: 48px; font-size: 22px; }
+}
+
 @media (orientation: landscape) and (max-height: 500px) {
   .start-screen { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); }
   .start-screen .start-play { min-height: 64px; }
