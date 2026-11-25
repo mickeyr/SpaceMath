@@ -945,6 +945,25 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .nl .key { font-size: 26px; }
 }
 
+/* From 761px tall the default sizes come back, but taking away adds the Count back / Count up row, so with the problem on
+   two lines the drawing has no height left until about 854px. Up to there that screen keeps the short-phone sizes, so the
+   line keeps its full height and the keys stay where they are. */
+@media (max-width: 500px) and (min-height: 761px) and (max-height: 853px) {
+  .nl:has(.nl-modes) { --key: 56px; gap: 6px; padding-bottom: 8px; }
+  .nl:has(.nl-modes) .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
+  .nl:has(.nl-modes) .message-line.can-speak { min-height: 40px; }
+  .nl:has(.nl-modes) .message-line .speaker { width: 40px; height: 40px; min-width: 0; min-height: 0; border-radius: 12px; position: relative; }
+  .nl:has(.nl-modes) .message-line .speaker::before { content: ""; position: absolute; inset: -2px; }
+  .nl:has(.nl-modes) .nl-modes button { min-height: 44px; font-size: 16px; line-height: 1.15; padding: 2px 8px; }
+  .nl:has(.nl-modes) .nl-hops button { min-height: 48px; font-size: 22px; }
+  .nl:has(.nl-modes) .nl-pad { gap: 4px; }
+  .nl:has(.nl-modes) .nl-prompt { font-size: 18px; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
+  .nl:has(.nl-modes) .keypad { gap: 6px; }
+  .nl:has(.nl-modes) .keypad-display { height: 44px; line-height: 44px; font-size: 32px; }
+  .nl:has(.nl-modes) .keypad-keys { gap: 6px; }
+  .nl:has(.nl-modes) .key { font-size: 26px; }
+}
+
 /* On a short phone the lesson row takes its height from the tree, so the rows below the tree give it back and the tree's
    numbers stay as large as without the row. Two lines stay reserved for the prompt and message so the keypad never moves. */
 @media (max-width: 500px) and (min-height: 501px) and (max-height: 760px) {
