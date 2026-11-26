@@ -1065,13 +1065,14 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    borrowing or three-digit prompt takes a third line: up to 540px tall it spilled 13px above its box, and from 520px
    tall the centred pad moved ✓ up to 14px between steps, up to the tallest sideways window. So at every sideways height
    both pads are packed as number bonds' is at 360px tall: the prompt, at the short screen's 16px, and the display in a
-   column left of the keys, and the pad on the bottom edge. */
+   column left of the keys, and the pad on the bottom edge. Beside the 46px keys the display was 10px taller (56px) from
+   501px tall and 6px shorter (40px) up to 500px tall, so its top never lined up with ⌫, 0 and ✓; it takes the key size. */
 @media (orientation: landscape) and (max-width: 600px) and (min-height: 361px) {
   .ba, .nb { --key: 46px; padding-bottom: 8px; }
   :is(.ba, .nb) .ba-pad { display: grid; gap: 4px; grid-template: "prompt keys" minmax(0, 1fr) "display keys" auto / 104px auto; align-self: safe end; }
   :is(.ba, .nb) .keypad:not([hidden]) { display: contents; }
   :is(.ba, .nb) .ba-prompt { grid-area: prompt; width: auto; font-size: 16px; line-height: 1.2; min-height: 0; }
-  :is(.ba, .nb) .keypad-display { grid-area: display; width: auto; }
+  :is(.ba, .nb) .keypad-display { grid-area: display; width: auto; height: var(--key); line-height: var(--key); }
   :is(.ba, .nb) .keypad-keys { grid-area: keys; gap: 4px; }
 }
 
