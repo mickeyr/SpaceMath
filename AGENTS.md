@@ -56,6 +56,10 @@ refusal instead. The drawing's label uses the same line. `countsLine` and the
 controls' names say the places as words ("2 tens", "1 one", "Add a tens
 disk"), from `PLACE_WORDS` in `src/disks.js`, while the drawn column headings
 keep the short `PLACES` labels `100s`, `10s`, `1s`.
+In taking away, where `pressedColumn` in `src/ui/disks-view.js` finds the
+drawn disk under 44px, a press anywhere in a column (split at the gap
+midpoints by `colAt`, with the outer columns taking the box beside the
+drawing) counts as a press on that column's last disk.
 The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start
