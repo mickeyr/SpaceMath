@@ -341,6 +341,10 @@ function px(selector, property, pattern) {
   return Number(found[1]);
 }
 
+test('the number line\'s hop labels are 32px, the size hopLabels sizes their boxes for', () => {
+  for (const selector of ['.nl-hop-label', '.nl-pending-label']) assert.equal(topLevelValue(selector, 'font-size'), '32px', selector);
+});
+
 // Checks the sizes against two measured drawing heights, not the live layout: a layout change that shrinks the drawing
 // below 62px gets past it.
 test('the disk table\'s shown controls and their focus rings fit the drawing an upright phone 501-600px tall leaves with the keypad open', () => {
