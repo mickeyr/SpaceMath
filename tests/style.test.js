@@ -742,6 +742,22 @@ test('every other button and link on a .home screen gets the gold ring at 3px, b
   }
 });
 
+test('Tab scrolls a .home screen far enough to show the whole ring of every focused button and link', () => {
+  const margin = /^(\d+)px$/.exec(topLevelValue('.home :is(button, a)', 'scroll-margin'));
+  assert.ok(margin, '.home :is(button, a) should set scroll-margin to one whole px value');
+  for (const ring of ['.home > .home-button:focus-visible', HOME_RING, '.start-screen button:focus-visible',
+    '.story-screen button:focus-visible', '.map-go:focus-visible', '.method .how:focus-visible']) {
+    const width = /^(\d+)px solid var\(--gold\)$/.exec(topLevelValue(ring, 'outline'));
+    assert.ok(width, `${ring} should draw a whole px gold outline`);
+    const reach = Number(width[1]) + pxValue(topLevelValue(ring, 'outline-offset'));
+    assert.ok(reach <= Number(margin[1]), `${ring} reaches ${reach}px, past the ${margin[1]}px scroll margin`);
+  }
+  const setters = mediaRules(css).filter(({ body }) => /(^|;)\s*scroll-(margin|padding)[\w-]*\s*:/.test(body));
+  assert.deepEqual(setters.map(({ media, selector }) => [media, selector]), [[null, '.home :is(button, a)']]);
+  const declarations = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/scroll-(margin|padding)[\w-]*\s*:/g);
+  assert.equal(declarations.length, 1, 'something outside a plain or @media rule sets a scroll margin or padding');
+});
+
 const MISSION_RING_SIZES = [[1280, 800], [1024, 768], [390, 844], [390, 886], [390, 760], [390, 714], [390, 700], [320, 640], [320, 568],
   [500, 567], [390, 540], [320, 501], [844, 390], [667, 375], [667, 374], [568, 320], [740, 360]];
 
