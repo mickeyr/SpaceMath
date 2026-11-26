@@ -143,3 +143,19 @@ test('the number line keys sit at the bottom right on sideways windows 360px tal
   }
   assert.ok(declares('.ba .ba-pad', ['display: grid'], 568, 320));
 });
+
+test('the solved tree gets the empty rows back only on an upright phone up to 500px wide and 501-600px tall', () => {
+  // The keypad's own rule hides it everywhere; every other rule naming a hidden keypad is keyed on a solved tree.
+  const solved = mediaRules(css).filter(({ selector }) => selectorItems(selector)
+    .some((item) => item !== '.keypad[hidden]' && item.includes('.keypad[hidden]')));
+  assert.ok(solved.length > 0, 'no rule selects the solved state by .keypad[hidden]');
+  for (const { media, selector } of solved) {
+    assert.notEqual(media, null, `${selector} applies at every window size`);
+    for (const [width, height] of [[320, 501], [390, 501], [500, 600], [320, 600]]) {
+      assert.ok(matches(media, width, height), `${selector} misses ${width}x${height}`);
+    }
+    for (const [width, height] of [[501, 600], [390, 601], [390, 500], [390, 844], [568, 320], [640, 360]]) {
+      assert.ok(!matches(media, width, height), `${selector} reaches ${width}x${height}`);
+    }
+  }
+});
