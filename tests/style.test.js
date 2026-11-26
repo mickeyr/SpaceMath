@@ -425,6 +425,21 @@ test('on an upright phone 320-500px wide and 501-600px tall the open keypad\'s w
   }
 });
 
+test('the written problem\'s column headings beside the disk table are 14px or more at every window size', () => {
+  const sizes = mediaRules(css)
+    .filter(({ selector }) => selectorItems(selector).some((item) => item.endsWith('.wf-head')))
+    .flatMap(({ media, selector, body }) => body.split(';').map((d) => d.trim().replace(/\s+/g, ' '))
+      .filter((d) => d.startsWith('font-size:'))
+      .map((d) => ({ media, selector, value: d.slice('font-size:'.length).trim() })));
+  assert.ok(sizes.length > 0, 'no .wf-head rule sets font-size');
+  for (const { media, selector, value } of sizes) {
+    const where = `${selector} { font-size: ${value} } ${media === null ? 'outside every @media' : `in @media ${media}`}`;
+    const size = /^(\d+(?:\.\d+)?)px$/.exec(value);
+    assert.ok(size, `${where} is not a px value`);
+    assert.ok(Number(size[1]) >= 14, `${where} is under 14px`);
+  }
+});
+
 test('the Mission screen\'s short-phone sizes come back at 846, 866 and 886px tall on upright phones up to 500px wide', () => {
   const groups = [
     [

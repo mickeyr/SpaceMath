@@ -957,7 +957,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 @media (max-width: 600px), (max-height: 500px) {
   .wf { column-gap: 6px; }
-  .wf-head { font-size: 13px; }
+  .wf-head { font-size: 14px; }
   .wf-num { font-size: 26px; }
   .wf-small { font-size: 16px; }
   .wf s { text-decoration-thickness: 3px; }
@@ -984,7 +984,6 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .dk-actions { grid-area: actions; justify-self: center; }
   .dk .keypad { grid-area: pad; align-self: end; }
   .wf > span { line-height: 1; min-height: 1em; }
-  .wf-head { font-size: 12px; }
   .wf-num { font-size: 22px; }
   .wf-small { font-size: 14px; }
 }
