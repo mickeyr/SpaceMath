@@ -45,7 +45,10 @@ outlined in gold (`fit` in `src/ui/disks-view.js`). Focus stays on the
 pressed control, and each press is announced through `#announcer`: the column
 counts from `countsLine`, which in subtraction after the first number is built
 also gives each column's "took N of M" tally. A refused press announces its
-refusal instead. The drawing's label uses the same line.
+refusal instead. The drawing's label uses the same line. `countsLine` and the
+controls' names say the places as words ("2 tens", "1 one", "Add a tens
+disk"), from `PLACE_WORDS` in `src/disks.js`, while the drawn column headings
+keep the short `PLACES` labels `100s`, `10s`, `1s`.
 The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start

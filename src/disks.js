@@ -6,6 +6,10 @@ const building = (table) => table.phase === 'build-a' || table.phase === 'build-
 const rowKey = (table) => (table.phase === 'build-a' ? 'rowA' : 'rowB');
 const withCol = (cols, col, delta) => cols.map((n, i) => (i === col ? n + delta : n));
 export const PLACES = ['1s', '10s', '100s'];
+// What a screen reader says for each column, indexed like PLACES: singular, plural.
+const PLACE_WORDS = [['one', 'ones'], ['ten', 'tens'], ['hundred', 'hundreds']];
+const placeWord = (col, n) => PLACE_WORDS[col][n === 1 ? 0 : 1];
+const placeKind = (col) => PLACE_WORDS[col][1];
 
 export function newTable(problem) {
   return {
@@ -107,15 +111,15 @@ export function submitTotal(table, n) {
 export function diskControls(table) {
   if (building(table)) {
     return [2, 1, 0].flatMap((col) => [
-      { move: 'add', col, label: `Add a ${PLACES[col]} disk` },
-      { move: 'remove', col, label: `Remove a ${PLACES[col]} disk` },
+      { move: 'add', col, label: `Add a ${placeKind(col)} disk` },
+      { move: 'remove', col, label: `Remove a ${placeKind(col)} disk` },
     ]);
   }
   if (table.phase !== 'work') return [];
-  if (table.problem.op === '+') return [1, 0].map((col) => ({ move: 'bundle', col, label: `Bundle ten ${PLACES[col]} disks` }));
+  if (table.problem.op === '+') return [1, 0].map((col) => ({ move: 'bundle', col, label: `Bundle ten ${placeKind(col)} disks` }));
   return [2, 1, 0].flatMap((col) => {
-    const take = { move: 'take', col, label: `Take away a ${PLACES[col]} disk` };
-    return col === 0 ? [take] : [take, { move: 'unbundle', col, label: `Unbundle a ${PLACES[col]} disk` }];
+    const take = { move: 'take', col, label: `Take away a ${placeKind(col)} disk` };
+    return col === 0 ? [take] : [take, { move: 'unbundle', col, label: `Unbundle a ${placeKind(col)} disk` }];
   });
 }
 
@@ -134,9 +138,9 @@ export function moveDisk(table, move, col) {
 
 export function countsLine(table) {
   const shown = building(table) ? table[rowKey(table)] : table.cols;
-  const counts = [2, 1, 0].map((col) => `${PLACES[col]}: ${shown[col]}`).join(', ');
+  const counts = [2, 1, 0].map((col) => `${shown[col]} ${placeWord(col, shown[col])}`).join(', ');
   if (table.problem.op !== '-' || table.phase === 'build-a') return counts;
   const want = digits(table.problem.b);
-  const took = [2, 1, 0].filter((col) => want[col] > 0).map((col) => `${table.taken[col]} of ${want[col]} ${PLACES[col]}`);
+  const took = [2, 1, 0].filter((col) => want[col] > 0).map((col) => `${table.taken[col]} of ${want[col]} ${placeWord(col, want[col])}`);
   return `${counts}. Took ${took.join(', ')}.`;
 }

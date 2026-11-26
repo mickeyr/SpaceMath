@@ -330,32 +330,32 @@ test('bundleColumn refuses the hundreds and every phase but addition work', () =
 
 test('diskControls offers add and remove for each column while building', () => {
   const controls = [
-    { move: 'add', col: 2, label: 'Add a 100s disk' },
-    { move: 'remove', col: 2, label: 'Remove a 100s disk' },
-    { move: 'add', col: 1, label: 'Add a 10s disk' },
-    { move: 'remove', col: 1, label: 'Remove a 10s disk' },
-    { move: 'add', col: 0, label: 'Add a 1s disk' },
-    { move: 'remove', col: 0, label: 'Remove a 1s disk' },
+    { move: 'add', col: 2, label: 'Add a hundreds disk' },
+    { move: 'remove', col: 2, label: 'Remove a hundreds disk' },
+    { move: 'add', col: 1, label: 'Add a tens disk' },
+    { move: 'remove', col: 1, label: 'Remove a tens disk' },
+    { move: 'add', col: 0, label: 'Add a ones disk' },
+    { move: 'remove', col: 0, label: 'Remove a ones disk' },
   ];
   assert.deepEqual(diskControls(newTable({ a: 47, b: 38, op: '+' })), controls);
   assert.deepEqual(diskControls(build(newTable({ a: 47, b: 38, op: '+' }), 47)), controls);
   assert.deepEqual(diskControls(newTable({ a: 52, b: 38, op: '-' })), controls);
 });
 
-test('diskControls offers bundle ten for the 10s and 1s in addition', () => {
+test('diskControls offers bundle ten for the tens and ones in addition', () => {
   assert.deepEqual(diskControls(t15), [
-    { move: 'bundle', col: 1, label: 'Bundle ten 10s disks' },
-    { move: 'bundle', col: 0, label: 'Bundle ten 1s disks' },
+    { move: 'bundle', col: 1, label: 'Bundle ten tens disks' },
+    { move: 'bundle', col: 0, label: 'Bundle ten ones disks' },
   ]);
 });
 
-test('diskControls offers take away for each column and unbundle for the 100s and 10s in subtraction', () => {
+test('diskControls offers take away for each column and unbundle for the hundreds and tens in subtraction', () => {
   assert.deepEqual(diskControls(sub(52, 38)), [
-    { move: 'take', col: 2, label: 'Take away a 100s disk' },
-    { move: 'unbundle', col: 2, label: 'Unbundle a 100s disk' },
-    { move: 'take', col: 1, label: 'Take away a 10s disk' },
-    { move: 'unbundle', col: 1, label: 'Unbundle a 10s disk' },
-    { move: 'take', col: 0, label: 'Take away a 1s disk' },
+    { move: 'take', col: 2, label: 'Take away a hundreds disk' },
+    { move: 'unbundle', col: 2, label: 'Unbundle a hundreds disk' },
+    { move: 'take', col: 1, label: 'Take away a tens disk' },
+    { move: 'unbundle', col: 1, label: 'Unbundle a tens disk' },
+    { move: 'take', col: 0, label: 'Take away a ones disk' },
   ]);
 });
 
@@ -384,28 +384,37 @@ test('moveDisk names the valid moves when handed an unknown one', () => {
 
 test('countsLine reads the row being built, then the columns', () => {
   const a = times(newTable({ a: 47, b: 38, op: '+' }), 2, (t) => addDisk(t, 1));
-  assert.equal(countsLine(a), '100s: 0, 10s: 2, 1s: 0');
+  assert.equal(countsLine(a), '0 hundreds, 2 tens, 0 ones');
   const b = addDisk(build(newTable({ a: 47, b: 38, op: '+' }), 47), 0).table;
-  assert.equal(countsLine(b), '100s: 0, 10s: 0, 1s: 1');
-  assert.equal(countsLine(t15), '100s: 0, 10s: 7, 1s: 15');
+  assert.equal(countsLine(b), '0 hundreds, 0 tens, 1 one');
+  assert.equal(countsLine(t15), '0 hundreds, 7 tens, 15 ones');
 });
 
 test('countsLine adds what has been taken from each column in subtraction once the first number is built', () => {
   const start = sub(52, 25);
-  assert.equal(countsLine(start), '100s: 0, 10s: 5, 1s: 2. Took 0 of 2 10s, 0 of 5 1s.');
+  assert.equal(countsLine(start), '0 hundreds, 5 tens, 2 ones. Took 0 of 2 tens, 0 of 5 ones.');
   const unbundled = unbundle(start, 1, 0).table;
-  assert.equal(countsLine(unbundled), '100s: 0, 10s: 4, 1s: 12. Took 0 of 2 10s, 0 of 5 1s.');
+  assert.equal(countsLine(unbundled), '0 hundreds, 4 tens, 12 ones. Took 0 of 2 tens, 0 of 5 ones.');
   const partWay = times(unbundled, 3, (t) => takeDisk(t, 0));
-  assert.equal(countsLine(partWay), '100s: 0, 10s: 4, 1s: 9. Took 0 of 2 10s, 3 of 5 1s.');
+  assert.equal(countsLine(partWay), '0 hundreds, 4 tens, 9 ones. Took 0 of 2 tens, 3 of 5 ones.');
   const allTaken = times(times(partWay, 2, (t) => takeDisk(t, 0)), 2, (t) => takeDisk(t, 1));
-  assert.equal(countsLine(allTaken), '100s: 0, 10s: 2, 1s: 7. Took 2 of 2 10s, 5 of 5 1s.');
+  assert.equal(countsLine(allTaken), '0 hundreds, 2 tens, 7 ones. Took 2 of 2 tens, 5 of 5 ones.');
   const done = submitTotal(allTaken, 27).table;
   assert.equal(done.phase, 'done');
-  assert.equal(countsLine(done), '100s: 0, 10s: 2, 1s: 7. Took 2 of 2 10s, 5 of 5 1s.');
-  assert.equal(countsLine(sub(87, 20)), '100s: 0, 10s: 8, 1s: 7. Took 0 of 2 10s.');
+  assert.equal(countsLine(done), '0 hundreds, 2 tens, 7 ones. Took 2 of 2 tens, 5 of 5 ones.');
+  assert.equal(countsLine(sub(87, 20)), '0 hundreds, 8 tens, 7 ones. Took 0 of 2 tens.');
   const stillBuilding = times(newTable({ a: 52, b: 25, op: '-' }), 2, (t) => addDisk(t, 1));
-  assert.equal(countsLine(stillBuilding), '100s: 0, 10s: 2, 1s: 0');
+  assert.equal(countsLine(stillBuilding), '0 hundreds, 2 tens, 0 ones');
   const added = submitTotal(bundleColumn(add(47, 38), 0).table, 85).table;
   assert.equal(added.phase, 'done');
-  assert.equal(countsLine(added), '100s: 0, 10s: 8, 1s: 5');
+  assert.equal(countsLine(added), '0 hundreds, 8 tens, 5 ones');
+});
+
+test('countsLine says a place in the singular only after exactly 1', () => {
+  assert.equal(countsLine(newTable({ a: 47, b: 38, op: '+' })), '0 hundreds, 0 tens, 0 ones');
+  assert.equal(countsLine(add(100, 11)), '1 hundred, 1 ten, 1 one');
+  const row = [2, 1, 0].reduce((t, col) => addDisk(t, col).table, newTable({ a: 111, b: 11, op: '-' }));
+  assert.equal(countsLine(row), '1 hundred, 1 ten, 1 one');
+  assert.equal(countsLine(sub(52, 11)), '0 hundreds, 5 tens, 2 ones. Took 0 of 1 ten, 0 of 1 one.');
+  assert.equal(countsLine(sub(111, 11)), '1 hundred, 1 ten, 1 one. Took 0 of 1 ten, 0 of 1 one.');
 });
