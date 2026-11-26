@@ -50,7 +50,10 @@ the focused column's controls show, beside the table, with that column
 outlined in gold (`fit` in `src/ui/disks-view.js`); in the layout with the
 written problem beside the table they stand at the top of the table's box,
 over the free space above the written problem, where `besidePlace` finds
-room. The table has two
+room; on a sideways window 600px wide or less with the keypad open, where
+the strip would draw the column headings under 14px, the focused stack
+stands at the top of the table's box over the written problem instead
+(`overWritten`). The table has two
 drawings, `TALL` (ten-frames two across) and `WIDE` (five across): `fit`
 takes `WIDE` only on upright phones 320–500px wide and 450–600px tall (the
 view's `short` query) where `drawingFor` finds it draws larger disks, and

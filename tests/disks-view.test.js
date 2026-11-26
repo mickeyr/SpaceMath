@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pressedColumn, drawingFor, tableDrawing, besidePlace, labelSize, tallyFit, diskNumberSize, TALL, WIDE } from '../src/ui/disks-view.js';
+import { pressedColumn, drawingFor, tableDrawing, besidePlace, overWritten, labelSize, tallyFit, diskNumberSize, TALL, WIDE } from '../src/ui/disks-view.js';
 
 // About an 8.7px disk, as on a 320×450 phone.
 const SMALL = 0.19;
@@ -121,7 +121,7 @@ test('the column labels stay at 30 units on large screens', () => {
 });
 
 test('where a column is too narrow for a 14px 100s the label is as wide as the column holds', () => {
-  // 480×320, Mine, keypad open, a disk control focused.
+  // About a 25.5px column, narrower than the 38.8px a 14px 100s needs.
   const size = labelSize(0.1962);
   assert.ok(size < 14 / 0.1962);
   assert.ok(size * 2.6 <= TALL.CW - 8);
@@ -285,6 +285,62 @@ test('a box too low for the stack and its rings takes the row, and one too low f
   assert.equal(besidePlace({ top: 112, bottom: 219 }, 150, { left: 400, top: 400 }, 400), 'row');
   assert.equal(besidePlace({ top: 112, bottom: 168 }, 150, { left: 400, top: 400 }, 400), 'row');
   assert.equal(besidePlace({ top: 112, bottom: 167 }, 150, { left: 400, top: 400 }, 400), null);
+});
+
+// Sideways windows with the keypad open, as measured in Chromium with no control focused: the table's box, the drawing's
+// right edge, the box's width, then the keys, Count it, the display, the prompt and the message line.
+const rect = (left, top, right, bottom) => ({ left, top, right, bottom });
+const SIDEWAYS = {
+  '480×320 Mine': [{ top: 87.19, bottom: 312 }, 150, 138, [rect(162, 214, 468, 312), rect(249.02, 162, 363.91, 210),
+    rect(376, 166, 468, 206), rect(249, 93, 468, 114), rect(249, 118, 468, 158)], 480],
+  '480×320 lesson': [{ top: 52, bottom: 312 }, 150, 138, [rect(162, 214, 468, 312), rect(237.64, 162, 352.53, 210),
+    rect(376, 166, 468, 206), rect(233.83, 93, 468, 114), rect(233.83, 118, 468, 158)], 480],
+  '500×320 Mine': [{ top: 87.19, bottom: 312 }, 160.91, 158, [rect(182, 214, 488, 312), rect(269.02, 162, 383.91, 210),
+    rect(396, 166, 488, 206), rect(269, 93, 488, 114), rect(269, 118, 488, 158)], 500],
+  '520×320 Mine': [{ top: 87.19, bottom: 312 }, 170.91, 178, [rect(202, 214, 508, 312), rect(289.02, 162, 403.91, 210),
+    rect(416, 166, 508, 206), rect(289, 93, 508, 114), rect(289, 118, 508, 158)], 520],
+  '540×360 Mine': [{ top: 87.19, bottom: 352 }, 193.34, 198, [rect(222, 254, 528, 352), rect(309.02, 202, 423.91, 250),
+    rect(436, 206, 528, 246), rect(309, 133, 528, 154), rect(309, 158, 528, 198)], 540],
+  '568×320 Mine': [{ top: 52, bottom: 312 }, 205.84, 226, [rect(250, 214, 556, 312), rect(337.02, 162, 451.91, 210),
+    rect(464, 166, 556, 206), rect(337, 93, 556, 114), rect(337, 118, 556, 158)], 568],
+};
+
+test('the focused stack stands over the written problem where the strip would draw the column labels under 14px', () => {
+  for (const where of ['480×320 Mine', '480×320 lesson', '500×320 Mine', '520×320 Mine']) {
+    assert.equal(overWritten(...SIDEWAYS[where]), true, where);
+  }
+});
+
+test('the focused stack takes the strip where the strip keeps the column labels at 14px', () => {
+  for (const where of ['540×360 Mine', '568×320 Mine']) assert.equal(overWritten(...SIDEWAYS[where]), false, where);
+});
+
+// At 480×320 in a lesson the stack's ring ends at 210px across and 160px down.
+test('the focused stack stands over the written problem only where its ring stays 6px clear of the keys, Count it and the prompt', () => {
+  const [box, right, unfocused, [keys, count, display, prompt, message], width] = SIDEWAYS['480×320 lesson'];
+  const moving = (i, moved) => {
+    const keep = [keys, count, display, prompt, message];
+    keep[i] = { ...keep[i], ...moved };
+    return overWritten(box, right, unfocused, keep, width);
+  };
+  assert.equal(moving(0, { top: 166 }), true);
+  assert.equal(moving(0, { top: 165 }), false, 'keys');
+  assert.equal(moving(1, { left: 216 }), true);
+  assert.equal(moving(1, { left: 215 }), false, 'Count it');
+  assert.equal(moving(3, { left: 216 }), true);
+  assert.equal(moving(3, { left: 215 }), false, 'prompt');
+  assert.equal(moving(4, { left: 215 }), false, 'message');
+});
+
+test('the focused stack does not stand over the written problem where its ring would pass the window\'s right edge', () => {
+  const [box, right, unfocused, keep] = SIDEWAYS['480×320 lesson'];
+  assert.equal(overWritten(box, right, unfocused, keep, 210), true);
+  assert.equal(overWritten(box, right, unfocused, keep, 209), false);
+});
+
+test('a hidden element\'s empty rect never keeps the focused stack from standing over the written problem', () => {
+  const [box, right, unfocused, keep, width] = SIDEWAYS['480×320 lesson'];
+  assert.equal(overWritten(box, right, unfocused, [...keep, rect(0, 0, 0, 0), rect(170, 100, 170, 100)], width), true);
 });
 
 test('a short upright phone gets the wide drawing where it draws the disks larger', () => {

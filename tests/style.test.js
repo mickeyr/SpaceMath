@@ -400,6 +400,25 @@ test('the disk table\'s focused controls stand at the top of its box, taking no 
   }
 });
 
+test('the disk table\'s focused stack stands at the top of its box over the written problem, taking no strip, only on a sideways window 600px wide or less with the keypad open', () => {
+  const open = '.dk:has(.keypad:not([hidden]))';
+  const rules = [
+    [`${open} .dk-keys-over > div`, ['top: var(--dk-top)', 'flex-direction: column']],
+    [`${open} .dk-table:has(.dk-keys-over:focus-within)`, ['margin-right: 0']],
+  ];
+  for (const [selector, declarations] of rules) {
+    for (const [width, height] of [[480, 320], [500, 320], [520, 320], [568, 320], [600, 400]]) {
+      assert.ok(declares(selector, declarations, width, height), `${selector} misses ${width}x${height}`);
+    }
+    for (const [width, height] of [[640, 360], [320, 568], [390, 640], [500, 600], [320, 501]]) {
+      assert.ok(!declares(selector, declarations, width, height), `${selector} reaches ${width}x${height}`);
+    }
+  }
+  const over = mediaRules(css).filter(({ selector }) => selector.includes('dk-keys-over'));
+  assert.deepEqual(over.map(({ media }) => media), Array(2).fill('(orientation: landscape) and (max-width: 600px)'));
+  assert.equal(topLevelValue('.dk-keys-stack > div', 'left'), 'calc(100% + 10px)');
+});
+
 test('the disk table\'s pop and fade play only when the device allows motion, and a taken disk\'s copy is not drawn otherwise', () => {
   const motion = '(prefers-reduced-motion: no-preference)';
   const declarations = (body) => body.split(';').map((d) => d.trim().replace(/\s+/g, ' ')).filter(Boolean);
