@@ -1177,12 +1177,27 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    Show me how and How does this work? were squeezed to 44px and their words ran past the window's right edge, scrolling
    the page sideways. The bar narrows as it does in a lesson, with the stats on two lines. Home keeps its word, as it
    does on an upright phone, or the narrowed bar would squeeze it until the word reached past its pill. From 568px wide
-   (568×320 included) the layout stays as it was. */
+   (568×320 included) the next block narrows the bar for every tool. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 567px) {
   .play:has(.dk) { grid-template-columns: min-content minmax(0, 1fr); }
   .play:has(.dk) :is(.problem, .stats span) { white-space: nowrap; }
   .play:has(.dk) .stats { line-height: 1.1; }
   .play:has(.dk) .home-button { flex-shrink: 0; }
+}
+
+/* Outside a lesson on its side, the bar took its full one-line width, 492px with the widest problem and stats, so at
+   568px wide Show me how and How does this work? were squeezed to 44px, three and four lines each, with their words
+   past the pills' edges, and the top line was 87px tall. The bar now narrows as it does in a lesson, with the lesson's
+   6px spacing from up to 666px wide. That alone still left Show me how three lines at 568px, so the stats drop to 16px,
+   as on an upright phone: then each label takes at most two lines, and the top line is 52px. From 740px wide the full
+   bar already leaves each label two lines. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 568px) and (max-width: 739px) {
+  .play:has(.lesson .how) { grid-template-columns: min-content minmax(0, 1fr); }
+  .play:has(.lesson .how) :is(.problem, .stats span) { white-space: nowrap; }
+  .play:has(.lesson .how) .stats { font-size: 16px; line-height: 1.1; }
+  .play:has(.lesson .how) > .bar { gap: 6px; padding-left: 6px; padding-right: 6px; }
+  .play:has(.lesson .how) > .lesson { gap: 6px; padding-right: 6px; }
+  .play:has(.lesson .how) .home-button { flex-shrink: 0; padding: 0 4px; }
 }
 
 @media (max-width: 500px) {

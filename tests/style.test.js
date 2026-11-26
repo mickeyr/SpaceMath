@@ -355,6 +355,38 @@ test('a disk table problem narrows the bar beside the Practice row only on sidew
   }
 });
 
+const OUTSIDE_LESSON = '.play:has(.lesson .how)';
+
+test('outside a lesson the bar narrows beside Show me how and the link, with 16px stats, only on sideways windows 568-739px wide and up to 500px tall', () => {
+  const rules = [
+    [OUTSIDE_LESSON, ['grid-template-columns: min-content minmax(0, 1fr)']],
+    [`${OUTSIDE_LESSON} :is(.problem, .stats span)`, ['white-space: nowrap']],
+    [`${OUTSIDE_LESSON} .stats`, ['font-size: 16px', 'line-height: 1.1']],
+    [`${OUTSIDE_LESSON} > .bar`, ['gap: 6px', 'padding-left: 6px', 'padding-right: 6px']],
+    [`${OUTSIDE_LESSON} > .lesson`, ['gap: 6px', 'padding-right: 6px']],
+    [`${OUTSIDE_LESSON} .home-button`, ['flex-shrink: 0', 'padding: 0 4px']],
+  ];
+  for (const [selector, declarations] of rules) {
+    for (const [width, height] of [[568, 320], [568, 360], [600, 360], [640, 360], [667, 375], [700, 400], [739, 360], [739, 500]]) {
+      assert.ok(declares(selector, declarations, width, height), `${selector} misses ${width}x${height}`);
+    }
+    for (const [width, height] of [[567, 320], [740, 360], [844, 390], [568, 501], [390, 844], [320, 568], [500, 450], [1024, 768]]) {
+      assert.ok(!declares(selector, declarations, width, height), `${selector} reaches ${width}x${height}`);
+    }
+  }
+  for (const [width, height] of [[568, 320], [739, 360]]) {
+    assert.equal(lastValue(`${OUTSIDE_LESSON} .stats`, 'font-size', width, height), '16px', `${width}x${height}`);
+    assert.equal(lastValue('.stats', 'font-size', width, height), '20px', `${width}x${height}`);
+  }
+  // A lesson's bar has no .how in its row, so none of these rules can reach it.
+  const block = mediaRules(css)
+    .filter(({ media }) => media === '(orientation: landscape) and (max-height: 500px) and (min-width: 568px) and (max-width: 739px)');
+  assert.equal(block.length, rules.length);
+  for (const { selector } of block) {
+    for (const item of selectorItems(selector)) assert.ok(item.startsWith(OUTSIDE_LESSON), `${item} could reach a lesson's bar`);
+  }
+});
+
 // The lesson row sits under the bar here, so the speaker takes none of the bar's width. Square windows are left out:
 // matches counts them as sideways, where CSS counts them as upright.
 test('a lesson\'s bar keeps the one-line problem and tight stats with or without a speaker on an upright phone 450-500px tall', () => {
