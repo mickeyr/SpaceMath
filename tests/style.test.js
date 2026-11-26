@@ -206,3 +206,18 @@ test('the disk table\'s shown controls and their focus rings fit the drawing an 
       `.dk-table:has(.dk-keys-stack:focus-within) keeps no 54px strip at ${width}x${h}`);
   }
 });
+
+test('Count it keeps its label on one line with the keypad open on an upright phone 320-360px wide and 450px tall or more', () => {
+  const narrow = [
+    ['.dk:has(.keypad:not([hidden]))', ['column-gap: 6px']],
+    ['.dk:has(.keypad:not([hidden])) .dk-actions button', ['padding: 0 8px']],
+  ];
+  for (const [selector, declarations] of narrow) {
+    for (const [width, height] of [[320, 450], [320, 500], [320, 501], [320, 568], [340, 600], [360, 640], [320, 740], [360, 844]]) {
+      assert.ok(declares(selector, declarations, width, height), `${selector} misses ${width}x${height}`);
+    }
+    for (const [width, height] of [[361, 640], [390, 844], [320, 449], [300, 568], [568, 320], [640, 360]]) {
+      assert.ok(!declares(selector, declarations, width, height), `${selector} reaches ${width}x${height}`);
+    }
+  }
+});
