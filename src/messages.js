@@ -12,6 +12,7 @@ const SENTENCES = {
   'wrong-build': ({ col, want }) => `Check the ${COLUMNS[col]} column. It needs ${want}.`,
   'mixed-columns': () => 'Circle disks from one column only.',
   'not-ten': ({ count }) => `You circled ${count}. Circle exactly 10.`,
+  'fewer-than-ten': ({ count }) => `This column has ${count}. You need 10 to bundle.`,
   'wrong-column': ({ to }) => `Drag it one column to the ${to}.`,
   'took-enough': () => 'You already took enough from this column.',
   'regroup-first': () => 'A column has 10 or more. Bundle 10 of them first.',

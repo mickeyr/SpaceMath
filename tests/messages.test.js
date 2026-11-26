@@ -4,7 +4,7 @@ import { say } from '../src/messages.js';
 
 const REASONS = [
   'bad-size', 'mixed-places', 'off-line', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
-  'mixed-columns', 'not-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total', 'needed-here', 'not-needed',
+  'mixed-columns', 'not-ten', 'fewer-than-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total', 'needed-here', 'not-needed',
   'wrong-part', 'needs-regroup', 'needs-give', 'wrong-place', 'wrong-combine', 'wrong-hop-total',
   'wrong-gap', 'wrong-round', 'wrong-rest', 'bond-round-hundred', 'bond-too-small', 'bond-round-too-big', 'breakapart-not-yet',
 ];
@@ -23,6 +23,7 @@ test('names the column and the count wanted', () => {
   assert.equal(say({ ok: false, reason: 'wrong-build', col: 1, want: 3 }), 'Check the tens column. It needs 3.');
   assert.equal(say({ ok: false, reason: 'wrong-build', col: 2, want: 0 }), 'Check the hundreds column. It needs 0.');
   assert.equal(say({ ok: false, reason: 'not-ten', count: 9 }), 'You circled 9. Circle exactly 10.');
+  assert.equal(say({ ok: false, reason: 'fewer-than-ten', count: 4 }), 'This column has 4. You need 10 to bundle.');
   assert.equal(say({ ok: false, reason: 'take-first', b: 38 }), 'Take away 38 before you count.');
 });
 

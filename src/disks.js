@@ -5,6 +5,7 @@ const ok = (table) => ({ ok: true, table });
 const building = (table) => table.phase === 'build-a' || table.phase === 'build-b';
 const rowKey = (table) => (table.phase === 'build-a' ? 'rowA' : 'rowB');
 const withCol = (cols, col, delta) => cols.map((n, i) => (i === col ? n + delta : n));
+export const PLACES = ['1s', '10s', '100s'];
 
 export function newTable(problem) {
   return {
@@ -53,6 +54,13 @@ export function bundle(table, cols, dropCol) {
   return ok({ ...table, cols: withCol(withCol(table.cols, col, -10), dropCol, 1) });
 }
 
+// bundle only counts the disks it is handed, so a bundle with no circle must check the column really holds ten.
+export function bundleColumn(table, col) {
+  if (table.phase !== 'work' || table.problem.op !== '+') return refuse('wrong-phase');
+  if (table.cols[col] < 10) return refuse('fewer-than-ten', { count: table.cols[col] });
+  return bundle(table, Array(10).fill(col), col + 1);
+}
+
 export function unbundle(table, col, dropCol) {
   if (table.phase !== 'work' || table.problem.op !== '-') return refuse('wrong-phase');
   if (table.cols[col] === 0) return refuse('nothing-there');
@@ -86,4 +94,38 @@ export function submitTotal(table, n) {
   }
   if (n !== solve(problem)) return refuse('wrong-total');
   return ok({ ...table, phase: 'done' });
+}
+
+// The keyboard and switch controls, in tab order: each column's moves, hundreds first, as the columns are drawn.
+export function diskControls(table) {
+  if (building(table)) {
+    return [2, 1, 0].flatMap((col) => [
+      { move: 'add', col, label: `Add a ${PLACES[col]} disk` },
+      { move: 'remove', col, label: `Remove a ${PLACES[col]} disk` },
+    ]);
+  }
+  if (table.phase !== 'work') return [];
+  if (table.problem.op === '+') return [1, 0].map((col) => ({ move: 'bundle', col, label: `Bundle ten ${PLACES[col]} disks` }));
+  return [2, 1, 0].flatMap((col) => {
+    const take = { move: 'take', col, label: `Take away a ${PLACES[col]} disk` };
+    return col === 0 ? [take] : [take, { move: 'unbundle', col, label: `Unbundle a ${PLACES[col]} disk` }];
+  });
+}
+
+const MOVES = {
+  add: addDisk,
+  remove: removeDisk,
+  take: takeDisk,
+  bundle: bundleColumn,
+  unbundle: (table, col) => unbundle(table, col, col - 1),
+};
+
+export function moveDisk(table, move, col) {
+  if (!Object.hasOwn(MOVES, move)) throw new Error(`Unknown disk move "${move}": use one of ${Object.keys(MOVES).join(', ')}.`);
+  return MOVES[move](table, col);
+}
+
+export function countsLine(table) {
+  const shown = building(table) ? table[rowKey(table)] : table.cols;
+  return [2, 1, 0].map((col) => `${PLACES[col]}: ${shown[col]}`).join(', ');
 }

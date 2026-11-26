@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { digits, generateProblem } from '../src/problems.js';
 import { writtenForm } from '../src/written.js';
 import { seeded } from './rng.js';
-import { newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal } from '../src/disks.js';
+import {
+  newTable, addDisk, removeDisk, confirmBuild, bundle, bundleColumn, unbundle, takeDisk, submitTotal, diskControls, moveDisk, countsLine,
+} from '../src/disks.js';
 
 function build(table, n) {
   let t = table;
@@ -271,4 +273,89 @@ test('every allowed order of unbundles and take-aways reaches an honest written 
     };
     visit(sub(problem.a, problem.b));
   }
+});
+
+test('bundleColumn refuses a column with fewer than ten and says how many it has', () => {
+  assert.deepEqual(bundleColumn(add(12, 13), 1), { ok: false, reason: 'fewer-than-ten', count: 2 });
+  assert.deepEqual(bundleColumn(add(12, 13), 2), { ok: false, reason: 'fewer-than-ten', count: 0 });
+  assert.deepEqual(bundleColumn(add(45, 54), 0), { ok: false, reason: 'fewer-than-ten', count: 9 });
+});
+
+test('bundleColumn bundles ten from a column of ten or more', () => {
+  const ten = add(45, 55);
+  assert.deepEqual(ten.cols, [10, 9, 0]);
+  assert.deepEqual(bundleColumn(ten, 0), { ok: true, table: { ...ten, cols: [0, 10, 0] } });
+  assert.deepEqual(bundleColumn(t15, 0), bundle(t15, Array(10).fill(0), 1));
+  assert.deepEqual(bundleColumn(t15, 0).table.cols, [5, 8, 0]);
+});
+
+test('bundleColumn refuses the hundreds and every phase but addition work', () => {
+  const hundreds = add(500, 500);
+  assert.deepEqual(hundreds.cols, [0, 0, 10]);
+  assert.deepEqual(bundleColumn(hundreds, 2), { ok: false, reason: 'wrong-column', to: 'left' });
+  assert.deepEqual(bundleColumn(newTable({ a: 47, b: 38, op: '+' }), 0), { ok: false, reason: 'wrong-phase' });
+  assert.deepEqual(bundleColumn(build(newTable({ a: 47, b: 38, op: '+' }), 47), 0), { ok: false, reason: 'wrong-phase' });
+  assert.deepEqual(bundleColumn(sub(52, 38), 1), { ok: false, reason: 'wrong-phase' });
+});
+
+test('diskControls offers add and remove for each column while building', () => {
+  const controls = [
+    { move: 'add', col: 2, label: 'Add a 100s disk' },
+    { move: 'remove', col: 2, label: 'Remove a 100s disk' },
+    { move: 'add', col: 1, label: 'Add a 10s disk' },
+    { move: 'remove', col: 1, label: 'Remove a 10s disk' },
+    { move: 'add', col: 0, label: 'Add a 1s disk' },
+    { move: 'remove', col: 0, label: 'Remove a 1s disk' },
+  ];
+  assert.deepEqual(diskControls(newTable({ a: 47, b: 38, op: '+' })), controls);
+  assert.deepEqual(diskControls(build(newTable({ a: 47, b: 38, op: '+' }), 47)), controls);
+  assert.deepEqual(diskControls(newTable({ a: 52, b: 38, op: '-' })), controls);
+});
+
+test('diskControls offers bundle ten for the 10s and 1s in addition', () => {
+  assert.deepEqual(diskControls(t15), [
+    { move: 'bundle', col: 1, label: 'Bundle ten 10s disks' },
+    { move: 'bundle', col: 0, label: 'Bundle ten 1s disks' },
+  ]);
+});
+
+test('diskControls offers take away for each column and unbundle for the 100s and 10s in subtraction', () => {
+  assert.deepEqual(diskControls(sub(52, 38)), [
+    { move: 'take', col: 2, label: 'Take away a 100s disk' },
+    { move: 'unbundle', col: 2, label: 'Unbundle a 100s disk' },
+    { move: 'take', col: 1, label: 'Take away a 10s disk' },
+    { move: 'unbundle', col: 1, label: 'Unbundle a 10s disk' },
+    { move: 'take', col: 0, label: 'Take away a 1s disk' },
+  ]);
+});
+
+test('diskControls offers nothing once the problem is done', () => {
+  assert.deepEqual(diskControls(submitTotal(add(12, 13), 25).table), []);
+});
+
+test('moveDisk makes the same move as the rule it names', () => {
+  const empty = newTable({ a: 47, b: 38, op: '+' });
+  const one = addDisk(empty, 1).table;
+  const taking = sub(52, 38);
+  assert.deepEqual(moveDisk(empty, 'add', 1), addDisk(empty, 1));
+  assert.deepEqual(moveDisk(one, 'remove', 1), removeDisk(one, 1));
+  assert.deepEqual(moveDisk(empty, 'remove', 0), removeDisk(empty, 0));
+  assert.deepEqual(moveDisk(taking, 'take', 0), takeDisk(taking, 0));
+  assert.deepEqual(moveDisk(taking, 'take', 2), takeDisk(taking, 2));
+  assert.deepEqual(moveDisk(t15, 'bundle', 0), bundleColumn(t15, 0));
+  assert.deepEqual(moveDisk(t15, 'bundle', 1), bundleColumn(t15, 1));
+  assert.deepEqual(moveDisk(taking, 'unbundle', 1), unbundle(taking, 1, 0));
+  assert.deepEqual(moveDisk(taking, 'unbundle', 2), unbundle(taking, 2, 1));
+});
+
+test('moveDisk names the valid moves when handed an unknown one', () => {
+  assert.throws(() => moveDisk(t15, 'drag', 0), { message: 'Unknown disk move "drag": use one of add, remove, take, bundle, unbundle.' });
+});
+
+test('countsLine reads the row being built, then the columns', () => {
+  const a = times(newTable({ a: 47, b: 38, op: '+' }), 2, (t) => addDisk(t, 1));
+  assert.equal(countsLine(a), '100s: 0, 10s: 2, 1s: 0');
+  const b = addDisk(build(newTable({ a: 47, b: 38, op: '+' }), 47), 0).table;
+  assert.equal(countsLine(b), '100s: 0, 10s: 0, 1s: 1');
+  assert.equal(countsLine(t15), '100s: 0, 10s: 7, 1s: 15');
 });

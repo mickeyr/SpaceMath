@@ -1,4 +1,6 @@
-import { newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal } from '../disks.js';
+import {
+  newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal, diskControls, moveDisk, countsLine, PLACES,
+} from '../disks.js';
 import { digits } from '../problems.js';
 import { enclosed } from '../lasso.js';
 import { say } from '../messages.js';
@@ -18,13 +20,16 @@ const FG = 26;
 const BOTTOM = TOP + 2 * FRAME + FG;
 const H = BOTTOM + 60;
 const TAP = 10;
-const LABELS = ['1s', '10s', '100s'];
 const VALUES = [1, 10, 100];
 const HEADS = ['O', 'T', 'H'];
 const SIGNS = { '+': '+', '-': '−' };
+const GLYPHS = { add: '+', remove: '−', take: '−', bundle: '←', unbundle: '→' };
+const KEY = 44;
+const KEY_GAP = 12;
 
 // Hundreds sit on the left, as on a paper place-value chart.
 const colX = (col) => (2 - col) * (CW + GAP);
+const ofHeight = (y) => `${(y / H) * 100}%`;
 const colAt = (x) => 2 - Math.max(0, Math.min(2, Math.floor((x + GAP / 2) / (CW + GAP))));
 
 // Disks fill two side-by-side files in ten-frames of 2 × 5, so 19 fit as one full ten and nine more.
@@ -112,7 +117,10 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   svg.setAttribute('role', 'img');
-  holder.append(svg);
+  // The keyboard and switch controls, one group over each column; style.css keeps them out of sight until one has focus.
+  const keys = document.createElement('div');
+  keys.className = 'dk-keys';
+  holder.append(svg, keys);
   const written = document.createElement('div');
   written.className = 'wf';
   written.setAttribute('role', 'group');
@@ -122,6 +130,41 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   const keypad = createKeypad({ onSubmit: count });
   root.append(holder, written, panel);
   el.append(root);
+
+  // The drawing keeps its shape inside its box, so the controls' layer is fitted to the drawing rather than to the box.
+  // Shown controls must not hide the disks he is placing. Where a column fits two side by side, they sit in the label
+  // band above the disks. Narrower, they stack over the part of the column this phase leaves emptiest: the bottom ten-frame
+  // while building the first number, the top one (the first number, already checked) while building the second, and the
+  // foot of the column while working, where disks only reach past ten.
+  const fit = () => {
+    const s = Math.min(holder.clientWidth / W, holder.clientHeight / H);
+    keys.style.width = `${W * s}px`;
+    keys.style.height = `${H * s}px`;
+    keys.style.left = `${(holder.clientWidth - W * s) / 2}px`;
+    keys.style.top = `${(holder.clientHeight - H * s) / 2}px`;
+    const row = CW * s >= 2 * KEY + KEY_GAP;
+    // Addition draws no tally under the columns, so its controls may use that strip too.
+    const at = row ? 'band' : table.phase === 'build-b' ? 'top' : table.phase === 'work' && adding ? 'edge' : 'foot';
+    keys.classList.toggle('dk-keys-stack', !row);
+    for (const group of keys.children) {
+      group.style.top = { band: ofHeight(4), top: ofHeight(12) }[at] ?? '';
+      group.style.height = at === 'band' ? ofHeight(TOP - 4) : '';
+      group.style.bottom = { foot: ofHeight(H - BOTTOM - 4), edge: '0' }[at] ?? '';
+    }
+  };
+  const resized = new ResizeObserver(fit);
+  resized.observe(holder);
+
+  // The page's live region stays put and only its text changes. Emptied first, so the same words twice are still heard.
+  const announcer = document.getElementById('announcer');
+  let announce = null;
+  const tell = (text) => {
+    clearTimeout(announce);
+    announcer.textContent = '';
+    announce = setTimeout(() => {
+      announcer.textContent = text;
+    }, 100);
+  };
 
   const at = (e) => new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
 
@@ -169,6 +212,17 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     // A ones disk can never be unbundled, so dragging one anywhere just snaps it back.
     if (dropCol === col || col === 0) return;
     if (apply(unbundle(table, col, dropCol))) fresh = { col: dropCol, from: table.cols[dropCol] - 10 };
+  }
+
+  function press({ move, col }) {
+    picked = null;
+    const n = table.cols[col];
+    const accepted = apply(moveDisk(table, move, col));
+    if (accepted && move === 'take') fading = { col, ...spot(col, n - 1, n) };
+    else if (accepted && move === 'bundle') fresh = { col: col + 1, from: table.cols[col + 1] - 1 };
+    else if (accepted && move === 'unbundle') fresh = { col: col - 1, from: table.cols[col - 1] - 10 };
+    render();
+    tell(accepted ? countsLine(table) : message);
   }
 
   function finish(g, p) {
@@ -261,10 +315,12 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   function drawing() {
     const parts = [];
     const mid = TOP + FRAME + FG / 2;
+    // A label the shown controls stand in for; style.css hides only these, so a column with no controls keeps its heading.
+    const keyed = new Set(diskControls(table).map((c) => c.col));
     for (const col of [2, 1, 0]) {
       const x = colX(col);
       parts.push(`<rect class="dk-col" data-col="${col}" x="${x}" y="4" width="${CW}" height="${BOTTOM + 8}" rx="18"/>`,
-        `<text class="dk-label" x="${x + CW / 2}" y="44">${LABELS[col]}</text>`,
+        `<text class="dk-label${keyed.has(col) ? ' dk-keyed' : ''}" x="${x + CW / 2}" y="44">${PLACES[col]}</text>`,
         `<line class="dk-split${table.phase === 'build-b' ? ' dk-split-on' : ''}" x1="${x + 8}" y1="${mid}" x2="${x + CW - 8}" y2="${mid}"/>`);
       if (!adding && table.phase !== 'build-a' && want[col] > 0) {
         const done = table.taken[col] === want[col];
@@ -289,8 +345,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   }
 
   function renderTable() {
-    const shown = table.phase === 'build-a' ? table.rowA : table.phase === 'build-b' ? table.rowB : table.cols;
-    svg.setAttribute('aria-label', [2, 1, 0].map((c) => `${LABELS[c]}: ${shown[c]}`).join(', '));
+    svg.setAttribute('aria-label', countsLine(table));
     svg.innerHTML = drawing();
     fresh = null;
     fading = null;
@@ -337,11 +392,37 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     panel.replaceChildren(info, keypad);
     if ((onKeypad || onAction) && !keypad.hidden) keypad.querySelector('.key-digit').focus({ preventScroll: true });
     else if (onAction) actions.querySelector('button')?.focus({ preventScroll: true });
+    renderKeys();
     onStep?.({ table, counting });
+  }
+
+  function renderKeys() {
+    const groups = new Map();
+    for (const control of diskControls(table)) {
+      if (!groups.has(control.col)) {
+        const group = document.createElement('div');
+        group.style.left = `${(colX(control.col) / W) * 100}%`;
+        group.style.width = `${(CW / W) * 100}%`;
+        groups.set(control.col, group);
+      }
+      const b = button(GLYPHS[control.move], () => press(control));
+      b.setAttribute('aria-label', control.label);
+      groups.get(control.col).append(b);
+    }
+    const pressed = keys.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
+    keys.replaceChildren(...groups.values());
+    fit();
+    // Redrawing drops focus, so a keyboard or switch user stays on the control they pressed.
+    if (pressed === null) return;
+    const again = [...keys.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === pressed);
+    again?.focus({ preventScroll: true });
   }
 
   render();
   return () => {
+    resized.disconnect();
+    clearTimeout(announce);
+    announcer.textContent = '';
     aloud.stop();
     root.remove();
   };

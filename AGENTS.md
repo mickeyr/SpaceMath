@@ -28,6 +28,10 @@ A tool view whose redraw rebuilds or moves its keypad puts focus back on the
 keypad's `1`, without scrolling, when the keypad held focus; on the disk table,
 focus on the action button stays on the redrawn button, or goes to the keypad
 when "Count it" opens it.
+The disk table's keyboard and switch controls come from `diskControls` and
+`moveDisk` in `src/disks.js`; they are hidden until one has focus, then shown
+over their columns. Focus stays on the pressed control, and each press is
+announced through `#announcer`.
 The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start

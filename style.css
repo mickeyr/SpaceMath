@@ -637,6 +637,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .play > :is(.bar, .lesson) :is(button, a):focus-visible { outline-offset: 3px; }
 /* A tool's message line can be no taller than its speaker, with the rows above and below it as close as 6px. */
 .play .message-line .speaker:focus-visible { outline-offset: 1px; }
+/* The disk table's controls sit 12px apart within a column, and farther from the next column's. */
+.play .dk-keys button:focus-visible { outline-offset: 2px; }
 
 .bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
 .problem { flex: 1; margin: 0; text-align: center; font-size: 40px; font-weight: 800; }
@@ -765,6 +767,17 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .dk-new { animation: dk-pop 0.5s ease-out; transform-box: fill-box; transform-origin: center; }
 .dk-fade { pointer-events: none; animation: dk-fade 0.6s ease-out forwards; }
 .dk-loop { fill: rgba(255, 204, 51, 0.15); stroke: var(--gold); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+
+/* The keyboard and switch controls sit over their columns and stay out of sight, taking no room, until one has focus, so
+   the table looks and works the same by touch. Only the buttons take a pointer; the space around them is the drawing's. */
+.dk-table { position: relative; }
+.dk-keys { position: absolute; pointer-events: none; }
+.dk-keys > div { position: absolute; display: flex; justify-content: center; align-items: center; gap: 12px; }
+.dk-keys-stack > div { flex-direction: column; }
+/* In the label band the controls leave only scraps of their column's label showing; their names carry it instead. */
+.dk-table:has(.dk-keys:not(.dk-keys-stack):focus-within) .dk-keyed { visibility: hidden; }
+.dk-keys button { pointer-events: auto; width: 44px; height: 44px; padding: 0; border-radius: 14px; font-size: 28px; line-height: 1; }
+.dk-keys:not(:focus-within) button { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @keyframes dk-pop { from { transform: scale(0.2); opacity: 0; } }
 @keyframes dk-fade { to { opacity: 0; } }
