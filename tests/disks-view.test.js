@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pressedColumn, drawingFor, tableDrawing, besidePlace, labelSize, tallyFit, TALL, WIDE } from '../src/ui/disks-view.js';
+import { pressedColumn, drawingFor, tableDrawing, besidePlace, labelSize, tallyFit, diskNumberSize, TALL, WIDE } from '../src/ui/disks-view.js';
 
 // About an 8.7px disk, as on a 320×450 phone.
 const SMALL = 0.19;
@@ -175,6 +175,51 @@ test('a drawn took count is 14px or more and fits its column and band at every s
       assert.ok(WORDS_EM[words] * size <= drawn.CW, where);
     }
   }
+});
+
+test('the disk numbers stay at 18 units on large screens and with the keypad closed at 390×844', () => {
+  for (const [s, where] of [[1, '1280×800'], [0.9435, 'large screen'], [0.862, '390×844 keypad closed']]) {
+    assert.equal(diskNumberSize(s), 18, where);
+  }
+});
+
+test('the disk numbers draw at 14px or more with the keypad open at 390×844', () => {
+  const size = diskNumberSize(0.722);
+  assert.ok(size !== null && size * 0.722 >= 14 - 1e-9, `390×844 keypad open: ${size}`);
+});
+
+test('no disk number is drawn at the scales small windows give', () => {
+  for (const [s, where] of [
+    [0.598, '375×667 keypad closed'], [0.536, '375×667 keypad open'], [0.463, '667×375 lesson'], [0.452, '667×375'],
+    [0.433, '667×375 Mine ready'], [0.451, '320×568'], [0.409, '320×568 ready'], [0.44, '640×360 lesson'],
+    [0.388, '640×360'], [0.368, '640×360 Mine ready'], [0.387, '568×320'], [0.413, '390×480 wide drawing'],
+    [0.311, '390×480 lesson ready'], [0.125, '390×480 Mine ready'],
+  ]) assert.equal(diskNumberSize(s), null, where);
+});
+
+// The box diskNumberSize allows a bold "100", in ems, and the inside of a disk's 2-unit ring.
+const NUMBER_EM = { wide: 2.0, high: 0.75 };
+const INSIDE = 22;
+
+test('a drawn disk number is 14px or more, fits inside its disk and stays drawn on larger disks at every scale', () => {
+  let drawnAt = null;
+  for (let k = 100; k <= 1500; k++) {
+    const s = k / 1000;
+    const size = diskNumberSize(s);
+    if (size === null) {
+      assert.equal(drawnAt, null, `none at ${s} though drawn at ${drawnAt}`);
+      continue;
+    }
+    drawnAt ??= s;
+    assert.ok(size >= 18, `at ${s}`);
+    assert.ok(size * s >= 14 - 1e-9, `at ${s}`);
+    assert.ok(Math.hypot(NUMBER_EM.wide / 2, NUMBER_EM.high / 2) * size <= INSIDE, `at ${s}`);
+  }
+});
+
+test('the disk numbers have an answer even at a scale of 0', () => {
+  const size = diskNumberSize(0);
+  assert.ok(size === null || Number.isFinite(size));
 });
 
 test('the wide drawing is 886 by 360 with columns 286 wide and the tall one is unchanged', () => {

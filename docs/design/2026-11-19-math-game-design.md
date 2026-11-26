@@ -144,6 +144,9 @@ Modes do not know which tool is in use.
     or drag up, because in taking away every disk in a column is the same.
     Once he has taken away all he needs and the keypad is open, a press in
     the blank space beside the drawing does nothing. *(My call.)*
+- Where the disks are drawn too small for a bold "100" at 14px to fit inside
+  one, no disk shows its number; the column heading and the disk's colour
+  still tell its value. *(Agreed.)*
 - On an upright phone 450–600px tall, Count it leaves the keypad closed while
   a column still holds 10 or more, or while taking away is not finished, so
   the table keeps its room. The message says why, and the keypad opens by
