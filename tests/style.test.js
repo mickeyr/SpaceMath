@@ -221,3 +221,30 @@ test('Count it keeps its label on one line with the keypad open on an upright ph
     }
   }
 });
+
+test('outside a lesson the bar keeps the problem on one line beside the disk table\'s open keypad on an upright phone 320-360px wide and 501-600px tall', () => {
+  const bar = '.play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how))';
+  const problem = [`${bar} .problem`, ['white-space: nowrap', 'font-size: min(30px, calc((100vw - 204px) / 5.2))']];
+  const rules = [
+    [bar, ['gap: 8px', 'padding-left: 8px', 'padding-right: 8px']],
+    [`${bar} .home-button`, ['padding: 0 4px']],
+    problem,
+    [`${bar} .stats span`, ['white-space: nowrap']],
+  ];
+  for (const [width, height] of [[320, 501], [340, 568], [360, 600], [330, 530]]) {
+    for (const [selector, declarations] of rules) {
+      assert.ok(declares(selector, declarations, width, height), `${selector} at ${width}x${height}`);
+    }
+  }
+  for (const [width, height] of [[361, 568], [320, 500], [320, 601], [319, 568], [390, 844], [568, 320]]) {
+    assert.ok(!declares(...problem, width, height), `${problem[0]} reaches ${width}x${height}`);
+  }
+  // The problem's font, worked out at a window width: it must stay readable at 320px and be full size by 360px.
+  const font = mediaRules(css).find(({ selector }) => selectorItems(selector).includes(problem[0]))?.body
+    .split(';').map((d) => d.trim().replace(/\s+/g, ' ')).find((d) => d.startsWith('font-size:'));
+  const form = /^font-size: min\((\d+(?:\.\d+)?)px, calc\(\(100vw - (\d+(?:\.\d+)?)px\) \/ (\d+(?:\.\d+)?)\)\)$/.exec(font ?? '');
+  assert.ok(form, `${problem[0]} should set font-size: min(Apx, calc((100vw - Bpx) / C)), got ${font}`);
+  const size = (width) => Math.min(Number(form[1]), (width - Number(form[2])) / Number(form[3]));
+  assert.ok(size(320) >= 22, `the problem is ${size(320)}px at 320px wide`);
+  assert.equal(size(360), 30);
+});

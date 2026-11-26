@@ -1294,6 +1294,21 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .dk:has(.keypad:not([hidden])) .dk-actions button { padding: 0 8px; }
 }
 
+/* From 320px to 360px wide in the same heights, a three-digit problem at 30px broke onto three lines between Home and
+   the stats once the keypad was up, so the bar took 124px and left the disk table as little as 62px. While the keypad
+   shows, the bar keeps the problem on one line: the gaps and side padding narrow, Home gives up its padding as it does
+   beside the lesson link, each part of the stats keeps its line, and the problem shrinks with the width to fit. 204px
+   is what the rest of the bar takes: 16px of side padding, two 8px gaps, a 62px Home and the 109px of the longest
+   stats, "Level 5 · Methane 9999". 5.2 is the widest three-digit problem, "888 − 888", in ems. The font is never under
+   22px at 320px wide and reaches its full 30px at 360px. The lesson bar already keeps its one line and is left out,
+   and the written problem beside the keypad still shows the problem at full size. */
+@media (min-width: 320px) and (max-width: 360px) and (min-height: 501px) and (max-height: 600px) {
+  .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) { gap: 8px; padding-left: 8px; padding-right: 8px; }
+  .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) .home-button { padding: 0 4px; }
+  .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) .problem { white-space: nowrap; font-size: min(30px, calc((100vw - 204px) / 5.2)); }
+  .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) .stats span { white-space: nowrap; }
+}
+
 /* On its side 360px tall the prompt and four rows of keys are taller than the space beside the tree, so ✓ falls off the
    bottom. The display moves left of the keys and the gaps shrink, which keeps every key on screen without taking any height
    from the tree. Below 360px tall (the same phone with the browser's bars showing) that is not enough, so the next block
