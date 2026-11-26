@@ -296,6 +296,18 @@ test('Flip shares the prompt\'s row on an upright phone 450-567px tall, so the l
   assert.equal(placements.length, 1, `${placements.length} rules place Flip in the prompt's row`);
 });
 
+test('on its side up to 600px wide the disk table keeps its drawing beside the open keypad, with the keys in two rows of six', () => {
+  const areas = '"table wf prompt" "table wf msg" "table wf actions" "pad pad pad"';
+  for (const [width, height] of [[568, 320], [480, 360], [480, 320], [533, 320], [600, 340], [600, 400], [500, 450], [600, 599]]) {
+    assert.equal(lastValue('.dk:has(.keypad:not([hidden]))', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
+    assert.equal(lastValue('.dk .keypad:not([hidden]) .keypad-keys', 'grid-template-columns', width, height), 'repeat(6, var(--key))',
+      `.keypad-keys at ${width}x${height}`);
+  }
+  for (const [width, height] of [[390, 640], [320, 500], [360, 568], [500, 600], [667, 375], [640, 360], [1024, 768]]) {
+    assert.notEqual(lastValue('.dk:has(.keypad:not([hidden]))', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
+  }
+});
+
 test('the Mission screen\'s short-phone sizes come back at 846, 866 and 886px tall on upright phones up to 500px wide', () => {
   const groups = [
     [
