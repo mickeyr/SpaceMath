@@ -102,6 +102,9 @@ scene's resting style, the one reduced motion sees, is its finished still
 picture, and its animation ends on that picture or loops through it.
 The Mission screen's next goal comes from `nextGoal` in `src/goal.js`, and a
 screen reader hears it through the `#announcer` live region in `index.html`.
+Hyphenated words in the Mission button labels and the goal text are kept on
+one line by `wholeWordParts` in `src/ui/whole-word.js` (`span.whole-word`), so
+new hyphenated screen text on the Mission screen reuses it.
 Its explorer drawing sits in `.mission-drawing`, which takes the height left
 over and hides the drawing when that row is under 40px tall.
 The Base screen's words and state come from `baseScreen` in `src/base.js`, and
