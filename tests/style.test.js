@@ -223,31 +223,112 @@ test('Count it keeps its label on one line with the keypad open on an upright ph
   }
 });
 
+const KEYPAD_BAR = '.play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how))';
+
+// The value a bar outside a lesson gets for the property from the rules written for such bars, in the order their
+// specificity ranks them: the disk table keypad bar's own while its keypad shows, then every such bar's. Null when
+// neither sets it.
+function barValue(part, property, width, height, keypad = false) {
+  for (const bar of keypad ? [KEYPAD_BAR, '.bar:not(:has(.how))'] : ['.bar:not(:has(.how))']) {
+    const value = lastValue(`${bar}${part}`, property, width, height);
+    if (value !== null) return value;
+  }
+  return null;
+}
+
+// A font size of Apx, or min(Apx, calc((100vw - Bpx) / C)), worked out at a window width.
+function fontAt(value, width) {
+  const plain = /^(\d+(?:\.\d+)?)px$/.exec(value ?? '');
+  if (plain) return Number(plain[1]);
+  const form = /^min\((\d+(?:\.\d+)?)px, calc\(\(100vw - (\d+(?:\.\d+)?)px\) \/ (\d+(?:\.\d+)?)\)\)$/.exec(value ?? '');
+  assert.ok(form, `the problem's font-size should be Apx or min(Apx, calc((100vw - Bpx) / C)), got ${value}`);
+  return Math.min(Number(form[1]), (width - Number(form[2])) / Number(form[3]));
+}
+
+// The gap, side padding, Home's side padding and the problem's font, in px, that a bar outside a lesson gets, falling
+// back to the bar's, every button's and the problem's own rules where no rule for such bars sets them.
+function barSpacing(width, height, keypad = false) {
+  const own = (part, property) => barValue(part, property, width, height, keypad);
+  const side = (value) => Number(/^(?:\S+ )?(\d+(?:\.\d+)?)px\b/.exec(value)?.[1]);
+  const padding = lastValue('.bar', 'padding', width, height);
+  return {
+    gap: side(own('', 'gap') ?? lastValue('.bar', 'gap', width, height)),
+    left: side(own('', 'padding-left') ?? padding),
+    right: side(own('', 'padding-right') ?? padding),
+    home: side(own(' .home-button', 'padding') ?? lastValue('button', 'padding', width, height)),
+    font: fontAt(own(' .problem', 'font-size') ?? lastValue('.problem', 'font-size', width, height), width),
+  };
+}
+
 test('outside a lesson the bar keeps the problem on one line beside the disk table\'s open keypad on an upright phone 320-500px wide and 501-600px tall', () => {
-  const bar = '.play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how))';
-  const problem = [`${bar} .problem`, ['white-space: nowrap', 'font-size: min(30px, calc((100vw - 204px) / 5.2))']];
-  const rules = [
-    [bar, ['gap: 8px', 'padding-left: 8px', 'padding-right: 8px']],
-    [`${bar} .home-button`, ['padding: 0 4px']],
-    problem,
-    [`${bar} .stats span`, ['white-space: nowrap']],
-  ];
+  const parts = [['', 'gap'], ['', 'padding-left'], ['', 'padding-right'], [' .home-button', 'padding'],
+    [' .problem', 'white-space'], [' .problem', 'font-size'], [' .stats span', 'white-space']];
   for (const [width, height] of [[320, 501], [340, 568], [360, 600], [330, 530], [361, 568], [390, 501], [500, 600]]) {
-    for (const [selector, declarations] of rules) {
-      assert.ok(declares(selector, declarations, width, height), `${selector} at ${width}x${height}`);
+    const at = `at ${width}x${height}`;
+    const bar = barSpacing(width, height, true);
+    assert.deepEqual([bar.gap, bar.left, bar.right, bar.home], [8, 8, 8, 4], `the keypad bar's spacing ${at}`);
+    assert.equal(barValue(' .problem', 'white-space', width, height, true), 'nowrap', `the problem ${at}`);
+    assert.equal(barValue(' .stats span', 'white-space', width, height, true), 'nowrap', `the stats parts ${at}`);
+    // The font this bar had before every bar outside a lesson shrank its problem, within half a pixel.
+    const before = Math.min(30, (width - 204) / 5.2);
+    assert.ok(Math.abs(bar.font - before) <= 0.5, `the problem is ${bar.font}px ${at}, ${before}px before`);
+    for (const [part, property] of parts) {
+      const keypadOwn = lastValue(`${KEYPAD_BAR}${part}`, property, width, height);
+      assert.ok(keypadOwn === null || keypadOwn !== lastValue(`.bar:not(:has(.how))${part}`, property, width, height),
+        `${KEYPAD_BAR}${part} gives ${property}: ${keypadOwn} again ${at}`);
     }
   }
   for (const [width, height] of [[501, 568], [320, 500], [320, 601], [319, 568], [390, 844], [568, 320]]) {
-    assert.ok(!declares(...problem, width, height), `${problem[0]} reaches ${width}x${height}`);
+    const at = `at ${width}x${height}`;
+    for (const [part, property] of parts) {
+      assert.equal(lastValue(`${KEYPAD_BAR}${part}`, property, width, height), null, `${KEYPAD_BAR}${part} ${at}`);
+    }
+    if (width < 320 || width > 500 || height < 501) {
+      assert.equal(barValue(' .problem', 'white-space', width, height, true), null, `the problem keeps one line ${at}`);
+    }
   }
-  // The problem's font, worked out at a window width: it must stay readable at 320px and be full size by 360px.
-  const font = mediaRules(css).find(({ selector }) => selectorItems(selector).includes(problem[0]))?.body
-    .split(';').map((d) => d.trim().replace(/\s+/g, ' ')).find((d) => d.startsWith('font-size:'));
-  const form = /^font-size: min\((\d+(?:\.\d+)?)px, calc\(\(100vw - (\d+(?:\.\d+)?)px\) \/ (\d+(?:\.\d+)?)\)\)$/.exec(font ?? '');
-  assert.ok(form, `${problem[0]} should set font-size: min(Apx, calc((100vw - Bpx) / C)), got ${font}`);
-  const size = (width) => Math.min(Number(form[1]), (width - Number(form[2])) / Number(form[3]));
-  assert.ok(size(320) >= 22, `the problem is ${size(320)}px at 320px wide`);
-  assert.equal(size(360), 30);
+  // It must stay readable at 320px and be full size, within the half pixel above, by 360px.
+  const [narrowest, full] = [barSpacing(320, 568, true).font, barSpacing(360, 568, true).font];
+  assert.ok(narrowest >= 22, `the problem is ${narrowest}px at 320px wide`);
+  assert.ok(full >= 29.5, `the problem is ${full}px at 360px wide`);
+});
+
+// Measured in headless Chromium in SF Pro Rounded, the page's first font: the word "Home" at Home's 20px bold, and the
+// widest part of the stats, "Methane 99999", at the stats' 16px. The widest problem, "888 − 888", measured 5.14em and
+// is taken as 5.2em, as the disk table keypad bar's rule took it.
+const HOME_WORD = 54.42;
+const WIDEST_STATS = 110.77;
+const WIDEST_PROBLEM_EM = 5.2;
+
+test('outside a lesson the bar keeps the problem on one line and fits the widest problem and stats on an upright phone 320-500px wide and 501px tall or more', () => {
+  const oneLine = [
+    [' .problem', 'white-space', 'nowrap'], [' .stats', 'min-width', '0'], [' .stats span', 'white-space', 'nowrap'],
+  ];
+  for (const [width, height] of [[320, 501], [344, 900], [390, 844], [404, 900], [405, 900], [430, 932], [500, 1000]]) {
+    for (const [part, property, value] of oneLine) {
+      assert.equal(barValue(part, property, width, height), value, `${part} ${property} at ${width}x${height}`);
+    }
+    // Two lines of stats stay within Home's 44px, so they never make the bar taller.
+    const statsLines = 2 * Number(barValue(' .stats', 'line-height', width, height))
+      * Number(/^(\d+)px$/.exec(lastValue('.stats', 'font-size', width, height))?.[1]);
+    assert.ok(statsLines <= 44, `two lines of stats take ${statsLines}px at ${width}x${height}`);
+  }
+  for (const [width, height] of [[501, 900], [320, 500], [390, 450], [568, 320]]) {
+    for (const [part, property] of oneLine) {
+      assert.equal(barValue(part, property, width, height), null, `${part} ${property} reaches ${width}x${height}`);
+    }
+  }
+  const usual = (bar) => bar.gap === 12 && bar.left === 12 && bar.right === 12 && bar.home === 18;
+  const needs = (bar, font) => bar.left + bar.right + 2 * bar.gap + HOME_WORD + 2 * bar.home + WIDEST_STATS
+    + WIDEST_PROBLEM_EM * font;
+  for (let width = 320; width <= 500; width++) {
+    const bar = barSpacing(width, 900);
+    assert.ok(needs(bar, bar.font) <= width, `the bar needs ${needs(bar, bar.font)}px at ${width}px wide`);
+    if (usual(bar)) assert.equal(bar.font, 30, `the problem is ${bar.font}px with the usual spacing at ${width}px`);
+    // The narrow spacing only where the usual spacing and a 30px problem would not fit.
+    else assert.ok(needs({ gap: 12, left: 12, right: 12, home: 18 }, 30) > width, `the bar narrows at ${width}px wide`);
+  }
+  assert.ok(barSpacing(320, 900).font >= 22, `the problem is ${barSpacing(320, 900).font}px at 320px wide`);
 });
 
 test('a disk table problem narrows the bar beside the Practice row only on sideways windows up to 567px wide and 500px tall', () => {
