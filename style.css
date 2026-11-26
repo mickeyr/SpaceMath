@@ -1051,16 +1051,19 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .ba, .nb { --key: 56px; }
 }
 
-/* On its side 361px to 449px tall the 56px keys above win over the short screen's 46px, and the prompt and four rows of
-   keys are taller than the screen, so the page scrolls and ✓ falls off the bottom. The keys take the 46px every other
-   tool has there. That alone still left ✓ off the bottom near 361px tall and in a number bonds lesson, and the centred
-   pad moved the keys whenever the lesson line changed its height. So both pads are packed as number bonds' is at 360px
-   tall: the prompt and display in a column left of the keys, and the pad on the bottom edge. */
-@media (orientation: landscape) and (max-width: 600px) and (min-height: 361px) and (max-height: 449px) {
+/* On its side from 361px tall the 56px keys above win over the short screen's 46px. Up to 449px tall the prompt and four
+   rows of keys are taller than the screen, so the page scrolls and ✓ falls off the bottom. The keys take the 46px every
+   other tool has there. That alone still left ✓ off the bottom near 361px tall and in a number bonds lesson, and the
+   centred pad moved the keys whenever the lesson line changed its height. From 501px tall the prompt is 22px, and a
+   borrowing or three-digit prompt takes a third line: up to 540px tall it spilled 13px above its box, and from 520px
+   tall the centred pad moved ✓ up to 14px between steps, up to the tallest sideways window. So at every sideways height
+   both pads are packed as number bonds' is at 360px tall: the prompt, at the short screen's 16px, and the display in a
+   column left of the keys, and the pad on the bottom edge. */
+@media (orientation: landscape) and (max-width: 600px) and (min-height: 361px) {
   .ba, .nb { --key: 46px; padding-bottom: 8px; }
   :is(.ba, .nb) .ba-pad { display: grid; gap: 4px; grid-template: "prompt keys" minmax(0, 1fr) "display keys" auto / 104px auto; align-self: safe end; }
   :is(.ba, .nb) .keypad:not([hidden]) { display: contents; }
-  :is(.ba, .nb) .ba-prompt { grid-area: prompt; width: auto; line-height: 1.2; min-height: 0; }
+  :is(.ba, .nb) .ba-prompt { grid-area: prompt; width: auto; font-size: 16px; line-height: 1.2; min-height: 0; }
   :is(.ba, .nb) .keypad-display { grid-area: display; width: auto; }
   :is(.ba, .nb) .keypad-keys { grid-area: keys; gap: 4px; }
 }
