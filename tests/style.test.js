@@ -288,6 +288,12 @@ test('a wrapped save warning in the break apart, number bonds and disk table str
   }
 });
 
+test('a wrapped save warning on the number line\'s solved banner is centred and balanced', () => {
+  const banner = '.tool:has(.nl) .banner .notice';
+  assert.equal(topLevelValue(banner, 'text-align'), 'center');
+  assert.equal(topLevelValue(banner, 'text-wrap'), 'balance');
+});
+
 // Measured with the save warning and no mine line: the row squeezed Next until "Next" ran past its right edge in the disk
 // table at 320x568, 360x640, 375x667 and 390x600, and in all three tools at 390x844.
 test('Next\'s label is centred in its own box in the break apart, number bonds and disk table strip, so a squeezed Next never cuts it off', () => {
