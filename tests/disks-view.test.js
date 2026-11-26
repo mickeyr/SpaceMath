@@ -132,8 +132,10 @@ test('the column labels have a size even at a scale of 0', () => {
   assert.ok(Number.isFinite(labelSize(0)));
 });
 
-// The em widths tallyFit allows for "took 6 of 6" and "6 of 6".
-const WORDS_EM = { long: 5.1, short: 2.8 };
+// The em widths tallyFit allows for "took 6 of 6", "6 of 6" and "6/6".
+const WORDS_EM = { long: 5.1, short: 2.8, slash: 1.9 };
+// The em heights tallyFit allows for each form's ink, centred in the band under the columns.
+const INK_EM = { long: 0.84, short: 0.84, slash: 0.96 };
 
 test('the took counts read N of M at 14px or more at the scales small windows give the tall drawing', () => {
   for (const [s, where] of [
@@ -146,20 +148,40 @@ test('the took counts read N of M at 14px or more at the scales small windows gi
   }
 });
 
+test('the took counts read N of M at 14px or more on sideways windows under 320px tall while taking away', () => {
+  for (const [s, where] of [
+    [0.3274, '568×280'], [0.3345, '533×320 and 480×320 Mine'], [0.3107, '480×320 lesson, a control focused'],
+    [0.3512, '740×300'],
+  ]) {
+    const { size, words } = tallyFit(s, TALL);
+    assert.equal(words, 'short', where);
+    assert.ok(size * s >= 14 - 1e-9, `${where}: ${size * s}px`);
+  }
+});
+
+test('the took counts read N/M at 14px or more where N of M is too wide for the column', () => {
+  const { size, words } = tallyFit(0.2860, TALL);
+  assert.equal(words, 'slash', '480×320 Mine, a control focused');
+  assert.ok(size * 0.2860 >= 14 - 1e-9, `480×320 Mine, a control focused: ${size * 0.2860}px`);
+});
+
 test('the took counts keep their full words where the column has room for them', () => {
   assert.equal(tallyFit(0.598, TALL).words, 'long', '375×667 keypad closed');
   const wide = tallyFit(0.413, WIDE);
   assert.equal(wide.words, 'long', '390×480 wide drawing');
   assert.ok(wide.size * 0.413 >= 14 - 1e-9, `390×480 wide drawing: ${wide.size * 0.413}px`);
+  const ready = tallyFit(0.311, WIDE);
+  assert.equal(ready.words, 'long', '390×480 lesson ready');
+  assert.ok(ready.size * 0.311 >= 14 - 1e-9, `390×480 lesson ready: ${ready.size * 0.311}px`);
 });
 
 test('the took counts stay at 22 units with their full words on large screens', () => {
   for (const s of [0.722, 0.862, 1]) assert.deepEqual(tallyFit(s, TALL), { size: 22, words: 'long' }, `tall at ${s}`);
 });
 
-test('no took count is drawn where even N of M at 14px would leave its band', () => {
+test('no took count is drawn where even N/M at 14px would leave its band', () => {
   assert.equal(tallyFit(0.125, TALL).words, null, '390×480 Mine ready');
-  assert.equal(tallyFit(0.311, WIDE).words, null, '390×480 lesson ready');
+  assert.equal(tallyFit(0.279, TALL).words, null, 'the edge of N/M');
 });
 
 test('a drawn took count is 14px or more and fits its column and band at every scale in both drawings', () => {
@@ -171,7 +193,7 @@ test('a drawn took count is 14px or more and fits its column and band at every s
       const where = `${drawn === WIDE ? 'wide' : 'tall'} at ${s}`;
       assert.ok(size * s >= 14 - 1e-9, where);
       assert.ok(size >= 22, where);
-      assert.ok(1.2 * size <= drawn.H - drawn.BOTTOM - 12, where);
+      assert.ok(INK_EM[words] * size <= drawn.H - drawn.BOTTOM - 12, where);
       assert.ok(WORDS_EM[words] * size <= drawn.CW, where);
     }
   }

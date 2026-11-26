@@ -116,23 +116,26 @@ export function labelSize(scale, drawn = TALL) {
 const TALLY = 22;
 // Each column's panel ends this far below BOTTOM; the counts have the band from there to the drawing's bottom.
 const PANEL_BELOW = 12;
-// A bold "took 6 of 6" is about 5.03em wide and "6 of 6" about 2.71em; the extra leaves room for wider device fonts.
+// A bold "took 8 of 8" is about 5.06em wide, "8 of 8" about 2.73em and "8/8" about 1.77em; the extra leaves room
+// for wider device fonts.
 const LONG_EM = 5.1;
 const SHORT_EM = 2.8;
-// The count's text box is about 1.19em tall.
-const TALLY_BOX_EM = 1.2;
+const SLASH_EM = 1.9;
+// The count is centred in the band, so its ink must fit within half the band either side of the centre. The ink of
+// "N of M" reaches about 0.38em either side; the slash of "N/M" reaches 0.17em below the baseline, so style.css lifts
+// that form 0.075em and its ink then reaches about 0.455em either side.
+const WORDS_INK_EM = 0.84;
+const SLASH_INK_EM = 0.96;
+const TALLY_FORMS = [['long', LONG_EM, WORDS_INK_EM], ['short', SHORT_EM, WORDS_INK_EM], ['slash', SLASH_EM, SLASH_INK_EM]];
 
 // The "took N of M" counts' size in drawing units and their words: "took N of M" ('long') where it fits its column,
-// else "N of M" ('short'), else no count (null), never drawn under 14px or past the band under the columns.
+// else "N of M" ('short'), else "N/M" ('slash'), else no count (null). Each form is fitted to the band under the
+// columns by its ink, never drawn under 14px.
 export function tallyFit(scale, drawn = TALL) {
   const size = raised(TALLY, scale);
   const band = drawn.H - drawn.BOTTOM - PANEL_BELOW;
-  let words = null;
-  if (TALLY_BOX_EM * size <= band) {
-    if (LONG_EM * size <= drawn.CW) words = 'long';
-    else if (SHORT_EM * size <= drawn.CW) words = 'short';
-  }
-  return { size, words };
+  const form = TALLY_FORMS.find(([, wide, tall]) => wide * size <= drawn.CW && tall * size <= band);
+  return { size, words: form ? form[0] : null };
 }
 
 const DISK_NUMBER = 18;
@@ -283,6 +286,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     const tally = tallyFit(s, drawn);
     svg.style.setProperty('--dk-tally-size', `${tally.size}px`);
     svg.classList.toggle('dk-tally-short', tally.words === 'short');
+    svg.classList.toggle('dk-tally-slash', tally.words === 'slash');
     svg.classList.toggle('dk-tally-none', tally.words === null);
     const number = diskNumberSize(s);
     svg.style.setProperty('--dk-disk-size', number === null ? '' : `${number}px`);
@@ -498,7 +502,8 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
         const done = table.taken[col] === want[col];
         // Centred in its band, so a count raised past 22 units grows up and down alike.
         parts.push(`<text class="dk-tally${done ? ' dk-tally-done' : ''}" x="${x + CW / 2}" y="${(BOTTOM + PANEL_BELOW + H) / 2}" dy="0.35em">`
-          + `<tspan class="dk-took">took </tspan>${table.taken[col]} of ${want[col]}</text>`);
+          + `<tspan class="dk-took">took </tspan>${table.taken[col]}<tspan class="dk-of"> of </tspan><tspan class="dk-slash">/</tspan>`
+          + `${want[col]}</text>`);
       }
     }
     parts.push(...disks().map(diskSvg));

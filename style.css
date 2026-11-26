@@ -890,6 +890,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .dk-split-on { stroke: var(--muted); }
 .dk-tally { fill: var(--gold); font-size: var(--dk-tally-size); }
 .dk-tally-short .dk-took, .dk-tally-none .dk-tally { display: none; }
+.dk-slash, .dk-tally-slash .dk-took, .dk-tally-slash .dk-of { display: none; }
+.dk-tally-slash .dk-slash { display: inline; }
+/* The slash reaches below the baseline, so "N/M" is lifted to centre its ink in the band, as tallyFit allows for. */
+.dk-tally-slash .dk-tally { transform: translateY(-0.075em); }
 .dk-tally-done { fill: var(--go); }
 
 .dk-disk circle { stroke: var(--sky); stroke-width: 2; }
