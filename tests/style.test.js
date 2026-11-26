@@ -926,15 +926,19 @@ test('on an upright window 501-833px wide Flip, the prompt and the display take 
   }
 });
 
-test('a Mission screen with a warning gives up 8px of top and bottom padding only on upright phones 360-389px wide and 568-577px tall', () => {
+test('a Mission screen with a warning gives up 8px of top and bottom padding only on upright phones 360-411px wide and 568-577px tall', () => {
   const selector = '.mission:has(.mission-info .notice)';
   for (const property of ['padding-top', 'padding-bottom']) {
-    for (const [width, height] of [[360, 568], [389, 568], [360, 577], [389, 577], [375, 572]]) {
+    for (const [width, height] of [[360, 568], [389, 568], [390, 568], [400, 568], [411, 568], [360, 577], [390, 577],
+      [411, 577], [375, 572], [400, 572]]) {
       assert.equal(lastValue(selector, property, width, height), '8px', `${property} at ${width}x${height}`);
     }
-    for (const [width, height] of [[390, 568], [390, 577], [360, 578], [389, 578], [360, 567], [375, 667], [390, 640]]) {
+    for (const [width, height] of [[412, 568], [412, 577], [360, 578], [389, 578], [390, 578], [411, 578], [360, 567],
+      [390, 567], [411, 567], [375, 667], [390, 640], [390, 844]]) {
       assert.equal(lastValue(selector, property, width, height), null, `${property} at ${width}x${height}`);
     }
-    assert.equal(lastValue('.mission', property, 375, 572), null, `.mission ${property} at 375x572`);
+    for (const [width, height] of [[375, 572], [400, 572]]) {
+      assert.equal(lastValue('.mission', property, width, height), null, `.mission ${property} at ${width}x${height}`);
+    }
   }
 });
