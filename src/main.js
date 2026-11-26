@@ -28,7 +28,7 @@ import { nameSpeaker, speakerButton, speakerLine, stopSpeaking } from './ui/spea
 import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
-import { nextTutorial, tripArrives, tutorialScreen } from './tutorial.js';
+import { grownUpsHome, nextTutorial, tripArrives, tutorialScreen } from './tutorial.js';
 import { CURRICULUM, STANDARDS, curriculumFor, curriculumLinks } from './curriculum.js';
 
 const TOOLS = {
@@ -185,8 +185,9 @@ const MISSION_BUTTONS = [
   ['For grown-ups', showGrownUps, 'secondary'],
 ];
 
-// The first screen of every visit. Home during the tutorial draws it again; every other Home button goes to the Mission
-// screen. Once the story has been shown it stays seen for this load, even when storage could not record it.
+// The first screen of every visit. Home during the tutorial draws it again, and so does the grown-ups page's Home while
+// a lesson is left; every other Home button goes to the Mission screen. Once the story has been shown it stays seen for
+// this load, even when storage could not record it.
 function showStart() {
   storySeen = storySeen || loadStorySeen(storage);
   const lines = startScreen(progress, loaded.status);
@@ -740,7 +741,8 @@ function storyMoment({ text }) {
 // Explains the methods only; the design rules out a progress report, so nothing about the player is shown here.
 function showGrownUps() {
   const page = h('div', 'home');
-  page.append(button('Home', showMission, 'home-button'), h('h1', '', 'How each method works'));
+  const home = () => (grownUpsHome(progress) === 'start' ? showStart() : showMission());
+  page.append(button('Home', home, 'home-button'), h('h1', '', 'How each method works'));
   if (notice) page.append(h('p', 'notice', notice));
   for (const entry of CURRICULUM) page.append(methodBlock(entry));
   show(page);
