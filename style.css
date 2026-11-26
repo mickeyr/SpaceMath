@@ -1450,39 +1450,21 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) .home-button { padding: 0 4px; }
 }
 
-/* On its side 360px tall the prompt and four rows of keys are taller than the space beside the tree, so ✓ falls off the
-   bottom. The display moves left of the keys and the gaps shrink, which keeps every key on screen without taking any height
-   from the tree. Below 360px tall (the same phone with the browser's bars showing) that is not enough, so the next block
-   packs break apart's pad as this one packs number bonds'. */
+/* At 360px tall and under both pads are packed: the keys take the short screen's 46px, the prompt and display move into
+   a column left of them, and the pad sits on the bottom edge, so a taller top line or a wrapping message never moves the
+   keys. Number bonds' top line is taller (Show me how and its link stack beside the bar, and a lesson line takes up to
+   seven lines beside the speaker), and a lighter packing let its pad rise into the top line and push ✓ off the bottom.
+   Break apart kept that lighter packing at exactly 360px tall, with 56px keys up to 600px wide and a centred pad. With
+   the longer lesson lines of the time, a borrowing lesson at 568×360 made the page 367px tall and moved ✓ between
+   steps. The shorter lines since then fit, but the centred pad still moved ✓ 18px up whenever Show me how opened a
+   lesson. Below 360px tall break apart had its own copy of this packing, which this one rule set replaces. */
 @media (max-height: 360px) {
-  .ba .ba-pad { gap: 4px; }
-  .ba .ba-prompt { line-height: 1.2; min-height: 2.4em; width: 222px; }
-  .ba .keypad { flex-direction: row; align-items: start; gap: 4px; }
-  .ba .keypad-display { width: 72px; }
-  .ba .keypad-keys { gap: 4px; }
-  /* Number bonds' top line is taller than break apart's: Show me how and its link stack beside the bar, and a lesson line
-     takes up to seven lines beside the speaker. Even packed that way, its pad rose into the top line over Show me how and
-     still pushed ✓ off the bottom. So the prompt and display move into a column left of the keys, the keys take the short
-     screen's 46px, and the pad sits on the bottom edge, so a taller top line never moves the keys. */
-  .nb { --key: 46px; padding-bottom: 8px; }
-  .nb .ba-pad { display: grid; gap: 4px; grid-template: "prompt keys" minmax(0, 1fr) "display keys" auto / 104px auto; align-self: safe end; }
-  .nb .keypad:not([hidden]) { display: contents; }
-  .nb .ba-prompt { grid-area: prompt; width: auto; line-height: 1.2; min-height: 0; }
-  .nb .keypad-display { grid-area: display; width: auto; }
-  .nb .keypad-keys { grid-area: keys; gap: 4px; }
-}
-
-/* On its side below 360px tall the top line takes 68px to 100px, and under it break apart's pad of prompt, display and
-   four rows of keys is taller than what is left, so Delete, 0 and ✓ fall off the bottom. Break apart's pad becomes number
-   bonds': 46px keys, the prompt and display in a column left of them, and the pad on the bottom edge; its gaps and the
-   prompt's line height come from the block above. */
-@media (orientation: landscape) and (max-height: 359px) {
-  .ba { --key: 46px; padding-bottom: 8px; }
-  .ba .ba-pad { display: grid; grid-template: "prompt keys" minmax(0, 1fr) "display keys" auto / 104px auto; align-self: safe end; }
-  .ba .keypad:not([hidden]) { display: contents; }
-  .ba .ba-prompt { grid-area: prompt; width: auto; min-height: 0; }
-  .ba .keypad-display { grid-area: display; width: auto; }
-  .ba .keypad-keys { grid-area: keys; }
+  .ba, .nb { --key: 46px; padding-bottom: 8px; }
+  :is(.ba, .nb) .ba-pad { display: grid; gap: 4px; grid-template: "prompt keys" minmax(0, 1fr) "display keys" auto / 104px auto; align-self: safe end; }
+  :is(.ba, .nb) .keypad:not([hidden]) { display: contents; }
+  :is(.ba, .nb) .ba-prompt { grid-area: prompt; width: auto; line-height: 1.2; min-height: 0; }
+  :is(.ba, .nb) .keypad-display { grid-area: display; width: auto; }
+  :is(.ba, .nb) .keypad-keys { grid-area: keys; gap: 4px; }
 }
 
 /* On its side 360px tall and under, the number line's prompt, display and four rows of keys beside the line pushed ✓ off

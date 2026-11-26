@@ -118,13 +118,11 @@ test('break apart and number bonds keep their pad on the bottom edge on a sidewa
   }
 });
 
-test('the 46px keys reach no upright phone, no sideways window 360px tall or less and nothing wider than 600px', () => {
+test('break apart and number bonds keep 56px keys on an upright phone and take 46px on sideways windows 360px tall and under and wider than 600px', () => {
   for (const [width, height] of [[390, 844], [375, 667], [320, 568]]) {
     for (const tool of ['.ba', '.nb']) assert.equal(toolKey(tool, width, height), '56px', `${tool} at ${width}x${height}`);
   }
-  assert.equal(toolKey('.ba', 568, 360), '56px');
-  assert.equal(toolKey('.nb', 568, 360), '46px');
-  for (const [width, height] of [[568, 320], [640, 400]]) {
+  for (const [width, height] of [[568, 360], [600, 360], [568, 320], [640, 400]]) {
     for (const tool of ['.ba', '.nb']) assert.equal(toolKey(tool, width, height), '46px', `${tool} at ${width}x${height}`);
   }
 });
@@ -140,7 +138,7 @@ function declares(selector, declarations, width, height) {
 
 // Upright phones put the number line's keys in a grid area of their own too, two rows of six under the prompt; only the
 // sideways layout anchors them to the bottom edge.
-test('the number line keys sit at the bottom right on sideways windows 360px tall and under, and break apart keeps its pad', () => {
+test('the number line keys sit at the bottom right on sideways windows 360px tall and under, and break apart and number bonds pack their pad there', () => {
   const bottomRight = ['grid-area: keys', 'align-self: end'];
   for (const [width, height] of [[568, 320], [568, 360], [640, 360], [740, 360]]) {
     assert.ok(declares('.nl .keypad-keys', bottomRight, width, height), `.nl at ${width}x${height}`);
@@ -148,10 +146,9 @@ test('the number line keys sit at the bottom right on sideways windows 360px tal
   for (const [width, height] of [[568, 361], [667, 375], [844, 390], [390, 844], [360, 640]]) {
     assert.ok(!declares('.nl .keypad-keys', bottomRight, width, height), `.nl at ${width}x${height}`);
   }
-  for (const [width, height] of [[568, 360], [640, 360]]) {
-    assert.ok(!declares('.ba .ba-pad', ['display: grid'], width, height), `.ba at ${width}x${height}`);
+  for (const [width, height] of [[568, 360], [600, 360], [640, 360], [740, 360], [568, 359], [568, 320]]) {
+    assert.ok(declares(':is(.ba, .nb) .ba-pad', ['align-self: safe end'], width, height), `.ba-pad at ${width}x${height}`);
   }
-  assert.ok(declares('.ba .ba-pad', ['display: grid'], 568, 320));
 });
 
 test('the solved tree gets the empty rows back only on an upright phone up to 500px wide and 501-600px tall', () => {
