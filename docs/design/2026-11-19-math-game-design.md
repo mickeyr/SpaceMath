@@ -137,6 +137,10 @@ Modes do not know which tool is in use.
 - Subtraction: he builds the first number only, then removes disks for the
   second. When a column has too few, he drags one disk from the next column
   up into it, where it splits into ten disks. *(Agreed.)*
+- On an upright phone 450–600px tall, Count it leaves the keypad closed while
+  a column still holds 10 or more, or while taking away is not finished, so
+  the table keeps its room. The message says why, and the keypad opens by
+  itself once the table is ready.
 - By keyboard or switch, each column has buttons for the same moves: add and
   remove while building, bundle ten in addition, take away and unbundle one in
   subtraction. They show only while one of them has focus, and each press is

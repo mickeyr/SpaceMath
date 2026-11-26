@@ -85,14 +85,21 @@ export function takeDisk(table, col) {
   });
 }
 
-export function submitTotal(table, n) {
-  if (table.phase !== 'work') return refuse('wrong-phase');
+// The refusal any total would get on a work-phase table, or null once a total would be checked.
+export function countBlocker(table) {
   const { problem } = table;
   if (problem.op === '+' && table.cols.some((c) => c >= 10)) return refuse('regroup-first');
   if (problem.op === '-' && digits(problem.b).some((d, i) => d !== table.taken[i])) {
     return refuse('take-first', { b: problem.b });
   }
-  if (n !== solve(problem)) return refuse('wrong-total');
+  return null;
+}
+
+export function submitTotal(table, n) {
+  if (table.phase !== 'work') return refuse('wrong-phase');
+  const blocked = countBlocker(table);
+  if (blocked) return blocked;
+  if (n !== solve(table.problem)) return refuse('wrong-total');
   return ok({ ...table, phase: 'done' });
 }
 
