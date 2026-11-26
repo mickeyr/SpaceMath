@@ -194,8 +194,9 @@ test('the disk table\'s shown controls and their focus rings fit the drawing an 
   assert.equal(stackTop, (2 * height + gap) / 2, 'the stack is not centred on the drawing');
   assert.ok(2 * height + gap + 2 * ring <= 108, `the stack and its ring need ${2 * height + gap + 2 * ring}px`);
 
-  // 62px is the shortest drawing measured on an upright phone 320-500px wide and 501-600px tall with the keypad open:
-  // 320x501, a Mine problem with a three-line message.
+  // 62px was the shortest drawing measured on an upright phone 320-500px wide and 501-600px tall with the keypad open,
+  // at 320x501 in a Mine problem with a three-line message, before #237 moved the written problem beside the table. It
+  // stays as a floor for the shorter windows.
   assert.equal(topLevelValue('.dk-keys-short > div', 'flex-direction'), 'row');
   const shortTop = px('.dk-keys-short > div', 'top', /^calc\(50% - (\d+)px\)$/);
   assert.equal(shortTop, height / 2, 'the short row is not centred on the drawing');
@@ -222,7 +223,7 @@ test('Count it keeps its label on one line with the keypad open on an upright ph
   }
 });
 
-test('outside a lesson the bar keeps the problem on one line beside the disk table\'s open keypad on an upright phone 320-360px wide and 501-600px tall', () => {
+test('outside a lesson the bar keeps the problem on one line beside the disk table\'s open keypad on an upright phone 320-500px wide and 501-600px tall', () => {
   const bar = '.play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how))';
   const problem = [`${bar} .problem`, ['white-space: nowrap', 'font-size: min(30px, calc((100vw - 204px) / 5.2))']];
   const rules = [
@@ -231,12 +232,12 @@ test('outside a lesson the bar keeps the problem on one line beside the disk tab
     problem,
     [`${bar} .stats span`, ['white-space: nowrap']],
   ];
-  for (const [width, height] of [[320, 501], [340, 568], [360, 600], [330, 530]]) {
+  for (const [width, height] of [[320, 501], [340, 568], [360, 600], [330, 530], [361, 568], [390, 501], [500, 600]]) {
     for (const [selector, declarations] of rules) {
       assert.ok(declares(selector, declarations, width, height), `${selector} at ${width}x${height}`);
     }
   }
-  for (const [width, height] of [[361, 568], [320, 500], [320, 601], [319, 568], [390, 844], [568, 320]]) {
+  for (const [width, height] of [[501, 568], [320, 500], [320, 601], [319, 568], [390, 844], [568, 320]]) {
     assert.ok(!declares(...problem, width, height), `${problem[0]} reaches ${width}x${height}`);
   }
   // The problem's font, worked out at a window width: it must stay readable at 320px and be full size by 360px.
@@ -316,6 +317,23 @@ test('on its side up to 600px wide the disk table keeps its drawing beside the w
   }
   for (const [width, height] of [[390, 640], [320, 500], [360, 568], [500, 600], [667, 375], [640, 360], [1024, 768]]) {
     assert.notEqual(lastValue('.dk', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
+  }
+});
+
+test('on an upright phone 320-500px wide and 501-600px tall the open keypad\'s written problem, Count it and display sit beside the disk table', () => {
+  const areas = '"table wf" "table actions" "table display" "prompt prompt" "msg msg" "keys keys"';
+  const speaker = '.dk:has(.keypad:not([hidden])) .message-line .speaker';
+  for (const [width, height] of [[320, 501], [360, 568], [390, 600], [450, 540], [500, 501], [500, 600]]) {
+    assert.equal(lastValue('.dk:has(.keypad:not([hidden]))', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
+    assert.equal(lastValue(speaker, 'width', width, height), '40px', `speaker width at ${width}x${height}`);
+    assert.equal(lastValue(speaker, 'height', width, height), '40px', `speaker height at ${width}x${height}`);
+    // The invisible layer around the drawn speaker is what a finger hits.
+    const inset = /^-(\d+)px$/.exec(lastValue(`${speaker}::before`, 'inset', width, height) ?? '');
+    assert.ok(inset, `${speaker}::before sets no negative px inset at ${width}x${height}`);
+    assert.ok(40 + 2 * Number(inset[1]) >= 44, `the speaker's touch area is ${40 + 2 * Number(inset[1])}px at ${width}x${height}`);
+  }
+  for (const [width, height] of [[320, 500], [320, 601], [501, 568], [568, 320], [390, 640], [320, 450]]) {
+    assert.notEqual(lastValue('.dk:has(.keypad:not([hidden]))', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
   }
 });
 

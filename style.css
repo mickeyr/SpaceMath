@@ -1318,10 +1318,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* On an upright phone from 320px to 500px wide and 501px to 600px tall, four rows of keys beside the prompt and message
    left the disk table no height once the keypad was up, and the longest message wrapped onto nine lines in the column
    beside them. While the keypad shows, the keys go into two rows of six across the bottom as in break apart and the
-   number line, so the message gets nearly the full width. The prompt, the message, and Count it beside the display sit
-   above them in the order they are read, with the written problem to their left. The message keeps two lines, so one
-   that appears, wraps or clears takes its height from the table and never moves the keys. Below 330px wide the keys
-   narrow so six still fit, and they stay at least 44px down to 320px. */
+   number line, so the message gets nearly the full width. The next block arranges the rows above them. The message
+   keeps two lines, so one that appears, wraps or clears takes its height from the table and never moves the keys. Below
+   330px wide the keys narrow so six still fit, and they stay at least 44px down to 320px. */
 @media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) and (max-height: 600px) {
   .dk:has(.keypad:not([hidden])) {
     --key: 46px;
@@ -1338,23 +1337,47 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .dk .keypad:not([hidden]) .key { width: min(var(--key), calc((100vw - 54px) / 6)); font-size: 26px; }
 }
 
+/* With the written problem, the prompt, the message and Count it in rows under it, the drawing above still kept columns
+   only 22px to 27.5px wide at 501px tall, too narrow to count or tap. While the keypad shows, the written problem, Count
+   it and the display move into a column beside the table, at the foot of its height, so the table gets those rows'
+   height. The prompt and the message stay full width under it: beside the table the longest refusal took seven lines at
+   320px wide. The 6px gaps stay, as the rings around the speaker and Count it need them, and the space under the keys
+   drops to 4px, which still clears the keys' rings. The message speaker is drawn at 40px, as on the number line, with an
+   invisible layer that keeps the 44px a finger needs, so the message line is no taller than it was. */
+@media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) and (max-height: 600px) {
+  .dk:has(.keypad:not([hidden])) {
+    padding-bottom: 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto auto auto auto auto;
+    grid-template-areas: "table wf" "table actions" "table display" "prompt prompt" "msg msg" "keys keys";
+  }
+  .dk:has(.keypad:not([hidden])) .wf { align-self: end; }
+  .dk:has(.keypad:not([hidden])) .message-line.can-speak { min-height: 40px; }
+  .dk:has(.keypad:not([hidden])) .message-line .speaker { width: 40px; height: 40px; min-width: 0; min-height: 0; border-radius: 12px; position: relative; }
+  .dk:has(.keypad:not([hidden])) .message-line .speaker::before { content: ""; position: absolute; inset: -2px; }
+}
+
 /* On an upright phone from 320px to 360px wide, with the keypad open, Count it had too little width beside a three-digit
    written problem or beside four rows of keys, and its label broke onto two lines. The gap narrows and the button's sides
-   tighten, so the label stays on one line at its full size. */
+   tighten, so the label stays on one line at its full size. From 501px to 600px tall, where Count it sets the width of
+   the column beside the table, the narrower button and gap also keep the table's columns 40px wide while a column's
+   controls show beside the drawing. */
 @media (orientation: portrait) and (min-width: 320px) and (max-width: 360px) and (min-height: 450px) {
   .dk:has(.keypad:not([hidden])) { column-gap: 6px; }
   .dk:has(.keypad:not([hidden])) .dk-actions button { padding: 0 8px; }
 }
 
-/* From 320px to 360px wide in the same heights, a three-digit problem at 30px broke onto three lines between Home and
-   the stats once the keypad was up, so the bar took 124px and left the disk table as little as 62px. While the keypad
-   shows, the bar keeps the problem on one line: the gaps and side padding narrow, Home gives up its padding as it does
-   beside the lesson link, each part of the stats keeps its line, and the problem shrinks with the width to fit. 204px
-   is what the rest of the bar takes: 16px of side padding, two 8px gaps, a 62px Home and the 109px of the longest
-   stats, "Level 5 · Methane 9999". 5.2 is the widest three-digit problem, "888 − 888", in ems. The font is never under
-   22px at 320px wide and reaches its full 30px at 360px. The lesson bar already keeps its one line and is left out,
-   and the written problem beside the keypad still shows the problem at full size. */
-@media (min-width: 320px) and (max-width: 360px) and (min-height: 501px) and (max-height: 600px) {
+/* On an upright phone from 320px to 500px wide and 501px to 600px tall, a three-digit problem at 30px broke onto three
+   lines between Home and the stats once the keypad was up from 320px to 360px wide, so the bar took 124px and left the
+   disk table as little as 62px. From 361px to 500px wide it still broke onto two lines, and the bar's 88px left too
+   little height for the written problem, Count it and the display beside the table. While the keypad shows, the bar
+   keeps the problem on one line: the gaps and side padding narrow, Home gives up its padding as it does beside the
+   lesson link, each part of the stats keeps its line, and the problem shrinks with the width to fit. 204px is what the
+   rest of the bar takes: 16px of side padding, two 8px gaps, a 62px Home and the 109px of the longest stats,
+   "Level 5 · Methane 9999". 5.2 is the widest three-digit problem, "888 − 888", in ems. The font is never under 22px at
+   320px wide and reaches its full 30px at 360px. The lesson bar already keeps its one line and is left out, and the
+   written problem beside the keypad still shows the problem at full size. */
+@media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) and (max-height: 600px) {
   .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) { gap: 8px; padding-left: 8px; padding-right: 8px; }
   .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) .home-button { padding: 0 4px; }
   .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) .problem { white-space: nowrap; font-size: min(30px, calc((100vw - 204px) / 5.2)); }
