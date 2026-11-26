@@ -80,6 +80,7 @@ export function unbundle(table, col, dropCol) {
 
 export function takeDisk(table, col) {
   if (table.phase !== 'work' || table.problem.op !== '-') return refuse('wrong-phase');
+  if (digits(table.problem.b)[col] === 0) return refuse('nothing-to-take', { col });
   if (table.taken[col] === digits(table.problem.b)[col]) return refuse('took-enough');
   if (table.cols[col] === 0) return refuse('nothing-there');
   return ok({

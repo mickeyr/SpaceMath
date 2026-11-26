@@ -4,7 +4,7 @@ import { say } from '../src/messages.js';
 
 const REASONS = [
   'bad-size', 'mixed-places', 'off-line', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
-  'mixed-columns', 'not-ten', 'fewer-than-ten', 'wrong-column', 'took-enough', 'regroup-first', 'take-first', 'wrong-total', 'needed-here', 'not-needed',
+  'mixed-columns', 'not-ten', 'fewer-than-ten', 'wrong-column', 'took-enough', 'nothing-to-take', 'regroup-first', 'take-first', 'wrong-total', 'needed-here', 'not-needed',
   'wrong-part', 'needs-regroup', 'needs-give', 'wrong-place', 'wrong-combine', 'wrong-hop-total',
   'wrong-gap', 'wrong-round', 'wrong-rest', 'bond-round-hundred', 'bond-too-small', 'bond-round-too-big', 'breakapart-not-yet',
 ];
@@ -25,12 +25,16 @@ test('names the column and the count wanted', () => {
   assert.equal(say({ ok: false, reason: 'not-ten', count: 9 }), 'You circled 9. Circle exactly 10.');
   assert.equal(say({ ok: false, reason: 'fewer-than-ten', count: 4 }), 'This column has 4. You need 10 to bundle.');
   assert.equal(say({ ok: false, reason: 'take-first', b: 38 }), 'Take away 38 before you count.');
+  assert.equal(say({ ok: false, reason: 'nothing-to-take', col: 0 }), 'Nothing to take from the ones.');
+  assert.equal(say({ ok: false, reason: 'nothing-to-take', col: 1 }), 'Nothing to take from the tens.');
+  assert.equal(say({ ok: false, reason: 'nothing-to-take', col: 2 }), 'Nothing to take from the hundreds.');
 });
 
 test('fixed sentences', () => {
   assert.equal(say({ ok: false, reason: 'mixed-places' }), 'That hop mixes places. Hop one place at a time.');
   assert.equal(say({ ok: false, reason: 'needed-here' }), 'You still need those to take away.');
   assert.equal(say({ ok: false, reason: 'not-needed' }), 'That column already has enough. Take away first.');
+  assert.equal(say({ ok: false, reason: 'took-enough' }), 'You already took enough from this column.');
   assert.equal(say({ ok: false, reason: 'wrong-column', to: 'left' }), 'Drag it one column to the left.');
   assert.equal(say({ ok: false, reason: 'wrong-column', to: 'right' }), 'Drag it one column to the right.');
   assert.equal(say({ ok: false, reason: 'wrong-hop-total' }), 'Add up your hops again.');

@@ -163,6 +163,19 @@ test('unbundle and takeDisk refusals', () => {
   assert.equal(takeDisk(t, 0).reason, 'nothing-there');
 });
 
+test('takeDisk says there is nothing to take from a column whose digit of b is 0', () => {
+  let t = sub(363, 22);
+  const before = structuredClone(t);
+  assert.deepEqual(takeDisk(t, 2), { ok: false, reason: 'nothing-to-take', col: 2 });
+  assert.deepEqual(t, before);
+  assert.deepEqual(takeDisk(sub(305, 200), 1), { ok: false, reason: 'nothing-to-take', col: 1 });
+  t = times(t, 2, (x) => takeDisk(x, 0));
+  t = times(t, 2, (x) => takeDisk(x, 1));
+  assert.deepEqual(t.taken, [2, 2, 0]);
+  assert.deepEqual(takeDisk(t, 0), { ok: false, reason: 'took-enough' });
+  assert.deepEqual(takeDisk(t, 2), { ok: false, reason: 'nothing-to-take', col: 2 });
+});
+
 test('54 - 52 refuses to unbundle a ten that is still needed', () => {
   const t = sub(54, 52);
   const before = structuredClone(t);
