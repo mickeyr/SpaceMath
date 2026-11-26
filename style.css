@@ -634,10 +634,19 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* A button's 44px minimum takes the place of a flex item's own, so a narrow bar squeezed Home until its word ran out of
    the pill. Home now keeps its word, and beside the link it gives up its padding instead, so it is no wider than the
-   bar squeezed it before and the problem and the stats keep their room. */
+   bar squeezed it before and the problem and the stats keep their room. Only the narrowest bars need the 4px: with the
+   longest stats, "Level 5 · Methane 9999", each 2px of width past 359px leaves room for 1px more on each side. So Home
+   gets 12px, as on the lesson row's pills, from 383px wide, and its usual 18px from 395px, the narrowest widths where
+   the stats still clear the link. */
 @media (max-width: 500px) and (min-height: 501px) {
   .bar .home-button { flex-shrink: 0; }
   .bar:has(.how) .home-button { padding: 0 4px; }
+}
+@media (min-width: 383px) and (max-width: 500px) and (min-height: 501px) {
+  .bar:has(.how) .home-button { padding: 0 12px; }
+}
+@media (min-width: 395px) and (max-width: 500px) and (min-height: 501px) {
+  .bar:has(.how) .home-button { padding: 0 18px; }
 }
 
 @media (max-height: 500px) {
