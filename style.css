@@ -1169,6 +1169,13 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .tool:has(.ba, .nb, .dk) .banner:has(.from-mine) { flex-wrap: wrap; }
 /* The save warning wraps on a phone, so its lines are centred in the strip's column rather than all starting at the left. */
 .tool:has(.ba, .nb, .dk) .banner .notice { text-align: center; text-wrap: balance; }
+/* With the save warning and no mine line the row squeezes Next into its 40px side padding, and a line too long for its
+   box starts at the left padding, so "Next" ran past the button's right edge: 11px at 320×568 in the disk table
+   (scrollWidth 104, clientWidth 93), where the window cut it to "Nex". Centring the label in Next's own box keeps it
+   whole, 14px in from each edge there, and moves nothing else: the strip stays 168px and the table 240px tall. Wrapping
+   the strip made it 216px and shrank the table's disks from 2.4px to 1.1px text; keeping Next's full 144px pushed it
+   past the window's edge. */
+.tool:has(.ba, .nb, .dk) .banner .start { display: flex; align-items: center; justify-content: center; }
 
 @media (max-height: 500px) {
   .tool:has(.ba, .nb, .dk) .banner { padding: 6px; }

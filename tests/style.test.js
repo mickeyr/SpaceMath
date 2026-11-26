@@ -270,6 +270,15 @@ test('a wrapped save warning in the break apart, number bonds and disk table str
   }
 });
 
+// Measured with the save warning and no mine line: the row squeezed Next until "Next" ran past its right edge in the disk
+// table at 320x568, 360x640, 375x667 and 390x600, and in all three tools at 390x844.
+test('Next\'s label is centred in its own box in the break apart, number bonds and disk table strip, so a squeezed Next never cuts it off', () => {
+  const centred = ['display: flex', 'align-items: center', 'justify-content: center'];
+  for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 600], [390, 844], [414, 896], [500, 800]]) {
+    assert.ok(declares('.tool:has(.ba, .nb, .dk) .banner .start', centred, width, height), `${width}x${height}`);
+  }
+});
+
 test('the number line\'s solved banner keeps its reward line 40px, centred and padded off the window\'s edges on upright phones up to 500px wide', () => {
   const rulesFor = (target) => mediaRules(css).filter(({ selector }) => selectorItems(selector).includes(target));
   const declared = (body, property) => body.split(';').map((d) => d.trim().replace(/\s+/g, ' '))
