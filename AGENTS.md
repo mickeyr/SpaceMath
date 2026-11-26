@@ -138,7 +138,9 @@ Break apart (`src/ui/breakapart-view.js`) and number bonds
 and `style.css` shows the compact one wherever the wide one's text measured
 under 14px: on sideways windows 647px wide or less or 421px tall or less, on
 sideways windows 501px tall or more that are 725px wide or less or 540px tall
-or less, and on upright windows narrower than 462px.
+or less, on upright windows narrower than 462px, on upright windows 462-500px
+wide up to 588px tall or 601-838px tall, on upright windows 501-600px wide up
+to 857px tall, and on upright windows over 600px wide up to 908px tall.
 Each tree's geometry is the pure `treeShape` (break apart) or
 `bondShape` (bonds), which takes a problem, a layout and the number filled in
 and is pinned by `tests/breakapart-view.test.js` and `tests/bonds-view.test.js`.

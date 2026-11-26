@@ -5,8 +5,9 @@ import { createKeypad } from './keypad.js';
 import { speakerLine } from './speaker-view.js';
 
 // Each layout's sizes, in the drawing's own units, keyed by the number of places where they differ. style.css shows the
-// compact one where a window, such as a short sideways phone or an upright phone narrower than 462px, leaves the tree
-// too little room for the wide one's numbers. Its bigger numbers need bigger bubbles, sized for three digits because no
+// compact one where a window, such as a short sideways phone, an upright phone up to 461px wide, or up to 500px wide and
+// 601-838px tall, or an upright window wider than 500px and up to 857px tall, leaves the tree too little room for the
+// wide one's numbers. Its bigger numbers need bigger bubbles, sized for three digits because no
 // sum the game deals goes past 999, and on three places each place's sum breaks after its sign onto two lines, lineGap
 // above and below its bubble's middle, because one line leaves no room for the bubble beside it. Each place's branch
 // meets the total's bubble on its edge, turned from its top toward the place by up to meet radians: the compact rows

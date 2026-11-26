@@ -1113,10 +1113,25 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    wide or 421px tall; from 501px tall the bigger keys and the solved screen's reward strip leave it 288px narrower and
    about 287px shorter, so up to 725px wide or 540px tall. Each bound is the last whole pixel measured under 14px; one
    more reaches 14.0px, and 932x430 (14.5px) and 1024x768 (23.6px) keep the wide drawing. The compact drawing measures
-   15.6px or more there, smallest at 601x501. */
+   15.6px or more there, smallest at 601x501. On upright windows 462px wide or more the box is the window less 24px
+   wide, so the wide drawing is limited by height alone, and with 499 + 499, 999 − 888, 985 − 196, Mine and the lessons
+   its smallest text measured under 14px: up to 500px wide, up to 588px tall (5.4px at 462x463, 9.2px at 462x501,
+   13.96px at 588px) and at 601-838px tall (4.5px at 601px, 11.7px at 462x800, 13.96px at 838px), while at 589-600px
+   tall the keys' two rows of six leave it 14.0px or more; at 501-600px wide up to 857px tall (0.5px at 501x600, 10.6px
+   at 540x800, 13.95px at 857px); and wider than 600px up to 908px tall (0.1px at 601x650, 8.0px at 768x800, 13.99px
+   at 908px). Each bound is the last whole pixel measured under 14px; one more reaches 14.0px, and 462x1000 (14.0px),
+   480x900 (14.6px), 600x900 (16.5px) and 768x1024 (20.4px) keep the wide drawing. The compact drawing measures
+   14.0px or more in this range (14.0px at 462x640) except where its box is shorter than about 116.5px (break apart)
+   or 120.4px (bonds), and there it is still larger than the wide drawing: 11.4-13.5px at 462-480px wide and
+   463-481px tall, 9.3px at 601px tall up to 500px wide, 1.1-13.7px at 501-600px wide and 526-733px tall, and
+   0.2-11.8px wider than 600px at 650-775px tall, where the keypad leaves the tree almost no room. */
 @media (orientation: landscape) and (max-width: 647px), (orientation: landscape) and (max-height: 421px),
   (orientation: landscape) and (min-height: 501px) and (max-width: 725px),
-  (orientation: landscape) and (min-height: 501px) and (max-height: 540px), (orientation: portrait) and (max-width: 461px) {
+  (orientation: landscape) and (min-height: 501px) and (max-height: 540px), (orientation: portrait) and (max-width: 461px),
+  (orientation: portrait) and (min-width: 462px) and (max-width: 500px) and (max-height: 588px),
+  (orientation: portrait) and (min-width: 462px) and (max-width: 500px) and (min-height: 601px) and (max-height: 838px),
+  (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 857px),
+  (orientation: portrait) and (min-width: 601px) and (max-height: 908px) {
   .ba-wide { display: none; }
   .ba-compact { display: block; }
 }
