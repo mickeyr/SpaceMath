@@ -11,14 +11,9 @@ import { speakerLine } from './speaker-view.js';
 const P = 52;
 const R = 23;
 const PAD = 13;
-const CW = 2 * P + 2 * PAD;
 const GAP = 14;
-const W = 3 * CW + 2 * GAP;
 const TOP = 66;
-const FRAME = 5 * P;
 const FG = 26;
-const BOTTOM = TOP + 2 * FRAME + FG;
-const H = BOTTOM + 60;
 const TAP = 10;
 const VALUES = [1, 10, 100];
 const HEADS = ['O', 'T', 'H'];
@@ -32,27 +27,50 @@ const STACK = 2 * KEY + 8 + 2 * 6;
 // goes back to the row only with this much column to spare; otherwise the two would undo each other every frame.
 const BACK = 4;
 
-// Hundreds sit on the left, as on a paper place-value chart.
-const colX = (col) => (2 - col) * (CW + GAP);
-const ofHeight = (y) => `${(y / H) * 100}%`;
-const colAt = (x) => 2 - Math.max(0, Math.min(2, Math.floor((x + GAP / 2) / (CW + GAP))));
+// Each column holds two ten-frames, one above the other, so 19 fit as one full ten and nine more. A ten-frame is
+// `across` disks wide and `down` deep: the tall drawing's 2 × 5 frames make thin columns, the wide drawing's 5 × 2
+// frames make a drawing about as wide as it is high, for a short upright phone whose table has width to spare.
+function layout(across, down) {
+  const CW = across * P + 2 * PAD;
+  const FRAME = down * P;
+  const BOTTOM = TOP + 2 * FRAME + FG;
+  // Hundreds sit on the left, as on a paper place-value chart.
+  const colX = (col) => (2 - col) * (CW + GAP);
+  return {
+    CW,
+    FRAME,
+    BOTTOM,
+    W: 3 * CW + 2 * GAP,
+    H: BOTTOM + 60,
+    colX,
+    colAt: (x) => 2 - Math.max(0, Math.min(2, Math.floor((x + GAP / 2) / (CW + GAP)))),
+    spot(col, i, n, frame0 = 0) {
+      const x = colX(col) + PAD + P / 2 + (i % across) * P;
+      // Unbundling twice into one column can push it past 20; squeeze rather than spill out of the column.
+      const y = n > 20
+        ? Math.floor(i / across) * ((2 * FRAME + FG - P) / (Math.ceil(n / across) - 1))
+        : (frame0 + Math.floor(i / 10)) * (FRAME + FG) + Math.floor((i % 10) / across) * P;
+      return { x, y: TOP + P / 2 + y };
+    },
+  };
+}
+
+export const TALL = layout(2, 5);
+export const WIDE = layout(5, 2);
+
+// The wide drawing is only for the short upright phones of `short` in mountDiskTable, and only where it draws the disks
+// larger; everywhere else the table keeps the tall drawing it has always had.
+export function drawingFor(width, height, short) {
+  const wide = Math.min(width / WIDE.W, height / WIDE.H);
+  return short && wide > Math.min(width / TALL.W, height / TALL.H) ? WIDE : TALL;
+}
 
 // In taking away every disk in a column is the same disk, so where a drawn disk is too small for a finger (44px), a press
 // anywhere in a column that still holds disks counts as a press on one of them.
-export function pressedColumn(x, scale, cols) {
+export function pressedColumn(x, scale, cols, drawn = TALL) {
   if (2 * R * scale >= 44) return null;
-  const col = colAt(x);
+  const col = drawn.colAt(x);
   return cols[col] === 0 ? null : col;
-}
-
-// Disks fill two side-by-side files in ten-frames of 2 × 5, so 19 fit as one full ten and nine more.
-function spot(col, i, n, frame0 = 0) {
-  const x = colX(col) + PAD + P / 2 + (i % 2) * P;
-  // Unbundling twice into one column can push it past 20; squeeze rather than spill out of the column.
-  const y = n > 20
-    ? Math.floor(i / 2) * ((2 * FRAME + FG - P) / (Math.ceil(n / 2) - 1))
-    : (frame0 + Math.floor(i / 10)) * (FRAME + FG) + Math.floor((i % 10) / 2) * P;
-  return { x, y: TOP + P / 2 + y };
 }
 
 // Zeros in front of a number are not written: 47 is "47", not "047".
@@ -97,6 +115,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   let fresh = null;
   let fading = null;
   let aloud = null;
+  let drawn = TALL;
   // On a short upright phone the keypad's rows beside or under the prompt leave the table too little height to bundle,
   // so Count it keeps the keypad closed until the table is ready.
   const short = matchMedia('(orientation: portrait) and (min-width: 320px) and (max-width: 500px) and (min-height: 450px) and (max-height: 600px)');
@@ -116,7 +135,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   const disks = () => {
     const list = [];
     const row = (counts, kind, frame0) => counts.forEach((n, col) => {
-      for (let i = 0; i < n; i++) list.push({ col, i, kind, ...spot(col, i, n, frame0) });
+      for (let i = 0; i < n; i++) list.push({ col, i, kind, ...drawn.spot(col, i, n, frame0) });
     });
     if (table.phase === 'build-a') row(table.rowA, 'edit', 0);
     else if (table.phase === 'build-b') {
@@ -131,7 +150,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   const holder = document.createElement('div');
   holder.className = 'dk-table';
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('viewBox', `0 0 ${drawn.W} ${drawn.H}`);
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   svg.setAttribute('role', 'img');
   // The keyboard and switch controls, one group for each column; style.css keeps them out of sight until one has focus.
@@ -149,20 +168,45 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   el.append(root);
 
   // The drawing keeps its shape inside its box, so the controls' layer is fitted to the drawing rather than to the box.
-  // Shown controls must not hide the disks he is placing. Where a column fits two side by side, they sit in the label
-  // band above the disks. Narrower, a full column of 19 leaves no gap inside the drawing that holds one, so only the
-  // focused column's controls show, stacked beside the drawing, and style.css outlines that column instead. A drawing
-  // shorter than the stack (568×320) takes them side by side there instead, so they stay clear of the bar and prompt.
-  const scale = () => Math.min(holder.clientWidth / W, holder.clientHeight / H);
+  // On a short upright phone (`short`) the table's box is wide and low, so where it draws larger disks the table takes
+  // the wide drawing, and goes back to the tall one as the box changes; the box never depends on the drawing.
+  // Shown controls must not hide the disks he is placing. Where a column of the tall drawing fits two side by side, they
+  // sit in the label band above the disks. Narrower, a full column of 19 leaves no gap inside the drawing that holds one,
+  // so only the focused column's controls show, stacked beside the drawing, and style.css outlines that column instead.
+  // A drawing shorter than the stack (568×320) takes them side by side there instead, so they stay clear of the bar and
+  // prompt. The wide drawing's label band is too low for a button, so its controls always stand beside it: stacked in
+  // the strip style.css keeps for them while the box holds the stack, else side by side, and where that row has no room
+  // right of the drawing the table keeps the tall drawing. The drawing is chosen for the box without that strip, so a
+  // keyboard or switch player reaching the controls, or leaving them, never sees every disk rearranged.
+  const scale = () => Math.min(holder.clientWidth / drawn.W, holder.clientHeight / drawn.H);
+  const roomBeside = (w, h) => {
+    const right = holder.getBoundingClientRect().left + (w + WIDE.W * Math.min(w / WIDE.W, h / WIDE.H)) / 2;
+    return innerWidth - right >= 2 * KEY + KEY_GAP + 10 + 6;
+  };
   const fit = () => {
+    const w = holder.clientWidth;
+    const h = holder.clientHeight;
+    // On a short upright phone the table's only right margin is the strip focus gives the stacked controls.
+    const unfocused = w + parseFloat(getComputedStyle(holder).marginRight);
+    let next = drawingFor(unfocused, h, short.matches);
+    if (next === WIDE && h < STACK && !roomBeside(unfocused, h)) next = TALL;
+    if (next !== drawn) {
+      drawn = next;
+      svg.setAttribute('viewBox', `0 0 ${drawn.W} ${drawn.H}`);
+      // A gesture's points are in the old drawing's units.
+      if (gesture) abandon();
+      else renderTable();
+    }
+    const { W, H, CW, colX } = drawn;
     const s = scale();
     keys.style.width = `${W * s}px`;
     keys.style.height = `${H * s}px`;
-    keys.style.left = `${(holder.clientWidth - W * s) / 2}px`;
-    keys.style.top = `${(holder.clientHeight - H * s) / 2}px`;
-    const row = CW * s >= 2 * KEY + KEY_GAP + (keys.classList.contains('dk-keys-stack') ? BACK : 0);
+    keys.style.left = `${(w - W * s) / 2}px`;
+    keys.style.top = `${(h - H * s) / 2}px`;
+    const row = drawn === TALL && CW * s >= 2 * KEY + KEY_GAP + (keys.classList.contains('dk-keys-stack') ? BACK : 0);
     keys.classList.toggle('dk-keys-stack', !row);
-    keys.classList.toggle('dk-keys-short', !row && H * s < STACK);
+    keys.classList.toggle('dk-keys-short', !row && (drawn === WIDE ? h : H * s) < STACK);
+    const ofHeight = (y) => `${(y / H) * 100}%`;
     for (const group of keys.children) {
       const col = Number(group.dataset.col);
       group.style.left = row ? `${(colX(col) / W) * 100}%` : '';
@@ -203,7 +247,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     else if (building && (g.kind === 'column' || g.kind === 'locked')) apply(addDisk(table, g.col));
     else if (g.kind === 'disk') {
       const n = table.cols[g.col];
-      if (apply(takeDisk(table, g.col))) fading = { col: g.col, ...spot(g.col, n - 1, n) };
+      if (apply(takeDisk(table, g.col))) fading = { col: g.col, ...drawn.spot(g.col, n - 1, n) };
     }
   }
 
@@ -237,7 +281,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     picked = null;
     const n = table.cols[col];
     const accepted = apply(moveDisk(table, move, col));
-    if (accepted && move === 'take') fading = { col, ...spot(col, n - 1, n) };
+    if (accepted && move === 'take') fading = { col, ...drawn.spot(col, n - 1, n) };
     else if (accepted && move === 'bundle') fresh = { col: col + 1, from: table.cols[col + 1] - 1 };
     else if (accepted && move === 'unbundle') fresh = { col: col - 1, from: table.cols[col - 1] - 10 };
     render();
@@ -247,8 +291,8 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   function finish(g, p) {
     if (!g.moved) tap(g);
     else if (g.kind === 'loop') circled(g.path);
-    else if (g.kind === 'group') dropGroup(colAt(p.x));
-    else if (g.kind === 'disk') dropDisk(g.col, colAt(p.x));
+    else if (g.kind === 'group') dropGroup(drawn.colAt(p.x));
+    else if (g.kind === 'disk') dropDisk(g.col, drawn.colAt(p.x));
     render();
   }
 
@@ -279,12 +323,12 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
       g.kind = 'disk';
       if (isDisk) g.nodes = [target];
       else {
-        g.col = pressedColumn(start.x, scale(), table.cols);
+        g.col = pressedColumn(start.x, scale(), table.cols, drawn);
         if (g.col === null) return;
         // The column's last disk, the one a tap fades, is carried from its centre so it sits under the finger.
         const n = table.cols[g.col];
         g.nodes = [svg.querySelector(`[data-col="${g.col}"][data-i="${n - 1}"]`)];
-        g.start = spot(g.col, n - 1, n);
+        g.start = drawn.spot(g.col, n - 1, n);
       }
     } else if (isDisk && picked?.col === col && picked.idx.has(i)) {
       g.kind = 'group';
@@ -340,6 +384,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
 
   function drawing() {
     const parts = [];
+    const { CW, FRAME, BOTTOM, colX } = drawn;
     const mid = TOP + FRAME + FG / 2;
     // A label the shown controls stand in for; style.css hides only these, so a column with no controls keeps its heading.
     const keyed = new Set(diskControls(table).map((c) => c.col));
