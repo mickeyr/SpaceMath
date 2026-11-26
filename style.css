@@ -1130,9 +1130,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .nl-hops button { min-height: 44px; }
 }
 
-/* On its side below 360px tall (the same phone with the browser's bars showing) the prompt and four rows of keys are taller
-   than the space beside the tree, so ✓ falls off the bottom. The display moves left of the keys and the gaps shrink, which
-   keeps every key on screen without taking any height from the tree. */
+/* On its side 360px tall the prompt and four rows of keys are taller than the space beside the tree, so ✓ falls off the
+   bottom. The display moves left of the keys and the gaps shrink, which keeps every key on screen without taking any height
+   from the tree. Below 360px tall (the same phone with the browser's bars showing) that is not enough, so the next block
+   packs break apart's pad as this one packs number bonds'. */
 @media (max-height: 360px) {
   .ba .ba-pad { gap: 4px; }
   .ba .ba-prompt { line-height: 1.2; min-height: 2.4em; width: 222px; }
@@ -1149,6 +1150,37 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .nb .ba-prompt { grid-area: prompt; width: auto; line-height: 1.2; min-height: 0; }
   .nb .keypad-display { grid-area: display; width: auto; }
   .nb .keypad-keys { grid-area: keys; gap: 4px; }
+}
+
+/* On its side below 360px tall the top line takes 68px to 100px, and under it a pad of prompt, display and four rows of
+   keys is taller than what is left, so Delete, 0 and ✓ fall off the bottom. On the number line the keys also dropped when
+   the prompt wrapped or the lesson line grew. Break apart's pad becomes number bonds': 46px keys, the prompt and display in
+   a column left of them, and the pad on the bottom edge; its gaps and the prompt's line height come from the block above.
+   The number line's keys go to the bottom right, beside the line, and the prompt and display move into Flip's row, so the
+   keys stay put whatever the prompt or the top line holds. With the keypad's box gone its dimming moves to the display and
+   keys. */
+@media (orientation: landscape) and (max-height: 359px) {
+  .ba { --key: 46px; padding-bottom: 8px; }
+  .ba .ba-pad { display: grid; grid-template: "prompt keys" minmax(0, 1fr) "display keys" auto / 104px auto; align-self: safe end; }
+  .ba .keypad:not([hidden]) { display: contents; }
+  .ba .ba-prompt { grid-area: prompt; width: auto; min-height: 0; }
+  .ba .keypad-display { grid-area: display; width: auto; }
+  .ba .keypad-keys { grid-area: keys; }
+  .nl {
+    padding-bottom: 8px;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-areas: "line line line keys" "msg msg msg keys" "hops prompt display keys";
+  }
+  .nl:has(.nl-modes) {
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "line line line keys" "modes modes modes keys" "msg msg msg keys" "hops prompt display keys";
+  }
+  .nl .nl-pad, .nl .keypad { display: contents; }
+  .nl .keypad[inert] > * { opacity: 0.35; }
+  .nl .nl-prompt { grid-area: prompt; max-width: none; align-self: center; }
+  .nl .keypad-display { grid-area: display; width: calc(2 * var(--key)); align-self: center; }
+  .nl .keypad-keys { grid-area: keys; align-self: end; }
 }
 
 /* Motion only when the device allows it. Later animated screens add their animations inside this block too. */

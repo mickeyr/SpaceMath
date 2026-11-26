@@ -359,3 +359,23 @@ test('countsLine reads the row being built, then the columns', () => {
   assert.equal(countsLine(b), '100s: 0, 10s: 0, 1s: 1');
   assert.equal(countsLine(t15), '100s: 0, 10s: 7, 1s: 15');
 });
+
+test('countsLine adds what has been taken from each column in subtraction once the first number is built', () => {
+  const start = sub(52, 25);
+  assert.equal(countsLine(start), '100s: 0, 10s: 5, 1s: 2. Took 0 of 2 10s, 0 of 5 1s.');
+  const unbundled = unbundle(start, 1, 0).table;
+  assert.equal(countsLine(unbundled), '100s: 0, 10s: 4, 1s: 12. Took 0 of 2 10s, 0 of 5 1s.');
+  const partWay = times(unbundled, 3, (t) => takeDisk(t, 0));
+  assert.equal(countsLine(partWay), '100s: 0, 10s: 4, 1s: 9. Took 0 of 2 10s, 3 of 5 1s.');
+  const allTaken = times(times(partWay, 2, (t) => takeDisk(t, 0)), 2, (t) => takeDisk(t, 1));
+  assert.equal(countsLine(allTaken), '100s: 0, 10s: 2, 1s: 7. Took 2 of 2 10s, 5 of 5 1s.');
+  const done = submitTotal(allTaken, 27).table;
+  assert.equal(done.phase, 'done');
+  assert.equal(countsLine(done), '100s: 0, 10s: 2, 1s: 7. Took 2 of 2 10s, 5 of 5 1s.');
+  assert.equal(countsLine(sub(87, 20)), '100s: 0, 10s: 8, 1s: 7. Took 0 of 2 10s.');
+  const stillBuilding = times(newTable({ a: 52, b: 25, op: '-' }), 2, (t) => addDisk(t, 1));
+  assert.equal(countsLine(stillBuilding), '100s: 0, 10s: 2, 1s: 0');
+  const added = submitTotal(bundleColumn(add(47, 38), 0).table, 85).table;
+  assert.equal(added.phase, 'done');
+  assert.equal(countsLine(added), '100s: 0, 10s: 8, 1s: 5');
+});
