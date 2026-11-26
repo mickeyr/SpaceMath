@@ -1548,9 +1548,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .nl .keypad-display { margin-right: calc((100vw - 24px - (6 * var(--key) + 30px)) / 2); }
 }
 
-/* On an upright phone from 320px to 500px wide and 501px to 600px tall, four rows of keys beside the prompt and message
-   left the disk table no height once the keypad was up, and the longest message wrapped onto nine lines in the column
-   beside them. While the keypad shows, the keys go into two rows of six across the bottom as in break apart and the
+/* This block covers upright phones 320px to 500px wide from 501px tall, with no upper height: at 501px to 600px tall,
+   four rows of keys beside the prompt and message left the disk table no height once the keypad was up, and the longest
+   message wrapped onto nine lines in the column beside them. While the keypad shows, the keys go into two rows of six
+   across the bottom as in break apart and the
    number line, so the message gets nearly the full width. The next block arranges the rows above them. The message
    keeps two lines, so one that appears, wraps or clears takes its height from the table and never moves the keys. Below
    330px wide the keys narrow so six still fit, and they stay at least 44px down to 320px. It covers every upright phone

@@ -761,7 +761,7 @@ test('on its side up to 600px wide the disk table keeps its drawing beside the w
   }
 });
 
-test('on an upright phone 320-500px wide and 501-600px tall the open keypad\'s written problem, Count it and display sit beside the disk table', () => {
+test('on an upright phone 320-500px wide from 501px tall up to 707-923px tall depending on the width, the open keypad\'s written problem, Count it and display sit beside the disk table', () => {
   const areas = '"table wf" "table actions" "table display" "prompt prompt" "msg msg" "keys keys"';
   const speaker = '.dk:has(.keypad:not([hidden])) .message-line .speaker';
   for (const [width, height] of [[320, 501], [360, 568], [390, 600], [450, 540], [500, 501], [500, 600], [320, 601], [450, 839],
