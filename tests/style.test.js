@@ -731,6 +731,25 @@ test('on its side up to 600px wide the disk table keeps its full height beside t
   }
 });
 
+test('on its side up to 600px wide the open keypad\'s written problem packs its columns 4px apart, leaving the message its width', () => {
+  const wf = '.dk:has(.keypad:not([hidden])) .wf';
+  for (const [width, height] of [[480, 320], [480, 360], [533, 320], [568, 320], [600, 340], [600, 400]]) {
+    assert.equal(lastValue(wf, 'column-gap', width, height), '4px', `${wf} at ${width}x${height}`);
+    // The keys' rows can be wider than the columns above them, and the spare width would move the display off the edge.
+    assert.equal(lastValue('.dk .keypad:not([hidden]) .keypad-display', 'justify-self', width, height), 'end',
+      `.keypad-display at ${width}x${height}`);
+  }
+  for (const [width, height] of [[390, 640], [320, 600], [360, 568], [640, 360], [667, 375], [1024, 768]]) {
+    assert.notEqual(lastValue(wf, 'column-gap', width, height), '4px', `${wf} at ${width}x${height}`);
+  }
+  // The adding refusal fits two lines only at the message's width: the display's and the 12px gap's.
+  for (const [width, height] of [[480, 320], [480, 360]]) {
+    assert.equal(lastValue('.dk .keypad:not([hidden]) .keypad-display', 'width', width, height), 'calc(2 * var(--key))',
+      `.keypad-display at ${width}x${height}`);
+    assert.equal(lastValue('.dk:has(.keypad:not([hidden]))', 'gap', width, height), '4px 12px', `.dk at ${width}x${height}`);
+  }
+});
+
 test('on its side up to 600px wide the disk table keeps its drawing beside the written problem while the keypad is closed', () => {
   const areas = '"table wf ." "table wf prompt" "table wf msg" "table wf actions" "table wf ."';
   for (const [width, height] of [[568, 320], [480, 320], [480, 360], [533, 320], [600, 340], [600, 400], [500, 450], [500, 480],
