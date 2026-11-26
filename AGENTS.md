@@ -38,7 +38,10 @@ types nothing into the next answer, while a fresh press of Enter still acts.
 The disk table's keyboard and switch controls come from `diskControls` and
 `moveDisk` in `src/disks.js`; they are hidden until one has focus, then shown
 over their columns. Focus stays on the pressed control, and each press is
-announced through `#announcer`.
+announced through `#announcer`: the column counts from `countsLine`, which in
+subtraction after the first number is built also gives each column's "took N
+of M" tally. A refused press announces its refusal instead. The drawing's
+label uses the same line.
 The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start

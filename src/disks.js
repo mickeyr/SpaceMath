@@ -127,5 +127,9 @@ export function moveDisk(table, move, col) {
 
 export function countsLine(table) {
   const shown = building(table) ? table[rowKey(table)] : table.cols;
-  return [2, 1, 0].map((col) => `${PLACES[col]}: ${shown[col]}`).join(', ');
+  const counts = [2, 1, 0].map((col) => `${PLACES[col]}: ${shown[col]}`).join(', ');
+  if (table.problem.op !== '-' || table.phase === 'build-a') return counts;
+  const want = digits(table.problem.b);
+  const took = [2, 1, 0].filter((col) => want[col] > 0).map((col) => `${table.taken[col]} of ${want[col]} ${PLACES[col]}`);
+  return `${counts}. Took ${took.join(', ')}.`;
 }
