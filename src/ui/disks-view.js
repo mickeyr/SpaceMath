@@ -66,9 +66,11 @@ export function drawingFor(width, height, short) {
 }
 
 // In taking away every disk in a column is the same disk, so where a drawn disk is too small for a finger (44px), a press
-// anywhere in a column that still holds disks counts as a press on one of them.
-export function pressedColumn(x, scale, cols, drawn = TALL) {
+// anywhere in a column that still holds disks counts as a press on one of them. Once the table is `ready` (taking away
+// done, keypad open) the box beside the drawing is no longer part of the outer columns.
+export function pressedColumn(x, scale, cols, drawn = TALL, ready = false) {
   if (2 * R * scale >= 44) return null;
+  if (ready && (x < 0 || x > drawn.W)) return null;
   const col = drawn.colAt(x);
   return cols[col] === 0 ? null : col;
 }
@@ -323,7 +325,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
       g.kind = 'disk';
       if (isDisk) g.nodes = [target];
       else {
-        g.col = pressedColumn(start.x, scale(), table.cols, drawn);
+        g.col = pressedColumn(start.x, scale(), table.cols, drawn, counting && countBlocker(table) === null);
         if (g.col === null) return;
         // The column's last disk, the one a tap fades, is carried from its centre so it sits under the finger.
         const n = table.cols[g.col];

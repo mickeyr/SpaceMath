@@ -140,6 +140,8 @@ Modes do not know which tool is in use.
   - Where disks are drawn smaller than a 44-point touch target, a press
     anywhere in a column counts as a press on one of its disks, to tap away
     or drag up, because in taking away every disk in a column is the same.
+    Once he has taken away all he needs and the keypad is open, a press in
+    the blank space beside the drawing does nothing. *(My call.)*
 - On an upright phone 450–600px tall, Count it leaves the keypad closed while
   a column still holds 10 or more, or while taking away is not finished, so
   the table keeps its room. The message says why, and the keypad opens by
