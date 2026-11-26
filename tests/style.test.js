@@ -229,6 +229,32 @@ test('a wrapped save warning in the break apart, number bonds and disk table str
   }
 });
 
+test('the number line\'s solved banner keeps its reward line 40px, centred and padded off the window\'s edges on upright phones up to 500px wide', () => {
+  const rulesFor = (target) => mediaRules(css).filter(({ selector }) => selectorItems(selector).includes(target));
+  const declared = (body, property) => body.split(';').map((d) => d.trim().replace(/\s+/g, ' '))
+    .filter((d) => d.startsWith(`${property}:`)).map((d) => d.slice(property.length + 1).trim()).at(-1);
+  const earned = rulesFor('.tool:has(.nl) .earned');
+  assert.ok(earned.length > 0, 'no rule selects .tool:has(.nl) .earned');
+  for (const { media, selector } of earned) {
+    assert.notEqual(media, null, `${selector} applies at every window size`);
+    for (const [width, height] of [[320, 900], [344, 900]]) assert.ok(matches(media, width, height), `${selector} misses ${width}x${height}`);
+    for (const [width, height] of [[501, 900], [844, 390]]) assert.ok(!matches(media, width, height), `${selector} reaches ${width}x${height}`);
+  }
+  const phone = earned.filter(({ media }) => matches(media, 320, 900)).at(-1).body;
+  assert.ok(pxValue(declared(phone, 'font-size')) <= 40, `the reward line is ${declared(phone, 'font-size')} at 320px wide`);
+  assert.equal(declared(phone, 'text-align'), 'center');
+  const banner = rulesFor('.tool:has(.nl) .banner');
+  assert.ok(banner.length > 0, 'no rule selects .tool:has(.nl) .banner');
+  for (const { media, selector, body } of banner) {
+    assert.notEqual(media, null, `${selector} applies at every window size`);
+    for (const [width, height] of [[320, 900], [344, 900]]) assert.ok(matches(media, width, height), `${selector} misses ${width}x${height}`);
+    assert.ok(!matches(media, 501, 900), `${selector} reaches 501x900`);
+    const padding = declared(body, 'padding')?.split(' ') ?? [];
+    const sides = padding.length === 1 ? [padding[0], padding[0]] : [padding[1], padding[3] ?? padding[1]];
+    for (const side of sides) assert.ok(pxValue(side) >= 8, `${selector} { padding: ${padding.join(' ')} } leaves under 8px at a side`);
+  }
+});
+
 // The last value a rule outside every @media block gives this selector for the property.
 function topLevelValue(selector, property) {
   const values = mediaRules(css)

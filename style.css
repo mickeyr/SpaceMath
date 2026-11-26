@@ -1145,6 +1145,13 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .tool:has(.ba, .nb, .dk) .banner .start:focus-visible { outline-offset: 2px; }
 }
 
+/* At 56px the number line's reward line is wider than a 320-375px phone, so it wrapped and started at the window's left
+   edge. 40px is the other tools' size, and the padding and centring keep a margin if a wider phone font still wraps it. */
+@media (max-width: 500px) {
+  .tool:has(.nl) .banner { padding: 0 12px; }
+  .tool:has(.nl) .earned { font-size: 40px; text-align: center; }
+}
+
 @media (max-height: 500px) {
   :root { --key: 46px; }
   .bar { padding: 4px 12px; }
