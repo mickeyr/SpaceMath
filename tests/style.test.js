@@ -159,3 +159,50 @@ test('the solved tree gets the empty rows back only on an upright phone up to 50
     }
   }
 });
+
+// The last value a rule outside every @media block gives this selector for the property.
+function topLevelValue(selector, property) {
+  const values = mediaRules(css)
+    .filter(({ media, selector: s }) => media === null && selectorItems(s).includes(selector))
+    .flatMap(({ body }) => body.split(';').map((d) => d.trim().replace(/\s+/g, ' ')))
+    .filter((d) => d.startsWith(`${property}:`))
+    .map((d) => d.slice(property.length + 1).trim());
+  assert.ok(values.length > 0, `no top-level ${selector} rule sets ${property}`);
+  return values.at(-1);
+}
+
+function px(selector, property, pattern) {
+  const value = topLevelValue(selector, property);
+  const found = pattern.exec(value);
+  assert.ok(found, `${selector} { ${property}: ${value} } is not the px value this test reads`);
+  return Number(found[1]);
+}
+
+// Checks the sizes against two measured drawing heights, not the live layout: a layout change that shrinks the drawing
+// below 62px gets past it.
+test('the disk table\'s shown controls and their focus rings fit the drawing an upright phone 501-600px tall leaves with the keypad open', () => {
+  const ring = px('.play :is(button, a):focus-visible', 'outline', /^(\d+)px\b/)
+    + px('.play .dk-keys button:focus-visible', 'outline-offset', /^(\d+)px$/);
+  const key = px('.dk-keys button', 'width', /^(\d+)px$/);
+  assert.ok(key >= 44, `.dk-keys button is ${key}px wide`);
+  const height = px('.dk-keys button', 'height', /^(\d+)px$/);
+  assert.ok(height >= 44, `.dk-keys button is ${height}px tall`);
+
+  // 108px is STACK in src/ui/disks-view.js: below it fit lays the controls side by side instead of stacking them.
+  const gap = px('.dk-keys-stack > div', 'gap', /^(\d+)px$/);
+  const stackTop = px('.dk-keys-stack > div', 'top', /^calc\(50% - (\d+)px\)$/);
+  assert.equal(stackTop, (2 * height + gap) / 2, 'the stack is not centred on the drawing');
+  assert.ok(2 * height + gap + 2 * ring <= 108, `the stack and its ring need ${2 * height + gap + 2 * ring}px`);
+
+  // 62px is the shortest drawing measured on an upright phone 320-500px wide and 501-600px tall with the keypad open:
+  // 320x501, a Mine problem with a three-line message.
+  assert.equal(topLevelValue('.dk-keys-short > div', 'flex-direction'), 'row');
+  const shortTop = px('.dk-keys-short > div', 'top', /^calc\(50% - (\d+)px\)$/);
+  assert.equal(shortTop, height / 2, 'the short row is not centred on the drawing');
+  assert.ok(height + 2 * ring <= 62, `the short row and its ring need ${height + 2 * ring}px`);
+
+  for (const [width, h] of [[320, 501], [360, 568], [500, 600], [320, 600], [500, 501]]) {
+    assert.ok(declares('.dk-table:has(.dk-keys-stack:focus-within)', ['margin-right: 54px'], width, h),
+      `.dk-table:has(.dk-keys-stack:focus-within) keeps no 54px strip at ${width}x${h}`);
+  }
+});
