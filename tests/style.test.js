@@ -786,6 +786,24 @@ test('on an upright phone 320-500px wide and 601px tall or more the disk table\'
   }
 });
 
+test('on an upright window 501-600px wide and 601px tall or more the disk table\'s open keypad keeps four rows of keys beside the message', () => {
+  const dk = '.dk:has(.keypad:not([hidden]))';
+  const areas = '"table table" "wf pad" "prompt pad" "msg pad" "actions pad"';
+  for (let width = 501; width <= 600; width++) {
+    for (const height of [601, 640, 740, 900, 1200]) {
+      assert.equal(lastValue(dk, 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
+      const keys = lastValue('.dk .keypad:not([hidden]) .keypad-keys', 'grid-template-columns', width, height) ?? '';
+      assert.ok(!keys.startsWith('repeat(6,'), `.keypad-keys at ${width}x${height} has ${keys}`);
+      // The longest refusal was measured at three lines at 22px, so a smaller message here would need measuring again.
+      assert.equal(lastValue('.message', 'font-size', width, height), '22px', `.message at ${width}x${height}`);
+      for (const selector of ['.dk .message', `${dk} .message`]) {
+        assert.equal(lastValue(selector, 'font-size', width, height), null, `${selector} at ${width}x${height}`);
+      }
+    }
+  }
+  assert.notEqual(lastValue(dk, 'grid-template-areas', 500, 601), areas, '.dk at 500x601');
+});
+
 test('the written problem\'s column headings beside the disk table are 14px or more at every window size', () => {
   const sizes = mediaRules(css)
     .filter(({ selector }) => selectorItems(selector).some((item) => item.endsWith('.wf-head')))
