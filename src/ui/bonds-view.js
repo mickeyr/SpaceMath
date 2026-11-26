@@ -6,13 +6,34 @@ import { speakerLine } from './speaker-view.js';
 // Each layout's sizes, in the drawing's own units. style.css shows the compact one where a short sideways phone leaves
 // the bond too little room for the wide one's numbers. Its bigger numbers need bigger bubbles, sized for three digits
 // because no sum the game deals goes past 999.
-const WIDE = {
+export const WIDE = {
   name: 'ba-wide', W: 1000, H: 580, R: 46, TOP: 70, stem: 30, PARTS: 210, EQ_X: 640, EQ_Y: [350, 490], gap: 14,
 };
-const COMPACT = {
+export const COMPACT = {
   name: 'ba-compact', W: 1000, H: 430, R: 56, TOP: 31, stem: 22, PARTS: 126, EQ_X: 640, EQ_Y: [248, 370], gap: 14,
 };
 const sign = (op) => (op === '+' ? '+' : '−');
+
+// Every bubble, branch and sum anchor of problem's bond in layout L once filled answers are in, in the shape of
+// treeShape in breakapart-view.js: two parts under the split number, then the two equations' answers.
+export function bondShape(problem, L, filled) {
+  const { R } = L;
+  const splitX = problem.op === '+' ? 700 : 300;
+  const bubbles = [
+    { x: splitX - 110, y: L.PARTS, r: R },
+    { x: splitX + 110, y: L.PARTS, r: R },
+    { x: L.EQ_X, y: L.EQ_Y[0], r: R },
+    { x: L.EQ_X, y: L.EQ_Y[1], r: R },
+  ];
+  const branches = [0, 1].map((i) => (
+    { x1: splitX, y1: L.TOP + L.stem, x2: bubbles[i].x, y2: L.PARTS - R, joins: [i] }
+  ));
+  // Each equation appears once both numbers on its left are known: the first part, then the first equation's answer.
+  const sums = [[2, 1], [3, 3]]
+    .filter(([, knownAt]) => filled >= knownAt)
+    .map(([step]) => ({ step, lines: [{ x: L.EQ_X - R - L.gap, y: bubbles[step].y }] }));
+  return { bubbles, branches, sums };
+}
 
 export function mountBonds(el, problem, { onSolved, onStep }) {
   let bond = newBond(problem);
@@ -20,13 +41,6 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
   let message = '';
 
   const { steps } = bond;
-  const splitX = problem.op === '+' ? 700 : 300;
-  const spotsIn = (L) => [
-    { x: splitX - 110, y: L.PARTS },
-    { x: splitX + 110, y: L.PARTS },
-    { x: L.EQ_X, y: L.EQ_Y[0] },
-    { x: L.EQ_X, y: L.EQ_Y[1] },
-  ];
 
   const fill = (n) => {
     const result = tryFill(bond, n);
@@ -43,26 +57,22 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
   };
 
   const drawn = (L) => {
-    const { R, TOP, PARTS } = L;
-    const spots = spotsIn(L);
+    const { TOP } = L;
     const now = bond.filled.length;
+    const { bubbles, branches, sums } = bondShape(problem, L, now);
     const parts = [
       `<text class="ba-whole" x="300" y="${TOP}">${problem.a}</text>`,
       `<text class="ba-whole" x="500" y="${TOP}">${sign(problem.op)}</text>`,
       `<text class="ba-whole" x="700" y="${TOP}">${problem.b}</text>`,
-      `<line class="ba-branch" x1="${splitX}" y1="${TOP + L.stem}" x2="${spots[0].x}" y2="${PARTS - R}"/>`,
-      `<line class="ba-branch" x1="${splitX}" y1="${TOP + L.stem}" x2="${spots[1].x}" y2="${PARTS - R}"/>`,
+      ...branches.map(({ x1, y1, x2, y2 }) => `<line class="ba-branch" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`),
     ];
-    // Each equation appears once both numbers on its left are known: the first part, then the first equation's answer.
-    [[2, 1], [3, 3]].forEach(([i, knownAt]) => {
-      const { x, y, op } = steps[i];
-      if (now >= knownAt) {
-        parts.push(`<text class="ba-eq" x="${L.EQ_X - R - L.gap}" y="${spots[i].y}">${x} ${sign(op)} ${y} =</text>`);
-      }
+    sums.forEach(({ step, lines: [at] }) => {
+      const { x, y, op } = steps[step];
+      parts.push(`<text class="ba-eq" x="${at.x}" y="${at.y}">${x} ${sign(op)} ${y} =</text>`);
     });
-    spots.forEach(({ x, y }, i) => {
+    bubbles.forEach(({ x, y, r }, i) => {
       const state = i < now ? 'ba-filled' : i === now ? 'ba-now' : 'ba-empty';
-      parts.push(`<g class="ba-bubble ${state}"><circle cx="${x}" cy="${y}" r="${R}"/>`
+      parts.push(`<g class="ba-bubble ${state}"><circle cx="${x}" cy="${y}" r="${r}"/>`
         + (i < now ? `<text x="${x}" y="${y}">${bond.filled[i]}</text>` : '') + '</g>');
     });
 
