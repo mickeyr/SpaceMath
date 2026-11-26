@@ -97,6 +97,26 @@ test('every lesson id is listed, its tool has a reader, its problem can be shown
   }
 });
 
+// On a 568×320 phone held sideways, beside the widest stats (Level 5 · Methane 9999) and the speaker, the lesson line is
+// 142px wide (style.css). The longest line measured there to take three lines, "Tens are easy to add. Count up from 38
+// to the next ten.", has 55 characters; a line much longer takes a fourth and runs into the tool below.
+const LONGEST_LINE = 55;
+
+test('every lesson line is short enough to take three lines beside the bar on a short phone held sideways', () => {
+  for (const [id, lesson] of Object.entries(LESSON_DATA)) {
+    const read = lesson.mode === 'count-up' ? countUpStep : STEP_READERS[lesson.tool];
+    const opened = read(lesson.problem, OPENINGS[lesson.tool](lesson));
+    for (const step of READERS.get(read)(lesson.problem)) {
+      const values = {
+        ...opened, ...lesson.problem, at: 34, pending: 20, toGo: 25, hop: 20, toTake: 10, from: 'ones', to: 'tens',
+        place: 'tens',
+      };
+      const sentence = lesson.lines[step](values);
+      assert.ok(sentence.length <= LONGEST_LINE, `${id} ${step}: "${sentence}" has ${sentence.length} characters`);
+    }
+  }
+});
+
 test('before Mars break apart can show the plain taking away lesson but not the regrouped one', () => {
   assert.equal(cantShow('breakapart', LESSON_DATA['breakapart:-'].problem, FRESH), null);
   assert.deepEqual(cantShow('breakapart', LESSON_DATA['breakapart:regroup'].problem, FRESH), { reason: 'breakapart-not-yet' });
@@ -330,7 +350,7 @@ const up = LESSON_DATA[UP].problem;
 const upStart = { line: newLine(up, 'count-up'), dir: 1, pending: null };
 const upLine = (state) => lessonLine(UP, state);
 const upStep = (state) => countUpStep(up, state).step;
-const UP_TOTAL = 'You made it to 52! Add up your hops. How far did you go?';
+const UP_TOTAL = 'You got to 52! Add up your hops. How far did you go?';
 const UP_DONE = 'You did it! 52 − 47 = 5.';
 const UP_WRONG_WAY = 'To count up, hop to the right. Tap Flip.';
 
@@ -508,8 +528,8 @@ const BA_TAKE_STEPS = ['split-a', 'split-a', 'split-b', 'split-b', 'place', 'pla
 const BA_REGROUP = 'breakapart:regroup';
 const baRegroupProblem = LESSON_DATA[BA_REGROUP].problem;
 const BA_REGROUP_LINES = [
-  '52 has too few ones. Move one ten to the ones. Type the tens part.',
-  'Add that ten to the ones, so you can take away. Type the ones part.',
+  '52 has too few ones. Move a ten. Type the tens part.',
+  'Add that ten to the ones. Type the ones part.',
   'Now split 17 into tens and ones. Type the tens part.',
   'Now split 17 into tens and ones. Type the ones part.',
   'Take away the tens.',
@@ -724,7 +744,7 @@ const NB = 'bonds:+';
 const nbProblem = LESSON_DATA[NB].problem;
 const NB_LINES = [
   'Tens are easy to add. Count up from 38 to the next ten.',
-  'Split 25 into two parts. One part makes the ten. Type the other part.',
+  'Split 25. One part makes the ten. Type the other.',
   'Add the first part to 38 to reach the next ten.',
   'Adding to a ten is easy. Add the other part.',
   'You did it! 38 + 25 = 63.',
@@ -734,7 +754,7 @@ const NB_TAKE = 'bonds:-';
 const nbTakeProblem = LESSON_DATA[NB_TAKE].problem;
 const NB_TAKE_LINES = [
   'Taking from a ten is easy. Find the ten just after 17.',
-  'Split 52 into that ten and another part. Type the other part.',
+  'Split 52. One part is that ten. Type the other part.',
   'Now take 17 away from the ten.',
   'Add what is left of the ten to the other part.',
   'You did it! 52 − 17 = 35.',

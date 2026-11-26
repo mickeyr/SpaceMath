@@ -57,7 +57,7 @@ export const LESSON_DATA = deepFreeze({
       next: ({ hop }) => `Now hop ${hop}.`,
       'wrong-way': () => 'To count up, hop to the right. Tap Flip.',
       past: ({ a }) => `You hopped past ${a}. Tap Flip to hop back.`,
-      total: ({ a }) => `You made it to ${a}! Add up your hops. How far did you go?`,
+      total: ({ a }) => `You got to ${a}! Add up your hops. How far did you go?`,
       done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
     },
   },
@@ -113,8 +113,8 @@ export const LESSON_DATA = deepFreeze({
     regroups: true,
     problem: { a: 52, b: 17, op: '-' },
     lines: {
-      'split-a-lend': ({ a, place }) => `${a} has too few ones. Move one ten to the ones. Type the ${place} part.`,
-      'split-a-short': ({ place }) => `Add that ten to the ones, so you can take away. Type the ${place} part.`,
+      'split-a-lend': ({ a, place }) => `${a} has too few ones. Move a ten. Type the ${place} part.`,
+      'split-a-short': ({ place }) => `Add that ten to the ones. Type the ${place} part.`,
       'split-b': ({ b, place }) => `Now split ${b} into tens and ones. Type the ${place} part.`,
       place: ({ place }) => `Take away the ${place}.`,
       total: () => 'Now add the parts together.',
@@ -126,7 +126,7 @@ export const LESSON_DATA = deepFreeze({
     problem: { a: 38, b: 25, op: '+' },
     lines: {
       gap: ({ a }) => `Tens are easy to add. Count up from ${a} to the next ten.`,
-      rest: ({ b }) => `Split ${b} into two parts. One part makes the ten. Type the other part.`,
+      rest: ({ b }) => `Split ${b}. One part makes the ten. Type the other.`,
       'make-ten': ({ a }) => `Add the first part to ${a} to reach the next ten.`,
       'add-rest': () => 'Adding to a ten is easy. Add the other part.',
       done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
@@ -137,7 +137,7 @@ export const LESSON_DATA = deepFreeze({
     problem: { a: 52, b: 17, op: '-' },
     lines: {
       round: ({ b }) => `Taking from a ten is easy. Find the ten just after ${b}.`,
-      rest: ({ a }) => `Split ${a} into that ten and another part. Type the other part.`,
+      rest: ({ a }) => `Split ${a}. One part is that ten. Type the other part.`,
       'take-from-ten': ({ b }) => `Now take ${b} away from the ten.`,
       'add-rest': () => 'Add what is left of the ten to the other part.',
       done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
