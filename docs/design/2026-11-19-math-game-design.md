@@ -146,7 +146,9 @@ Modes do not know which tool is in use.
 - By keyboard or switch, each column has buttons for the same moves: add and
   remove while building, bundle ten in addition, take away and unbundle one in
   subtraction. They show only while one of them has focus, and each press is
-  one move in the column he chose.
+  one move in the column he chose. Where a column fits two side by side they
+  show over their columns; otherwise only the focused column's buttons show,
+  beside the table, with that column outlined, so they never cover a disk.
 
 ```
  100s │   10s      │    1s

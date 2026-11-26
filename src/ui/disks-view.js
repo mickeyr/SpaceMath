@@ -26,6 +26,11 @@ const SIGNS = { '+': '+', '-': '−' };
 const GLYPHS = { add: '+', remove: '−', take: '−', bundle: '←', unbundle: '→' };
 const KEY = 44;
 const KEY_GAP = 12;
+// Beside the drawing a stack's buttons sit 8px apart, and each focus ring reaches 6px past its button.
+const STACK = 2 * KEY + 8 + 2 * 6;
+// The narrow layout can widen the table's box by 6px in landscape (style.css), about 2px of column, so a narrow table
+// goes back to the row only with this much column to spare; otherwise the two would undo each other every frame.
+const BACK = 4;
 
 // Hundreds sit on the left, as on a paper place-value chart.
 const colX = (col) => (2 - col) * (CW + GAP);
@@ -121,7 +126,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
   svg.setAttribute('role', 'img');
-  // The keyboard and switch controls, one group over each column; style.css keeps them out of sight until one has focus.
+  // The keyboard and switch controls, one group for each column; style.css keeps them out of sight until one has focus.
   const keys = document.createElement('div');
   keys.className = 'dk-keys';
   holder.append(svg, keys);
@@ -137,23 +142,24 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
 
   // The drawing keeps its shape inside its box, so the controls' layer is fitted to the drawing rather than to the box.
   // Shown controls must not hide the disks he is placing. Where a column fits two side by side, they sit in the label
-  // band above the disks. Narrower, they stack over the part of the column this phase leaves emptiest: the bottom ten-frame
-  // while building the first number, the top one (the first number, already checked) while building the second, and the
-  // foot of the column while working, where disks only reach past ten.
+  // band above the disks. Narrower, a full column of 19 leaves no gap inside the drawing that holds one, so only the
+  // focused column's controls show, stacked beside the drawing, and style.css outlines that column instead. A drawing
+  // shorter than the stack (568×320) takes them side by side there instead, so they stay clear of the bar and prompt.
   const fit = () => {
     const s = Math.min(holder.clientWidth / W, holder.clientHeight / H);
     keys.style.width = `${W * s}px`;
     keys.style.height = `${H * s}px`;
     keys.style.left = `${(holder.clientWidth - W * s) / 2}px`;
     keys.style.top = `${(holder.clientHeight - H * s) / 2}px`;
-    const row = CW * s >= 2 * KEY + KEY_GAP;
-    // Addition draws no tally under the columns, so its controls may use that strip too.
-    const at = row ? 'band' : table.phase === 'build-b' ? 'top' : table.phase === 'work' && adding ? 'edge' : 'foot';
+    const row = CW * s >= 2 * KEY + KEY_GAP + (keys.classList.contains('dk-keys-stack') ? BACK : 0);
     keys.classList.toggle('dk-keys-stack', !row);
+    keys.classList.toggle('dk-keys-short', !row && H * s < STACK);
     for (const group of keys.children) {
-      group.style.top = { band: ofHeight(4), top: ofHeight(12) }[at] ?? '';
-      group.style.height = at === 'band' ? ofHeight(TOP - 4) : '';
-      group.style.bottom = { foot: ofHeight(H - BOTTOM - 4), edge: '0' }[at] ?? '';
+      const col = Number(group.dataset.col);
+      group.style.left = row ? `${(colX(col) / W) * 100}%` : '';
+      group.style.width = row ? `${(CW / W) * 100}%` : '';
+      group.style.top = row ? ofHeight(4) : '';
+      group.style.height = row ? ofHeight(TOP - 4) : '';
     }
   };
   const resized = new ResizeObserver(fit);
@@ -406,8 +412,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     for (const control of diskControls(table)) {
       if (!groups.has(control.col)) {
         const group = document.createElement('div');
-        group.style.left = `${(colX(control.col) / W) * 100}%`;
-        group.style.width = `${(CW / W) * 100}%`;
+        group.dataset.col = control.col;
         groups.set(control.col, group);
       }
       const b = button(GLYPHS[control.move], () => press(control));
@@ -416,11 +421,14 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     }
     const pressed = keys.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
     keys.replaceChildren(...groups.values());
-    fit();
     // Redrawing drops focus, so a keyboard or switch user stays on the control they pressed.
-    if (pressed === null) return;
-    const again = [...keys.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === pressed);
-    again?.focus({ preventScroll: true });
+    if (pressed !== null) {
+      const again = [...keys.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === pressed);
+      again?.focus({ preventScroll: true });
+    }
+    // Fitted only once focus is back: on a narrow phone focus sizes the table's box (style.css), and a fit in between
+    // would size the controls for the box without focus, which ends the same size, so nothing would refit it.
+    fit();
   }
 
   short.addEventListener('change', render);

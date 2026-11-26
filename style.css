@@ -664,7 +664,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .play > :is(.bar, .lesson) :is(button, a):focus-visible { outline-offset: 3px; }
 /* A tool's message line can be no taller than its speaker, with the rows above and below it as close as 6px. */
 .play .message-line .speaker:focus-visible { outline-offset: 1px; }
-/* The disk table's controls sit 12px apart within a column, and farther from the next column's. */
+/* The disk table's controls sit 12px apart within a column, and farther from the next column's. Stacked beside the
+   table they sit 8px apart. */
 .play .dk-keys button:focus-visible { outline-offset: 2px; }
 
 .bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
@@ -795,16 +796,25 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .dk-fade { pointer-events: none; animation: dk-fade 0.6s ease-out forwards; }
 .dk-loop { fill: rgba(255, 204, 51, 0.15); stroke: var(--gold); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
 
-/* The keyboard and switch controls sit over their columns and stay out of sight, taking no room, until one has focus, so
-   the table looks and works the same by touch. Only the buttons take a pointer; the space around them is the drawing's. */
+/* The keyboard and switch controls sit over their columns, or beside the table, and stay out of sight, taking no room,
+   until one has focus, so the table looks and works the same by touch. Only the buttons take a pointer; the space
+   around them is the drawing's. */
 .dk-table { position: relative; }
 .dk-keys { position: absolute; pointer-events: none; }
 .dk-keys > div { position: absolute; display: flex; justify-content: center; align-items: center; gap: 12px; }
-.dk-keys-stack > div { flex-direction: column; }
+/* A column too narrow for two side by side shows its controls stacked beside the drawing, every column's in the same
+   place, so Tab from one column to the next swaps the buttons where they stand and the outline says which column. */
+.dk-keys-stack > div { flex-direction: column; justify-content: flex-start; gap: 8px; left: calc(100% + 10px); top: calc(50% - 48px); }
+.dk-keys-short > div { flex-direction: row; top: calc(50% - 22px); }
+.dk-table:has(.dk-keys-stack > [data-col="0"]:focus-within) .dk-col[data-col="0"],
+.dk-table:has(.dk-keys-stack > [data-col="1"]:focus-within) .dk-col[data-col="1"],
+.dk-table:has(.dk-keys-stack > [data-col="2"]:focus-within) .dk-col[data-col="2"] {
+  stroke: var(--gold); stroke-width: 4px; vector-effect: non-scaling-stroke;
+}
 /* In the label band the controls leave only scraps of their column's label showing; their names carry it instead. */
 .dk-table:has(.dk-keys:not(.dk-keys-stack):focus-within) .dk-keyed { visibility: hidden; }
 .dk-keys button { pointer-events: auto; width: 44px; height: 44px; padding: 0; border-radius: 14px; font-size: 28px; line-height: 1; }
-.dk-keys:not(:focus-within) button { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dk-keys:not(:focus-within) button, .dk-keys-stack > div:not(:focus-within) button { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @keyframes dk-pop { from { transform: scale(0.2); opacity: 0; } }
 @keyframes dk-fade { to { opacity: 0; } }
@@ -831,6 +841,22 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: "table wf" "table panel";
   }
+}
+
+/* Narrow columns show their controls beside the drawing, so the table keeps a strip clear of the written problem for
+   them, with 6px between the focus ring and the digits. The panel gives up that width and a little more, so the disks
+   lose no size to the strip and a 640px-wide screen keeps a 56px column with a two-digit problem written beside it. */
+@media (orientation: landscape) and (min-width: 601px) {
+  .dk:has(.dk-keys-stack) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 282px); }
+  .dk-table:has(.dk-keys-stack) { margin-right: 52px; }
+}
+
+/* 600px wide or less the table spans the screen, and on an upright phone its drawing fills that width, so the strip
+   comes out of the table there, and only while a button has focus: the disks shrink a little so the buttons stay on
+   screen, lined up with the bar's 12px edge, and a touch player keeps the centred table. Focus keeps the columns
+   narrow, so taking the strip never brings the row back. */
+@media (max-width: 600px) {
+  .dk-table:has(.dk-keys-stack:focus-within) { margin-right: 54px; }
 }
 
 @media (max-width: 600px), (max-height: 500px) {
