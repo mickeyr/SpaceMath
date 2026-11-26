@@ -120,8 +120,9 @@ The Helpers screen's words and state come from `helpersScreen` in
 `src/ui/helper-view.js`, where a new helper needs a look.
 Break apart (`src/ui/breakapart-view.js`) and number bonds
 (`src/ui/bonds-view.js`) draw their tree twice, a wide and a compact layout,
-and `style.css` shows the compact one only where the keypad is packed on
-sideways windows 600px wide or less.
+and `style.css` shows the compact one where the keypad is packed on
+sideways windows 600px wide or less and on upright windows narrower than
+462px.
 Mine deals through `dealProblem`, and which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 The method buttons' names are `METHOD_LABELS` in `src/mine.js`, so a new tool

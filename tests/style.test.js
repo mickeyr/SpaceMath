@@ -164,9 +164,31 @@ test('break apart and number bonds draw the compact tree exactly where their pad
   for (const [width, height] of [[568, 320], [568, 360], [568, 361], [568, 449], [600, 449]]) {
     assert.ok(compact(width, height) && wideHidden(width, height), `${width}x${height}`);
   }
-  for (const [width, height] of [[640, 480], [640, 360], [740, 360], [390, 844], [375, 667], [1280, 800]]) {
+  for (const [width, height] of [[640, 480], [640, 360], [740, 360], [1280, 800]]) {
     assert.ok(!compact(width, height) && !wideHidden(width, height), `${width}x${height}`);
   }
+});
+
+test('break apart and number bonds draw the compact tree on upright windows narrower than 462px', () => {
+  const compact = (width, height) => declares('.ba-compact', ['display: block'], width, height);
+  const wideHidden = (width, height) => declares('.ba-wide', ['display: none'], width, height);
+  for (const width of [320, 360, 375, 390, 414, 430, 461]) {
+    for (const height of [520, 568, 640, 667, 844, 896, 932, 1000].filter((h) => h > width)) {
+      assert.ok(compact(width, height) && wideHidden(width, height), `${width}x${height}`);
+    }
+  }
+  for (const [width, height] of [[462, 800], [462, 1000], [480, 900], [500, 800], [768, 1024], [1280, 800],
+    [640, 360], [640, 480], [740, 360], [844, 390]]) {
+    assert.ok(!compact(width, height) && !wideHidden(width, height), `${width}x${height}`);
+  }
+});
+
+test('break apart\'s compact viewBox is at most 416 units tall', () => {
+  // At 360x640 a three-line "Split 985 so you can take away 196" prompt leaves the tree 116.5px tall, and 50-unit text
+  // reaches 14px there only when the viewBox is 116.5 * 50 / 14 = 416 units tall or less.
+  const view = readFileSync(new URL('../src/ui/breakapart-view.js', import.meta.url), 'utf8');
+  const H = Number(/const COMPACT = \{[^}]*?\bH: (\d+)/.exec(view)[1]);
+  assert.ok(H <= 416, `COMPACT H is ${H}`);
 });
 
 test('the compact tree\'s numbers, sums and top line are 50 units, and the wide tree keeps its 34, 32 and 56 unit text', () => {

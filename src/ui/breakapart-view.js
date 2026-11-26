@@ -17,7 +17,7 @@ const WIDE = {
   meet: 0,
 };
 const COMPACT = {
-  name: 'ba-compact', W: 1000, H: 430, R: 56, TOP: 31, stem: 22, PARTS: 126, PLACES: 248, TOTAL: 370, totalX: 620,
+  name: 'ba-compact', W: 1000, H: 416, R: 56, TOP: 31, stem: 22, PARTS: 120, PLACES: 242, TOTAL: 356, totalX: 620,
   gap: 12, spread: { 2: [-100, 100], 3: [-130, 0, 130] }, placeAt: { 2: 125, 3: 60 }, twoLines: { 2: false, 3: true },
   lineGap: 28, meet: Math.PI / 4,
 };

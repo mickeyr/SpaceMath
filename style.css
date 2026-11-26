@@ -1091,8 +1091,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    their bubbles. The compact drawing has bigger bubbles, numbers and sums of at least 14px, and on three places each
    place's sum on two lines. Its viewBox is short enough that its numbers stay 14px in the 121px-tall box the solved
    screen's reward strip leaves at 320px tall, and its bubbles fit three digits only, as no sum the game deals passes
-   999. */
-@media (orientation: landscape) and (max-width: 600px) {
+   999. On an upright phone narrower than 462px the wide drawing's text measured 6.8–14.0px, partly from the narrow
+   width and partly from the short tree box a long prompt and the keypad leave; the compact drawing measures 14px or
+   more there. */
+@media (orientation: landscape) and (max-width: 600px), (orientation: portrait) and (max-width: 461px) {
   .ba-wide { display: none; }
   .ba-compact { display: block; }
 }
