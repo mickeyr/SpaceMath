@@ -1127,6 +1127,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .tool:has(.ba, .nb, .dk) .earned { font-size: 40px; }
 /* On a narrow screen the mine line moves under the amount rather than squeezing it onto two lines. */
 .tool:has(.ba, .nb, .dk) .banner:has(.from-mine) { flex-wrap: wrap; }
+/* The save warning wraps on a phone, so its lines are centred in the strip's column rather than all starting at the left. */
+.tool:has(.ba, .nb, .dk) .banner .notice { text-align: center; text-wrap: balance; }
 
 @media (max-height: 500px) {
   .tool:has(.ba, .nb, .dk) .banner { padding: 6px; }
