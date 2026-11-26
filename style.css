@@ -266,11 +266,17 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .mission:has(.mission-info .notice) .mission-lines { margin-top: 4px; }
 }
 
-/* Under 360px wide the 14px warning has little room to spare, so in a font wider than the fallback it can take two
-   lines. While a warning shows, the screen's top and bottom padding give up 8px each, so every button stays in view
-   whatever the font. The heading's focus ring reaches 7px, so 8px still keeps it in view. */
+/* Under 360px wide the goal text gets so little width that the longest goals take three lines, so its lines close up
+   and the third line fits. The 14px warning has little room to spare, so in a font wider than the fallback it can take
+   two lines. While a warning shows, the screen's top and bottom padding give up 8px each and the info column's rows
+   close up, so every button stays in view whatever the font. The mission lines' top margin keeps the heading's 4px
+   margin plus 4px, so the heading's 7px focus ring stays clear of them, and 8px top padding still keeps the ring in
+   view. */
 @media (max-width: 359px) and (min-height: 501px) and (max-height: 713px) {
+  .mission .goal-text { line-height: 1; }
   .mission:has(.mission-info .notice) { padding-top: 8px; padding-bottom: 8px; }
+  .mission:has(.mission-info .notice) .mission-info { row-gap: 0; }
+  .mission:has(.mission-info .notice) .mission-lines { margin-top: 4px; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
