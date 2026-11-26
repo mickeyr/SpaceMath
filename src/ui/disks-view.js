@@ -1,5 +1,5 @@
 import {
-  newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal, diskControls, moveDisk, countsLine, PLACES,
+  newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal, countBlocker, diskControls, moveDisk, countsLine, PLACES,
 } from '../disks.js';
 import { digits } from '../problems.js';
 import { enclosed } from '../lasso.js';
@@ -84,6 +84,10 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   let fresh = null;
   let fading = null;
   let aloud = null;
+  // On a short upright phone the keypad's rows beside or under the prompt leave the table too little height to bundle,
+  // so Count it keeps the keypad closed until the table is ready.
+  const short = matchMedia('(orientation: portrait) and (min-width: 320px) and (max-width: 500px) and (min-height: 450px) and (max-height: 600px)');
+  const waiting = () => counting && table.phase === 'work' && short.matches && countBlocker(table) !== null;
 
   const apply = (result) => {
     if (!result.ok) {
@@ -364,9 +368,10 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     const msg = document.createElement('p');
     msg.className = 'message';
     msg.setAttribute('role', 'status');
-    msg.textContent = message;
+    const shown = message || (waiting() ? say(countBlocker(table)) : '');
+    msg.textContent = shown;
     aloud = speakerLine(msg);
-    aloud.update(message);
+    aloud.update(shown);
     const actions = document.createElement('div');
     actions.className = 'dk-actions';
     if (table.phase === 'build-a' || table.phase === 'build-b') {
@@ -388,10 +393,10 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     // Redrawing the panel drops focus, so a keyboard user stays on the keypad's 1, or on the action button it replaced.
     const onKeypad = keypad.contains(document.activeElement);
     const onAction = panel.querySelector('.dk-actions')?.contains(document.activeElement) ?? false;
-    keypad.hidden = !(counting && table.phase === 'work');
+    keypad.hidden = !(counting && table.phase === 'work') || waiting();
     panel.replaceChildren(info, keypad);
     if ((onKeypad || onAction) && !keypad.hidden) keypad.querySelector('.key-digit').focus({ preventScroll: true });
-    else if (onAction) actions.querySelector('button')?.focus({ preventScroll: true });
+    else if (onAction || onKeypad) actions.querySelector('button')?.focus({ preventScroll: true });
     renderKeys();
     onStep?.({ table, counting });
   }
@@ -418,8 +423,10 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     again?.focus({ preventScroll: true });
   }
 
+  short.addEventListener('change', render);
   render();
   return () => {
+    short.removeEventListener('change', render);
     resized.disconnect();
     clearTimeout(announce);
     announcer.textContent = '';

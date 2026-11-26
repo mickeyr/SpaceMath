@@ -4,7 +4,7 @@ import { digits, generateProblem } from '../src/problems.js';
 import { writtenForm } from '../src/written.js';
 import { seeded } from './rng.js';
 import {
-  newTable, addDisk, removeDisk, confirmBuild, bundle, bundleColumn, unbundle, takeDisk, submitTotal, diskControls, moveDisk, countsLine,
+  newTable, addDisk, removeDisk, confirmBuild, bundle, bundleColumn, unbundle, takeDisk, submitTotal, countBlocker, diskControls, moveDisk, countsLine,
 } from '../src/disks.js';
 
 function build(table, n) {
@@ -110,6 +110,36 @@ test('52 - 38 end to end', () => {
 
 test('total before taking away', () => {
   assert.deepEqual(submitTotal(sub(52, 38), 14), { ok: false, reason: 'take-first', b: 38 });
+});
+
+test('countBlocker refuses while a column holds 10 or more', () => {
+  let t = add(347, 285);
+  assert.deepEqual(countBlocker(t), { ok: false, reason: 'regroup-first' });
+  t = bundle(t, Array(10).fill(0), 1).table;
+  assert.deepEqual(t.cols, [2, 13, 5]);
+  assert.deepEqual(countBlocker(t), { ok: false, reason: 'regroup-first' });
+  t = bundle(t, Array(10).fill(1), 2).table;
+  assert.equal(countBlocker(t), null);
+});
+
+test('countBlocker refuses until every digit of b is taken, unbundles included', () => {
+  let t = sub(52, 38);
+  assert.deepEqual(countBlocker(t), { ok: false, reason: 'take-first', b: 38 });
+  t = unbundle(t, 1, 0).table;
+  assert.deepEqual(countBlocker(t), { ok: false, reason: 'take-first', b: 38 });
+  t = times(t, 8, (x) => takeDisk(x, 0));
+  t = times(t, 2, (x) => takeDisk(x, 1));
+  assert.deepEqual(countBlocker(t), { ok: false, reason: 'take-first', b: 38 });
+  t = takeDisk(t, 1).table;
+  assert.equal(countBlocker(t), null);
+});
+
+test('countBlocker lets any total through on a ready table', () => {
+  const t = bundle(t15, Array(10).fill(0), 1).table;
+  assert.equal(countBlocker(t), null);
+  assert.equal(submitTotal(t, 1).reason, 'wrong-total');
+  assert.equal(countBlocker(add(21, 13)), null);
+  assert.equal(submitTotal(add(21, 13), 33).reason, 'wrong-total');
 });
 
 test('400 - 123 breaks a hundred then a ten', () => {
