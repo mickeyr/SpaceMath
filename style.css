@@ -1343,8 +1343,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    on a phone this short the tree was left too thin to read its numbers. The solved tool gives the tree back the empty
    keys row and its gap, the empty message line and the gap above it, and the prompt's second line, and the strip
    tightens as it does below 501px tall: less padding, its lines closer, smaller text and a 48px Next whose ring stays
-   inside the padding. */
-@media (max-width: 500px) and (min-height: 501px) and (max-height: 600px) {
+   inside the padding.
+   When this stopped at 600px, the default rows came back at 601px, and with the mine line and the save warning the tree
+   fell from about 323px to 119px tall: its text from 18.3px to 13.8px at 390px wide, and from 15.2px to 10.4px at 500px.
+   So it reaches 732px. From 733px the default rows leave the solved tree as wide as the window allows in every state:
+   measured from 689px tall, and from 715px with the wide drawing at every width. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 732px) {
   :is(.ba, .nb):has(.keypad[hidden]) { grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "tree" "pad"; }
   :is(.ba, .nb):has(.keypad[hidden]) .message-line { display: none; }
   :is(.ba, .nb):has(.keypad[hidden]) .ba-pad { grid-template: "prompt" / minmax(0, 1fr); }
