@@ -23,6 +23,7 @@ import { drawSpace } from './ui/space-view.js';
 import { drawHelper } from './ui/helper-view.js';
 import { drawReady, drawStoryPanel } from './ui/story-view.js';
 import { widestLine } from './ui/focus-text.js';
+import { wholeWordParts } from './ui/whole-word.js';
 import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, placeLabel } from './ui/map-view.js';
 import { nameSpeaker, speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
 import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
@@ -140,6 +141,11 @@ function h(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
+}
+
+// A narrow line would otherwise break a word like "grown-ups" after its hyphen and leave "ups" alone on the next line.
+function wholeWords(text) {
+  return wholeWordParts(text).map((part) => (part.whole ? h('span', 'whole-word', part.text) : part.text));
 }
 
 function button(label, onClick, className = '') {
@@ -296,7 +302,9 @@ function goalPanel(goal) {
   const line = h('div', 'speaker-line');
   const speaker = speakerButton(goal.text);
   if (speaker) line.append(speaker);
-  line.append(h('p', 'goal-text', goal.text));
+  const words = h('p', 'goal-text');
+  words.append(...wholeWords(goal.text));
+  line.append(words);
   panel.append(h('h2', '', 'Next goal'), line);
   if (goal.screen !== null) {
     const [label, screen] = GOAL_BUTTONS[goal.screen];
@@ -341,9 +349,7 @@ function showMission() {
   const buttons = h('div', 'mission-buttons');
   for (const [label, screen, className = ''] of MISSION_BUTTONS) {
     const b = button(label, screen, className);
-    // A narrow button would otherwise break "grown-ups" after its hyphen and leave "ups" alone on the second line.
-    const parts = label.split(/(\S*-\S*)/).filter(Boolean);
-    b.replaceChildren(...parts.map((part) => (part.includes('-') ? h('span', 'whole-word', part) : part)));
+    b.replaceChildren(...wholeWords(label));
     buttons.append(b);
   }
   const drawing = h('div', 'mission-drawing');
