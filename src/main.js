@@ -338,7 +338,13 @@ function showMission() {
   for (const { name, amount } of oreHeld(progress)) info.append(h('p', 'ore', `${name} ${amount}`));
   if (notice) info.append(h('p', 'notice', notice));
   const buttons = h('div', 'mission-buttons');
-  for (const [label, screen, className = ''] of MISSION_BUTTONS) buttons.append(button(label, screen, className));
+  for (const [label, screen, className = ''] of MISSION_BUTTONS) {
+    const b = button(label, screen, className);
+    // A narrow button would otherwise break "grown-ups" after its hyphen and leave "ups" alone on the second line.
+    const parts = label.split(/(\S*-\S*)/).filter(Boolean);
+    b.replaceChildren(...parts.map((part) => (part.includes('-') ? h('span', 'whole-word', part) : part)));
+    buttons.append(b);
+  }
   const drawing = h('div', 'mission-drawing');
   drawing.append(drawExplorer(progress.wearing));
   mission.append(info, goalPanel(goal), drawing, buttons);

@@ -143,6 +143,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .mission-buttons { grid-area: buttons; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 720px); }
 .mission-buttons button { min-height: 52px; padding: 0 8px; font-size: 22px; }
 .mission-buttons .secondary { font-size: 20px; }
+/* A narrow Mission button would otherwise break a word after its hyphen. */
+.whole-word { white-space: nowrap; }
 .goal { grid-area: goal; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 560px); padding: 12px 20px 16px; border-radius: 18px; background: var(--panel); }
 .goal h2 { margin: 0; font-size: 20px; color: var(--muted); font-weight: 600; }
 .goal .speaker-line { display: flex; align-items: center; justify-content: center; gap: 12px; }
