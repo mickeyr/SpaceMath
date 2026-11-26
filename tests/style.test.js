@@ -868,6 +868,25 @@ test('an upright window 501-833px wide gets the short-phone number line, with Fl
   }
 });
 
+test('on an upright window 501-833px wide Flip, the prompt and the display take only the keys\' width, centred on them, up to each width step\'s bound', () => {
+  // Half of what .nl's content (the window less its 12px sides) leaves beside six keys and their five 6px gaps.
+  const margin = 'calc((100vw - 24px - (6 * var(--key) + 30px)) / 2)';
+  for (const [width, height] of [[501, 700], [501, 911], [600, 750], [600, 911], [601, 800], [601, 935], [700, 800], [700, 935],
+    [701, 850], [701, 959], [800, 900], [800, 959], [833, 900], [833, 967]]) {
+    const at = `at ${width}x${height}`;
+    assert.equal(lastValue('.nl-hops', 'margin-left', width, height), margin, `.nl-hops ${at}`);
+    assert.equal(lastValue('.nl .keypad-display', 'margin-right', width, height), margin, `.nl .keypad-display ${at}`);
+    assert.equal(lastValue('.nl', 'padding', width, height), '0 12px 12px', `.nl ${at}`);
+    assert.ok(declares('.nl .keypad-keys', ['grid-template-columns: repeat(6, var(--key))'], width, height), `.nl .keypad-keys columns ${at}`);
+    assert.equal(lastValue('.nl .keypad-keys', 'gap', width, height), '6px', `.nl .keypad-keys gap ${at}`);
+  }
+  for (const [width, height] of [[500, 700], [500, 900], [390, 844], [600, 912], [700, 936], [800, 960], [833, 968], [834, 835],
+    [834, 900], [768, 1024], [800, 501], [1280, 800]]) {
+    assert.notEqual(lastValue('.nl-hops', 'margin-left', width, height), margin, `.nl-hops at ${width}x${height}`);
+    assert.notEqual(lastValue('.nl .keypad-display', 'margin-right', width, height), margin, `.nl .keypad-display at ${width}x${height}`);
+  }
+});
+
 test('a Mission screen with a warning gives up 8px of top and bottom padding only on upright phones 360-389px wide and 568-577px tall', () => {
   const selector = '.mission:has(.mission-info .notice)';
   for (const property of ['padding-top', 'padding-bottom']) {

@@ -1429,6 +1429,17 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .nl-hops button { min-height: 44px; }
 }
 
+/* On an upright window from 501px to 833px wide, Flip, the prompt and the display take only the keys' width, centred on
+   them, so Flip starts over the first key and the display ends over ✓. Across the full width the typed answer showed up
+   to about 110px right of ✓, at 833x900. The line, the message and Count back / Count up keep the full width. */
+@media (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 911px),
+  (orientation: portrait) and (min-width: 601px) and (max-width: 700px) and (max-height: 935px),
+  (orientation: portrait) and (min-width: 701px) and (max-width: 800px) and (max-height: 959px),
+  (orientation: portrait) and (min-width: 801px) and (max-width: 833px) and (max-height: 967px) {
+  .nl-hops { margin-left: calc((100vw - 24px - (6 * var(--key) + 30px)) / 2); }
+  .nl .keypad-display { margin-right: calc((100vw - 24px - (6 * var(--key) + 30px)) / 2); }
+}
+
 /* On an upright phone from 320px to 500px wide and 501px to 600px tall, four rows of keys beside the prompt and message
    left the disk table no height once the keypad was up, and the longest message wrapped onto nine lines in the column
    beside them. While the keypad shows, the keys go into two rows of six across the bottom as in break apart and the
