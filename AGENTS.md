@@ -36,12 +36,14 @@ when "Count it" opens it. Each keypad cancels the repeats of a held Enter
 (`heldEnter` in `src/ui/keypad.js`), so holding Enter on ✓ submits once and
 types nothing into the next answer, while a fresh press of Enter still acts.
 The disk table's keyboard and switch controls come from `diskControls` and
-`moveDisk` in `src/disks.js`; they are hidden until one has focus, then shown
-over their columns. Focus stays on the pressed control, and each press is
-announced through `#announcer`: the column counts from `countsLine`, which in
-subtraction after the first number is built also gives each column's "took N
-of M" tally. A refused press announces its refusal instead. The drawing's
-label uses the same line.
+`moveDisk` in `src/disks.js`; they are hidden until one has focus. Where a
+column fits two side by side they then show over their columns; otherwise only
+the focused column's controls show, beside the table, with that column
+outlined in gold (`fit` in `src/ui/disks-view.js`). Focus stays on the
+pressed control, and each press is announced through `#announcer`: the column
+counts from `countsLine`, which in subtraction after the first number is built
+also gives each column's "took N of M" tally. A refused press announces its
+refusal instead. The drawing's label uses the same line.
 The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start
