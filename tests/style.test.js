@@ -373,3 +373,33 @@ test('the Mission screen\'s short-phone sizes come back at 846, 866 and 886px ta
   expect([1, 2, 3], 568, 320);
   expect([], 501, 860);
 });
+
+test('on its side 501-557px tall the number line takes 56px keys and its pad keeps the 236px width of the 72px keys', () => {
+  for (const [width, height] of [[568, 501], [800, 501], [667, 530], [1280, 557]]) {
+    assert.equal(lastValue('.nl', '--key', width, height), '56px', `.nl at ${width}x${height}`);
+    assert.equal(lastValue('.nl .nl-pad', 'min-width', width, height), '236px', `.nl .nl-pad at ${width}x${height}`);
+    assert.equal(lastValue('.nl .nl-prompt', 'max-width', width, height), '236px', `.nl .nl-prompt at ${width}x${height}`);
+  }
+  for (const [width, height] of [[800, 558], [1280, 800], [1024, 768], [640, 360], [568, 320]]) {
+    assert.notEqual(lastValue('.nl', '--key', width, height), '56px', `.nl at ${width}x${height}`);
+  }
+});
+
+test('an upright window 501-833px wide gets the short-phone number line, with Flip in the prompt\'s row and two rows of six keys, up to each width step\'s bound', () => {
+  const rows = '"line line line" "msg msg msg" "hops prompt display" "keys keys keys"';
+  const compact = (width, height) => ['.nl', '.nl:has(.nl-modes)']
+    .every((selector) => lastValue(selector, 'grid-template-areas', width, height) === rows)
+    && lastValue('.nl .keypad-keys', 'grid-template-columns', width, height) === 'repeat(6, var(--key))'
+    && declares('.nl', ['--key: 56px', 'gap: 6px', 'padding-bottom: 8px'], width, height);
+  const bounds = [[600, 911], [700, 935], [800, 959], [833, 967]];
+  for (const [width, height] of [[501, 502], [600, 620], [600, 700], ...bounds, [833, 900]]) {
+    assert.ok(compact(width, height), `compact at ${width}x${height}`);
+  }
+  for (const [width, height] of [...bounds.map(([w, h]) => [w, h + 1]), [834, 835], [768, 1024], [600, 1000]]) {
+    for (const selector of ['.nl', '.nl:has(.nl-modes)']) {
+      assert.notEqual(lastValue(selector, 'grid-template-areas', width, height), rows, `${selector} at ${width}x${height}`);
+    }
+    assert.notEqual(lastValue('.nl .keypad-keys', 'grid-template-columns', width, height), 'repeat(6, var(--key))',
+      `.nl .keypad-keys at ${width}x${height}`);
+  }
+});

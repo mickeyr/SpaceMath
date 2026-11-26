@@ -1157,8 +1157,17 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* On a short phone the drawing is the only row that can shrink, so the rows below it get smaller to keep a line to hop on
    and the keypad on screen. Two lines stay reserved for the prompt and message so the keypad never moves.
    It reaches 813px because, when adding with the problem on two lines, the default sizes leave the line its full height
-   only from 814px once the prompt takes two lines. An upright phone from 450px to 500px tall gets these sizes too. */
-@media (max-width: 500px) and (min-height: 501px) and (max-height: 813px), (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
+   only from 814px once the prompt takes two lines. An upright phone from 450px to 500px tall gets these sizes too.
+   An upright window from 501px to 833px wide gets them too: with the default sizes taking away scrolled, or drew no
+   line, until about 773px tall. The full height grows with the width, so the widths go in steps of at most 100px, and
+   each step stops one pixel before the default sizes give taking away its full height at the step's widest width:
+   911px up to 600px wide, 935px up to 700px, 959px up to 800px and 967px up to 833px. From 834px wide even a square
+   window leaves taking away at least 60px of line with the default sizes. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 813px), (orientation: portrait) and (min-height: 450px) and (max-height: 500px),
+  (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 911px),
+  (orientation: portrait) and (min-width: 601px) and (max-width: 700px) and (max-height: 935px),
+  (orientation: portrait) and (min-width: 701px) and (max-width: 800px) and (max-height: 959px),
+  (orientation: portrait) and (min-width: 801px) and (max-width: 833px) and (max-height: 967px) {
   .nl { --key: 56px; gap: 6px; padding-bottom: 8px; }
   .nl .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
   .nl .message-line.can-speak { min-height: 40px; }
@@ -1267,8 +1276,14 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    break-apart, so the line gets it back. With the keypad's box gone its dimming moves to the display and keys.
    On a phone narrower than 390px the keys shrink with the width so six still fit, and they stay at least 44px down to
    320px. From 733px tall four rows of keys leave the line its full height even with the problem on two lines, so the
-   keys go back to four rows there. An upright phone from 450px to 500px tall gets the two rows too. */
-@media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) and (max-height: 732px), (orientation: portrait) and (min-width: 320px) and (min-height: 450px) and (max-height: 500px) {
+   keys go back to four rows there. An upright phone from 450px to 500px tall gets the two rows too. An upright window
+   from 501px to 833px wide keeps the two rows as far as it keeps the short-phone sizes above, to the same heights, so
+   its layout changes once, where the default layout gives taking away its full line. */
+@media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) and (max-height: 732px), (orientation: portrait) and (min-width: 320px) and (min-height: 450px) and (max-height: 500px),
+  (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 911px),
+  (orientation: portrait) and (min-width: 601px) and (max-width: 700px) and (max-height: 935px),
+  (orientation: portrait) and (min-width: 701px) and (max-width: 800px) and (max-height: 959px),
+  (orientation: portrait) and (min-width: 801px) and (max-width: 833px) and (max-height: 967px) {
   .nl { --key: min(56px, calc((100vw - 54px) / 6)); }
   .nl .nl-pad { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prompt display" "keys keys"; }
   .nl .keypad:not([hidden]) { display: contents; }
@@ -1294,15 +1309,20 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .dk .wf-head { font-size: 14px; }
 }
 
-/* In both ranges Count back and Count up share the message's line, so taking away keeps the line about as tall as
+/* In these ranges Count back and Count up share the message's line, so taking away keeps the line about as tall as
    adding; a message only follows a wrong entry, never a mode tap, so the two buttons step aside while one shows and
    keep their height, which leaves the keys where they are. The empty message line lets taps through to them rather
    than the buttons being raised above it, which would paint them over the solved banner.
-   In both ranges Flip shares the prompt's row too, in adding, taking away and the lessons, so the line keeps its full
+   In these ranges Flip shares the prompt's row too, in adding, taking away and the lessons, so the line keeps its full
    height when the problem takes two lines and the drawing never gets shorter as the window grows past 500px. Flip stays
    44px, no taller than the prompt's two lines, so that row and the keys under it don't move. From 568px tall the
-   default rows already give the line its full height at every width from 320px to 500px, so this stops at 567px. */
-@media (orientation: portrait) and (min-height: 450px) and (max-height: 500px), (max-width: 500px) and (min-height: 501px) and (max-height: 567px) {
+   default rows already give the line its full height at every width from 320px to 500px, so there this stops at 567px.
+   An upright window from 501px to 833px wide gets this as far as it gets the two rows of keys, to the same heights. */
+@media (orientation: portrait) and (min-height: 450px) and (max-height: 500px), (max-width: 500px) and (min-height: 501px) and (max-height: 567px),
+  (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 911px),
+  (orientation: portrait) and (min-width: 601px) and (max-width: 700px) and (max-height: 935px),
+  (orientation: portrait) and (min-width: 701px) and (max-width: 800px) and (max-height: 959px),
+  (orientation: portrait) and (min-width: 801px) and (max-width: 833px) and (max-height: 967px) {
   .nl-modes { grid-area: msg; align-self: center; }
   .nl:has(.message:empty) .message-line { pointer-events: none; }
   .nl:has(.message:not(:empty)) .nl-modes { visibility: hidden; }
@@ -1439,6 +1459,16 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .nl .nl-prompt { grid-area: prompt; max-width: none; align-self: center; }
   .nl .keypad-display { grid-area: display; width: calc(2 * var(--key)); align-self: center; }
   .nl .keypad-keys { grid-area: keys; align-self: end; }
+}
+
+/* On its side from 501px tall the default 72px keys, with the prompt and display above them, are taller than the space
+   beside the line, so a lesson scrolled by up to 57px. 56px keys fit. The pad and the prompt keep the 236px width the
+   72px keys give them, so the line beside them keeps the width, and the drawing the height, it has from 558px tall.
+   Up to 557px a lesson still scrolls with the default keys, so this stops there. */
+@media (orientation: landscape) and (min-height: 501px) and (max-height: 557px) {
+  .nl { --key: 56px; }
+  .nl .nl-pad { min-width: 236px; }
+  .nl .nl-prompt { max-width: 236px; }
 }
 
 /* Motion only when the device allows it. Later animated screens add their animations inside this block too. */
