@@ -11,10 +11,12 @@ import { speakerLine } from './speaker-view.js';
 // sum the game deals goes past 999, and on three places each place's sum breaks after its sign onto two lines, lineGap
 // above and below its bubble's middle, because one line leaves no room for the bubble beside it. Each place's branch
 // meets the total's bubble on its edge, turned from its top toward the place by up to meet radians: the compact rows
-// sit so close that a branch to the top would run almost flat, along the bottom of the place bubbles it passes.
+// sit so close that a branch to the top would run almost flat, along the bottom of the place bubbles it passes. The
+// wide three-place row sits further right so a hundreds sum such as "900 − 800 =" fits between the left edge and its
+// bubble, while the ones bubble's outline stays inside the right edge.
 export const WIDE = {
   name: 'ba-wide', W: 1000, H: 580, R: 46, TOP: 70, stem: 20, PARTS: 200, PLACES: 370, TOTAL: 520, totalX: 630, gap: 12,
-  spread: { 2: [-100, 100], 3: [-150, 0, 150] }, placeAt: { 2: 80, 3: 80 }, twoLines: { 2: false, 3: false },
+  spread: { 2: [-100, 100], 3: [-150, 0, 150] }, placeAt: { 2: 80, 3: 110 }, twoLines: { 2: false, 3: false },
   meet: 0,
 };
 export const COMPACT = {
