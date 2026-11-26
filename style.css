@@ -1230,6 +1230,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .tool:has(.nl) .earned { font-size: 40px; text-align: center; }
 }
 
+/* The save warning wraps on a phone, so its lines are centred like the rest of the number line's banner. */
+.tool:has(.nl) .banner .notice { text-align: center; text-wrap: balance; }
+
 @media (max-height: 500px) {
   :root { --key: 46px; }
   .bar { padding: 4px 12px; }
