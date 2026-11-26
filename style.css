@@ -1714,6 +1714,18 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   :is(.ba, .nb) .ba-prompt { font-size: 20px; }
 }
 
+/* Upright over 600px wide the default 72px keys, with the prompt and display above them, leave the tree no height and
+   are taller than the play area, so break apart and number bonds scrolled: a lesson by 31px at 601x602 with ✓ ending
+   below the window up to 633px tall, Practice adding by 25px with ✓ to 627px, and break apart taking away, whose
+   borrowing prompt takes three lines at 256px, by 54px with ✓ to 655px, at every width from 601px. 56px keys fit. The
+   prompt keeps the 256px width the 72px keys give it, so it wraps as before. An upright window is at least as tall as
+   it is wide, so the 655px height bound also ends this at 655px wide. Upright windows 600px wide or less keep their own
+   56px keys. */
+@media (orientation: portrait) and (min-width: 601px) and (max-height: 655px) {
+  .ba, .nb { --key: 56px; }
+  :is(.ba, .nb) .ba-prompt { width: 256px; }
+}
+
 /* Motion only when the device allows it. Later animated screens add their animations inside this block too. */
 @media (prefers-reduced-motion: no-preference) {
   .space-twinkle-1 { animation: space-twinkle 4s ease-in-out infinite alternate; }

@@ -65,7 +65,7 @@ function matches(media, width, height) {
       return feature[1] === 'min' ? size >= Number(feature[3]) : size <= Number(feature[3]);
     }
     const orientation = /^\(orientation:\s*(landscape|portrait)\)$/.exec(part);
-    if (orientation) return (width >= height) === (orientation[1] === 'landscape');
+    if (orientation) return (width > height) === (orientation[1] === 'landscape');
     return false;
   }));
 }
@@ -1080,6 +1080,27 @@ test('on its side over 600px wide and 501-603px tall break apart and number bond
   }
   for (const [width, height] of [[800, 604], [1280, 800], [1024, 768], [800, 500], [600, 520], [600, 603], [390, 844]]) {
     assert.notEqual(lastValue(prompt, 'font-size', width, height), '20px', `${prompt} at ${width}x${height}`);
+  }
+});
+
+test('on an upright window over 600px wide and up to 655px tall break apart and number bonds take 56px keys and keep the 256px prompt of the 72px keys', () => {
+  const prompt = ':is(.ba, .nb) .ba-prompt';
+  // 800x540 is in the sideways block; 656x655 and 700x655 are sideways and over its 557px.
+  const inside = [[601, 601], [601, 602], [601, 633], [620, 633], [601, 655], [640, 655], [655, 655], [800, 540]];
+  const outside = [[601, 656], [655, 656], [656, 656], [601, 900], [700, 900], [768, 1024], [656, 655], [700, 655]];
+  for (const tool of ['.ba', '.nb']) {
+    for (const [width, height] of inside) {
+      assert.equal(toolKey(tool, width, height), '56px', `${tool} at ${width}x${height}`);
+      assert.equal(lastValue(prompt, 'width', width, height), '256px', `${prompt} at ${width}x${height}`);
+    }
+    for (const [width, height] of outside) {
+      assert.equal(toolKey(tool, width, height), '72px', `${tool} at ${width}x${height}`);
+      assert.notEqual(lastValue(prompt, 'width', width, height), '256px', `${prompt} at ${width}x${height}`);
+    }
+    for (const [width, height] of [[600, 601], [600, 655]]) {
+      assert.equal(toolKey(tool, width, height), '56px', `${tool} at ${width}x${height}`);
+      assert.notEqual(lastValue(prompt, 'width', width, height), '256px', `${prompt} at ${width}x${height}`);
+    }
   }
 });
 
