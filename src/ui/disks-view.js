@@ -1,5 +1,5 @@
 import {
-  newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal, countBlocker, diskControls, moveDisk, countsLine, PLACES,
+  newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal, countBlocker, diskControls, moveDisk, countsLine, promptLine, pressLine, PLACES,
 } from '../disks.js';
 import { digits } from '../problems.js';
 import { enclosed } from '../lasso.js';
@@ -406,7 +406,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     else if (accepted && move === 'bundle') fresh = { col: col + 1, from: table.cols[col + 1] - 1 };
     else if (accepted && move === 'unbundle') fresh = { col: col - 1, from: table.cols[col - 1] - 10 };
     render();
-    tell(accepted ? countsLine(table) : message);
+    tell(accepted ? pressLine(table, move, counting) : message);
   }
 
   function finish(g, p) {
@@ -531,15 +531,6 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     return parts.join('');
   }
 
-  function prompt() {
-    if (table.phase === 'build-a') return `Build ${problem.a}.`;
-    if (table.phase === 'build-b') return `Now build ${problem.b} under it.`;
-    if (table.phase === 'done') return 'You got it!';
-    if (counting) return adding ? 'How many in all?' : 'How many are left?';
-    if (!adding) return `Take away ${problem.b}. Tap a disk to take it.`;
-    return table.cols.some((n) => n >= 10) ? 'Bundle 10: circle them and drag them left. Then count.' : 'Count the disks.';
-  }
-
   function renderTable() {
     svg.setAttribute('aria-label', countsLine(table));
     svg.innerHTML = drawing();
@@ -555,7 +546,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
 
     const lead = document.createElement('p');
     lead.className = 'dk-prompt';
-    lead.textContent = prompt();
+    lead.textContent = promptLine(table, counting);
     aloud?.stop();
     const msg = document.createElement('p');
     msg.className = 'message';

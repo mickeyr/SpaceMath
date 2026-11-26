@@ -145,3 +145,21 @@ export function countsLine(table) {
   const took = [2, 1, 0].filter((col) => want[col] > 0).map((col) => `${table.taken[col]} of ${want[col]} ${placeWord(col, want[col])}`);
   return `${counts}. Took ${took.join(', ')}.`;
 }
+
+// The line beside the table. `counting` is whether the Count it button is pressed.
+export function promptLine(table, counting) {
+  const { problem } = table;
+  if (table.phase === 'build-a') return `Build ${problem.a}.`;
+  if (table.phase === 'build-b') return `Now build ${problem.b} under it.`;
+  if (table.phase === 'done') return 'You got it!';
+  if (counting) return problem.op === '+' ? 'How many in all?' : 'How many are left?';
+  if (problem.op === '-') return countBlocker(table) ? `Take away ${problem.b}. Tap a disk to take it.` : 'Now tap Count it.';
+  return table.cols.some((n) => n >= 10) ? 'Bundle 10: circle them and drag them left. Then count.' : 'Count the disks.';
+}
+
+// What an accepted keyboard or switch move says, on the table after it. Only the take that finishes taking away
+// adds what to do next; with Count it already pressed, that would tell him to un-press it.
+export function pressLine(table, move, counting) {
+  const ready = move === 'take' && !counting && countBlocker(table) === null;
+  return ready ? `${countsLine(table)} Now tap Count it.` : countsLine(table);
+}
