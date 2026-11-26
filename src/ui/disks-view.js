@@ -65,6 +65,13 @@ export function drawingFor(width, height, short) {
   return short && wide > Math.min(width / TALL.W, height / TALL.H) ? WIDE : TALL;
 }
 
+// The table's drawing: drawingFor's, except that a box lower than the stack whose row of controls has no `room` right of
+// the wide drawing keeps the tall one, but only while it shows `controls`.
+export function tableDrawing(width, height, short, controls, room) {
+  const drawing = drawingFor(width, height, short);
+  return drawing === WIDE && height < STACK && controls && !room ? TALL : drawing;
+}
+
 // In taking away every disk in a column is the same disk, so where a drawn disk is too small for a finger (44px), a press
 // anywhere in a column that still holds disks counts as a press on one of them. Once the table is `ready` (taking away
 // done, keypad open) the box beside the drawing is no longer part of the outer columns.
@@ -215,8 +222,8 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   // A drawing shorter than the stack (568×320) takes them side by side there instead, so they stay clear of the bar and
   // prompt. The wide drawing's label band is too low for a button, so its controls always stand beside it: stacked in
   // the strip style.css keeps for them while the box holds the stack, else side by side, and where that row has no room
-  // right of the drawing the table keeps the tall drawing. The drawing is chosen for the box without that strip, so a
-  // keyboard or switch player reaching the controls, or leaving them, never sees every disk rearranged.
+  // right of the drawing a table that shows controls keeps the tall drawing. The drawing is chosen for the box without
+  // that strip, so a keyboard or switch player reaching the controls, or leaving them, never sees every disk rearranged.
   // From the box's exact size: its whole-pixel client size can make a 14px floor draw at 13.98px.
   const scale = () => {
     const box = holder.getBoundingClientRect();
@@ -231,8 +238,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     const h = holder.clientHeight;
     // On a short upright phone the table's only right margin is the strip focus gives the stacked controls.
     const unfocused = w + parseFloat(getComputedStyle(holder).marginRight);
-    let next = drawingFor(unfocused, h, short.matches);
-    if (next === WIDE && h < STACK && !roomBeside(unfocused, h)) next = TALL;
+    const next = tableDrawing(unfocused, h, short.matches, diskControls(table).length > 0, roomBeside(unfocused, h));
     if (next !== drawn) {
       drawn = next;
       svg.setAttribute('viewBox', `0 0 ${drawn.W} ${drawn.H}`);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pressedColumn, drawingFor, labelSize, tallyFit, TALL, WIDE } from '../src/ui/disks-view.js';
+import { pressedColumn, drawingFor, tableDrawing, labelSize, tallyFit, TALL, WIDE } from '../src/ui/disks-view.js';
 
 // About an 8.7px disk, as on a 320×450 phone.
 const SMALL = 0.19;
@@ -213,4 +213,29 @@ test('a short upright phone gets the wide drawing where it draws the disks large
     assert.equal(drawingFor(w, h, false), TALL, `${w}×${h}`);
   }
   assert.equal(drawingFor(296, 500, true), TALL);
+});
+
+test('a solved table lower than the stack keeps the wide drawing even with no room beside it', () => {
+  assert.equal(tableDrawing(296, 78, true, false, false), WIDE);
+});
+
+test('a table showing controls lower than the stack takes the tall drawing where they have no room beside the wide one', () => {
+  assert.equal(tableDrawing(296, 78, true, true, false), TALL);
+});
+
+test('a table showing controls lower than the stack keeps the wide drawing where they have room beside it', () => {
+  assert.equal(tableDrawing(296, 78, true, true, true), WIDE);
+});
+
+test('a table as tall as the stack keeps the wide drawing whether or not its controls have room beside it', () => {
+  assert.equal(tableDrawing(296, 128, true, true, false), WIDE);
+  assert.equal(tableDrawing(296, 108, true, true, false), WIDE);
+});
+
+test('away from a short upright phone the table keeps the tall drawing whatever its controls', () => {
+  for (const controls of [true, false]) {
+    for (const room of [true, false]) {
+      assert.equal(tableDrawing(296, 78, false, controls, room), TALL, `controls ${controls}, room ${room}`);
+    }
+  }
 });
