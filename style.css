@@ -752,6 +752,13 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 .nl-pad { grid-area: pad; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .nl-prompt { margin: 0; font-size: 20px; text-align: center; max-width: calc(3 * var(--key) + 20px); }
+/* The prompt wraps onto a second line after the first hop, so two lines stay reserved and the keypad and the rows above it
+   don't move. At 1.15 two lines of the 16px prompt fit in the height the wrapped prompt already took, so a 360px-tall
+   sideways screen keeps ✓ on screen. Upright phones up to 500px wide and sideways screens under 360px tall have their
+   own rules. */
+@media (orientation: portrait) and (min-width: 501px), (orientation: landscape) and (min-height: 360px) {
+  .nl-prompt { line-height: 1.15; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
+}
 
 .keypad { display: flex; flex-direction: column; gap: 8px; }
 .keypad[inert] { opacity: 0.35; }
