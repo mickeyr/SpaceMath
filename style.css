@@ -1176,6 +1176,23 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   :is(.ba, .nb) .key { width: min(var(--key), calc((100vw - 42px) / 6)); }
 }
 
+/* Once solved, the rows below the tree hold nothing to read but "All done!", and the reward strip comes in under them, so
+   on a phone this short the tree was left too thin to read its numbers. The solved tool gives the tree back the empty
+   keys row and its gap, the empty message line and the gap above it, and the prompt's second line, and the strip
+   tightens as it does below 501px tall: less padding, its lines closer, smaller text and a 48px Next whose ring stays
+   inside the padding. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 600px) {
+  :is(.ba, .nb):has(.keypad[hidden]) { grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "tree" "pad"; }
+  :is(.ba, .nb):has(.keypad[hidden]) .message-line { display: none; }
+  :is(.ba, .nb):has(.keypad[hidden]) .ba-pad { grid-template: "prompt" / minmax(0, 1fr); }
+  :is(.ba, .nb):has(.keypad[hidden]) .ba-prompt { min-height: 0; }
+  .tool:has(:is(.ba, .nb) .keypad[hidden]) .banner { padding: 6px; gap: 4px 16px; }
+  .tool:has(:is(.ba, .nb) .keypad[hidden]) .earned { font-size: 30px; }
+  .tool:has(:is(.ba, .nb) .keypad[hidden]) :is(.from-mine, .notice) { font-size: 18px; }
+  .tool:has(:is(.ba, .nb) .keypad[hidden]) .banner .start { min-height: 48px; font-size: 24px; }
+  .tool:has(:is(.ba, .nb) .keypad[hidden]) .banner .start:focus-visible { outline-offset: 2px; }
+}
+
 /* With the problem on two lines, or with a lesson's row above the tool, four rows of keys leave the number line too little
    height, and none at all when taking away adds the Count back / Count up row. The keys go into two rows of six as in
    break-apart, so the line gets it back. With the keypad's box gone its dimming moves to the display and keys.
