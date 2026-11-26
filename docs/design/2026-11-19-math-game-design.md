@@ -263,8 +263,8 @@ is the one from class.
   screens 500px tall or less it is hidden for the lesson and comes back once
   the lesson is skipped or finished. There the bar and the lesson row mostly
   share the top line and a link there pushed the keypad's bottom row off
-  screen; only the number line on an upright phone 450px tall or more puts
-  the lesson row under the bar instead. The link opens the method's Eureka
+  screen; on an upright phone 450px tall or more every tool puts the lesson
+  row under the bar instead. The link opens the method's Eureka
   Math tip sheet in a new tab and leaves the game as it was.
 - **A page for grown-ups.** "For grown-ups", a smaller button below Practice
   on the home screen, opens "How each method works": the six entries in

@@ -1020,8 +1020,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 /* On a short phone the lesson row takes its height from the tree, so the rows below the tree give it back and the tree's
-   numbers stay as large as without the row. Two lines stay reserved for the prompt and message so the keypad never moves. */
-@media (max-width: 500px) and (min-height: 501px) and (max-height: 760px) {
+   numbers stay as large as without the row. Two lines stay reserved for the prompt and message so the keypad never moves.
+   An upright phone from 450px to 500px tall gets the same rows. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 760px), (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
   .play:has(.lesson) :is(.ba, .nb) { --key: 52px; gap: 6px; }
   .play:has(.lesson) :is(.ba, .nb) .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
   .play:has(.lesson) :is(.ba, .nb) .message-line.can-speak { min-height: 40px; }
@@ -1038,8 +1039,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 /* Below 600px tall (an iPhone SE with the browser's bars showing) four rows of keys leave the tree a strip too thin to read.
-   The keys go into two rows of six and the display moves up beside the prompt, so the tree gets that height back. */
-@media (max-width: 500px) and (min-height: 501px) and (max-height: 600px) {
+   The keys go into two rows of six and the display moves up beside the prompt, so the tree gets that height back.
+   An upright phone from 450px to 500px tall gets the two rows too. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 600px), (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
   .ba .ba-pad { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prompt display" "keys keys"; }
   .ba .keypad:not([hidden]) { display: contents; }
   .ba .ba-prompt { grid-area: prompt; width: auto; }
@@ -1064,10 +1066,21 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 /* On an upright phone this short there is no width beside the bar for the lesson row, so beside it the row hung Show me
-   how and the link off the right edge; the row goes back under the bar. Flip shares the prompt's row, so the line keeps
-   its full height when the problem takes two lines. */
+   how and the link off the right edge on every tool; the row goes back under the bar. Flip shares the prompt's row, so
+   the line keeps its full height when the problem takes two lines. Number bonds gets its own copy of break-apart's two
+   rows of keys, because the block for 501px to 600px tall covers break apart only. */
 @media (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
-  .play:has(.nl) { display: flex; }
+  .play:has(.lesson) { display: flex; }
+  .play:has(:is(.ba, .nb, .dk)) > .lesson { padding-left: 12px; }
+  .play:has(.lesson) :is(.ba, .nb) { --key: min(52px, calc((100vw - 54px) / 6)); padding-bottom: 8px; }
+  .nb .ba-pad { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prompt display" "keys keys"; }
+  .nb .keypad:not([hidden]) { display: contents; }
+  .nb .ba-prompt { grid-area: prompt; width: auto; }
+  .nb .keypad-display { grid-area: display; width: calc(2 * var(--key)); }
+  .nb .keypad-keys { grid-area: keys; grid-template-columns: repeat(6, var(--key)); justify-content: center; }
+  .dk { --key: 46px; gap: 6px 16px; padding-bottom: 8px; }
+  .dk .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
+  .dk .wf-head { font-size: 14px; }
   .nl {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: minmax(0, 1fr) auto auto auto;
