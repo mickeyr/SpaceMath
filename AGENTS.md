@@ -51,7 +51,11 @@ The disk table's keyboard and switch controls come from `diskControls` and
 `moveDisk` in `src/disks.js`; they are hidden until one has focus. Where a
 column fits two side by side they then show over their columns; otherwise only
 the focused column's controls show, beside the table, with that column
-outlined in gold (`fit` in `src/ui/disks-view.js`). Focus stays on the
+outlined in gold (`fit` in `src/ui/disks-view.js`). The table has two
+drawings, `TALL` (ten-frames two across) and `WIDE` (five across): `fit`
+takes `WIDE` only on upright phones 320–500px wide and 450–600px tall (the
+view's `short` query) where `drawingFor` finds it draws larger disks, and
+the wide drawing's controls always stand beside it. Focus stays on the
 pressed control, and each press is announced through `#announcer`: the column
 counts from `countsLine`, which in subtraction after the first number is built
 also gives each column's "took N of M" tally. A refused press announces its
