@@ -211,23 +211,34 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 /* On a short phone, either way up, the drawing has no height left to give, so the heading and the lines under it are
-   set smaller and the rows closer, keeping every button in view. Upright that is up to 845px tall, because below 806px
-   the general phone rules push the last row of buttons off with a warning or a long goal, and below 846px they leave
-   the explorer less than 40px with a warning, so it would hide and come back as the phone gets taller. */
+   set smaller and the rows closer, keeping every button in view. Upright, below 806px the general phone rules push the
+   last row of buttons off with a warning or a long goal, and below 846px they leave the explorer less than 40px with a
+   warning, so it would hide and come back as the phone gets taller. The room comes back in three steps, at 846, 866
+   and 886px tall, because all at once a phone one pixel taller lost up to 158px of explorer. The steps are 20px apart
+   so that, with a warning, the explorer keeps at least 80px at every height from 846px up. */
 @media (max-width: 500px) and (max-height: 845px), (max-height: 500px) {
-  .mission { row-gap: 8px; }
   .mission .mission-info h1 { font-size: 32px; }
-  .mission :is(.place, .ore) { font-size: 22px; }
-  .mission-story { font-size: 14px; }
-  /* A warning takes rows the drawing no longer has, so it is set smaller, the rows closer and the goal button shorter
-     while it shows. */
+  /* A warning takes rows the drawing no longer has, so it is set smaller while it shows. */
   .mission-info .notice { font-size: 16px; line-height: 1.2; }
-  .mission:has(.mission-info .notice) { row-gap: 4px; }
-  .mission:has(.mission-info .notice) .goal .start { min-height: 48px; font-size: 22px; }
   /* The story line and the two-line mission-done line take rows the drawing no longer has, so the goal panel gives up
      the room. */
   .mission .goal { padding-bottom: 8px; }
   .mission .goal h2 { line-height: 1; }
+}
+
+/* The place and ore lines, and the goal button while a warning shows, wait until 866px, because at 359 to 390px wide
+   the ore lines take another row at full size, up to 45px of the explorer's row. */
+@media (max-width: 500px) and (max-height: 865px), (max-height: 500px) {
+  .mission :is(.place, .ore) { font-size: 22px; }
+  .mission:has(.mission-info .notice) .goal .start { min-height: 48px; font-size: 22px; }
+}
+
+/* The row gaps, closer still while a warning shows, and the story line come back last, at 886px, as issue #234
+   suggested. */
+@media (max-width: 500px) and (max-height: 885px), (max-height: 500px) {
+  .mission { row-gap: 8px; }
+  .mission:has(.mission-info .notice) { row-gap: 4px; }
+  .mission-story { font-size: 14px; }
 }
 
 /* On a phone 500px wide or narrower held upright, 501 to 759px tall, the story line, a long goal and a warning would

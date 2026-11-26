@@ -295,3 +295,40 @@ test('Flip shares the prompt\'s row on an upright phone 450-567px tall, so the l
   const placements = mediaRules(css).filter(({ body }) => body.replace(/\s+/g, ' ').includes(`grid-template-areas: ${rows}`));
   assert.equal(placements.length, 1, `${placements.length} rules place Flip in the prompt's row`);
 });
+
+test('the Mission screen\'s short-phone sizes come back at 846, 866 and 886px tall on upright phones up to 500px wide', () => {
+  const groups = [
+    [
+      ['.mission .mission-info h1', 'font-size: 32px'],
+      ['.mission-info .notice', 'font-size: 16px'],
+      ['.mission-info .notice', 'line-height: 1.2'],
+      ['.mission .goal', 'padding-bottom: 8px'],
+      ['.mission .goal h2', 'line-height: 1'],
+    ],
+    [
+      ['.mission :is(.place, .ore)', 'font-size: 22px'],
+      ['.mission:has(.mission-info .notice) .goal .start', 'min-height: 48px'],
+      ['.mission:has(.mission-info .notice) .goal .start', 'font-size: 22px'],
+    ],
+    [
+      ['.mission', 'row-gap: 8px'],
+      ['.mission:has(.mission-info .notice)', 'row-gap: 4px'],
+      ['.mission-story', 'font-size: 14px'],
+    ],
+  ];
+  const expect = (applying, width, height) => groups.forEach((group, i) => {
+    for (const [selector, declaration] of group) {
+      assert.equal(declares(selector, [declaration], width, height), applying.includes(i + 1),
+        `group ${i + 1}: ${selector} { ${declaration} } at ${width}x${height}`);
+    }
+  });
+  for (const width of [320, 390, 500]) {
+    expect([1, 2, 3], width, 845);
+    for (const height of [846, 865]) expect([2, 3], width, height);
+    for (const height of [866, 885]) expect([3], width, height);
+    for (const height of [886, 900]) expect([], width, height);
+  }
+  expect([1, 2, 3], 844, 390);
+  expect([1, 2, 3], 568, 320);
+  expect([], 501, 860);
+});
