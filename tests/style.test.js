@@ -39,3 +39,82 @@ test('the Home button on a .home screen gets the gold focus ring, on screen and 
   assert.ok(px, `outline-offset should be whole px, got ${offset}`);
   assert.ok(Number(px[1]) <= 8, `a 4px ring plus ${px[1]}px reaches past 12px`);
 });
+
+// Every style rule, as its @media query (null outside one), selector and declarations. Rules in other blocks, such as
+// @container or @keyframes, are left out.
+function mediaRules(text) {
+  const rules = [];
+  for (const { selector, body } of topLevelRules(text)) {
+    if (!selector.startsWith('@')) rules.push({ media: null, selector, body });
+    else if (selector.startsWith('@media')) {
+      const media = selector.slice('@media'.length).trim();
+      for (const inner of topLevelRules(body)) {
+        if (!inner.selector.startsWith('@')) rules.push({ media, ...inner });
+      }
+    }
+  }
+  return rules;
+}
+
+// Only the features style.css uses: any other, such as prefers-reduced-motion, counts as not matching.
+function matches(media, width, height) {
+  return media.split(',').some((query) => query.trim().split(/\s+and\s+/).every((part) => {
+    const feature = /^\((min|max)-(width|height):\s*(\d+)px\)$/.exec(part);
+    if (feature) {
+      const size = feature[2] === 'width' ? width : height;
+      return feature[1] === 'min' ? size >= Number(feature[3]) : size <= Number(feature[3]);
+    }
+    const orientation = /^\(orientation:\s*(landscape|portrait)\)$/.exec(part);
+    if (orientation) return (width >= height) === (orientation[1] === 'landscape');
+    return false;
+  }));
+}
+
+// Commas inside :is() or :has() don't split the list.
+function selectorItems(selector) {
+  const items = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < selector.length; i++) {
+    if (selector[i] === '(') depth++;
+    else if (selector[i] === ')') depth--;
+    else if (selector[i] === ',' && depth === 0) {
+      items.push(selector.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  return [...items, selector.slice(start).trim()];
+}
+
+// The --key a plain .ba or .nb, outside a lesson, gets in a window this size: the last matching rule that sets it on the
+// tool itself, else the last that sets it on :root, which the tool inherits.
+function toolKey(tool, width, height) {
+  let own = null;
+  let root = null;
+  for (const { media, selector, body } of mediaRules(css)) {
+    if (media !== null && !matches(media, width, height)) continue;
+    const key = /(?:^|;)\s*--key:\s*([^;]+?)\s*(?:;|$)/.exec(body);
+    if (!key) continue;
+    const items = selectorItems(selector);
+    if (items.includes(tool)) own = key[1];
+    else if (items.includes(':root')) root = key[1];
+  }
+  return own ?? root;
+}
+
+test('break apart and number bonds take the short screen 46px keys on a sideways phone 568-600px wide and 361-449px tall', () => {
+  for (const [width, height] of [[568, 361], [568, 400], [568, 449], [600, 361], [600, 449]]) {
+    for (const tool of ['.ba', '.nb']) assert.equal(toolKey(tool, width, height), '46px', `${tool} at ${width}x${height}`);
+  }
+});
+
+test('the 46px keys reach no upright phone, no sideways window 360px tall or less and nothing wider than 600px', () => {
+  for (const [width, height] of [[390, 844], [375, 667], [320, 568]]) {
+    for (const tool of ['.ba', '.nb']) assert.equal(toolKey(tool, width, height), '56px', `${tool} at ${width}x${height}`);
+  }
+  assert.equal(toolKey('.ba', 568, 360), '56px');
+  assert.equal(toolKey('.nb', 568, 360), '46px');
+  for (const [width, height] of [[568, 320], [640, 400]]) {
+    for (const tool of ['.ba', '.nb']) assert.equal(toolKey(tool, width, height), '46px', `${tool} at ${width}x${height}`);
+  }
+});
