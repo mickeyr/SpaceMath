@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pressedColumn, drawingFor, tableDrawing, labelSize, tallyFit, TALL, WIDE } from '../src/ui/disks-view.js';
+import { pressedColumn, drawingFor, tableDrawing, besidePlace, labelSize, tallyFit, TALL, WIDE } from '../src/ui/disks-view.js';
 
 // About an 8.7px disk, as on a 320×450 phone.
 const SMALL = 0.19;
@@ -205,6 +205,41 @@ test('every disk of up to 29 in a column stays inside its column in both drawing
       }
     }
   }
+});
+
+// Boxes, drawing edges and written problems as measured in Chromium beside the open keypad, − in Practice.
+test('the focused controls stand stacked over the free space above the written problem at 320×707', () => {
+  assert.equal(besidePlace({ top: 112, bottom: 526 }, 207, { left: 213, top: 319 }, 320), 'stack');
+});
+
+test('the focused controls stand side by side above the written problem where it leaves no room for the stack', () => {
+  assert.equal(besidePlace({ top: 112, bottom: 420 }, 215, { left: 233, top: 213 }, 340), 'row', '340×601');
+  assert.equal(besidePlace({ top: 112, bottom: 420 }, 205, { left: 213, top: 213 }, 320), 'row', '320×601');
+  // 320×601 has 3px to spare at the window's right edge.
+  assert.equal(besidePlace({ top: 112, bottom: 420 }, 208, { left: 213, top: 213 }, 320), 'row');
+  assert.equal(besidePlace({ top: 112, bottom: 420 }, 209, { left: 213, top: 213 }, 320), null);
+});
+
+test('the focused controls get no place above a written problem too high for the row', () => {
+  assert.equal(besidePlace({ top: 112, bottom: 379 }, 193, { left: 213, top: 172 }, 320), null, '320×560 after taking away');
+});
+
+test('the stack stands beside a written problem it keeps 6px from, however high that problem is', () => {
+  assert.equal(besidePlace({ top: 112, bottom: 220 }, 150, { left: 216, top: 150 }, 400), 'stack');
+  assert.equal(besidePlace({ top: 112, bottom: 220 }, 151, { left: 216, top: 150 }, 400), null);
+});
+
+test('the focused controls get no place whose ring would pass the window\'s right edge', () => {
+  assert.equal(besidePlace({ top: 112, bottom: 526 }, 207, { left: 213, top: 319 }, 267), 'stack');
+  assert.equal(besidePlace({ top: 112, bottom: 526 }, 207, { left: 213, top: 319 }, 267 - 1), null);
+  assert.equal(besidePlace({ top: 112, bottom: 420 }, 205, { left: 213, top: 213 }, 317 - 1), null);
+});
+
+test('a box too low for the stack and its rings takes the row, and one too low for the row takes neither', () => {
+  assert.equal(besidePlace({ top: 112, bottom: 220 }, 150, { left: 400, top: 400 }, 400), 'stack');
+  assert.equal(besidePlace({ top: 112, bottom: 219 }, 150, { left: 400, top: 400 }, 400), 'row');
+  assert.equal(besidePlace({ top: 112, bottom: 168 }, 150, { left: 400, top: 400 }, 400), 'row');
+  assert.equal(besidePlace({ top: 112, bottom: 167 }, 150, { left: 400, top: 400 }, 400), null);
 });
 
 test('a short upright phone gets the wide drawing where it draws the disks larger', () => {

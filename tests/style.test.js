@@ -371,6 +371,24 @@ test('the disk table\'s shown controls and their focus rings fit the drawing an 
   }
 });
 
+test('the disk table\'s focused controls stand at the top of its box, taking no strip, only where the open keypad\'s written problem sits beside the table', () => {
+  const open = '.dk:has(.keypad:not([hidden]))';
+  const rules = [
+    [`${open} .dk-table:has(.dk-keys-top:focus-within)`, ['margin-right: 0']],
+    [`${open} .dk-keys-top > div`, ['top: var(--dk-top)', 'flex-direction: column']],
+    [`${open} .dk-keys-top-row > div`, ['flex-direction: row']],
+  ];
+  for (const [selector, declarations] of rules) {
+    for (const [width, height] of [[320, 707], [341, 739], [361, 767], [406, 839], [451, 923], [340, 601], [320, 501], [500, 501]]) {
+      assert.ok(declares(selector, declarations, width, height), `${selector} misses ${width}x${height}`);
+    }
+    for (const [width, height] of [[320, 708], [341, 740], [361, 768], [406, 840], [451, 924], [501, 700], [320, 500], [568, 320],
+      [640, 360]]) {
+      assert.ok(!declares(selector, declarations, width, height), `${selector} reaches ${width}x${height}`);
+    }
+  }
+});
+
 test('the disk table\'s pop and fade play only when the device allows motion, and a taken disk\'s copy is not drawn otherwise', () => {
   const motion = '(prefers-reduced-motion: no-preference)';
   const declarations = (body) => body.split(';').map((d) => d.trim().replace(/\s+/g, ' ')).filter(Boolean);
@@ -411,38 +429,6 @@ test('Count it keeps its label on one line with the keypad open on an upright ph
       assert.ok(!declares(selector, declarations, width, height), `${selector} reaches ${width}x${height}`);
     }
   }
-});
-
-test('the focused disk table is as wide as before the written problem moved beside it on an upright phone 320-328px wide and 580-600px tall', () => {
-  const narrow = [
-    ['.dk:has(.keypad:not([hidden])) .dk-actions button', 'padding', '0 3px'],
-    ['.dk .keypad:not([hidden]) .keypad-display', 'width', '84px'],
-    // Centred like .dk-actions, so the display stays under Count it when the written problem sets the column's width.
-    ['.dk .keypad:not([hidden]) .keypad-display', 'justify-self', 'center'],
-    ['.dk:has(.keypad:not([hidden])) .wf', 'padding-left', '6px'],
-  ];
-  for (const [selector, property, value] of narrow) {
-    for (const [width, height] of [[320, 580], [320, 600], [324, 590], [328, 580], [328, 600]]) {
-      assert.equal(lastValue(selector, property, width, height), value, `${selector} at ${width}x${height}`);
-    }
-    for (const [width, height] of [[329, 600], [320, 579], [328, 579], [320, 601], [320, 501], [360, 600], [568, 320]]) {
-      assert.notEqual(lastValue(selector, property, width, height), value, `${selector} reaches ${width}x${height}`);
-    }
-  }
-
-  // The written problem must stay 6px clear of the ring around a focused column's controls, which stand in the strip
-  // between the table and the column beside it.
-  const ring = px('.play :is(button, a):focus-visible', 'outline', /^(\d+)px\b/)
-    + px('.play .dk-keys button:focus-visible', 'outline-offset', /^(\d+)px$/);
-  const at320x600 = (selector, property) => {
-    const value = lastValue(selector, property, 320, 600);
-    const found = /^(\d+)px$/.exec(value ?? '');
-    assert.ok(found, `${selector} { ${property}: ${value} } at 320x600 is not the px value this test reads`);
-    return Number(found[1]);
-  };
-  const gap = at320x600('.dk:has(.keypad:not([hidden]))', 'column-gap');
-  const pad = at320x600('.dk:has(.keypad:not([hidden])) .wf', 'padding-left');
-  assert.ok(gap + pad - ring >= 6, `the written problem is ${gap + pad - ring}px from the ring`);
 });
 
 const OUTSIDE_LESSON_BAR = '.bar:not(:has(.how))';
