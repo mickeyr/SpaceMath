@@ -390,13 +390,16 @@ test('the focused disk table is as wide as before the written problem moved besi
   assert.ok(gap + pad - ring >= 6, `the written problem is ${gap + pad - ring}px from the ring`);
 });
 
-const KEYPAD_BAR = '.play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how))';
+const OUTSIDE_LESSON_BAR = '.bar:not(:has(.how))';
+const KEYPAD_BAR = `.play:has(.dk .keypad:not([hidden])) > ${OUTSIDE_LESSON_BAR}`;
+const KEYPAD_BARS = [KEYPAD_BAR, OUTSIDE_LESSON_BAR];
+const LESSON_BAR = '.bar:has(.how)';
 
-// The value a bar outside a lesson gets for the property from the rules written for such bars, in the order their
-// specificity ranks them: the disk table keypad bar's own while its keypad shows, then every such bar's. Null when
-// neither sets it.
-function barValue(part, property, width, height, keypad = false) {
-  for (const bar of keypad ? [KEYPAD_BAR, '.bar:not(:has(.how))'] : ['.bar:not(:has(.how))']) {
+// The value a bar gets for the property from the rules written for such bars, given in the order their specificity
+// ranks them: by default every bar outside a lesson's, and with KEYPAD_BARS the disk table keypad bar's own first, while
+// its keypad shows. Null when none sets it.
+function barValue(part, property, width, height, bars = [OUTSIDE_LESSON_BAR]) {
+  for (const bar of bars) {
     const value = lastValue(`${bar}${part}`, property, width, height);
     if (value !== null) return value;
   }
@@ -412,10 +415,10 @@ function fontAt(value, width) {
   return Math.min(Number(form[1]), (width - Number(form[2])) / Number(form[3]));
 }
 
-// The gap, side padding, Home's side padding and the problem's font, in px, that a bar outside a lesson gets, falling
-// back to the bar's, every button's and the problem's own rules where no rule for such bars sets them.
-function barSpacing(width, height, keypad = false) {
-  const own = (part, property) => barValue(part, property, width, height, keypad);
+// The gap, side padding, Home's side padding and the problem's font, in px, that such bars get, falling back to the
+// bar's, every button's and the problem's own rules where no rule for such bars sets them.
+function barSpacing(width, height, bars = [OUTSIDE_LESSON_BAR]) {
+  const own = (part, property) => barValue(part, property, width, height, bars);
   const side = (value) => Number(/^(?:\S+ )?(\d+(?:\.\d+)?)px\b/.exec(value)?.[1]);
   const padding = lastValue('.bar', 'padding', width, height);
   return {
@@ -432,10 +435,10 @@ test('outside a lesson the bar keeps the problem on one line beside the disk tab
     [' .problem', 'white-space'], [' .problem', 'font-size'], [' .stats span', 'white-space']];
   for (const [width, height] of [[320, 501], [340, 568], [360, 600], [330, 530], [361, 568], [390, 501], [500, 600]]) {
     const at = `at ${width}x${height}`;
-    const bar = barSpacing(width, height, true);
+    const bar = barSpacing(width, height, KEYPAD_BARS);
     assert.deepEqual([bar.gap, bar.left, bar.right, bar.home], [8, 8, 8, 4], `the keypad bar's spacing ${at}`);
-    assert.equal(barValue(' .problem', 'white-space', width, height, true), 'nowrap', `the problem ${at}`);
-    assert.equal(barValue(' .stats span', 'white-space', width, height, true), 'nowrap', `the stats parts ${at}`);
+    assert.equal(barValue(' .problem', 'white-space', width, height, KEYPAD_BARS), 'nowrap', `the problem ${at}`);
+    assert.equal(barValue(' .stats span', 'white-space', width, height, KEYPAD_BARS), 'nowrap', `the stats parts ${at}`);
     // The font this bar had before every bar outside a lesson shrank its problem, within half a pixel.
     const before = Math.min(30, (width - 204) / 5.2);
     assert.ok(Math.abs(bar.font - before) <= 0.5, `the problem is ${bar.font}px ${at}, ${before}px before`);
@@ -451,11 +454,11 @@ test('outside a lesson the bar keeps the problem on one line beside the disk tab
       assert.equal(lastValue(`${KEYPAD_BAR}${part}`, property, width, height), null, `${KEYPAD_BAR}${part} ${at}`);
     }
     if (width < 320 || width > 500 || height < 501) {
-      assert.equal(barValue(' .problem', 'white-space', width, height, true), null, `the problem keeps one line ${at}`);
+      assert.equal(barValue(' .problem', 'white-space', width, height, KEYPAD_BARS), null, `the problem keeps one line ${at}`);
     }
   }
   // It must stay readable at 320px and be full size, within the half pixel above, by 360px.
-  const [narrowest, full] = [barSpacing(320, 568, true).font, barSpacing(360, 568, true).font];
+  const [narrowest, full] = [barSpacing(320, 568, KEYPAD_BARS).font, barSpacing(360, 568, KEYPAD_BARS).font];
   assert.ok(narrowest >= 22, `the problem is ${narrowest}px at 320px wide`);
   assert.ok(full >= 29.5, `the problem is ${full}px at 360px wide`);
 });
@@ -561,6 +564,51 @@ test('a lesson\'s bar keeps the one-line problem and tight stats with or without
         assert.ok(!(item.includes('.speaker') && (item.includes('.problem') || item.includes('.stats'))),
           `${item} makes the bar depend on the speaker ${at}`);
       }
+    }
+  }
+});
+
+// Measured as HOME_WORD was: the widest of the ten lesson problems, "68 − 25", at the problem's 30px, 3.67em, taken as
+// 3.7em.
+const WIDEST_LESSON_PROBLEM_EM = 3.7;
+// Home's 4px ring, at no offset on a window this short, and the problem's 4px ring 3px out from its words.
+const BAR_RING_ROOM = 11;
+
+test('a lesson\'s bar keeps Home\'s word inside its pill and fits the widest lesson problem and stats on an upright phone 320px wide or more and 450-500px tall', () => {
+  const usual = { gap: 12, left: 12, right: 12, home: 18 };
+  const isUsual = (bar) => bar.gap === 12 && bar.left === 12 && bar.right === 12 && bar.home === 18;
+  // Two rings closer than BAR_RING_ROOM would overlap, so a narrower gap leaves the rest on each side of the problem.
+  // The stats take the width left over, so only the problem's own padding keeps that room beside its words.
+  const needs = (bar, font) => bar.left + bar.right + 2 * bar.gap + HOME_WORD + 2 * bar.home + WIDEST_STATS
+    + WIDEST_LESSON_PROBLEM_EM * font + 2 * Math.max(0, BAR_RING_ROOM - bar.gap);
+  const problemPadding = (width, height) =>
+    Number(/(\d+)px$/.exec(lastValue(`${LESSON_BAR} .problem`, 'padding', width, height) ?? '0px')[1]);
+  // Up to the widest upright window of each height, leaving out the square one as the test above does.
+  for (const height of [450, 480, 500]) {
+    for (let width = 320; width < height; width++) {
+      const at = `at ${width}x${height}`;
+      const bar = barSpacing(width, height, [LESSON_BAR]);
+      assert.equal(lastValue(`${LESSON_BAR} .home-button`, 'flex-shrink', width, height), '0', `Home shrinks ${at}`);
+      assert.ok(bar.home >= 4, `Home has ${bar.home}px either side of its word ${at}`);
+      assert.ok(needs(bar, bar.font) <= width, `the bar needs ${needs(bar, bar.font)}px ${at}`);
+      const ringRoom = bar.gap + problemPadding(width, height);
+      assert.ok(ringRoom >= BAR_RING_ROOM, `the problem's words are ${ringRoom}px from Home and the stats ${at}`);
+      if (isUsual(bar)) assert.equal(bar.font, 30, `the problem is ${bar.font}px with the usual spacing ${at}`);
+      // The narrow spacing only where the usual spacing and a 30px problem would not fit.
+      else assert.ok(needs(usual, 30) > width, `the bar narrows ${at}`);
+    }
+  }
+  assert.ok(barSpacing(320, 450, [LESSON_BAR]).font >= 22, `the problem is ${barSpacing(320, 450, [LESSON_BAR]).font}px at 320px`);
+  // The blocks that give a lesson's bar its own values here hold nothing else, and reach no other window.
+  const blocks = new Set(mediaRules(css)
+    .filter(({ media, selector }) => media !== null && matches(media, 320, 480)
+      && selectorItems(selector).some((item) => item.startsWith(LESSON_BAR)))
+    .map(({ media }) => media));
+  assert.ok(blocks.size > 0, 'no rule gives a lesson\'s bar its own values at 320x480');
+  for (const { media, selector } of mediaRules(css).filter(({ media }) => blocks.has(media))) {
+    for (const item of selectorItems(selector)) assert.ok(item.startsWith(LESSON_BAR), `${item} is not a lesson's bar`);
+    for (const [width, height] of [[319, 480], [320, 449], [320, 501], [390, 844], [568, 320], [480, 450]]) {
+      assert.ok(!matches(media, width, height), `${selector} reaches ${width}x${height}`);
     }
   }
 });
