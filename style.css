@@ -960,15 +960,21 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .play:has(.lesson) > .tool { grid-area: 3 / 1 / 4 / -1; }
   .lesson-line { font-size: 16px; min-height: 0; }
   /* The speaker takes width from the line, so the stats break between their two parts to give it back, and the longest
-     lines still take three. Set tight, three lines fit the speaker's 48px, so the top line stays the bar's height. */
+     lines still take three. Set tight, three lines fit the row's 48px, which it keeps for shorter lines too, so the top
+     line stays the bar's height. */
   .play:has(.lesson .speaker) { grid-template-columns: min-content minmax(0, 1fr); }
   .play:has(.lesson .speaker) :is(.problem, .stats span) { white-space: nowrap; }
   .play:has(.lesson .speaker) .stats { line-height: 1.1; }
-  .play:has(.lesson) > .lesson:has(.speaker) { padding-top: 2px; padding-bottom: 2px; }
+  .play:has(.lesson) > .lesson:has(.speaker) { padding-top: 2px; padding-bottom: 2px; min-height: 52px; }
   .lesson:has(.speaker) .lesson-line { line-height: 1; }
-  /* The top line's buttons sit 4px below the top of the screen, and the lesson speaker 2px, so their rings stay inside it. */
+  .play > .lesson .speaker { width: 42px; height: 42px; min-width: 0; min-height: 0; position: relative; }
+  /* The drawn speaker stays small so its ring has room above it, and this invisible layer around it still gives a finger
+     the 44px the design asks for. */
+  .play > .lesson .speaker::before { content: ""; position: absolute; inset: -1px; }
+  /* The top line's buttons sit 4px below the top of the screen, and the lesson speaker 5px, so their rings stay on screen.
+     The speaker's 1px offset keeps a dark strip between its ring and its gold fill while it speaks. */
   .play > :is(.bar, .lesson) :is(button, a):focus-visible { outline-offset: 0; }
-  .play > .lesson .speaker:focus-visible { outline-offset: -2px; }
+  .play > .lesson .speaker:focus-visible { outline-offset: 1px; }
 }
 
 @media (max-width: 500px) {
@@ -1101,6 +1107,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 @media (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
   .play:has(.lesson) { display: flex; }
   .play:has(:is(.ba, .nb, .dk)) > .lesson { padding-left: 12px; }
+  /* With the 42px speaker, 6px keeps its ring on screen and leaves the line the width it has beside a 48px speaker. */
+  .play:has(.nl) > .lesson:has(.speaker) { padding-left: 6px; }
   .play:has(.lesson) :is(.ba, .nb) { --key: min(52px, calc((100vw - 54px) / 6)); padding-bottom: 8px; }
   .nb .ba-pad { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prompt display" "keys keys"; }
   .nb .keypad:not([hidden]) { display: contents; }

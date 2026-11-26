@@ -32,7 +32,9 @@ banner line gets its own `solved-` id, which adds it there.
 A tool view whose redraw rebuilds or moves its keypad puts focus back on the
 keypad's `1`, without scrolling, when the keypad held focus; on the disk table,
 focus on the action button stays on the redrawn button, or goes to the keypad
-when "Count it" opens it.
+when "Count it" opens it. Each keypad cancels the repeats of a held Enter
+(`heldEnter` in `src/ui/keypad.js`), so holding Enter on ✓ submits once and
+types nothing into the next answer, while a fresh press of Enter still acts.
 A hardware keyboard's digit keys, Backspace and Enter act on the one usable
 keypad on the page (no `hidden` or `inert` attribute on itself or an ancestor),
 through `keypadKey` in `src/keys.js` and the single page-wide listener in
