@@ -1,5 +1,5 @@
 import {
-  newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal, countBlocker, diskControls, moveDisk, countsLine, PLACES,
+  newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal, countBlocker, diskControls, moveDisk, countsLine, promptLine, pressLine, PLACES,
 } from '../disks.js';
 import { digits } from '../problems.js';
 import { enclosed } from '../lasso.js';
@@ -86,6 +86,21 @@ export function besidePlace(box, right, written, width) {
     if (placeRight <= width && placeBottom <= box.bottom && clear) return place;
   }
   return null;
+}
+
+// On a sideways window with the keypad open (style.css) the keys leave the table no width beside it, so the stacked
+// controls can stand at the top of the table's `box`, right of the drawing, over the written problem, instead of taking
+// a strip from the table: true where the strip taken from the box's `unfocused` width would draw the column labels
+// under 14px, and the two buttons one above the other and their rings fit there inside the window's `width` and the box
+// and stay 6px clear of every rect in `keep` that has a size. `right` is the drawing's right edge in the box without the
+// strip, so focus never changes the answer.
+export function overWritten(box, right, unfocused, keep, width) {
+  const s = Math.min((unfocused - (10 + KEY)) / TALL.W, (box.bottom - box.top) / TALL.H);
+  if (labelSize(s) * s >= MIN_PX - 1e-9) return false;
+  const ring = { left: right + 10 - 6, right: right + 10 + KEY + 6, top: box.top, bottom: box.top + 6 + SPAN + 6 };
+  if (ring.right > width || ring.bottom > box.bottom) return false;
+  return keep.every((r) => r.right <= r.left || r.bottom <= r.top || ring.right + 6 <= r.left || r.right + 6 <= ring.left
+    || ring.bottom + 6 <= r.top || r.bottom + 6 <= ring.top);
 }
 
 // In taking away every disk in a column is the same disk, so where a drawn disk is too small for a finger (44px), a press
@@ -253,7 +268,9 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   // right of the drawing a table that shows controls keeps the tall drawing. The drawing is chosen for the box without
   // that strip, so a keyboard or switch player reaching the controls, or leaving them, never sees every disk rearranged.
   // Where the written problem stands beside the table, stacked controls that `besidePlace` finds room for stand at the
-  // top of the box over the free space above it instead, and style.css takes no strip for them there.
+  // top of the box over the free space above it instead, and style.css takes no strip for them there. On a sideways
+  // window with the keypad open, where the strip would draw the column labels under 14px (`overWritten`), the stack
+  // stands at the top of the box over the written problem and takes no strip either.
   // From the box's exact size: its whole-pixel client size can make a 14px floor draw at 13.98px.
   const scale = () => {
     const box = holder.getBoundingClientRect();
@@ -295,16 +312,21 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     keys.classList.toggle('dk-keys-stack', !row);
     keys.classList.toggle('dk-keys-short', !row && (drawn === WIDE ? h : H * s) < STACK);
     let place = null;
+    let over = false;
     if (!row) {
       const box = holder.getBoundingClientRect();
       const right = box.left + (unfocused + W * Math.min(unfocused / W, h / H)) / 2;
       place = besidePlace(box, right, written.getBoundingClientRect(), innerWidth);
+      const keep = [...panel.querySelectorAll('.keypad-keys, .keypad-display, .dk-actions, .dk-prompt, .message-line')]
+        .map((e) => e.getBoundingClientRect());
+      over = drawn === TALL && !keypad.hidden && overWritten(box, right, unfocused, keep, innerWidth);
       // Puts a group's buttons 6px below the box's top, so their rings stop at it, clear of the lesson row above. Taken
       // from the layer's top as laid out: layout rounds (h - H * s) / 2 to a 64th of a pixel, and the rings crossed by that.
       keys.style.setProperty('--dk-top', `${6 - (keys.getBoundingClientRect().top - box.top)}px`);
     }
     keys.classList.toggle('dk-keys-top', place !== null);
     keys.classList.toggle('dk-keys-top-row', place === 'row');
+    keys.classList.toggle('dk-keys-over', over);
     const ofHeight = (y) => `${(y / H) * 100}%`;
     for (const group of keys.children) {
       const col = Number(group.dataset.col);
@@ -384,7 +406,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     else if (accepted && move === 'bundle') fresh = { col: col + 1, from: table.cols[col + 1] - 1 };
     else if (accepted && move === 'unbundle') fresh = { col: col - 1, from: table.cols[col - 1] - 10 };
     render();
-    tell(accepted ? countsLine(table) : message);
+    tell(accepted ? pressLine(table, move, counting) : message);
   }
 
   function finish(g, p) {
@@ -509,15 +531,6 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     return parts.join('');
   }
 
-  function prompt() {
-    if (table.phase === 'build-a') return `Build ${problem.a}.`;
-    if (table.phase === 'build-b') return `Now build ${problem.b} under it.`;
-    if (table.phase === 'done') return 'You got it!';
-    if (counting) return adding ? 'How many in all?' : 'How many are left?';
-    if (!adding) return `Take away ${problem.b}. Tap a disk to take it.`;
-    return table.cols.some((n) => n >= 10) ? 'Bundle 10: circle them and drag them left. Then count.' : 'Count the disks.';
-  }
-
   function renderTable() {
     svg.setAttribute('aria-label', countsLine(table));
     svg.innerHTML = drawing();
@@ -533,7 +546,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
 
     const lead = document.createElement('p');
     lead.className = 'dk-prompt';
-    lead.textContent = prompt();
+    lead.textContent = promptLine(table, counting);
     aloud?.stop();
     const msg = document.createElement('p');
     msg.className = 'message';

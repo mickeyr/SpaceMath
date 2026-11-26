@@ -964,7 +964,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    right against the written problem, so the strip comes out of the table there, and only while a button has focus: the disks shrink a little so the buttons stay on
    screen, lined up with the bar's 12px edge, and a touch player keeps the centred table. Focus keeps the columns
    narrow, so taking the strip never brings the row back. Where the written problem stands beside the table, the
-   buttons take the free space above it instead wherever they fit there, and only the other sizes take this strip. */
+   buttons take the free space above it instead wherever they fit there, and only the other sizes take this strip. On a
+   sideways window with the keypad open, where this strip would draw the column labels under 14px, the stack stands at
+   the top of the table's box over the written problem instead and takes no strip (`overWritten`, src/ui/disks-view.js). */
 @media (max-width: 600px) {
   .dk-table:has(.dk-keys-stack:focus-within) { margin-right: 54px; }
 }
@@ -1044,6 +1046,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .dk .keypad:not([hidden]) { display: contents; }
   .dk .keypad:not([hidden]) .keypad-display { grid-area: display; width: calc(2 * var(--key)); align-self: center; justify-self: end; }
   .dk .keypad:not([hidden]) .keypad-keys { grid-area: keys; justify-self: end; gap: 6px; grid-template-columns: repeat(6, var(--key)); }
+  .dk:has(.keypad:not([hidden])) .dk-keys-over > div { top: var(--dk-top); flex-direction: column; }
+  .dk:has(.keypad:not([hidden])) .dk-table:has(.dk-keys-over:focus-within) { margin-right: 0; }
 }
 
 @media (max-width: 600px), (max-height: 500px) {

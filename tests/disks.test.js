@@ -4,7 +4,7 @@ import { digits, generateProblem } from '../src/problems.js';
 import { writtenForm } from '../src/written.js';
 import { seeded } from './rng.js';
 import {
-  newTable, addDisk, removeDisk, confirmBuild, bundle, bundleColumn, unbundle, takeDisk, submitTotal, countBlocker, diskControls, moveDisk, countsLine,
+  newTable, addDisk, removeDisk, confirmBuild, bundle, bundleColumn, unbundle, takeDisk, submitTotal, countBlocker, diskControls, moveDisk, countsLine, promptLine, pressLine,
 } from '../src/disks.js';
 
 function build(table, n) {
@@ -140,6 +140,71 @@ test('countBlocker lets any total through on a ready table', () => {
   assert.equal(submitTotal(t, 1).reason, 'wrong-total');
   assert.equal(countBlocker(add(21, 13)), null);
   assert.equal(submitTotal(add(21, 13), 33).reason, 'wrong-total');
+});
+
+// 52 - 38 with the ten unbundled and every disk taken: 8 ones and 3 tens.
+const allTaken52 = () => times(times(unbundle(sub(52, 38), 1, 0).table, 8, (t) => takeDisk(t, 0)), 3, (t) => takeDisk(t, 1));
+
+test('promptLine says take away while any disk is still to take', () => {
+  const t = sub(52, 38);
+  assert.equal(promptLine(t, false), 'Take away 38. Tap a disk to take it.');
+  const unbundled = unbundle(t, 1, 0).table;
+  assert.equal(promptLine(unbundled, false), 'Take away 38. Tap a disk to take it.');
+  const partWay = times(times(unbundled, 8, (x) => takeDisk(x, 0)), 2, (x) => takeDisk(x, 1));
+  assert.equal(promptLine(partWay, false), 'Take away 38. Tap a disk to take it.');
+});
+
+test('promptLine says Now tap Count it. once every disk is taken', () => {
+  assert.equal(promptLine(allTaken52(), false), 'Now tap Count it.');
+});
+
+test('promptLine says Now tap Count it. with no tens taken when the tens digit of b is 0', () => {
+  let t = sub(405, 305);
+  t = times(t, 5, (x) => takeDisk(x, 0));
+  assert.equal(promptLine(t, false), 'Take away 305. Tap a disk to take it.');
+  t = times(t, 3, (x) => takeDisk(x, 2));
+  assert.deepEqual(t.taken, [5, 0, 3]);
+  assert.equal(promptLine(t, false), 'Now tap Count it.');
+});
+
+test('promptLine asks how many are left while Count it is pressed, before and after everything is taken', () => {
+  assert.equal(promptLine(sub(52, 38), true), 'How many are left?');
+  assert.equal(promptLine(allTaken52(), true), 'How many are left?');
+});
+
+test('promptLine keeps the addition lines, with and without a column of 10 or more and while counting', () => {
+  assert.equal(promptLine(t15, false), 'Bundle 10: circle them and drag them left. Then count.');
+  assert.equal(promptLine(bundleColumn(t15, 0).table, false), 'Count the disks.');
+  assert.equal(promptLine(add(21, 13), false), 'Count the disks.');
+  assert.equal(promptLine(t15, true), 'How many in all?');
+});
+
+test('promptLine names the number to build in each build phase and says You got it! once done', () => {
+  assert.equal(promptLine(newTable({ a: 52, b: 38, op: '-' }), false), 'Build 52.');
+  const addTable = newTable({ a: 47, b: 38, op: '+' });
+  assert.equal(promptLine(addTable, false), 'Build 47.');
+  assert.equal(promptLine(build(addTable, 47), false), 'Now build 38 under it.');
+  assert.equal(promptLine(submitTotal(allTaken52(), 14).table, false), 'You got it!');
+  assert.equal(promptLine(submitTotal(bundleColumn(t15, 0).table, 85).table, true), 'You got it!');
+});
+
+test('pressLine adds Now tap Count it. after the take that finishes taking away', () => {
+  const t = allTaken52();
+  assert.equal(pressLine(t, 'take', false), '0 hundreds, 1 ten, 4 ones. Took 3 of 3 tens, 8 of 8 ones. Now tap Count it.');
+});
+
+test('pressLine says only the counts after an earlier take, an unbundle or an addition bundle', () => {
+  const unbundled = unbundle(sub(52, 38), 1, 0).table;
+  assert.equal(pressLine(unbundled, 'unbundle', false), countsLine(unbundled));
+  const earlier = takeDisk(unbundled, 0).table;
+  assert.equal(pressLine(earlier, 'take', false), countsLine(earlier));
+  const bundled = bundleColumn(t15, 0).table;
+  assert.equal(pressLine(bundled, 'bundle', false), countsLine(bundled));
+});
+
+test('pressLine says only the counts when Count it is pressed as the last disk is taken', () => {
+  const t = allTaken52();
+  assert.equal(pressLine(t, 'take', true), countsLine(t));
 });
 
 test('400 - 123 breaks a hundred then a ten', () => {

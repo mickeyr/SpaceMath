@@ -144,6 +144,9 @@ Modes do not know which tool is in use.
     or drag up, because in taking away every disk in a column is the same.
     Once he has taken away all he needs and the keypad is open, a press in
     the blank space beside the drawing does nothing. *(My call.)*
+  - Once he has taken away every disk he needs, the line beside the table
+    says "Now tap Count it." instead of what to take away. A keyboard or
+    switch press that takes the last disk says so after the counts.
 - Where the disks are drawn too small for a bold "100" at 14px to fit inside
   one, no disk shows its number; the column heading and the disk's colour
   still tell its value. *(Agreed.)*
