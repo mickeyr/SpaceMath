@@ -1286,6 +1286,14 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .dk .keypad:not([hidden]) .key { width: min(var(--key), calc((100vw - 54px) / 6)); font-size: 26px; }
 }
 
+/* On an upright phone from 320px to 360px wide, with the keypad open, Count it had too little width beside a three-digit
+   written problem or beside four rows of keys, and its label broke onto two lines. The gap narrows and the button's sides
+   tighten, so the label stays on one line at its full size. */
+@media (orientation: portrait) and (min-width: 320px) and (max-width: 360px) and (min-height: 450px) {
+  .dk:has(.keypad:not([hidden])) { column-gap: 6px; }
+  .dk:has(.keypad:not([hidden])) .dk-actions button { padding: 0 8px; }
+}
+
 /* On its side 360px tall the prompt and four rows of keys are taller than the space beside the tree, so ✓ falls off the
    bottom. The display moves left of the keys and the gaps shrink, which keeps every key on screen without taking any height
    from the tree. Below 360px tall (the same phone with the browser's bars showing) that is not enough, so the next block
