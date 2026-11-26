@@ -1118,7 +1118,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    banner. */
 @media (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
   .play:has(.lesson) { display: flex; }
-  .play:has(:is(.ba, .nb, .dk)) > .lesson { padding-left: 12px; }
+  .play:has(:is(.ba, .nb, .dk)) > .lesson, .play:has(.nl) > .lesson:has(.how) { padding-left: 12px; }
   /* With the 42px speaker, 6px keeps its ring on screen and leaves the line the width it has beside a 48px speaker. */
   .play:has(.nl) > .lesson:has(.speaker) { padding-left: 6px; }
   .play:has(.lesson) :is(.ba, .nb) { --key: min(52px, calc((100vw - 54px) / 6)); padding-bottom: 8px; }
