@@ -695,6 +695,19 @@ test('the written problem\'s column headings beside the disk table are 14px or m
   }
 });
 
+test('the disk table\'s drawn column labels take their size from the view, which follows the drawing\'s scale', () => {
+  const sizes = mediaRules(css)
+    .filter(({ selector }) => selectorItems(selector).some((item) => item.endsWith('.dk-label')))
+    .flatMap(({ media, selector, body }) => body.split(';').map((d) => d.trim().replace(/\s+/g, ' '))
+      .filter((d) => d.startsWith('font-size:'))
+      .map((d) => ({ media, selector, value: d.slice('font-size:'.length).trim() })));
+  assert.ok(sizes.length > 0, 'no .dk-label rule sets font-size');
+  for (const { media, selector, value } of sizes) {
+    const where = `${selector} { font-size: ${value} } ${media === null ? 'outside every @media' : `in @media ${media}`}`;
+    assert.equal(value, 'var(--dk-label-size)', where);
+  }
+});
+
 test('the Mission screen\'s short-phone sizes come back at 846, 866 and 886px tall on upright phones up to 500px wide', () => {
   const groups = [
     [

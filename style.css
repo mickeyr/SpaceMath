@@ -880,7 +880,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .dk-table svg { width: 100%; height: 100%; display: block; }
 .dk-table text { pointer-events: none; text-anchor: middle; font-weight: 800; }
 .dk-col { fill: var(--panel); }
-.dk-label { fill: var(--muted); font-size: 30px; }
+.dk-label { fill: var(--muted); font-size: var(--dk-label-size); }
 .dk-split { stroke: var(--panel-hi); stroke-width: 3; stroke-dasharray: 8 8; }
 .dk-split-on { stroke: var(--muted); }
 .dk-tally { fill: var(--gold); font-size: 22px; }
