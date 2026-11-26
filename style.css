@@ -1203,11 +1203,15 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    keep 4px either side of their words, and no less, so a word never spills past its button; each stays at least 44px.
    That gives the line 142px, where every lesson line takes at most three with the widest stats; tests/lessons.test.js
    keeps the lines short enough. From 667px wide the usual spacing already leaves the line 142px, so wider sideways
-   phones keep it. Upright the row sits under the bar, so this stays on its side. */
+   phones keep it. Upright the row sits under the bar, so this stays on its side. The problem's 4px ring at its usual
+   3px offset would reach 7px, across the gaps into Home and the stats, so here it sits 1px off its words: it reaches
+   5px, and the 1px keeps a dark strip between the ring and the digits. The rule carries #app to win over the usual ring
+   rule. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 666px) {
   .play:has(.lesson .lesson-line) > .bar { gap: 6px; padding-left: 6px; padding-right: 6px; }
   .play:has(.lesson .lesson-line) > .lesson { gap: 6px; padding-right: 6px; }
   .play:has(.lesson .lesson-line) > :is(.bar, .lesson) button:not(.speaker) { flex-shrink: 0; padding: 0 4px; }
+  #app .play:has(.lesson .lesson-line) > .bar > p.problem[tabindex="-1"]:focus-visible > .focus-text { outline-offset: 1px; }
 }
 
 /* In a disk table Practice problem on its side, the bar at its full one-line width left the row beside it 80-96px, so
@@ -1227,7 +1231,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    past the pills' edges, and the top line was 87px tall. The bar now narrows as it does in a lesson, with the lesson's
    6px spacing from up to 666px wide. That alone still left Show me how three lines at 568px, so the stats drop to 16px,
    as on an upright phone: then each label takes at most two lines, and the top line is 52px. From 740px wide the full
-   bar already leaves each label two lines. */
+   bar already leaves each label two lines. The problem's ring sits 1px off its words, as in a lesson's narrowed bar
+   above, so it stays clear of Home and the stats across the 6px gaps. */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 568px) and (max-width: 739px) {
   .play:has(.lesson .how) { grid-template-columns: min-content minmax(0, 1fr); }
   .play:has(.lesson .how) :is(.problem, .stats span) { white-space: nowrap; }
@@ -1235,6 +1240,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .play:has(.lesson .how) > .bar { gap: 6px; padding-left: 6px; padding-right: 6px; }
   .play:has(.lesson .how) > .lesson { gap: 6px; padding-right: 6px; }
   .play:has(.lesson .how) .home-button { flex-shrink: 0; padding: 0 4px; }
+  #app .play:has(.lesson .how) > .bar > p.problem[tabindex="-1"]:focus-visible > .focus-text { outline-offset: 1px; }
 }
 
 @media (max-width: 500px) {
