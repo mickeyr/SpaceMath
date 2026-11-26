@@ -22,7 +22,10 @@ The links in the "How each method works" cards get the same ring from
 `.method .how:focus-visible` in `style.css`, offset 3px because they sit 8px
 apart. `.home > .home-button:focus-visible` rings the Home button on every
 `.home` screen the same way, offset 3px so the ring stays on screen and clear
-of the line below. The card links' words and names come from `curriculumLinks` in
+of the line below. `.home :is(button, a):focus-visible` gives every other
+button and link on a `.home` screen the same ring at 3px, so a new one needs no
+rule of its own; smaller offsets apply where the Mission screen's buttons sit
+closer, and the Base slots ring gold inside the slot. The card links' words and names come from `curriculumLinks` in
 `src/curriculum.js`, and each name ends with the new-tab cue, "(opens in a new
 tab)", and each link shows the new-tab marker.
 On the play screen, `solved` in `play` focuses the solved banner's Next,

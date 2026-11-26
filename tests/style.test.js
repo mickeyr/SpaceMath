@@ -374,6 +374,116 @@ test('the Mission screen\'s short-phone sizes come back at 846, 866 and 886px ta
   expect([], 501, 860);
 });
 
+// A ring's reach past a button's edge is its outline width plus its offset.
+const HOME_RING = '.home :is(button, a):focus-visible';
+const ringWidth = () => Number(/^(\d+)px solid var\(--gold\)$/.exec(topLevelValue(HOME_RING, 'outline'))[1]);
+const pxValue = (value) => (value === '0' ? 0 : Number(/^(-?\d+)px$/.exec(value ?? '')?.[1] ?? NaN));
+
+// The value the most specific of these selectors, listed least specific first, gets for the property in a window this
+// size, read from its longhand or its shorthand; 0 when none sets it.
+const LONGHANDS = {
+  'row-gap': ['gap', (values) => values[0]],
+  'column-gap': ['gap', (values) => values[1] ?? values[0]],
+  'padding-bottom': ['padding', (values) => values[2] ?? values[0]],
+  'margin-bottom': ['margin', (values) => values[2] ?? values[0]],
+};
+function cascadedPx(selectors, property, width, height) {
+  const [shorthand, pick] = LONGHANDS[property] ?? [null, null];
+  for (const selector of [...selectors].reverse()) {
+    let value = null;
+    for (const { media, selector: s, body } of mediaRules(css)) {
+      if ((media !== null && !matches(media, width, height)) || !selectorItems(s).includes(selector)) continue;
+      for (const given of body.split(';').map((d) => d.trim().replace(/\s+/g, ' '))) {
+        if (given.startsWith(`${property}:`)) value = given.slice(property.length + 1).trim();
+        else if (shorthand && given.startsWith(`${shorthand}:`)) value = pick(given.slice(shorthand.length + 1).trim().split(' '));
+      }
+    }
+    if (value !== null) {
+      const n = pxValue(value);
+      assert.ok(!Number.isNaN(n), `${selector} { ${property}: ${value} } is not the px value this test reads`);
+      return n;
+    }
+  }
+  return 0;
+}
+
+test('every other button and link on a .home screen gets the gold ring at 3px, before the start and story screens\' own', () => {
+  const rules = topLevelRules(css);
+  const general = rules.filter((r) => r.selector === HOME_RING);
+  assert.equal(general.length, 1);
+  const declarations = general[0].body.split(';').map((d) => d.trim().replace(/\s+/g, ' '));
+  assert.ok(declarations.includes('outline: 4px solid var(--gold)'));
+  const offset = /^outline-offset: (\d+)px$/.exec(declarations.find((d) => d.startsWith('outline-offset:')) ?? '');
+  assert.ok(offset, 'outline-offset should be whole px');
+  assert.ok(4 + Number(offset[1]) <= 7, `a 4px ring plus ${offset[1]}px reaches the 8px gaps`);
+  for (const own of ['.start-screen button:focus-visible', '.story-screen button:focus-visible']) {
+    const index = rules.findIndex((r) => r.selector === own);
+    assert.ok(index > rules.indexOf(general[0]), `${own} comes before ${HOME_RING}, so it no longer wins`);
+    assert.ok(rules[index].body.replace(/\s+/g, ' ').includes('outline-offset: 4px'), `${own} lost its 4px offset`);
+  }
+});
+
+const MISSION_RING_SIZES = [[1280, 800], [1024, 768], [390, 844], [390, 886], [390, 760], [390, 714], [390, 700], [320, 640], [320, 568],
+  [500, 567], [390, 540], [320, 501], [844, 390], [667, 375], [667, 374], [568, 320], [740, 360]];
+
+const missionButtonRing = (warning) => ['.home :is(button, a):focus-visible', '.mission .mission-buttons button:focus-visible',
+  ...(warning ? ['.mission:has(.mission-info .notice) .mission-buttons button:focus-visible'] : [])];
+
+const missionButtonGaps = (warning) => ['.mission-buttons', '.mission .mission-buttons',
+  ...(warning ? ['.mission:has(.mission-info .notice) .mission-buttons'] : [])];
+
+test('a focused Mission button\'s ring stops short of the buttons beside, above and below it at every size, with and without a warning', () => {
+  const rowGaps = new Set();
+  for (const [width, height] of MISSION_RING_SIZES) {
+    for (const warning of [false, true]) {
+      const reach = ringWidth() + cascadedPx(missionButtonRing(warning), 'outline-offset', width, height);
+      const rowGap = cascadedPx(missionButtonGaps(warning), 'row-gap', width, height);
+      const columnGap = cascadedPx(missionButtonGaps(warning), 'column-gap', width, height);
+      rowGaps.add(rowGap);
+      const at = `${width}x${height}${warning ? ' with a warning' : ''}`;
+      assert.ok(reach < rowGap, `the ring reaches ${reach}px across a ${rowGap}px row gap at ${at}`);
+      assert.ok(reach < columnGap, `the ring reaches ${reach}px across a ${columnGap}px column gap at ${at}`);
+    }
+  }
+  for (const gap of [2, 4, 10]) assert.ok(rowGaps.has(gap), `no size checked has the ${gap}px row gap`);
+});
+
+// The speaker line is taken to be no taller than its speaker, so the speaker sits as close to Go as the line does. Go sits
+// above the Mission buttons with the drawing's row between them, which can be 0px tall; on its side the goal shares
+// the drawing's row, so only one row gap separates them.
+test('the goal\'s speaker and Go keep their rings clear of each other and of the Mission buttons at every size, with and without a warning', () => {
+  const ring = ['.home :is(button, a):focus-visible', '.goal :is(.speaker, .start):focus-visible',
+    '.mission .goal :is(.speaker, .start):focus-visible'];
+  const goal = (warning) => ['.goal', '.mission .goal', ...(warning ? ['.mission:has(.mission-info .notice) .goal'] : [])];
+  const rows = (warning) => ['.home', '.mission', ...(warning ? ['.mission:has(.mission-info .notice)'] : [])];
+  let tightest = Infinity;
+  for (const [width, height] of MISSION_RING_SIZES) {
+    for (const warning of [false, true]) {
+      const reach = ringWidth() + cascadedPx(ring, 'outline-offset', width, height);
+      const speakerToGo = cascadedPx(goal(warning), 'row-gap', width, height)
+        + cascadedPx(['.goal .speaker-line', '.mission .goal .speaker-line'], 'margin-bottom', width, height);
+      const rowGaps = width >= height ? 1 : 2;
+      const goToButtons = cascadedPx(goal(warning), 'padding-bottom', width, height)
+        + rowGaps * cascadedPx(rows(warning), 'row-gap', width, height);
+      const buttonReach = ringWidth() + cascadedPx(missionButtonRing(warning), 'outline-offset', width, height);
+      const at = `${width}x${height}${warning ? ' with a warning' : ''}`;
+      assert.ok(reach < speakerToGo, `the speaker and Go rings reach ${reach}px across their ${speakerToGo}px gap at ${at}`);
+      assert.ok(reach < goToButtons, `Go's ring reaches ${reach}px across its ${goToButtons}px gap to the buttons at ${at}`);
+      assert.ok(buttonReach < goToButtons, `a Mission button's ring reaches ${buttonReach}px across ${goToButtons}px to Go at ${at}`);
+      tightest = Math.min(tightest, speakerToGo, goToButtons);
+    }
+  }
+  // The 501-567px upright block with a warning puts Go 2px above the buttons.
+  assert.equal(cascadedPx(goal(true), 'padding-bottom', 390, 540) + 2 * cascadedPx(rows(true), 'row-gap', 390, 540), 2);
+  assert.equal(tightest, 2);
+});
+
+test('a focused Base slot gets the gold ring inside its own edge', () => {
+  const selector = '.base-scene .base-slot:focus-visible';
+  assert.equal(topLevelValue(selector, 'outline'), '4px solid var(--gold)');
+  assert.ok(pxValue(topLevelValue(selector, 'outline-offset')) <= -4, 'the slot\'s ring reaches past its edge');
+});
+
 test('on its side 501-557px tall the number line takes 56px keys and its pad keeps the 236px width of the 72px keys', () => {
   for (const [width, height] of [[568, 501], [800, 501], [667, 530], [1280, 557]]) {
     assert.equal(lastValue('.nl', '--key', width, height), '56px', `.nl at ${width}x${height}`);
