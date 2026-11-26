@@ -613,6 +613,14 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .bar:has(.how) .stats span { white-space: nowrap; }
 }
 
+/* A button's 44px minimum takes the place of a flex item's own, so a narrow bar squeezed Home until its word ran out of
+   the pill. Home now keeps its word, and beside the link it gives up its padding instead, so it is no wider than the
+   bar squeezed it before and the problem and the stats keep their room. */
+@media (max-width: 500px) and (min-height: 501px) {
+  .bar .home-button { flex-shrink: 0; }
+  .bar:has(.how) .home-button { padding: 0 4px; }
+}
+
 @media (max-height: 500px) {
   .bar .how { display: none; }
 }
