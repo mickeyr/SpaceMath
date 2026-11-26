@@ -308,6 +308,17 @@ test('on its side up to 600px wide the disk table keeps its drawing beside the o
   }
 });
 
+test('on its side up to 600px wide the disk table keeps its drawing beside the written problem while the keypad is closed', () => {
+  const areas = '"table wf ." "table wf prompt" "table wf msg" "table wf actions" "table wf ."';
+  for (const [width, height] of [[568, 320], [480, 320], [480, 360], [533, 320], [600, 340], [600, 400], [500, 450], [500, 480],
+    [600, 450], [600, 500], [600, 599]]) {
+    assert.equal(lastValue('.dk', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
+  }
+  for (const [width, height] of [[390, 640], [320, 500], [360, 568], [500, 600], [667, 375], [640, 360], [1024, 768]]) {
+    assert.notEqual(lastValue('.dk', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
+  }
+});
+
 test('the Mission screen\'s short-phone sizes come back at 846, 866 and 886px tall on upright phones up to 500px wide', () => {
   const groups = [
     [
