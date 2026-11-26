@@ -118,3 +118,28 @@ test('the 46px keys reach no upright phone, no sideways window 360px tall or les
     for (const tool of ['.ba', '.nb']) assert.equal(toolKey(tool, width, height), '46px', `${tool} at ${width}x${height}`);
   }
 });
+
+// Whether one rule that applies in a window this size gives the selector every one of these declarations.
+function declares(selector, declarations, width, height) {
+  return mediaRules(css).some(({ media, selector: s, body }) => {
+    if ((media !== null && !matches(media, width, height)) || !selectorItems(s).includes(selector)) return false;
+    const given = body.split(';').map((d) => d.trim().replace(/\s+/g, ' '));
+    return declarations.every((d) => given.includes(d));
+  });
+}
+
+// Upright phones put the number line's keys in a grid area of their own too, two rows of six under the prompt; only the
+// sideways layout anchors them to the bottom edge.
+test('the number line keys sit at the bottom right on sideways windows 360px tall and under, and break apart keeps its pad', () => {
+  const bottomRight = ['grid-area: keys', 'align-self: end'];
+  for (const [width, height] of [[568, 320], [568, 360], [640, 360], [740, 360]]) {
+    assert.ok(declares('.nl .keypad-keys', bottomRight, width, height), `.nl at ${width}x${height}`);
+  }
+  for (const [width, height] of [[568, 361], [667, 375], [844, 390], [390, 844], [360, 640]]) {
+    assert.ok(!declares('.nl .keypad-keys', bottomRight, width, height), `.nl at ${width}x${height}`);
+  }
+  for (const [width, height] of [[568, 360], [640, 360]]) {
+    assert.ok(!declares('.ba .ba-pad', ['display: grid'], width, height), `.ba at ${width}x${height}`);
+  }
+  assert.ok(declares('.ba .ba-pad', ['display: grid'], 568, 320));
+});
