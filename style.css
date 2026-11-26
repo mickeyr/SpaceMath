@@ -80,6 +80,11 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    7px, clear of the 8px gaps between a panel's rows and inside the short screens' 8px padding. Where the Mission
    screen's buttons sit closer, the rules in its @media blocks set a smaller offset. */
 .home :is(button, a):focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+/* When Tab scrolls a .home screen, scrolling stops 8px short of a button's or link's edge, so its whole ring shows. 8px
+   is the widest .home ring, the start and story screens' 4px plus 4px. It sits on every button and link on a .home
+   screen, not only a focused one, so scrollIntoView before focus leaves the room too, and a new one needs no rule of
+   its own. */
+.home :is(button, a) { scroll-margin: 8px; }
 /* The dealt problem sits in the column, so it must not stretch the way it does in the play bar. */
 .home > .problem { flex: none; }
 /* A focused heading or problem line can span its whole row, so the ring goes around the span holding its words. The

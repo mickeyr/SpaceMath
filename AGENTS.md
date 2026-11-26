@@ -25,7 +25,10 @@ apart. `.home > .home-button:focus-visible` rings the Home button on every
 of the line below. `.home :is(button, a):focus-visible` gives every other
 button and link on a `.home` screen the same ring at 3px, so a new one needs no
 rule of its own; smaller offsets apply where the Mission screen's buttons sit
-closer, and the Base slots ring gold inside the slot. The card links' words and names come from `curriculumLinks` in
+closer, and the Base slots ring gold inside the slot. `.home :is(button, a)`
+also sets an 8px `scroll-margin`, so Tab scrolls a focused button or link far
+enough to show its whole ring, and a new `.home` button or link gets that room
+without a rule of its own. The card links' words and names come from `curriculumLinks` in
 `src/curriculum.js`, and each name ends with the new-tab cue, "(opens in a new
 tab)", and each link shows the new-tab marker.
 On the play screen, `solved` in `play` focuses the solved banner's Next,
