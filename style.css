@@ -836,7 +836,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .nl-prompt { margin: 0; font-size: 20px; text-align: center; max-width: calc(3 * var(--key) + 20px); }
 /* The prompt wraps onto a second line after the first hop, so two lines stay reserved and the keypad and the rows above it
    don't move. At 1.15 two lines of the 16px prompt fit in the height the wrapped prompt already took. Upright phones up to
-   500px wide and sideways screens 360px tall and under have their own rules. */
+   500px wide and sideways screens 360px tall and under have their own rules. On its side from 361px tall the pad column
+   fits under the top line at 568, 640 and 740px wide, measured up to 374px tall with ✓ ending at 347px, so the compact
+   layout stops at 360px. */
 @media (orientation: portrait) and (min-width: 501px), (orientation: landscape) and (min-height: 361px) {
   .nl-prompt { line-height: 1.15; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
 }
