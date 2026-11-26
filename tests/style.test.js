@@ -1087,6 +1087,16 @@ test('on its side over 600px wide and 501-557px tall break apart and number bond
   }
 });
 
+test('on its side over 600px wide and 501-603px tall break apart and number bonds draw the prompt at 20px, so a borrowing three-digit question keeps to two lines', () => {
+  const prompt = ':is(.ba, .nb) .ba-prompt';
+  for (const [width, height] of [[601, 501], [800, 501], [800, 539], [800, 540], [1280, 557], [601, 558], [800, 603], [1280, 603]]) {
+    assert.equal(lastValue(prompt, 'font-size', width, height), '20px', `${prompt} at ${width}x${height}`);
+  }
+  for (const [width, height] of [[800, 604], [1280, 800], [1024, 768], [800, 500], [600, 520], [600, 603], [390, 844]]) {
+    assert.notEqual(lastValue(prompt, 'font-size', width, height), '20px', `${prompt} at ${width}x${height}`);
+  }
+});
+
 test('an upright window 501-833px wide gets the short-phone number line, with Flip in the prompt\'s row and two rows of six keys, up to each width step\'s bound', () => {
   const rows = '"line line line" "msg msg msg" "hops prompt display" "keys keys keys"';
   const compact = (width, height) => ['.nl', '.nl:has(.nl-modes)']
