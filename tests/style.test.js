@@ -249,6 +249,23 @@ test('outside a lesson the bar keeps the problem on one line beside the disk tab
   assert.equal(size(360), 30);
 });
 
+test('a disk table problem narrows the bar beside the Practice row only on sideways windows up to 567px wide and 500px tall', () => {
+  const rules = [
+    ['.play:has(.dk)', ['grid-template-columns: min-content minmax(0, 1fr)']],
+    ['.play:has(.dk) :is(.problem, .stats span)', ['white-space: nowrap']],
+    ['.play:has(.dk) .stats', ['line-height: 1.1']],
+    ['.play:has(.dk) .home-button', ['flex-shrink: 0']],
+  ];
+  for (const [selector, declarations] of rules) {
+    for (const [width, height] of [[480, 450], [500, 450], [500, 480], [520, 450]]) {
+      assert.ok(declares(selector, declarations, width, height), `${selector} misses ${width}x${height}`);
+    }
+    for (const [width, height] of [[568, 320], [640, 360], [667, 375], [390, 640], [500, 600], [1024, 768]]) {
+      assert.ok(!declares(selector, declarations, width, height), `${selector} reaches ${width}x${height}`);
+    }
+  }
+});
+
 // The value the last rule that applies in a window this size and lists this selector gives the property, else null.
 function lastValue(selector, property, width, height) {
   let value = null;
