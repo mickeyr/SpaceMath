@@ -7,10 +7,18 @@ function key(label, className, onClick) {
   return b;
 }
 
+// Enter clicks a button on every key-down, and ✓ hands focus to 1, so a held Enter's repeats would type 1s.
+export function heldEnter(event) {
+  return event.key === 'Enter' && event.repeat === true;
+}
+
 export function createKeypad({ onSubmit, maxDigits = 3 }) {
   let value = '';
   const root = document.createElement('div');
   root.className = 'keypad';
+  root.addEventListener('keydown', (event) => {
+    if (heldEnter(event)) event.preventDefault();
+  });
   const display = document.createElement('output');
   display.className = 'keypad-display';
 
