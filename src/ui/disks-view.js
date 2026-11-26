@@ -37,6 +37,14 @@ const colX = (col) => (2 - col) * (CW + GAP);
 const ofHeight = (y) => `${(y / H) * 100}%`;
 const colAt = (x) => 2 - Math.max(0, Math.min(2, Math.floor((x + GAP / 2) / (CW + GAP))));
 
+// In taking away every disk in a column is the same disk, so where a drawn disk is too small for a finger (44px), a press
+// anywhere in a column that still holds disks counts as a press on one of them.
+export function pressedColumn(x, scale, cols) {
+  if (2 * R * scale >= 44) return null;
+  const col = colAt(x);
+  return cols[col] === 0 ? null : col;
+}
+
 // Disks fill two side-by-side files in ten-frames of 2 × 5, so 19 fit as one full ten and nine more.
 function spot(col, i, n, frame0 = 0) {
   const x = colX(col) + PAD + P / 2 + (i % 2) * P;
@@ -145,8 +153,9 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   // band above the disks. Narrower, a full column of 19 leaves no gap inside the drawing that holds one, so only the
   // focused column's controls show, stacked beside the drawing, and style.css outlines that column instead. A drawing
   // shorter than the stack (568×320) takes them side by side there instead, so they stay clear of the bar and prompt.
+  const scale = () => Math.min(holder.clientWidth / W, holder.clientHeight / H);
   const fit = () => {
-    const s = Math.min(holder.clientWidth / W, holder.clientHeight / H);
+    const s = scale();
     keys.style.width = `${W * s}px`;
     keys.style.height = `${H * s}px`;
     keys.style.left = `${(holder.clientWidth - W * s) / 2}px`;
@@ -267,9 +276,16 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
       if (target === null) return;
       g.kind = isDisk ? (target.classList.contains('dk-locked') ? 'locked' : 'edit') : 'column';
     } else if (!adding) {
-      if (!isDisk) return;
       g.kind = 'disk';
-      g.nodes = [target];
+      if (isDisk) g.nodes = [target];
+      else {
+        g.col = pressedColumn(start.x, scale(), table.cols);
+        if (g.col === null) return;
+        // The column's last disk, the one a tap fades, is carried from its centre so it sits under the finger.
+        const n = table.cols[g.col];
+        g.nodes = [svg.querySelector(`[data-col="${g.col}"][data-i="${n - 1}"]`)];
+        g.start = spot(g.col, n - 1, n);
+      }
     } else if (isDisk && picked?.col === col && picked.idx.has(i)) {
       g.kind = 'group';
       g.nodes = [...svg.querySelectorAll('.dk-picked')];

@@ -137,6 +137,9 @@ Modes do not know which tool is in use.
 - Subtraction: he builds the first number only, then removes disks for the
   second. When a column has too few, he drags one disk from the next column
   up into it, where it splits into ten disks. *(Agreed.)*
+  - Where disks are drawn smaller than a 44-point touch target, a press
+    anywhere in a column counts as a press on one of its disks, to tap away
+    or drag up, because in taking away every disk in a column is the same.
 - On an upright phone 450–600px tall, Count it leaves the keypad closed while
   a column still holds 10 or more, or while taking away is not finished, so
   the table keeps its room. The message says why, and the keypad opens by
