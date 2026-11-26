@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pressedColumn, drawingFor, labelSize, TALL, WIDE } from '../src/ui/disks-view.js';
+import { pressedColumn, drawingFor, labelSize, tallyFit, TALL, WIDE } from '../src/ui/disks-view.js';
 
 // About an 8.7px disk, as on a 320×450 phone.
 const SMALL = 0.19;
@@ -130,6 +130,51 @@ test('where a column is too narrow for a 14px 100s the label is as wide as the c
 
 test('the column labels have a size even at a scale of 0', () => {
   assert.ok(Number.isFinite(labelSize(0)));
+});
+
+// The em widths tallyFit allows for "took 6 of 6" and "6 of 6".
+const WORDS_EM = { long: 5.1, short: 2.8 };
+
+test('the took counts read N of M at 14px or more at the scales small windows give the tall drawing', () => {
+  for (const [s, where] of [
+    [0.369, '640×360 Mine ready'], [0.387, '568×320'], [0.409, '320×568 ready'], [0.434, '667×375 Mine ready'],
+    [0.440, '640×360 lesson'], [0.451, '320×568'], [0.463, '667×375 lesson'], [0.536, '375×667 keypad open'],
+  ]) {
+    const { size, words } = tallyFit(s, TALL);
+    assert.equal(words, 'short', where);
+    assert.ok(size * s >= 14 - 1e-9, `${where}: ${size * s}px`);
+  }
+});
+
+test('the took counts keep their full words where the column has room for them', () => {
+  assert.equal(tallyFit(0.598, TALL).words, 'long', '375×667 keypad closed');
+  const wide = tallyFit(0.413, WIDE);
+  assert.equal(wide.words, 'long', '390×480 wide drawing');
+  assert.ok(wide.size * 0.413 >= 14 - 1e-9, `390×480 wide drawing: ${wide.size * 0.413}px`);
+});
+
+test('the took counts stay at 22 units with their full words on large screens', () => {
+  for (const s of [0.722, 0.862, 1]) assert.deepEqual(tallyFit(s, TALL), { size: 22, words: 'long' }, `tall at ${s}`);
+});
+
+test('no took count is drawn where even N of M at 14px would leave its band', () => {
+  assert.equal(tallyFit(0.125, TALL).words, null, '390×480 Mine ready');
+  assert.equal(tallyFit(0.311, WIDE).words, null, '390×480 lesson ready');
+});
+
+test('a drawn took count is 14px or more and fits its column and band at every scale in both drawings', () => {
+  for (const drawn of [TALL, WIDE]) {
+    for (let k = 100; k <= 1500; k++) {
+      const s = k / 1000;
+      const { size, words } = tallyFit(s, drawn);
+      if (words === null) continue;
+      const where = `${drawn === WIDE ? 'wide' : 'tall'} at ${s}`;
+      assert.ok(size * s >= 14 - 1e-9, where);
+      assert.ok(size >= 22, where);
+      assert.ok(1.2 * size <= drawn.H - drawn.BOTTOM - 12, where);
+      assert.ok(WORDS_EM[words] * size <= drawn.CW, where);
+    }
+  }
 });
 
 test('the wide drawing is 886 by 360 with columns 286 wide and the tall one is unchanged', () => {

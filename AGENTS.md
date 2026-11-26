@@ -68,7 +68,10 @@ disk"), from `PLACE_WORDS` in `src/disks.js`, while the drawn column headings
 keep the short `PLACES` labels `100s`, `10s`, `1s`. Their size is
 `labelSize` in `src/ui/disks-view.js`, which `fit` sets on the drawing as
 `--dk-label-size`: 30 drawing units, raised to 14px where the drawing is small,
-and never wider than a column.
+and never wider than a column. The "took N of M" counts get their size and
+wording from the drawing's scale the same way, through `tallyFit` in
+`src/ui/disks-view.js` (`--dk-tally-size`, and "N of M" or no count where the
+words don't fit), so they never go under 14px.
 In taking away, where `pressedColumn` in `src/ui/disks-view.js` finds the
 drawn disk under 44px, a press anywhere in a column (split at the gap
 midpoints by `colAt`, with the outer columns taking the box beside the

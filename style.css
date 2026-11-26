@@ -883,7 +883,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .dk-label { fill: var(--muted); font-size: var(--dk-label-size); }
 .dk-split { stroke: var(--panel-hi); stroke-width: 3; stroke-dasharray: 8 8; }
 .dk-split-on { stroke: var(--muted); }
-.dk-tally { fill: var(--gold); font-size: 22px; }
+.dk-tally { fill: var(--gold); font-size: var(--dk-tally-size); }
+.dk-tally-short .dk-took, .dk-tally-none .dk-tally { display: none; }
 .dk-tally-done { fill: var(--go); }
 
 .dk-disk circle { stroke: var(--sky); stroke-width: 2; }
