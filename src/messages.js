@@ -15,6 +15,7 @@ const SENTENCES = {
   'fewer-than-ten': ({ count }) => `This column has ${count}. You need 10 to bundle.`,
   'wrong-column': ({ to }) => `Drag it one column to the ${to}.`,
   'took-enough': () => 'You already took enough from this column.',
+  'nothing-to-take': ({ col }) => `Nothing to take from the ${COLUMNS[col]}.`,
   'regroup-first': () => 'A column has 10 or more. Bundle 10 of them first.',
   'take-first': ({ b }) => `Take away ${b} before you count.`,
   'wrong-total': () => 'Count the disks again.',
