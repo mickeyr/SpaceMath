@@ -989,11 +989,14 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* On its side, 600px wide or less, the block above put four rows of 56px keys under the disk table once the keypad was
    up. They were taller than the tool, so the table got no height at all up to 360px tall and the page scrolled, with
-   Count it and the keys below the window. While the keypad shows, the table keeps the left of the screen with the written
-   problem beside it, and beside that the prompt, the message and Count it in the order they are read. The keys go into
-   two rows of six across the bottom, right-aligned with the display beside them, as on an upright phone. The message keeps
-   two lines, so one that appears, wraps or clears takes its height from the table and never moves the keys. Taller
-   windows on their side lost the table too (under 100px at 600×501 to 540), so this covers every sideways height.
+   Count it and the keys below the window. Two rows of six keys under the whole tool fixed that, but took their height
+   from the table too, leaving columns 23.8px to 34.4px wide from 480×320 to 600×400. So while the keypad shows, the table
+   keeps the full height it has with the keypad closed, with the written problem beside it, and beside that the prompt,
+   the message, and Count it with the display, in the order they are read. The keys go into two rows of six under those
+   columns only, right-aligned, never under the table. The message keeps two lines, so one that appears, wraps or clears
+   never moves the keys, and it is contained, so the longest refusal wraps inside its columns instead of widening them
+   and narrowing the table (to nothing at 480×320). Taller windows on their side lost the table too (under 100px at
+   600×501 to 540), so this covers every sideways height.
    While the keypad is closed the table also keeps the left with the written problem beside it, and the prompt, the
    message and the button centred beside that: stacked above them it kept about 83px of drawing at 568×320, with 16px
    columns. Beside them it measured larger at every sideways height up to 599px, so that covers every height too. */
@@ -1008,15 +1011,16 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
     --key: 46px;
     gap: 4px 12px;
     padding-bottom: 8px;
-    grid-template-columns: minmax(0, 1fr) auto 240px;
-    grid-template-rows: minmax(0, 1fr) auto auto auto;
-    grid-template-areas: "table wf prompt" "table wf msg" "table wf actions" "pad pad pad";
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+    grid-template-areas: "table wf . ." "table wf prompt prompt" "table wf msg msg" "table wf actions display" "table keys keys keys";
   }
   .dk:has(.keypad:not([hidden])) .dk-prompt { align-self: end; }
+  .dk:has(.keypad:not([hidden])) .message-line { contain: inline-size; }
   .dk:has(.keypad:not([hidden])) .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
-  .dk .keypad:not([hidden]) { flex-direction: row; align-items: end; justify-self: end; gap: 6px; }
-  .dk .keypad:not([hidden]) .keypad-display { width: calc(2 * var(--key)); }
-  .dk .keypad:not([hidden]) .keypad-keys { gap: 6px; grid-template-columns: repeat(6, var(--key)); }
+  .dk .keypad:not([hidden]) { display: contents; }
+  .dk .keypad:not([hidden]) .keypad-display { grid-area: display; width: calc(2 * var(--key)); align-self: center; }
+  .dk .keypad:not([hidden]) .keypad-keys { grid-area: keys; justify-self: end; gap: 6px; grid-template-columns: repeat(6, var(--key)); }
 }
 
 @media (max-width: 600px), (max-height: 500px) {

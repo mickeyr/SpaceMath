@@ -524,15 +524,33 @@ test('Flip shares the prompt\'s row on an upright phone 450-567px tall, so the l
   assert.equal(placements.length, 1, `${placements.length} rules place Flip in the prompt's row`);
 });
 
-test('on its side up to 600px wide the disk table keeps its drawing beside the open keypad, with the keys in two rows of six', () => {
-  const areas = '"table wf prompt" "table wf msg" "table wf actions" "pad pad pad"';
+test('on its side up to 600px wide the disk table keeps its full height beside the open keypad, with the keys in two rows of six beside it', () => {
+  const dk = '.dk:has(.keypad:not([hidden]))';
+  const sideways = [];
   for (const [width, height] of [[568, 320], [480, 360], [480, 320], [533, 320], [600, 340], [600, 400], [500, 450], [600, 599]]) {
-    assert.equal(lastValue('.dk:has(.keypad:not([hidden]))', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
+    const at = `at ${width}x${height}`;
+    const areas = lastValue(dk, 'grid-template-areas', width, height);
+    const rows = (areas ?? '').split('"').filter((row) => row.trim()).map((row) => row.trim().split(/\s+/));
+    assert.ok(rows.length > 0, `${dk} sets no grid-template-areas ${at}`);
+    for (const row of rows) assert.equal(row[0], 'table', `a row of ${areas} does not start with the table ${at}`);
+    assert.ok(!rows.flat().includes('pad'), `${areas} keeps a pad area ${at}`);
+    assert.ok(rows.at(-1).includes('keys'), `${areas} has no keys in its last row ${at}`);
+    for (const row of rows) {
+      row.forEach((area, column) => {
+        if (rows[0][column] === 'table') assert.notEqual(area, 'keys', `${areas} puts keys in the table's column ${at}`);
+      });
+    }
+    assert.equal(lastValue('.dk .keypad:not([hidden])', 'display', width, height), 'contents', `.keypad ${at}`);
     assert.equal(lastValue('.dk .keypad:not([hidden]) .keypad-keys', 'grid-template-columns', width, height), 'repeat(6, var(--key))',
-      `.keypad-keys at ${width}x${height}`);
+      `.keypad-keys ${at}`);
+    const key = /^(\d+(?:\.\d+)?)px$/.exec(lastValue(dk, '--key', width, height) ?? '');
+    assert.ok(key && Number(key[1]) >= 44, `${dk} gets --key ${lastValue(dk, '--key', width, height)} ${at}`);
+    assert.equal(lastValue(`${dk} .message-line`, 'contain', width, height), 'inline-size', `.message-line ${at}`);
+    sideways.push(areas);
   }
   for (const [width, height] of [[390, 640], [320, 500], [360, 568], [500, 600], [667, 375], [640, 360], [1024, 768]]) {
-    assert.notEqual(lastValue('.dk:has(.keypad:not([hidden]))', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
+    const areas = lastValue(dk, 'grid-template-areas', width, height);
+    assert.ok(!sideways.includes(areas), `${dk} gets the sideways areas ${areas} at ${width}x${height}`);
   }
 });
 
