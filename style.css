@@ -1539,7 +1539,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    320px to 500px wide from 501px tall, with no upper height. From 361px to 500px wide above 600px tall, four rows of
    56px keys beside a message column left the table's columns 16px to 37px wide from 601px to 640px tall, and the
    longest refusal took eight lines at 361px wide. Going back to four rows at any height below where both layouts are
-   limited by the width would shrink the drawing. */
+   limited by the width would shrink the drawing. From 501px to 600px wide above 600px tall the four rows of 56px keys
+   stay beside the message, as there the longest refusal took at most three lines at 22px (three up to 519px wide, two
+   from 520px) and nothing scrolled, so that layout is left as it is. */
 @media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) {
   .dk:has(.keypad:not([hidden])) {
     --key: 46px;
