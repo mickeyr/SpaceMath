@@ -537,6 +537,25 @@ test('on an upright phone 320-500px wide and 501-600px tall the open keypad\'s w
   }
 });
 
+test('on an upright phone 320-360px wide and 601px tall or more the disk table\'s open keypad puts its keys in two rows of six under the message', () => {
+  const dk = '.dk:has(.keypad:not([hidden]))';
+  const areas = '"table table table" "wf prompt prompt" "wf msg msg" "wf actions display" "keys keys keys"';
+  for (const [width, height] of [[320, 601], [340, 640], [360, 640], [320, 740], [360, 900], [320, 1200]]) {
+    assert.equal(lastValue(dk, 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
+    assert.equal(lastValue('.dk .keypad:not([hidden]) .keypad-keys', 'grid-template-columns', width, height),
+      'repeat(6, min(var(--key), calc((100vw - 54px) / 6)))', `.keypad-keys at ${width}x${height}`);
+  }
+  for (const [width, height] of [[361, 640], [361, 900], [390, 844], [319, 640]]) {
+    assert.notEqual(lastValue(dk, 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
+  }
+  // Beside the table the drawing is limited by the width, so the written problem's column stops at 600px tall.
+  const beside = '"table wf" "table actions" "table display" "prompt prompt" "msg msg" "keys keys"';
+  assert.equal(lastValue(dk, 'grid-template-areas', 320, 600), beside, '.dk at 320x600');
+  for (const [width, height] of [[320, 601], [360, 900]]) {
+    assert.notEqual(lastValue(dk, 'grid-template-areas', width, height), beside, `.dk at ${width}x${height}`);
+  }
+});
+
 test('the written problem\'s column headings beside the disk table are 14px or more at every window size', () => {
   const sizes = mediaRules(css)
     .filter(({ selector }) => selectorItems(selector).some((item) => item.endsWith('.wf-head')))
