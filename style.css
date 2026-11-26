@@ -74,6 +74,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 .home h1 { margin: 0; font-size: 44px; color: var(--gold); }
 .home > .home-button { align-self: flex-start; }
+/* 3px keeps the ring inside the 16px padding and the short ready screen's 12px top, and clear of the line 12px below. */
+.home > .home-button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 /* The dealt problem sits in the column, so it must not stretch the way it does in the play bar. */
 .home > .problem { flex: none; }
 /* A focused heading or problem line can span its whole row, so the ring goes around the span holding its words. The

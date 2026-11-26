@@ -20,7 +20,9 @@ close together or near the edge of the screen, so a new play-screen button
 gets the ring without a rule of its own.
 The links in the "How each method works" cards get the same ring from
 `.method .how:focus-visible` in `style.css`, offset 3px because they sit 8px
-apart. The card links' words and names come from `curriculumLinks` in
+apart. `.home > .home-button:focus-visible` rings the Home button on every
+`.home` screen the same way, offset 3px so the ring stays on screen and clear
+of the line below. The card links' words and names come from `curriculumLinks` in
 `src/curriculum.js`, and each name ends with the new-tab cue, "(opens in a new
 tab)", and each link shows the new-tab marker.
 On the play screen, `solved` in `play` focuses the solved banner's Next,
