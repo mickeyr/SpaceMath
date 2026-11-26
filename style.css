@@ -1008,6 +1008,13 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    never moves the keys, and it is contained, so the longest refusal wraps inside its columns instead of widening them
    and narrowing the table (to nothing at 480×320). Taller windows on their side lost the table too (under 100px at
    600×501 to 540), so this covers every sideways height.
+   Each unbundle in a taking away widens the written problem by about 4px, as its renamed digits above grow to two
+   figures, and the table loses that width: 332 − 164 left columns 42.3px, 41.1px and 39.8px wide at 480px wide with
+   the keypad up. So the written problem's columns sit 4px apart there, not 6px, which gives 42.9px, 42.9px and 41.7px.
+   A narrower display or grid gap would give the table the same width, but they narrow the message too, and a message
+   4px narrower wraps the adding refusal onto three lines. The two rows of keys can then be wider than the written
+   problem, Count it and the display above them, and the spare width widens those columns, so the display keeps to the
+   right edge, where an unbundle would otherwise move it up to 1.4px.
    While the keypad is closed the table also keeps the left with the written problem beside it, and the prompt, the
    message and the button centred beside that: stacked above them it kept about 83px of drawing at 568×320, with 16px
    columns. Beside them it measured larger at every sideways height up to 599px, so that covers every height too. */
@@ -1026,11 +1033,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
     grid-template-rows: minmax(0, 1fr) auto auto auto auto;
     grid-template-areas: "table wf . ." "table wf prompt prompt" "table wf msg msg" "table wf actions display" "table keys keys keys";
   }
+  .dk:has(.keypad:not([hidden])) .wf { column-gap: 4px; }
   .dk:has(.keypad:not([hidden])) .dk-prompt { align-self: end; }
   .dk:has(.keypad:not([hidden])) .message-line { contain: inline-size; }
   .dk:has(.keypad:not([hidden])) .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
   .dk .keypad:not([hidden]) { display: contents; }
-  .dk .keypad:not([hidden]) .keypad-display { grid-area: display; width: calc(2 * var(--key)); align-self: center; }
+  .dk .keypad:not([hidden]) .keypad-display { grid-area: display; width: calc(2 * var(--key)); align-self: center; justify-self: end; }
   .dk .keypad:not([hidden]) .keypad-keys { grid-area: keys; justify-self: end; gap: 6px; grid-template-columns: repeat(6, var(--key)); }
 }
 
