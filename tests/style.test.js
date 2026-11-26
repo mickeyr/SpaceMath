@@ -192,7 +192,21 @@ test('break apart and number bonds draw the compact tree exactly where their pad
   for (const [width, height] of [[568, 320], [568, 360], [568, 361], [568, 449], [600, 449]]) {
     assert.ok(compact(width, height) && wideHidden(width, height), `${width}x${height}`);
   }
-  for (const [width, height] of [[640, 480], [640, 360], [740, 360], [1280, 800]]) {
+  assert.ok(!compact(1280, 800) && !wideHidden(1280, 800), '1280x800');
+});
+
+// Measured in headless Chromium with 499 + 499, 999 − 888, 985 − 196 and the lessons: the wide tree's text is under 14px
+// up to 421px tall, up to 647px wide when 422-500px tall, and from 501px tall when up to 725px wide or up to 540px tall.
+test('break apart and number bonds draw the compact tree on sideways windows over 600px wide where the wide tree\'s text measured under 14px', () => {
+  const compact = (width, height) => declares('.ba-compact', ['display: block'], width, height);
+  const wideHidden = (width, height) => declares('.ba-wide', ['display: none'], width, height);
+  for (const [width, height] of [[601, 400], [640, 360], [640, 480], [667, 375], [736, 414], [740, 360], [812, 375],
+    [844, 390], [896, 414], [601, 600], [700, 600], [800, 501], [1024, 501], [648, 421], [1600, 421], [647, 422],
+    [647, 500], [725, 501], [725, 700], [726, 540], [1920, 540]]) {
+    assert.ok(compact(width, height) && wideHidden(width, height), `${width}x${height}`);
+  }
+  for (const [width, height] of [[932, 430], [1024, 768], [1280, 800], [648, 422], [1600, 422], [648, 500], [700, 450],
+    [1024, 500], [726, 541], [1920, 541], [726, 700], [800, 557]]) {
     assert.ok(!compact(width, height) && !wideHidden(width, height), `${width}x${height}`);
   }
 });
@@ -205,8 +219,7 @@ test('break apart and number bonds draw the compact tree on upright windows narr
       assert.ok(compact(width, height) && wideHidden(width, height), `${width}x${height}`);
     }
   }
-  for (const [width, height] of [[462, 800], [462, 1000], [480, 900], [500, 800], [768, 1024], [1280, 800],
-    [640, 360], [640, 480], [740, 360], [844, 390]]) {
+  for (const [width, height] of [[462, 800], [462, 1000], [480, 900], [500, 800], [768, 1024], [1280, 800]]) {
     assert.ok(!compact(width, height) && !wideHidden(width, height), `${width}x${height}`);
   }
 });

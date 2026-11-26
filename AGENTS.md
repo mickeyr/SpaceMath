@@ -128,9 +128,11 @@ The Helpers screen's words and state come from `helpersScreen` in
 `src/ui/helper-view.js`, where a new helper needs a look.
 Break apart (`src/ui/breakapart-view.js`) and number bonds
 (`src/ui/bonds-view.js`) draw their tree twice, a wide and a compact layout,
-and `style.css` shows the compact one where the keypad is packed on
-sideways windows 600px wide or less and on upright windows narrower than
-462px. Each tree's geometry is the pure `treeShape` (break apart) or
+and `style.css` shows the compact one wherever the wide one's text measured
+under 14px: on sideways windows 647px wide or less or 421px tall or less, on
+sideways windows 501px tall or more that are 725px wide or less or 540px tall
+or less, and on upright windows narrower than 462px.
+Each tree's geometry is the pure `treeShape` (break apart) or
 `bondShape` (bonds), which takes a problem, a layout and the number filled in
 and is pinned by `tests/breakapart-view.test.js` and `tests/bonds-view.test.js`.
 Mine deals through `dealProblem`, and which method can show a problem is
