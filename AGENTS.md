@@ -33,6 +33,11 @@ A tool view whose redraw rebuilds or moves its keypad puts focus back on the
 keypad's `1`, without scrolling, when the keypad held focus; on the disk table,
 focus on the action button stays on the redrawn button, or goes to the keypad
 when "Count it" opens it.
+A hardware keyboard's digit keys, Backspace and Enter act on the one usable
+keypad on the page (no `hidden` or `inert` attribute on itself or an ancestor),
+through `keypadKey` in `src/keys.js` and the single page-wide listener in
+`src/ui/keypad.js`. Enter is left to a focused button or link, and no key acts
+with Ctrl, Alt or Command held or with focus in a text field.
 The disk table's keyboard and switch controls come from `diskControls` and
 `moveDisk` in `src/disks.js`; they are hidden until one has focus, then shown
 over their columns. Focus stays on the pressed control, and each press is

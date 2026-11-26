@@ -44,6 +44,8 @@ loops) and knows a lot about space.
     depends on hover.
   - Numbers are entered on the game's own on-screen keypad, not the system
     keyboard, which would cover half the screen. *(My call.)*
+    - A hardware keyboard's digits, Backspace and Enter type into that keypad
+      too.
   - Double-tap zoom, pinch zoom, text selection and pull-to-refresh are
     switched off inside the play area so stray gestures don't interrupt him.
   - Layout works in landscape and portrait. *(My call: landscape is the
