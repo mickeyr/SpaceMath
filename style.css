@@ -778,10 +778,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .nl-pad { grid-area: pad; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .nl-prompt { margin: 0; font-size: 20px; text-align: center; max-width: calc(3 * var(--key) + 20px); }
 /* The prompt wraps onto a second line after the first hop, so two lines stay reserved and the keypad and the rows above it
-   don't move. At 1.15 two lines of the 16px prompt fit in the height the wrapped prompt already took, so a 360px-tall
-   sideways screen keeps ✓ on screen. Upright phones up to 500px wide and sideways screens under 360px tall have their
-   own rules. */
-@media (orientation: portrait) and (min-width: 501px), (orientation: landscape) and (min-height: 360px) {
+   don't move. At 1.15 two lines of the 16px prompt fit in the height the wrapped prompt already took. Upright phones up to
+   500px wide and sideways screens 360px tall and under have their own rules. */
+@media (orientation: portrait) and (min-width: 501px), (orientation: landscape) and (min-height: 361px) {
   .nl-prompt { line-height: 1.15; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
 }
 
@@ -1279,13 +1278,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .nb .keypad-keys { grid-area: keys; gap: 4px; }
 }
 
-/* On its side below 360px tall the top line takes 68px to 100px, and under it a pad of prompt, display and four rows of
-   keys is taller than what is left, so Delete, 0 and ✓ fall off the bottom. On the number line the keys also dropped when
-   the prompt wrapped or the lesson line grew. Break apart's pad becomes number bonds': 46px keys, the prompt and display in
-   a column left of them, and the pad on the bottom edge; its gaps and the prompt's line height come from the block above.
-   The number line's keys go to the bottom right, beside the line, and the prompt and display move into Flip's row, so the
-   keys stay put whatever the prompt or the top line holds. With the keypad's box gone its dimming moves to the display and
-   keys. */
+/* On its side below 360px tall the top line takes 68px to 100px, and under it break apart's pad of prompt, display and
+   four rows of keys is taller than what is left, so Delete, 0 and ✓ fall off the bottom. Break apart's pad becomes number
+   bonds': 46px keys, the prompt and display in a column left of them, and the pad on the bottom edge; its gaps and the
+   prompt's line height come from the block above. */
 @media (orientation: landscape) and (max-height: 359px) {
   .ba { --key: 46px; padding-bottom: 8px; }
   .ba .ba-pad { display: grid; grid-template: "prompt keys" minmax(0, 1fr) "display keys" auto / 104px auto; align-self: safe end; }
@@ -1293,6 +1289,13 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .ba .ba-prompt { grid-area: prompt; width: auto; min-height: 0; }
   .ba .keypad-display { grid-area: display; width: auto; }
   .ba .keypad-keys { grid-area: keys; }
+}
+
+/* On its side 360px tall and under, the number line's prompt, display and four rows of keys beside the line pushed ✓ off
+   the bottom, and the keys dropped when the prompt wrapped or the lesson line grew. So the keys go to the bottom right,
+   beside the line, and the prompt and display move into Flip's row, which keeps the keys put whatever the prompt or the
+   top line holds. With the keypad's box gone its dimming moves to the display and keys. */
+@media (orientation: landscape) and (max-height: 360px) {
   .nl {
     padding-bottom: 8px;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
