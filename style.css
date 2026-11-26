@@ -901,8 +901,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .dk-table:has(.dk-keys-stack) { margin-right: 52px; }
 }
 
-/* 600px wide or less the table spans the screen, and on an upright phone its drawing fills that width, so the strip
-   comes out of the table there, and only while a button has focus: the disks shrink a little so the buttons stay on
+/* 600px wide or less the table spans an upright phone, where its drawing fills that width, and on its side it sits
+   right against the written problem, so the strip comes out of the table there, and only while a button has focus: the disks shrink a little so the buttons stay on
    screen, lined up with the bar's 12px edge, and a touch player keeps the centred table. Focus keeps the columns
    narrow, so taking the strip never brings the row back. */
 @media (max-width: 600px) {
@@ -921,7 +921,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 @media (max-width: 600px) {
   /* Every line of the panel becomes its own grid cell, so the written problem can sit beside the message and button
      (the height they already took) and move above the prompt while the keypad is up. Either way the disks keep their size.
-     On its side the keypad-open layout is the next block's. */
+     On its side the next block lays the tool out, with the keypad up or not. */
   .dk {
     --key: 56px;
     grid-template-columns: auto minmax(0, 1fr);
@@ -949,8 +949,17 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    problem beside it, and beside that the prompt, the message and Count it in the order they are read. The keys go into
    two rows of six across the bottom, right-aligned with the display beside them, as on an upright phone. The message keeps
    two lines, so one that appears, wraps or clears takes its height from the table and never moves the keys. Taller
-   windows on their side lost the table too (under 100px at 600×501 to 540), so this covers every sideways height. */
+   windows on their side lost the table too (under 100px at 600×501 to 540), so this covers every sideways height.
+   While the keypad is closed the table also keeps the left with the written problem beside it, and the prompt, the
+   message and the button centred beside that: stacked above them it kept about 83px of drawing at 568×320, with 16px
+   columns. Beside them it measured larger at every sideways height up to 599px, so that covers every height too. */
 @media (orientation: landscape) and (max-width: 600px) {
+  .dk {
+    padding-bottom: 8px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+    grid-template-areas: "table wf ." "table wf prompt" "table wf msg" "table wf actions" "table wf .";
+  }
   .dk:has(.keypad:not([hidden])) {
     --key: 46px;
     gap: 4px 12px;
