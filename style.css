@@ -1402,7 +1402,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 @media (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
   .play:has(.lesson) { display: flex; }
   /* Under the bar the row takes none of its width, so a lesson's bar keeps the one-line problem and the two tight stats
-     lines from the block above with or without a speaker. */
+     lines from the block above with or without a speaker, and keeps Home's word inside its pill (the blocks after this
+     one). */
   .play:has(:is(.ba, .nb, .dk)) > .lesson, .play:has(.nl) > .lesson:has(.how) { padding-left: 12px; }
   /* With the 42px speaker, 6px keeps its ring on screen and leaves the line the width it has beside a 48px speaker. */
   .play:has(.nl) > .lesson:has(.speaker) { padding-left: 6px; }
@@ -1410,6 +1411,26 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .dk { --key: 46px; gap: 6px 16px; padding-bottom: 8px; }
   .dk .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
   .dk .wf-head { font-size: 14px; }
+}
+
+/* Here a lesson's problem and stats each keep one line, so Home was the only part of the bar that could shrink, down to
+   its 44px minimum, and at 320px wide its word ran up to 12px past the pill. Home now keeps its width, as it does from
+   501px tall. With the usual spacing the bar needs 24px of side padding, two 12px gaps, a 90.4px Home, the 110.8px of
+   the longest stats part, "Methane 99999", and 111px for the widest lesson problem, "68 − 25", taken as 3.7em at 30px:
+   360.2px. The 12px gaps already keep Home's 4px ring and the problem's 7px ring apart, which takes 11px. Up to
+   360px wide the gaps and side padding narrow to 8px, Home gives up its padding to 4px either side of its word, and the
+   problem shrinks with the width. 211.2px is what the rest of the bar then takes: 16px of side padding, two 8px gaps, a
+   62.4px Home, the 110.8px stats part and 6px of padding, 3px each side of the problem. The stats, not the problem, take
+   whatever width is left over, so without that padding the problem's words sat 8px from Home and its ring overlapped
+   Home's; with it the rings no longer overlap each other or the stats' words. The font is 29.4px at 320px wide and
+   reaches its full 30px at 323px. The widths were measured in Chromium in SF Pro Rounded, the page's first font. */
+@media (orientation: portrait) and (min-width: 320px) and (min-height: 450px) and (max-height: 500px) {
+  .bar:has(.how) .home-button { flex-shrink: 0; }
+}
+@media (orientation: portrait) and (min-width: 320px) and (max-width: 360px) and (min-height: 450px) and (max-height: 500px) {
+  .bar:has(.how) { gap: 8px; padding-left: 8px; padding-right: 8px; }
+  .bar:has(.how) .home-button { padding: 0 4px; }
+  .bar:has(.how) .problem { padding: 0 3px; font-size: min(30px, calc((100vw - 211.2px) / 3.7)); }
 }
 
 /* In these ranges Count back and Count up share the message's line, so taking away keeps the line about as tall as
