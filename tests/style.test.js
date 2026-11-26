@@ -102,9 +102,19 @@ function toolKey(tool, width, height) {
   return own ?? root;
 }
 
-test('break apart and number bonds take the short screen 46px keys on a sideways phone 568-600px wide and 361-449px tall', () => {
-  for (const [width, height] of [[568, 361], [568, 400], [568, 449], [600, 361], [600, 449]]) {
+test('break apart and number bonds take the short screen 46px keys on a sideways phone 568-600px wide and 361px tall or more', () => {
+  for (const [width, height] of [[568, 361], [568, 400], [568, 449], [568, 450], [600, 361], [600, 449], [600, 450], [600, 500], [600, 599]]) {
     for (const tool of ['.ba', '.nb']) assert.equal(toolKey(tool, width, height), '46px', `${tool} at ${width}x${height}`);
+  }
+});
+
+test('break apart and number bonds keep their pad on the bottom edge on a sideways phone 568-600px wide and 361px tall or more', () => {
+  const bottom = ['align-self: safe end'];
+  for (const [width, height] of [[568, 361], [568, 450], [600, 450], [600, 500], [600, 599]]) {
+    assert.ok(declares(':is(.ba, .nb) .ba-pad', bottom, width, height), `${width}x${height}`);
+  }
+  for (const [width, height] of [[640, 480], [390, 844]]) {
+    assert.ok(!declares(':is(.ba, .nb) .ba-pad', bottom, width, height), `${width}x${height}`);
   }
 });
 
