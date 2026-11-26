@@ -1429,11 +1429,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    beside them. While the keypad shows, the keys go into two rows of six across the bottom as in break apart and the
    number line, so the message gets nearly the full width. The next block arranges the rows above them. The message
    keeps two lines, so one that appears, wraps or clears takes its height from the table and never moves the keys. Below
-   330px wide the keys narrow so six still fit, and they stay at least 44px down to 320px. It also covers upright phones
-   320px to 360px wide and 601px tall or more, where four rows of 56px keys left the message a column 48px to 82px wide
-   and the longest refusal took nine lines at 320px wide. */
-@media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) and (max-height: 600px),
-  (min-width: 320px) and (max-width: 360px) and (min-height: 601px) {
+   330px wide the keys narrow so six still fit, and they stay at least 44px down to 320px. It covers every upright phone
+   320px to 500px wide from 501px tall, with no upper height. From 361px to 500px wide above 600px tall, four rows of
+   56px keys beside a message column left the table's columns 16px to 37px wide from 601px to 640px tall, and the
+   longest refusal took eight lines at 361px wide. Going back to four rows at any height below where both layouts are
+   limited by the width would shrink the drawing. */
+@media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) {
   .dk:has(.keypad:not([hidden])) {
     --key: 46px;
     gap: 6px 12px;
@@ -1455,10 +1456,16 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    height. The prompt and the message stay full width under it: beside the table the longest refusal took seven lines at
    320px wide. The 6px gaps stay, as the rings around the speaker and Count it need them, and the space under the keys
    drops to 4px, which still clears the keys' rings. The message speaker is drawn at 40px, as on the number line, with an
-   invisible layer that keeps the 44px a finger needs, so the message line is no taller than it was. It stops at 600px
-   tall: beside the column the drawing is limited by the width left to it, so on taller phones it drew smaller than with
-   the table at full width, and a focused column's controls beside it narrowed it further. */
-@media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) and (max-height: 600px) {
+   invisible layer that keeps the 44px a finger needs, so the message line is no taller than it was. It runs past 600px
+   tall in bands of width: when it stopped at 600px, the full-width table drew smaller at 601px than this one did at
+   600px (columns 44.5px to 46.8px against 59.4px). Beside the column the drawing is limited by the width left to it, so
+   each band stops where the full-width table, growing with the height, catches up with the largest drawing the
+   narrower table here can reach. */
+@media (min-width: 320px) and (max-width: 340px) and (min-height: 501px) and (max-height: 707px),
+  (min-width: 341px) and (max-width: 360px) and (min-height: 501px) and (max-height: 739px),
+  (min-width: 361px) and (max-width: 405px) and (min-height: 501px) and (max-height: 767px),
+  (min-width: 406px) and (max-width: 450px) and (min-height: 501px) and (max-height: 839px),
+  (min-width: 451px) and (max-width: 500px) and (min-height: 501px) and (max-height: 923px) {
   .dk:has(.keypad:not([hidden])) {
     padding-bottom: 4px;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1473,9 +1480,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* On an upright phone from 320px to 360px wide, with the keypad open, Count it had too little width beside a three-digit
    written problem or beside four rows of keys, and its label broke onto two lines. The gap narrows and the button's sides
-   tighten, so the label stays on one line at its full size. From 501px to 600px tall, where Count it sets the width of
-   the column beside the table, the narrower button and gap also keep the table's columns 40px wide while a column's
-   controls show beside the drawing. */
+   tighten, so the label stays on one line at its full size. From 501px tall up to 707px tall at 320px to 340px wide and
+   up to 739px tall at 341px to 360px wide, where Count it sets the width of the column beside the table, the narrower
+   button and gap also keep the table's columns 40px wide while a column's controls show beside the drawing. */
 @media (orientation: portrait) and (min-width: 320px) and (max-width: 360px) and (min-height: 450px) {
   .dk:has(.keypad:not([hidden])) { column-gap: 6px; }
   .dk:has(.keypad:not([hidden])) .dk-actions button { padding: 0 8px; }

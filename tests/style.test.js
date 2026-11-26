@@ -568,7 +568,8 @@ test('on its side up to 600px wide the disk table keeps its drawing beside the w
 test('on an upright phone 320-500px wide and 501-600px tall the open keypad\'s written problem, Count it and display sit beside the disk table', () => {
   const areas = '"table wf" "table actions" "table display" "prompt prompt" "msg msg" "keys keys"';
   const speaker = '.dk:has(.keypad:not([hidden])) .message-line .speaker';
-  for (const [width, height] of [[320, 501], [360, 568], [390, 600], [450, 540], [500, 501], [500, 600]]) {
+  for (const [width, height] of [[320, 501], [360, 568], [390, 600], [450, 540], [500, 501], [500, 600], [320, 601], [450, 839],
+    [500, 923]]) {
     assert.equal(lastValue('.dk:has(.keypad:not([hidden]))', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
     assert.equal(lastValue(speaker, 'width', width, height), '40px', `speaker width at ${width}x${height}`);
     assert.equal(lastValue(speaker, 'height', width, height), '40px', `speaker height at ${width}x${height}`);
@@ -577,27 +578,34 @@ test('on an upright phone 320-500px wide and 501-600px tall the open keypad\'s w
     assert.ok(inset, `${speaker}::before sets no negative px inset at ${width}x${height}`);
     assert.ok(40 + 2 * Number(inset[1]) >= 44, `the speaker's touch area is ${40 + 2 * Number(inset[1])}px at ${width}x${height}`);
   }
-  for (const [width, height] of [[320, 500], [320, 601], [501, 568], [568, 320], [390, 640], [320, 450]]) {
+  for (const [width, height] of [[320, 500], [320, 708], [501, 568], [568, 320], [390, 844], [320, 450]]) {
     assert.notEqual(lastValue('.dk:has(.keypad:not([hidden]))', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
   }
 });
 
-test('on an upright phone 320-360px wide and 601px tall or more the disk table\'s open keypad puts its keys in two rows of six under the message', () => {
+test('on an upright phone 320-500px wide and 601px tall or more the disk table\'s open keypad puts its keys in two rows of six under the message', () => {
   const dk = '.dk:has(.keypad:not([hidden]))';
-  const areas = '"table table table" "wf prompt prompt" "wf msg msg" "wf actions display" "keys keys keys"';
-  for (const [width, height] of [[320, 601], [340, 640], [360, 640], [320, 740], [360, 900], [320, 1200]]) {
-    assert.equal(lastValue(dk, 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
-    assert.equal(lastValue('.dk .keypad:not([hidden]) .keypad-keys', 'grid-template-columns', width, height),
-      'repeat(6, min(var(--key), calc((100vw - 54px) / 6)))', `.keypad-keys at ${width}x${height}`);
-  }
-  for (const [width, height] of [[361, 640], [361, 900], [390, 844], [319, 640]]) {
-    assert.notEqual(lastValue(dk, 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
-  }
-  // Beside the table the drawing is limited by the width, so the written problem's column stops at 600px tall.
+  const keys = 'repeat(6, min(var(--key), calc((100vw - 54px) / 6)))';
+  const full = '"table table table" "wf prompt prompt" "wf msg msg" "wf actions display" "keys keys keys"';
   const beside = '"table wf" "table actions" "table display" "prompt prompt" "msg msg" "keys keys"';
-  assert.equal(lastValue(dk, 'grid-template-areas', 320, 600), beside, '.dk at 320x600');
-  for (const [width, height] of [[320, 601], [360, 900]]) {
-    assert.notEqual(lastValue(dk, 'grid-template-areas', width, height), beside, `.dk at ${width}x${height}`);
+  const at = (width, height) => [lastValue(dk, 'grid-template-areas', width, height),
+    lastValue('.dk .keypad:not([hidden]) .keypad-keys', 'grid-template-columns', width, height)];
+  // Beside the table the drawing is limited by the width, so each width band keeps the written problem's column only up
+  // to the height where the full-width table draws at least as large.
+  for (const [width, height] of [[320, 708], [340, 708], [341, 740], [360, 740], [361, 768], [405, 768], [406, 840], [450, 840],
+    [451, 924], [500, 924], [390, 844], [320, 1200], [500, 1200]]) {
+    assert.deepEqual(at(width, height), [full, keys], `.dk at ${width}x${height}`);
+  }
+  for (const [width, height] of [[320, 601], [340, 707], [341, 601], [360, 739], [361, 601], [405, 767], [406, 601], [450, 839],
+    [451, 601], [500, 923], [390, 640]]) {
+    assert.deepEqual(at(width, height), [beside, keys], `.dk at ${width}x${height}`);
+  }
+  for (let width = 320; width <= 500; width++) {
+    assert.equal(at(width, 601)[0], beside, `.dk at ${width}x601`);
+    assert.equal(at(width, 924)[0], full, `.dk at ${width}x924`);
+  }
+  for (const [width, height] of [[319, 640], [501, 700]]) {
+    assert.ok(![full, beside].includes(at(width, height)[0]), `.dk at ${width}x${height}`);
   }
 });
 
