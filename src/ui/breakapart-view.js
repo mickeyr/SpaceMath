@@ -11,18 +11,58 @@ import { speakerLine } from './speaker-view.js';
 // leaves no room for the bubble beside it. Each place's branch meets the total's bubble on its edge, turned from its
 // top toward the place by up to meet radians: the compact rows sit so close that a branch to the top would run almost
 // flat, along the bottom of the place bubbles it passes.
-const WIDE = {
+export const WIDE = {
   name: 'ba-wide', W: 1000, H: 580, R: 46, TOP: 70, stem: 20, PARTS: 200, PLACES: 370, TOTAL: 520, totalX: 630, gap: 12,
   spread: { 2: [-100, 100], 3: [-150, 0, 150] }, placeAt: { 2: 80, 3: 80 }, twoLines: { 2: false, 3: false },
   meet: 0,
 };
-const COMPACT = {
+export const COMPACT = {
   name: 'ba-compact', W: 1000, H: 416, R: 56, TOP: 31, stem: 22, PARTS: 120, PLACES: 242, TOTAL: 356, totalX: 620,
   gap: 12, spread: { 2: [-100, 100], 3: [-130, 0, 130] }, placeAt: { 2: 125, 3: 60 }, twoLines: { 2: false, 3: true },
   lineGap: 28, meet: Math.PI / 4,
 };
 const PLACE_NAMES = ['ones', 'tens', 'hundreds'];
 const sign = (op) => (op === '+' ? '+' : '−');
+
+// Every bubble, branch and sum anchor of problem's tree in layout L once filled answers are in. Bubbles and branches
+// come in step order: a's parts, b's parts, place results, total. A branch joins the bubbles it touches, and sums holds
+// only the sums drawn at filled.
+export function treeShape(problem, L, filled) {
+  const { steps } = newTree(problem);
+  const { R } = L;
+  const k = steps.filter((s) => s.kind === 'split-a').length;
+  const totalAt = steps.length - 1;
+  const bubbles = steps.map((step, i) => {
+    const j = i % k;
+    if (step.kind === 'split-a') return { x: 250 + L.spread[k][j], y: L.PARTS, r: R };
+    if (step.kind === 'split-b') return { x: 750 + L.spread[k][j], y: L.PARTS, r: R };
+    if (step.kind === 'place') return { x: (L.W * (j + 0.5)) / k + L.placeAt[k], y: L.PLACES, r: R };
+    return { x: L.totalX, y: L.TOTAL, r: R };
+  });
+  const total = bubbles[totalAt];
+  const branches = [];
+  const sums = [];
+  steps.forEach((step, i) => {
+    const { x, y } = bubbles[i];
+    if (step.kind === 'split-a' || step.kind === 'split-b') {
+      const from = step.kind === 'split-a' ? 250 : 750;
+      branches.push({ x1: from, y1: L.TOP + L.stem, x2: x, y2: y - R, joins: [i] });
+    }
+    if (step.kind === 'place') {
+      const turn = Math.max(-L.meet, Math.min(L.meet, Math.atan2(x - total.x, total.y - y - R)));
+      const x2 = total.x + R * Math.sin(turn);
+      const y2 = total.y - R * Math.cos(turn);
+      branches.push({ x1: x, y1: y + R, x2, y2, joins: [i, totalAt] });
+      if (filled > k + (i % k)) {
+        const at = x - R - L.gap;
+        const lines = L.twoLines[k] ? [{ x: at, y: y - L.lineGap }, { x: at, y: y + L.lineGap }] : [{ x: at, y }];
+        sums.push({ step: i, lines });
+      }
+    }
+    if (step.kind === 'total' && filled >= totalAt) sums.push({ step: i, lines: [{ x: x - R - L.gap, y }] });
+  });
+  return { bubbles, branches, sums };
+}
 
 export function mountBreakApart(el, problem, { onSolved, onStep }) {
   const borrows = problem.op === '-' && countRegroups(problem) > 0;
@@ -35,15 +75,6 @@ export function mountBreakApart(el, problem, { onSolved, onStep }) {
   const totalAt = steps.length - 1;
   const firstPlaceAt = 2 * k;
   const placeResults = () => tree.filled.slice(firstPlaceAt, totalAt);
-
-  // Where each step's bubble sits, in step order: a's parts, b's parts, place results, total.
-  const spotsIn = (L) => steps.map((step, i) => {
-    const j = i % k;
-    if (step.kind === 'split-a') return { x: 250 + L.spread[k][j], y: L.PARTS };
-    if (step.kind === 'split-b') return { x: 750 + L.spread[k][j], y: L.PARTS };
-    if (step.kind === 'place') return { x: (L.W * (j + 0.5)) / k + L.placeAt[k], y: L.PLACES };
-    return { x: L.totalX, y: L.TOTAL };
-  });
 
   const fill = (n) => {
     const result = tryFill(tree, n);
@@ -60,41 +91,35 @@ export function mountBreakApart(el, problem, { onSolved, onStep }) {
   };
 
   const drawn = (L) => {
-    const { R, TOP } = L;
-    const spots = spotsIn(L);
+    const { TOP } = L;
     const now = tree.filled.length;
+    const { bubbles, branches, sums } = treeShape(problem, L, now);
     const parts = [
       `<text class="ba-whole" x="250" y="${TOP}">${problem.a}</text>`,
       `<text class="ba-whole" x="500" y="${TOP}">${sign(problem.op)}</text>`,
       `<text class="ba-whole" x="750" y="${TOP}">${problem.b}</text>`,
     ];
     steps.forEach((step, i) => {
-      const { x, y } = spots[i];
-      if (step.kind === 'split-a' || step.kind === 'split-b') {
-        const from = step.kind === 'split-a' ? 250 : 750;
-        parts.push(`<line class="ba-branch" x1="${from}" y1="${TOP + L.stem}" x2="${x}" y2="${y - R}"/>`);
+      const branch = branches.find(({ joins }) => joins[0] === i);
+      if (branch) {
+        const { x1, y1, x2, y2 } = branch;
+        parts.push(`<line class="ba-branch" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
       }
-      if (step.kind === 'place') {
-        const total = spots[totalAt];
-        const turn = Math.max(-L.meet, Math.min(L.meet, Math.atan2(x - total.x, total.y - y - R)));
-        const endX = total.x + R * Math.sin(turn);
-        const endY = total.y - R * Math.cos(turn);
-        parts.push(`<line class="ba-branch" x1="${x}" y1="${y + R}" x2="${endX}" y2="${endY}"/>`);
-        if (now > k + (i % k)) {
-          const at = x - R - L.gap;
-          parts.push(L.twoLines[k]
-            ? `<text class="ba-eq"><tspan x="${at}" y="${y - L.lineGap}">${step.x} ${sign(problem.op)}</tspan>`
-              + `<tspan x="${at}" y="${y + L.lineGap}">${step.y} =</tspan></text>`
-            : `<text class="ba-eq" x="${at}" y="${y}">${step.x} ${sign(problem.op)} ${step.y} =</text>`);
-        }
-      }
-      if (step.kind === 'total' && now >= totalAt) {
-        parts.push(`<text class="ba-eq" x="${x - R - L.gap}" y="${y}">${placeResults().join(' + ')} =</text>`);
+      const sum = sums.find((s) => s.step === i);
+      if (!sum) return;
+      const [first, second] = sum.lines;
+      if (step.kind === 'total') {
+        parts.push(`<text class="ba-eq" x="${first.x}" y="${first.y}">${placeResults().join(' + ')} =</text>`);
+      } else {
+        parts.push(second
+          ? `<text class="ba-eq"><tspan x="${first.x}" y="${first.y}">${step.x} ${sign(problem.op)}</tspan>`
+            + `<tspan x="${second.x}" y="${second.y}">${step.y} =</tspan></text>`
+          : `<text class="ba-eq" x="${first.x}" y="${first.y}">${step.x} ${sign(problem.op)} ${step.y} =</text>`);
       }
     });
-    spots.forEach(({ x, y }, i) => {
+    bubbles.forEach(({ x, y, r }, i) => {
       const state = i < now ? 'ba-filled' : i === now ? 'ba-now' : 'ba-empty';
-      parts.push(`<g class="ba-bubble ${state}"><circle cx="${x}" cy="${y}" r="${R}"/>`
+      parts.push(`<g class="ba-bubble ${state}"><circle cx="${x}" cy="${y}" r="${r}"/>`
         + (i < now ? `<text x="${x}" y="${y}">${tree.filled[i]}</text>` : '') + '</g>');
     });
 
