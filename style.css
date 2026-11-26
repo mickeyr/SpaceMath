@@ -605,8 +605,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    still wraps has room above and below inside its 44px. */
 .lesson:has(.how) :is(button, .how) { padding: 0 12px; line-height: 1.1; }
 
-/* During a lesson the link sits in the bar, so the problem keeps its one line and the stats wrap instead. On a short
-   screen the bar and the lesson row already share the top line and there is no room for it, so it waits until the lesson ends. */
+/* During a lesson the link sits in the bar, so the problem keeps its one line and the stats wrap instead. On a screen
+   500px tall or less it is hidden for the lesson and comes back once the lesson is skipped or finished: there the bar
+   and the lesson row mostly share the top line, and a link there pushed the keypad's bottom row off screen. Where the
+   lesson row sits under the bar instead, on an upright phone 450px tall or more, the link still waits. */
 @media (min-height: 501px) {
   .bar:has(.how) .problem { white-space: nowrap; }
   .bar:has(.how) .stats { min-width: 0; }
