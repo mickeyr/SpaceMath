@@ -1071,13 +1071,16 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* Below 600px tall (an iPhone SE with the browser's bars showing) four rows of keys leave the tree a strip too thin to read.
    The keys go into two rows of six and the display moves up beside the prompt, so the tree gets that height back.
-   An upright phone from 450px to 500px tall gets the two rows too. */
+   An upright phone from 450px to 500px tall gets the two rows too. Below 354px wide six keys would hang past the screen's
+   edges, so they narrow until the row and its focus rings fit with 6px to spare. Their height stays, so the prompt, the
+   message and the tree above them don't move. */
 @media (max-width: 500px) and (min-height: 501px) and (max-height: 600px), (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
   .ba .ba-pad { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prompt display" "keys keys"; }
   .ba .keypad:not([hidden]) { display: contents; }
   .ba .ba-prompt { grid-area: prompt; width: auto; }
   .ba .keypad-display { grid-area: display; width: calc(2 * var(--key)); }
-  .ba .keypad-keys { grid-area: keys; grid-template-columns: repeat(6, var(--key)); justify-content: center; }
+  .ba .keypad-keys { grid-area: keys; grid-template-columns: repeat(6, min(var(--key), calc((100vw - 42px) / 6))); justify-content: center; }
+  .ba .key { width: min(var(--key), calc((100vw - 42px) / 6)); }
 }
 
 /* With the problem on two lines, or with a lesson's row above the tool, four rows of keys leave the number line too little
