@@ -54,7 +54,10 @@ The disk table's keyboard and switch controls come from `diskControls` and
 `moveDisk` in `src/disks.js`; they are hidden until one has focus. Where a
 column fits two side by side they then show over their columns; otherwise only
 the focused column's controls show, beside the table, with that column
-outlined in gold (`fit` in `src/ui/disks-view.js`). The table has two
+outlined in gold (`fit` in `src/ui/disks-view.js`); in the layout with the
+written problem beside the table they stand at the top of the table's box,
+over the free space above the written problem, where `besidePlace` finds
+room. The table has two
 drawings, `TALL` (ten-frames two across) and `WIDE` (five across): `fit`
 takes `WIDE` only on upright phones 320–500px wide and 450–600px tall (the
 view's `short` query) where `drawingFor` finds it draws larger disks, and

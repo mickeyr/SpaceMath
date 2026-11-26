@@ -22,7 +22,8 @@ const GLYPHS = { add: '+', remove: '−', take: '−', bundle: '←', unbundle: 
 const KEY = 44;
 const KEY_GAP = 12;
 // Beside the drawing a stack's buttons sit 8px apart, and each focus ring reaches 6px past its button.
-const STACK = 2 * KEY + 8 + 2 * 6;
+const SPAN = 2 * KEY + 8;
+const STACK = SPAN + 2 * 6;
 // The narrow layout can widen the table's box by 6px in landscape (style.css), about 2px of column, so a narrow table
 // goes back to the row only with this much column to spare; otherwise the two would undo each other every frame.
 const BACK = 4;
@@ -70,6 +71,21 @@ export function drawingFor(width, height, short) {
 export function tableDrawing(width, height, short, controls, room) {
   const drawing = drawingFor(width, height, short);
   return drawing === WIDE && height < STACK && controls && !room ? TALL : drawing;
+}
+
+// Where the written problem stands beside the table (style.css), the stacked controls can stand right of the drawing at
+// the top of the table's `box`, over the free space above the `written` problem, instead of taking a strip from the
+// table: 'stack' where the two buttons one above the other and their rings fit there inside the window's `width` and
+// the box and stay 6px clear of the written problem, else 'row' where the two side by side do, else null. `right` is
+// the drawing's right edge in the box without the strip, so focus never changes the answer.
+export function besidePlace(box, right, written, width) {
+  for (const [place, across, down] of [['stack', KEY, SPAN], ['row', SPAN, KEY]]) {
+    const placeRight = right + 10 + across + 6;
+    const placeBottom = box.top + 6 + down + 6;
+    const clear = placeRight + 6 <= written.left || placeBottom + 6 <= written.top;
+    if (placeRight <= width && placeBottom <= box.bottom && clear) return place;
+  }
+  return null;
 }
 
 // In taking away every disk in a column is the same disk, so where a drawn disk is too small for a finger (44px), a press
@@ -224,6 +240,8 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   // the strip style.css keeps for them while the box holds the stack, else side by side, and where that row has no room
   // right of the drawing a table that shows controls keeps the tall drawing. The drawing is chosen for the box without
   // that strip, so a keyboard or switch player reaching the controls, or leaving them, never sees every disk rearranged.
+  // Where the written problem stands beside the table, stacked controls that `besidePlace` finds room for stand at the
+  // top of the box over the free space above it instead, and style.css takes no strip for them there.
   // From the box's exact size: its whole-pixel client size can make a 14px floor draw at 13.98px.
   const scale = () => {
     const box = holder.getBoundingClientRect();
@@ -261,6 +279,17 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     const row = drawn === TALL && CW * s >= 2 * KEY + KEY_GAP + (keys.classList.contains('dk-keys-stack') ? BACK : 0);
     keys.classList.toggle('dk-keys-stack', !row);
     keys.classList.toggle('dk-keys-short', !row && (drawn === WIDE ? h : H * s) < STACK);
+    let place = null;
+    if (!row) {
+      const box = holder.getBoundingClientRect();
+      const right = box.left + (unfocused + W * Math.min(unfocused / W, h / H)) / 2;
+      place = besidePlace(box, right, written.getBoundingClientRect(), innerWidth);
+      // Puts a group's buttons 6px below the box's top, so their rings stop at it, clear of the lesson row above. Taken
+      // from the layer's top as laid out: layout rounds (h - H * s) / 2 to a 64th of a pixel, and the rings crossed by that.
+      keys.style.setProperty('--dk-top', `${6 - (keys.getBoundingClientRect().top - box.top)}px`);
+    }
+    keys.classList.toggle('dk-keys-top', place !== null);
+    keys.classList.toggle('dk-keys-top-row', place === 'row');
     const ofHeight = (y) => `${(y / H) * 100}%`;
     for (const group of keys.children) {
       const col = Number(group.dataset.col);

@@ -9,6 +9,11 @@ const H = 240;
 const BASE = 170;
 const LABEL_GAP = 70;
 
+const signOf = (d) => (d > 0 ? '+' : '−');
+
+// The no-break space keeps the sign on "hop"'s line when the narrow prompt column wraps.
+export const sizePrompt = (dir) => `How big is your ${signOf(dir)}\u00a0hop?`;
+
 function button(label, onClick) {
   const b = document.createElement('button');
   b.type = 'button';
@@ -19,7 +24,6 @@ function button(label, onClick) {
 
 export function mountNumberLine(el, problem, { onSolved, onStep, mode = 'direct', onMode, canChooseMode = true }) {
   const answer = solve(problem);
-  const signOf = (d) => (d > 0 ? '+' : '−');
   let x;
 
   let dir = problem.op === '+' || mode === 'count-up' ? 1 : -1;
@@ -201,7 +205,7 @@ export function mountNumberLine(el, problem, { onSolved, onStep, mode = 'direct'
     const text = done ? (countingUp() ? `You hopped ${line.total} in all!` : 'Landed!')
       : askingTotal ? 'How far did you hop in all?'
         : pending !== null ? `Hop ${signOf(dir)}${pending}. Where do you land?`
-          : `How big is your ${signOf(dir)} hop?`;
+          : sizePrompt(dir);
     if (prompt.textContent !== text) prompt.textContent = text;
     // Every redraw builds a new keypad, so a keyboard user who pressed ✓ is put back on its 1 instead of the page.
     const keepFocus = keypad !== null && keypad.contains(document.activeElement);
