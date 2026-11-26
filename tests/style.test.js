@@ -118,15 +118,16 @@ test('break apart and number bonds keep their pad on the bottom edge on a sidewa
   }
 });
 
-test('break apart and number bonds make the number display as tall as a key on a sideways phone 568-600px wide and 361px tall or more', () => {
-  for (const [width, height] of [[568, 361], [568, 449], [568, 450], [568, 500], [600, 500], [600, 501], [600, 599]]) {
+test('break apart and number bonds make the number display as tall as a key on a sideways phone 568-600px wide from 361px tall and on every window 360px tall and under', () => {
+  for (const [width, height] of [[568, 361], [568, 449], [568, 450], [568, 500], [600, 500], [600, 501], [600, 599],
+    [568, 320], [568, 360], [600, 360], [640, 360], [740, 360], [844, 360]]) {
     for (const property of ['height', 'line-height']) {
       assert.equal(lastValue(':is(.ba, .nb) .keypad-display', property, width, height), 'var(--key)', `${property} at ${width}x${height}`);
     }
     for (const tool of ['.ba', '.nb']) assert.equal(toolKey(tool, width, height), '46px', `${tool} at ${width}x${height}`);
     assert.equal(lastValue('.play:has(.lesson) :is(.ba, .nb) .keypad-display', 'height', width, height), null, `lesson at ${width}x${height}`);
   }
-  for (const [width, height] of [[640, 480], [390, 844], [568, 360], [600, 360]]) {
+  for (const [width, height] of [[640, 480], [390, 844]]) {
     assert.notEqual(lastValue(':is(.ba, .nb) .keypad-display', 'height', width, height), 'var(--key)', `${width}x${height}`);
   }
 });
