@@ -1092,12 +1092,13 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .nl .key { font-size: 26px; }
 }
 
-/* From 878px tall taking away has the default sizes, and its prompt takes one line before the first hop and two after it.
-   Two lines stay reserved, so the Count back / Count up row and the keys don't move. At 1.2 the two lines fill the
-   reserve exactly, so at 390×878 the drawing keeps the 88px it has after the first hop. This comes before the next block
-   so that block's sizes still win on a phone from 320px to 344px wide up to 913px. */
-@media (max-width: 500px) and (min-height: 878px) {
-  .nl:has(.nl-modes) .nl-prompt { line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
+/* With the default sizes the prompt takes one line before the first hop and two after it, so two lines stay reserved and
+   the drawing and the rows below it don't move. It starts at 814px because up to 813px the short-phone sizes already
+   reserve two lines. At 1.2 the two lines fill the reserve exactly, so the drawing keeps the height it has after the first
+   hop. Taking away from 814px to 877px, and on a phone from 320px to 344px wide up to 913px, still gets the next block's
+   18px sizes: this comes before that block so its sizes still win. */
+@media (max-width: 500px) and (min-height: 814px) {
+  .nl .nl-prompt { line-height: 1.2; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
 }
 
 /* From 761px tall the default sizes come back, but taking away adds the Count back / Count up row, and after the first hop
