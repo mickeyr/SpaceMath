@@ -4,7 +4,8 @@ import { createKeypad } from './keypad.js';
 import { speakerLine } from './speaker-view.js';
 
 // Each layout's sizes, in the drawing's own units. style.css shows the compact one where a window, such as a short
-// sideways phone or an upright phone narrower than 462px, leaves the bond too little room for the wide one's numbers.
+// sideways phone, an upright phone up to 461px wide, or up to 500px wide and 601-838px tall, or an upright window wider
+// than 500px and up to 857px tall, leaves the bond too little room for the wide one's numbers.
 // Its bigger numbers need bigger bubbles, sized for three digits because no sum the game deals goes past 999.
 export const WIDE = {
   name: 'ba-wide', W: 1000, H: 580, R: 46, TOP: 70, stem: 30, PARTS: 210, EQ_X: 640, EQ_Y: [350, 490], gap: 14,

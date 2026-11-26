@@ -197,7 +197,9 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
   the regrouped one, the game says he can't take `7` from `3` and to move one over, without
   giving the numbers. *(My call.)*
 - On a sideways phone or small sideways tablet where the wide tree's numbers would be under 14px (up to 647px wide
-  or 421px tall, or, from 501px tall, up to 725px wide or 540px tall), and on an upright phone narrower than 462px, the tree
+  or 421px tall, or, from 501px tall, up to 725px wide or 540px tall), on an upright phone narrower than 462px, and on
+  a wider upright phone or tablet whose tree is too short for them (462-500px wide up to 588px tall or 601-838px tall,
+  501-600px wide up to 857px tall, and wider up to 908px tall), the tree
   is drawn with bigger numbers and bubbles, and a three-place tree writes each place sum on two lines, broken
   after the sign (`300 +` over `200 =`), so the bubble still fits beside it.
 

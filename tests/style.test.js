@@ -184,7 +184,7 @@ test('break apart and number bonds draw the compact tree exactly where their pad
   const compact = (width, height) => declares('.ba-compact', ['display: block'], width, height);
   const wideHidden = (width, height) => declares('.ba-wide', ['display: none'], width, height);
   for (const width of [568, 584, 600]) {
-    for (const height of [320, 340, 359, 360, 361, 400, 449, 450, 500, 599]) {
+    for (const height of [320, 340, 359, 360, 361, 400, 449, 450, 500, 599].filter((h) => width >= h)) {
       assert.equal(compact(width, height), packed(width, height), `.ba-compact at ${width}x${height}`);
       assert.equal(wideHidden(width, height), packed(width, height), `.ba-wide at ${width}x${height}`);
     }
@@ -219,7 +219,25 @@ test('break apart and number bonds draw the compact tree on upright windows narr
       assert.ok(compact(width, height) && wideHidden(width, height), `${width}x${height}`);
     }
   }
-  for (const [width, height] of [[462, 800], [462, 1000], [480, 900], [500, 800], [768, 1024], [1280, 800]]) {
+  for (const [width, height] of [[462, 1000], [480, 900], [768, 1024], [1280, 800]]) {
+    assert.ok(!compact(width, height) && !wideHidden(width, height), `${width}x${height}`);
+  }
+});
+
+// Measured in headless Chromium with 499 + 499, 999 − 888, 985 − 196, Mine and the lessons: from 462px wide the wide
+// tree's text is under 14px up to 588px tall and at 601-838px tall when up to 500px wide, up to 857px tall when 501-600px
+// wide, and up to 908px tall when wider. At 589-600px tall up to 500px wide the keys' two rows of six leave it 14px.
+test('break apart and number bonds draw the compact tree on upright windows 462px wide or more where the wide tree\'s text measured under 14px', () => {
+  const compact = (width, height) => declares('.ba-compact', ['display: block'], width, height);
+  const wideHidden = (width, height) => declares('.ba-wide', ['display: none'], width, height);
+  for (const [width, height] of [[462, 800], [462, 463], [462, 588], [500, 501], [500, 588], [462, 601], [500, 601],
+    [480, 700], [500, 800], [462, 838], [500, 838], [501, 502], [501, 600], [540, 800], [600, 601], [501, 857],
+    [600, 857], [601, 602], [601, 800], [768, 900], [601, 908], [907, 908]]) {
+    assert.ok(compact(width, height) && wideHidden(width, height), `${width}x${height}`);
+  }
+  for (const [width, height] of [[462, 589], [500, 589], [462, 600], [500, 600], [462, 839], [500, 839], [480, 900],
+    [462, 1000], [501, 858], [600, 858], [540, 900], [601, 909], [768, 909], [907, 909], [768, 1024], [810, 1080],
+    [1024, 1366]]) {
     assert.ok(!compact(width, height) && !wideHidden(width, height), `${width}x${height}`);
   }
 });
