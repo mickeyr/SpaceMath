@@ -288,6 +288,31 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .mission:has(.mission-info .notice) .mission-lines { margin-top: 4px; }
 }
 
+/* On a phone 500px wide or narrower held upright below 568px tall, the tight rules still push the last row of buttons
+   off, by up to 63px at 501px tall with a three-line goal and 77px with a warning on two lines. The gaps and padding
+   close up first, then the heading and the goal text are set smaller, and the extra room only a warning needs comes
+   from rules that apply only while it shows. The 8px top padding and the mission lines' 4px top margin keep the
+   heading's 7px focus ring in view and clear of the mission line. The goal speaker is drawn at 36px with the same
+   invisible 44px layer as the mission speakers, and its line keeps 2px below it so the layer stays off the goal
+   button. The mission lines keep their 8px gap so their two speakers' layers don't overlap. It stops at 567px because
+   568px and taller stay as they are: from 568px the tight rules alone already fit every goal at 320px wide. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 567px) {
+  .mission { padding-top: 8px; padding-bottom: 8px; row-gap: 2px; }
+  .mission .mission-info { row-gap: 0; }
+  .mission .mission-lines { margin-top: 4px; }
+  .mission .mission-info h1 { font-size: 24px; }
+  .mission .goal h2 { font-size: 14px; }
+  .mission .goal-text { font-size: 18px; line-height: 1; }
+  .mission .goal .speaker { width: 36px; height: 36px; min-width: 0; min-height: 0; border-radius: 12px; position: relative; }
+  .mission .goal .speaker::before { content: ""; position: absolute; inset: -4px; }
+  .mission .goal .speaker-line { margin-bottom: 2px; }
+  .mission-info .notice { line-height: 1; }
+  .mission:has(.mission-info .notice) { row-gap: 0; }
+  .mission:has(.mission-info .notice) .goal { padding-top: 2px; padding-bottom: 2px; }
+  .mission:has(.mission-info .notice) :is(.place, .ore) { font-size: 14px; }
+  .mission:has(.mission-info .notice) .mission-buttons { row-gap: 2px; }
+}
+
 @media (orientation: landscape) and (max-height: 500px) {
   .start-screen { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); }
   .start-screen .start-play { min-height: 64px; }
