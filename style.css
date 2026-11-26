@@ -893,7 +893,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .dk-tally-done { fill: var(--go); }
 
 .dk-disk circle { stroke: var(--sky); stroke-width: 2; }
-.dk-disk text { fill: var(--sky); font-size: 18px; }
+.dk-disk text { fill: var(--sky); font-size: var(--dk-disk-size); }
+.dk-disk-bare .dk-disk text { display: none; }
 .dk-v0 circle { fill: var(--go); }
 .dk-v1 circle { fill: var(--hop); }
 .dk-v2 circle { fill: var(--warn); }

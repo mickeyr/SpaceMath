@@ -135,6 +135,18 @@ export function tallyFit(scale, drawn = TALL) {
   return { size, words };
 }
 
+const DISK_NUMBER = 18;
+// A bold "100" is about 1.79em wide and its digits about 0.72em tall; the extra leaves room for wider device fonts.
+const DISK_NUMBER_EM = 2.0;
+const DISK_NUMBER_HEIGHT_EM = 0.75;
+
+// The disks' number size in drawing units, raised to 14px where the drawing is small, or none (null) where a "100" that
+// size would cross the inside of a disk's ring. One size for every disk, so a table never numbers only some of them.
+export function diskNumberSize(scale) {
+  const size = raised(DISK_NUMBER, scale);
+  return (Math.hypot(DISK_NUMBER_EM, DISK_NUMBER_HEIGHT_EM) / 2) * size <= R - 1 ? size : null;
+}
+
 // Zeros in front of a number are not written: 47 is "47", not "047".
 const leading = (ds, col) => col > 0 && ds.slice(col).every((d) => d === 0);
 
@@ -272,6 +284,9 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     svg.style.setProperty('--dk-tally-size', `${tally.size}px`);
     svg.classList.toggle('dk-tally-short', tally.words === 'short');
     svg.classList.toggle('dk-tally-none', tally.words === null);
+    const number = diskNumberSize(s);
+    svg.style.setProperty('--dk-disk-size', number === null ? '' : `${number}px`);
+    svg.classList.toggle('dk-disk-bare', number === null);
     keys.style.width = `${W * s}px`;
     keys.style.height = `${H * s}px`;
     keys.style.left = `${(w - W * s) / 2}px`;
