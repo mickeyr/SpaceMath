@@ -248,3 +248,33 @@ test('outside a lesson the bar keeps the problem on one line beside the disk tab
   assert.ok(size(320) >= 22, `the problem is ${size(320)}px at 320px wide`);
   assert.equal(size(360), 30);
 });
+
+// The value the last rule that applies in a window this size and lists this selector gives the property, else null.
+function lastValue(selector, property, width, height) {
+  let value = null;
+  for (const { media, selector: s, body } of mediaRules(css)) {
+    if ((media !== null && !matches(media, width, height)) || !selectorItems(s).includes(selector)) continue;
+    for (const given of body.split(';').map((d) => d.trim().replace(/\s+/g, ' '))) {
+      if (given.startsWith(`${property}:`)) value = given.slice(property.length + 1).trim();
+    }
+  }
+  return value;
+}
+
+test('Flip shares the prompt\'s row on an upright phone 450-567px tall, so the line never gets shorter as the window grows past 500px', () => {
+  const rows = '"line line line" "msg msg msg" "hops prompt display" "keys keys keys"';
+  for (const [width, height] of [[320, 450], [390, 500], [320, 501], [390, 501], [500, 501], [344, 534], [430, 567], [500, 567]]) {
+    for (const selector of ['.nl', '.nl:has(.nl-modes)']) {
+      assert.equal(lastValue(selector, 'grid-template-areas', width, height), rows, `${selector} at ${width}x${height}`);
+    }
+    assert.equal(lastValue('.nl .nl-pad', 'display', width, height), 'contents', `.nl .nl-pad at ${width}x${height}`);
+    assert.equal(lastValue('.nl-hops button', 'min-height', width, height), '44px', `.nl-hops button at ${width}x${height}`);
+  }
+  for (const [width, height] of [[320, 568], [390, 568], [500, 568]]) {
+    for (const selector of ['.nl', '.nl:has(.nl-modes)']) {
+      assert.notEqual(lastValue(selector, 'grid-template-areas', width, height), rows, `${selector} at ${width}x${height}`);
+    }
+  }
+  const placements = mediaRules(css).filter(({ body }) => body.replace(/\s+/g, ' ').includes(`grid-template-areas: ${rows}`));
+  assert.equal(placements.length, 1, `${placements.length} rules place Flip in the prompt's row`);
+});
