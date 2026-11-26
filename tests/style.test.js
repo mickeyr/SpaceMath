@@ -277,6 +277,33 @@ test('the disk table\'s shown controls and their focus rings fit the drawing an 
   }
 });
 
+test('the disk table\'s pop and fade play only when the device allows motion, and a taken disk\'s copy is not drawn otherwise', () => {
+  const motion = '(prefers-reduced-motion: no-preference)';
+  const declarations = (body) => body.split(';').map((d) => d.trim().replace(/\s+/g, ' ')).filter(Boolean);
+  const rulesFor = (item) => mediaRules(css).filter(({ selector }) => selectorItems(selector).includes(item));
+  for (const item of ['.dk-new', '.dk-fade']) {
+    for (const { media, selector, body } of rulesFor(item).filter(({ media }) => media !== motion)) {
+      assert.ok(!declarations(body).some((d) => /^animation(?:-name)?:/.test(d)),
+        `${selector} in ${media ?? 'no @media'} animates ${item} without asking the device`);
+    }
+  }
+  const moving = (item) => rulesFor(item).filter(({ media }) => media === motion).flatMap(({ body }) => declarations(body));
+  assert.ok(moving('.dk-new').some((d) => /^animation: dk-pop\b/.test(d)), `no ${motion} rule pops .dk-new`);
+  const fade = moving('.dk-fade');
+  assert.ok(fade.some((d) => /^animation: dk-fade\b.*\bforwards\b/.test(d)), `no ${motion} rule fades .dk-fade and holds its end`);
+  assert.ok(fade.some((d) => d.startsWith('display:') && d !== 'display: none'), `no ${motion} rule draws .dk-fade`);
+  assert.equal(topLevelValue('.dk-fade', 'display'), 'none');
+  assert.equal(topLevelValue('.dk-fade', 'pointer-events'), 'none');
+
+  const top = topLevelRules(css);
+  const block = top.find(({ selector }) => selector === `@media ${motion}`);
+  assert.ok(block, `no @media ${motion} block`);
+  for (const name of ['dk-pop', 'dk-fade']) {
+    assert.ok(!top.some(({ selector }) => selector === `@keyframes ${name}`), `@keyframes ${name} is outside every @media`);
+    assert.ok(topLevelRules(block.body).some(({ selector }) => selector === `@keyframes ${name}`), `@keyframes ${name} is not in @media ${motion}`);
+  }
+});
+
 test('Count it keeps its label on one line with the keypad open on an upright phone 320-360px wide and 450px tall or more', () => {
   const narrow = [
     ['.dk:has(.keypad:not([hidden]))', ['column-gap: 6px']],

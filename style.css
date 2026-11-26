@@ -890,8 +890,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .dk-second circle { stroke: var(--text); stroke-width: 4; }
 .dk-picked circle { stroke: var(--gold); stroke-width: 6; }
 .dk-dragging { opacity: 0.85; }
-.dk-new { animation: dk-pop 0.5s ease-out; transform-box: fill-box; transform-origin: center; }
-.dk-fade { pointer-events: none; animation: dk-fade 0.6s ease-out forwards; }
+.dk-new { transform-box: fill-box; transform-origin: center; }
+.dk-fade { pointer-events: none; display: none; }
 .dk-loop { fill: rgba(255, 204, 51, 0.15); stroke: var(--gold); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
 
 /* The keyboard and switch controls sit over their columns, or beside the table, and stay out of sight, taking no room,
@@ -913,9 +913,6 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .dk-table:has(.dk-keys:not(.dk-keys-stack):focus-within) .dk-keyed { visibility: hidden; }
 .dk-keys button { pointer-events: auto; width: 44px; height: 44px; padding: 0; border-radius: 14px; font-size: 28px; line-height: 1; }
 .dk-keys:not(:focus-within) button, .dk-keys-stack > div:not(:focus-within) button { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-@keyframes dk-pop { from { transform: scale(0.2); opacity: 0; } }
-@keyframes dk-fade { to { opacity: 0; } }
 
 /* Read like his paper: digits in place-value columns, new groups and renamed numbers small, the answer in gold. */
 .wf { grid-area: wf; align-self: center; display: grid; justify-content: center; font-variant-numeric: tabular-nums; column-gap: 10px; justify-items: center; align-items: end; font-weight: 800; }
@@ -1575,6 +1572,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .story-panel-bed .story-blanket-cover { transform-box: fill-box; transform-origin: bottom; animation: story-breathe 3s ease-in-out infinite alternate; }
   .story-computer-lit { animation: story-glow 1.6s ease-in-out infinite alternate; }
   .story-panel-yard .explorer-drawing { animation: story-run 1.2s ease-out; }
+  /* A taken disk's copy is drawn only to fade out, so without motion it is never drawn. */
+  .dk-new { animation: dk-pop 0.5s ease-out; }
+  .dk-fade { display: inline; animation: dk-fade 0.6s ease-out forwards; }
 
   @keyframes space-twinkle { to { opacity: 0.25; } }
   @keyframes start-float { from { transform: translateY(6px); } to { transform: translateY(-6px); } }
@@ -1592,4 +1592,6 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   @keyframes story-breathe { to { transform: scaleY(1.06); } }
   @keyframes story-glow { to { fill: #6cc4ff; } }
   @keyframes story-run { from { transform: translate(-18cqw, 3%); } }
+  @keyframes dk-pop { from { transform: scale(0.2); opacity: 0; } }
+  @keyframes dk-fade { to { opacity: 0; } }
 }
