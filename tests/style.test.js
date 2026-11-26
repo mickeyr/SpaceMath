@@ -355,6 +355,24 @@ test('a disk table problem narrows the bar beside the Practice row only on sidew
   }
 });
 
+// The lesson row sits under the bar here, so the speaker takes none of the bar's width. Square windows are left out:
+// matches counts them as sideways, where CSS counts them as upright.
+test('a lesson\'s bar keeps the one-line problem and tight stats with or without a speaker on an upright phone 450-500px tall', () => {
+  for (const [width, height] of [[320, 450], [320, 480], [320, 500], [375, 500], [390, 500], [449, 450]]) {
+    const at = `at ${width}x${height}`;
+    assert.equal(lastValue('.play:has(.lesson .lesson-line) :is(.problem, .stats span)', 'white-space', width, height),
+      'nowrap', `the problem and stats parts ${at}`);
+    assert.equal(lastValue('.play:has(.lesson .lesson-line) .stats', 'line-height', width, height), '1.1', `the stats ${at}`);
+    for (const { media, selector } of mediaRules(css)) {
+      if (media !== null && !matches(media, width, height)) continue;
+      for (const item of selectorItems(selector)) {
+        assert.ok(!(item.includes('.speaker') && (item.includes('.problem') || item.includes('.stats'))),
+          `${item} makes the bar depend on the speaker ${at}`);
+      }
+    }
+  }
+});
+
 // The value the last rule that applies in a window this size and lists this selector gives the property, else null.
 function lastValue(selector, property, width, height) {
   let value = null;
