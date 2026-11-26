@@ -219,6 +219,16 @@ test('the solved tree gets the empty rows back only on an upright phone up to 50
   }
 });
 
+test('a wrapped save warning in the break apart, number bonds and disk table strip is centred and balanced, and the shared .notice rule sets neither', () => {
+  const strip = '.tool:has(.ba, .nb, .dk) .banner .notice';
+  assert.equal(topLevelValue(strip, 'text-align'), 'center');
+  assert.equal(topLevelValue(strip, 'text-wrap'), 'balance');
+  for (const { media, selector, body } of mediaRules(css)) {
+    if (!selectorItems(selector).includes('.notice')) continue;
+    assert.doesNotMatch(body, /(?:^|;)\s*text-(?:align|wrap):/, `${selector} in ${media ?? 'no @media'} aligns every warning`);
+  }
+});
+
 // The last value a rule outside every @media block gives this selector for the property.
 function topLevelValue(selector, property) {
   const values = mediaRules(css)
