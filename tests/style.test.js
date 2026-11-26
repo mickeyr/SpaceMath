@@ -814,6 +814,25 @@ test('on its side 501-557px tall the number line takes 56px keys and its pad kee
   }
 });
 
+test('on its side over 600px wide and 501-557px tall break apart and number bonds take 56px keys and keep the 256px prompt of the 72px keys', () => {
+  const prompt = ':is(.ba, .nb) .ba-prompt';
+  for (const tool of ['.ba', '.nb']) {
+    for (const [width, height] of [[601, 501], [800, 501], [667, 530], [800, 540], [601, 557], [1280, 557]]) {
+      assert.equal(toolKey(tool, width, height), '56px', `${tool} at ${width}x${height}`);
+      assert.equal(lastValue(prompt, 'width', width, height), '256px', `${prompt} at ${width}x${height}`);
+    }
+    for (const [width, height] of [[800, 558], [1280, 558], [1280, 800], [1024, 768]]) {
+      assert.equal(toolKey(tool, width, height), '72px', `${tool} at ${width}x${height}`);
+      assert.notEqual(lastValue(prompt, 'width', width, height), '256px', `${prompt} at ${width}x${height}`);
+    }
+    for (const [width, height] of [[600, 501], [600, 557], [568, 520], [640, 360], [568, 320]]) {
+      assert.equal(toolKey(tool, width, height), '46px', `${tool} at ${width}x${height}`);
+    }
+    assert.equal(toolKey(tool, 390, 844), '56px', `${tool} at 390x844`);
+    assert.notEqual(lastValue(prompt, 'width', 390, 844), '256px', `${prompt} at 390x844`);
+  }
+});
+
 test('an upright window 501-833px wide gets the short-phone number line, with Flip in the prompt\'s row and two rows of six keys, up to each width step\'s bound', () => {
   const rows = '"line line line" "msg msg msg" "hops prompt display" "keys keys keys"';
   const compact = (width, height) => ['.nl', '.nl:has(.nl-modes)']
