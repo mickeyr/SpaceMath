@@ -357,6 +357,8 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
       for (const node of g.nodes) {
         node.setAttribute('transform', `translate(${p.x - g.start.x} ${p.y - g.start.y})`);
         node.classList.add('dk-dragging');
+        // The pop animates `transform`, and while it runs it overrides the drag's transform attribute.
+        node.classList.remove('dk-new');
       }
     }
   });
