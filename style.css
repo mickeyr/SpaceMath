@@ -1488,6 +1488,19 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .dk:has(.keypad:not([hidden])) .dk-actions button { padding: 0 8px; }
 }
 
+/* From 320px to 328px wide near 600px tall, with the keypad open, a column's focused controls take their strip from a
+   table already narrowed by the column beside it, and drew the table's columns 43.9px to 46.4px wide, narrower than the
+   46.6px before the written problem moved beside the table. The narrower Count it and display let the table take that
+   width back, and the written problem's 6px keeps it at least 6px from the controls' focus ring. A three-digit
+   subtraction that regroups twice writes an 85px problem, so for it the table reaches 45.1px at 320px wide and catches
+   up from 325px. Above 328px wide the column is already as wide as before. That problem is then the column's widest
+   item, so the display is centred like Count it to stay lined up under it. */
+@media (min-width: 320px) and (max-width: 328px) and (min-height: 580px) and (max-height: 600px) {
+  .dk:has(.keypad:not([hidden])) .dk-actions button { padding: 0 3px; }
+  .dk .keypad:not([hidden]) .keypad-display { width: 84px; justify-self: center; }
+  .dk:has(.keypad:not([hidden])) .wf { padding-left: 6px; }
+}
+
 /* On an upright phone from 320px to 500px wide and 501px to 600px tall, a three-digit problem at 30px broke onto three
    lines between Home and the stats once the keypad was up from 320px to 360px wide, so the bar took 124px and left the
    disk table as little as 62px. From 361px to 500px wide it still broke onto two lines, and the bar's 88px left too
