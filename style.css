@@ -718,6 +718,28 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .bar:has(.how) .home-button { padding: 0 18px; }
 }
 
+/* Outside a lesson the stats took the width they needed and the problem wrapped into what was left, so the ore paid on
+   landing could push the problem onto a second or third line: the bar grew from 60px to 88px or 124px and moved the
+   drawing below it mid-problem. On an upright phone from 320px to 500px wide and 501px tall or more, the problem now
+   keeps its one line and the stats wrap instead, only between "Level N ·" and the ore. Two 16px lines, 20px apart,
+   take 40px of Home's 44px, so the bar is as tall whatever the stats say, and each line's letters stay inside it. */
+@media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) {
+  .bar:not(:has(.how)) .problem { white-space: nowrap; }
+  .bar:not(:has(.how)) .stats { min-width: 0; line-height: 1.25; }
+  .bar:not(:has(.how)) .stats span { white-space: nowrap; }
+}
+/* With the usual spacing the bar needs 24px of side padding, two 12px gaps, a 90.4px Home, the 110.8px of the longest
+   stats part, "Methane 99999", and 156px for the widest problem, "888 − 888", taken as 5.2em at 30px: 405.2px. Up to
+   405px wide the bar narrows its gaps and side padding to 8px and Home gives up its padding, as beside the lesson link,
+   and the problem shrinks with the width to fit. 205.2px is what the rest of the bar then takes: 16px of side padding,
+   two 8px gaps, a 62.4px Home and the 110.8px stats part. The font is never under 22px at 320px wide and reaches its
+   full 30px at 362px. The widths were measured in Chromium in SF Pro Rounded, the page's first font. */
+@media (min-width: 320px) and (max-width: 405px) and (min-height: 501px) {
+  .bar:not(:has(.how)) { gap: 8px; padding-left: 8px; padding-right: 8px; }
+  .bar:not(:has(.how)) .home-button { padding: 0 4px; }
+  .bar:not(:has(.how)) .problem { font-size: min(30px, calc((100vw - 205.2px) / 5.2)); }
+}
+
 @media (max-height: 500px) {
   .bar .how { display: none; }
 }
@@ -1414,18 +1436,15 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* On an upright phone from 320px to 500px wide and 501px to 600px tall, a three-digit problem at 30px broke onto three
    lines between Home and the stats once the keypad was up from 320px to 360px wide, so the bar took 124px and left the
    disk table as little as 62px. From 361px to 500px wide it still broke onto two lines, and the bar's 88px left too
-   little height for the written problem, Count it and the display beside the table. While the keypad shows, the bar
-   keeps the problem on one line: the gaps and side padding narrow, Home gives up its padding as it does beside the
-   lesson link, each part of the stats keeps its line, and the problem shrinks with the width to fit. 204px is what the
-   rest of the bar takes: 16px of side padding, two 8px gaps, a 62px Home and the 109px of the longest stats,
-   "Level 5 · Methane 9999". 5.2 is the widest three-digit problem, "888 − 888", in ems. The font is never under 22px at
-   320px wide and reaches its full 30px at 360px. The lesson bar already keeps its one line and is left out, and the
-   written problem beside the keypad still shows the problem at full size. */
-@media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) and (max-height: 600px) {
+   little height for the written problem, Count it and the display beside the table. Every bar outside a lesson on an
+   upright phone 320px to 500px wide now keeps the problem on one line, and up to 405px wide narrows its spacing and
+   shrinks the problem to fit (the rules after the lesson bar's Home padding). While the keypad shows, the bar keeps the
+   narrow gaps and side padding and Home's 4px from 406px to 500px wide too, where the problem is back to its full 30px.
+   The lesson bar already keeps its one line and is left out, and the written problem beside the keypad still shows the
+   problem at full size. */
+@media (min-width: 406px) and (max-width: 500px) and (min-height: 501px) and (max-height: 600px) {
   .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) { gap: 8px; padding-left: 8px; padding-right: 8px; }
   .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) .home-button { padding: 0 4px; }
-  .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) .problem { white-space: nowrap; font-size: min(30px, calc((100vw - 204px) / 5.2)); }
-  .play:has(.dk .keypad:not([hidden])) > .bar:not(:has(.how)) .stats span { white-space: nowrap; }
 }
 
 /* On its side 360px tall the prompt and four rows of keys are taller than the space beside the tree, so ✓ falls off the
