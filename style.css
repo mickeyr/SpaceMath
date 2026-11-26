@@ -207,8 +207,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 /* On a short phone, either way up, the drawing has no height left to give, so the heading and the lines under it are
-   set smaller and the rows closer, keeping every button in view. */
-@media (max-width: 500px) and (max-height: 700px), (max-height: 500px) {
+   set smaller and the rows closer, keeping every button in view. Upright that is up to 805px tall, because below 806px
+   the general phone rules push the last row of buttons off with a warning or a long goal. */
+@media (max-width: 500px) and (max-height: 805px), (max-height: 500px) {
   .mission { row-gap: 8px; }
   .mission .mission-info h1 { font-size: 32px; }
   .mission :is(.place, .ore) { font-size: 22px; }
@@ -224,12 +225,14 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .mission .goal h2 { line-height: 1; }
 }
 
-/* On a phone 500px wide or narrower held upright, 501 to 700px tall, the story line, a long goal and a warning would
+/* On a phone 500px wide or narrower held upright, 501 to 713px tall, the story line, a long goal and a warning would
    otherwise push the last row of buttons off, so the gaps, the heading's line height, the place and ore lines, the goal
-   panel and the warning give up room, and the explorer keeps whatever height is left. The smaller column gap keeps the
-   three ore lines on one row, and at 14px the warning fits on one line at 320px. A phone on its side under 375px tall
-   uses the same tight rules, because its info column and goal panel sit above two rows of buttons. */
-@media (max-width: 500px) and (min-height: 501px) and (max-height: 700px), (orientation: landscape) and (max-height: 374px) {
+   panel and the warning give up room, and the explorer keeps whatever height is left. Below 714px the looser rules
+   alone still push the last row off at 320px wide with a warning, and reaching past 700px keeps a 701px phone looking
+   like a 700px one. The smaller column gap keeps the three ore lines on one row, and at 14px the warning fits on one
+   line at 320px. A phone on its side under 375px tall uses the same tight rules, because its info column and goal
+   panel sit above two rows of buttons. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 713px), (orientation: landscape) and (max-height: 374px) {
   .mission { row-gap: 4px; }
   .mission .mission-info { column-gap: 12px; }
   .mission .mission-info h1 { line-height: 1; }
@@ -264,7 +267,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* Under 360px wide the 14px warning has little room to spare, so in a font wider than the fallback it can take two
    lines. While a warning shows, the screen's top and bottom padding give up 8px each, so every button stays in view
    whatever the font. The heading's focus ring reaches 7px, so 8px still keeps it in view. */
-@media (max-width: 359px) and (min-height: 501px) and (max-height: 700px) {
+@media (max-width: 359px) and (min-height: 501px) and (max-height: 713px) {
   .mission:has(.mission-info .notice) { padding-top: 8px; padding-bottom: 8px; }
 }
 
