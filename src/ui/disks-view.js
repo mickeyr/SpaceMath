@@ -75,16 +75,41 @@ export function pressedColumn(x, scale, cols, drawn = TALL, ready = false) {
   return cols[col] === 0 ? null : col;
 }
 
+const MIN_PX = 14;
 const LABEL = 30;
-const LABEL_MIN_PX = 14;
 const LABEL_INSET = 4;
 const LABEL_EMS = 2.6;
+
+// A drawn text's size in drawing units: `units`, its size on a large screen, raised to 14px where the drawing is small.
+const raised = (units, scale) => Math.max(units, MIN_PX / scale);
 
 // The column labels' size in drawing units: as drawn on a large screen, raised to 14px where the drawing is small.
 export function labelSize(scale, drawn = TALL) {
   // A bold "100s" is about 2.44em wide; capped at 2.6em for wider device fonts, it stays inside its column.
   const widest = (drawn.CW - 2 * LABEL_INSET) / LABEL_EMS;
-  return Math.min(Math.max(LABEL, LABEL_MIN_PX / scale), widest);
+  return Math.min(raised(LABEL, scale), widest);
+}
+
+const TALLY = 22;
+// Each column's panel ends this far below BOTTOM; the counts have the band from there to the drawing's bottom.
+const PANEL_BELOW = 12;
+// A bold "took 6 of 6" is about 5.03em wide and "6 of 6" about 2.71em; the extra leaves room for wider device fonts.
+const LONG_EM = 5.1;
+const SHORT_EM = 2.8;
+// The count's text box is about 1.19em tall.
+const TALLY_BOX_EM = 1.2;
+
+// The "took N of M" counts' size in drawing units and their words: "took N of M" ('long') where it fits its column,
+// else "N of M" ('short'), else no count (null), never drawn under 14px or past the band under the columns.
+export function tallyFit(scale, drawn = TALL) {
+  const size = raised(TALLY, scale);
+  const band = drawn.H - drawn.BOTTOM - PANEL_BELOW;
+  let words = null;
+  if (TALLY_BOX_EM * size <= band) {
+    if (LONG_EM * size <= drawn.CW) words = 'long';
+    else if (SHORT_EM * size <= drawn.CW) words = 'short';
+  }
+  return { size, words };
 }
 
 // Zeros in front of a number are not written: 47 is "47", not "047".
@@ -192,7 +217,11 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   // the strip style.css keeps for them while the box holds the stack, else side by side, and where that row has no room
   // right of the drawing the table keeps the tall drawing. The drawing is chosen for the box without that strip, so a
   // keyboard or switch player reaching the controls, or leaving them, never sees every disk rearranged.
-  const scale = () => Math.min(holder.clientWidth / drawn.W, holder.clientHeight / drawn.H);
+  // From the box's exact size: its whole-pixel client size can make a 14px floor draw at 13.98px.
+  const scale = () => {
+    const box = holder.getBoundingClientRect();
+    return Math.min(box.width / drawn.W, box.height / drawn.H);
+  };
   const roomBeside = (w, h) => {
     const right = holder.getBoundingClientRect().left + (w + WIDE.W * Math.min(w / WIDE.W, h / WIDE.H)) / 2;
     return innerWidth - right >= 2 * KEY + KEY_GAP + 10 + 6;
@@ -214,6 +243,11 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     const { W, H, CW, colX } = drawn;
     const s = scale();
     svg.style.setProperty('--dk-label-size', `${labelSize(s, drawn)}px`);
+    // On the drawing, which renderTable keeps, so the counts follow a resize without redrawing the disks a drag moves.
+    const tally = tallyFit(s, drawn);
+    svg.style.setProperty('--dk-tally-size', `${tally.size}px`);
+    svg.classList.toggle('dk-tally-short', tally.words === 'short');
+    svg.classList.toggle('dk-tally-none', tally.words === null);
     keys.style.width = `${W * s}px`;
     keys.style.height = `${H * s}px`;
     keys.style.left = `${(w - W * s) / 2}px`;
@@ -401,7 +435,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
 
   function drawing() {
     const parts = [];
-    const { CW, FRAME, BOTTOM, colX } = drawn;
+    const { CW, FRAME, BOTTOM, H, colX } = drawn;
     const mid = TOP + FRAME + FG / 2;
     // A label the shown controls stand in for; style.css hides only these, so a column with no controls keeps its heading.
     const keyed = new Set(diskControls(table).map((c) => c.col));
@@ -412,7 +446,9 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
         `<line class="dk-split${table.phase === 'build-b' ? ' dk-split-on' : ''}" x1="${x + 8}" y1="${mid}" x2="${x + CW - 8}" y2="${mid}"/>`);
       if (!adding && table.phase !== 'build-a' && want[col] > 0) {
         const done = table.taken[col] === want[col];
-        parts.push(`<text class="dk-tally${done ? ' dk-tally-done' : ''}" x="${x + CW / 2}" y="${BOTTOM + 44}">took ${table.taken[col]} of ${want[col]}</text>`);
+        // Centred in its band, so a count raised past 22 units grows up and down alike.
+        parts.push(`<text class="dk-tally${done ? ' dk-tally-done' : ''}" x="${x + CW / 2}" y="${(BOTTOM + PANEL_BELOW + H) / 2}" dy="0.35em">`
+          + `<tspan class="dk-took">took </tspan>${table.taken[col]} of ${want[col]}</text>`);
       }
     }
     parts.push(...disks().map(diskSvg));
