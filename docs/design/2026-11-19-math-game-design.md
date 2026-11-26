@@ -193,7 +193,7 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
 ### Number line: count up to subtract — *from curriculum research; details my call*
 
 - Subtraction offers two ways before the first hop: count back from the first
-  number (as above) or count up from the second. On an upright phone 450–500px
+  number (as above) or count up from the second. On an upright phone 450–567px
   tall the two choices share the message's line and are hidden while a message
   shows.
 - Count up: `73 − 47` starts at `47`; the `73` he must reach is marked. He

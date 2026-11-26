@@ -1111,11 +1111,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* On an upright phone this short there is no width beside the bar for the lesson row, so beside it the row hung Show me
    how and the link off the right edge on every tool; the row goes back under the bar. Flip shares the prompt's row, so
-   the line keeps its full height when the problem takes two lines. Count back and Count up share the message's line, so
-   taking away keeps the line about as tall as adding; a message only follows a wrong entry, never a mode tap, so the two
-   buttons step aside while one shows and keep their height, which leaves the keys where they are. The empty message line
-   lets taps through to them rather than the buttons being raised above it, which would paint them over the solved
-   banner. */
+   the line keeps its full height when the problem takes two lines. */
 @media (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
   .play:has(.lesson) { display: flex; }
   .play:has(:is(.ba, .nb, .dk)) > .lesson, .play:has(.nl) > .lesson:has(.how) { padding-left: 12px; }
@@ -1130,11 +1126,25 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
     grid-template-rows: minmax(0, 1fr) auto auto auto;
     grid-template-areas: "line line line" "msg msg msg" "hops prompt display" "keys keys keys";
   }
+  .nl .nl-pad { display: contents; }
+  .nl-hops button { min-height: 44px; }
+}
+
+/* From 568px tall the line already has its full height at every width from 320px to 500px, so this stops at 567px.
+   Flip keeps its own row: the mode buttons alone bring taking away within 4px of adding, and moving Flip would move
+   it for adding and the lessons too. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 567px) {
+  .nl:has(.nl-modes) { grid-template-rows: minmax(0, 1fr) auto auto auto; grid-template-areas: "line" "msg" "hops" "pad"; }
+}
+
+/* In both ranges Count back and Count up share the message's line, so taking away keeps the line about as tall as
+   adding; a message only follows a wrong entry, never a mode tap, so the two buttons step aside while one shows and
+   keep their height, which leaves the keys where they are. The empty message line lets taps through to them rather
+   than the buttons being raised above it, which would paint them over the solved banner. */
+@media (orientation: portrait) and (min-height: 450px) and (max-height: 500px), (max-width: 500px) and (min-height: 501px) and (max-height: 567px) {
   .nl-modes { grid-area: msg; align-self: center; }
   .nl:has(.message:empty) .message-line { pointer-events: none; }
   .nl:has(.message:not(:empty)) .nl-modes { visibility: hidden; }
-  .nl .nl-pad { display: contents; }
-  .nl-hops button { min-height: 44px; }
 }
 
 /* On an upright phone from 320px to 500px wide and 501px to 600px tall, four rows of keys beside the prompt and message
