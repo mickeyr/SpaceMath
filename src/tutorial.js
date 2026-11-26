@@ -14,6 +14,9 @@ export function nextTutorial(progress) {
   return TUTORIAL.find((id) => !progress.lessons.includes(id)) ?? null;
 }
 
+// The Mission screen would only draw the tutorial again, so until it is done the grown-ups page goes back to the start.
+export const grownUpsHome = (progress) => (nextTutorial(progress) === null ? 'mission' : 'start');
+
 // The tutorial is told as the trip to the Moon only for a save that has never left it; one that has been farther knows
 // the way already and gets the plain tutorial.
 export const onTrip = (progress) => nextTutorial(progress) !== null && progress.reached.every((id) => id === START_PLACE);

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  TUTORIAL, nextTutorial, onTrip, readyLabel, tripArrives, tripStep, tutorialScreen,
+  TUTORIAL, grownUpsHome, nextTutorial, onTrip, readyLabel, tripArrives, tripStep, tutorialScreen,
 } from '../src/tutorial.js';
 import { LESSON_DATA, finishLesson } from '../src/lessons.js';
 import { READY } from '../src/story.js';
@@ -40,6 +40,13 @@ test('a save with some lessons done gets the first one missing, in tutorial orde
 test('a save with every lesson done has no tutorial left', () => {
   assert.equal(nextTutorial(done(ORDER)), null);
   assert.equal(nextTutorial(done([...ORDER].reverse())), null);
+});
+
+test('the grown-ups page\'s Home goes to the start screen while a lesson is left, then to the Mission screen', () => {
+  assert.equal(grownUpsHome(FRESH), 'start');
+  assert.equal(grownUpsHome(done(['numberline:+', 'disks:+'])), 'start');
+  assert.equal(grownUpsHome(done(ORDER.filter((id) => id !== 'bonds:-'))), 'start');
+  assert.equal(grownUpsHome(done(ORDER)), 'mission');
 });
 
 test('the next tutorial lesson is the same after the save is written and read back', () => {

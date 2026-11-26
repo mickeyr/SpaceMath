@@ -126,7 +126,8 @@ problem gets a ready screen whose words and state come from `tutorialScreen`
 in `src/tutorial.js`: the problem, the gauge on the trip, the line with its
 speaker button, and `Start`, which opens the lesson's tool on the lesson's own
 problem through `play`, with no method to choose. Home during the tutorial
-goes to the start screen.
+goes to the start screen, and so does the grown-ups page's Home while a
+lesson is left (`grownUpsHome` in `src/tutorial.js`).
 Show me how replays a lesson chosen by tool, operation, mode and, where the
 entry says so with `regroups`, whether the problem regroups (`lessonFor` in
 `src/lessons.js`).
