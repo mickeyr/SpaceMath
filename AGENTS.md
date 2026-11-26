@@ -147,6 +147,9 @@ to 857px tall, and on upright windows over 600px wide up to 908px tall.
 Each tree's geometry is the pure `treeShape` (break apart) or
 `bondShape` (bonds), which takes a problem, a layout and the number filled in
 and is pinned by `tests/breakapart-view.test.js` and `tests/bonds-view.test.js`.
+The labels above the number line's hops are placed by `hopLabels` in
+`src/ui/numberline-view.js`, which moves a colliding label up, or sideways over
+its own arc, and its boxes assume the 32px `.nl-hop-label` font.
 Mine deals through `dealProblem`, and which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 The method buttons' names are `METHOD_LABELS` in `src/mine.js`, so a new tool

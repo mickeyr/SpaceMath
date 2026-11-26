@@ -7,12 +7,61 @@ import { speakerLine } from './speaker-view.js';
 const W = 1000;
 const H = 240;
 const BASE = 170;
+const LABEL_FONT = 32;
 const LABEL_GAP = 70;
 
 const signOf = (d) => (d > 0 ? '+' : '−');
 
 // The no-break space keeps the sign on "hop"'s line when the narrow prompt column wraps.
 export const sizePrompt = (dir) => `How big is your ${signOf(dir)}\u00a0hop?`;
+
+export function lineScale(reach) {
+  const lo = Math.min(...reach);
+  const span = Math.max(...reach) - lo;
+  const pad = span * 0.08;
+  return (v) => ((v - lo + pad) / (span + 2 * pad)) * W;
+}
+
+const arcHeight = (x1, x2) => Math.min(110, 24 + Math.abs(x2 - x1) * 0.6);
+
+// Estimated from the character count, since the labels are only digits and a sign: 0.7em covers a bold digit, and
+// with no descenders the text stands about 0.75em above its baseline.
+function labelBox(text, x, y) {
+  const half = (text.length * 0.7 * LABEL_FONT) / 2;
+  return { x, y, left: x - half, right: x + half, top: y - 0.75 * LABEL_FONT, bottom: y };
+}
+
+const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+// Placed in hop order and never moved for a later hop, so drawing the next hop leaves the older labels where they were.
+export function hopLabels(arcs, x) {
+  const placed = [];
+  for (const { from, to, text } of arcs) {
+    const x1 = x(from);
+    const x2 = x(to);
+    const mid = (x1 + x2) / 2;
+    const natural = BASE - arcHeight(x1, x2) - 12;
+    const heights = [];
+    for (let y = natural; labelBox(text, mid, y).top >= 0; y -= LABEL_FONT) heights.push(y);
+    const free = (box) => box.left >= 0 && box.right <= W && box.top >= 0 && box.bottom <= H
+      && placed.every((p) => !overlaps(box, p));
+    const overArc = (box) => box.left < Math.max(x1, x2) && box.right > Math.min(x1, x2);
+    const half = labelBox(text, 0, 0).right;
+    const distance = (box) => Math.hypot(box.x - mid, box.y - natural);
+    // A wide arc has room above for its natural height only, but room to slide along its own span.
+    const sideways = heights
+      .flatMap((y) => placed.flatMap((p) => [labelBox(text, p.right + 4 + half, y), labelBox(text, p.left - 4 - half, y)]))
+      .filter((box) => free(box) && overArc(box))
+      .sort((a, b) => distance(a) - distance(b) || b.y - a.y || a.x - b.x)[0];
+    // A long run of tiny hops can't all fit, so only the newest label is kept clear of the one before it.
+    const before = placed.at(-1);
+    placed.push(heights.map((y) => labelBox(text, mid, y)).find(free)
+      ?? sideways
+      ?? heights.map((y) => labelBox(text, mid, y)).find((box) => !before || !overlaps(box, before))
+      ?? labelBox(text, mid, natural));
+  }
+  return placed;
+}
 
 function button(label, onClick) {
   const b = document.createElement('button');
@@ -89,13 +138,13 @@ export function mountNumberLine(el, problem, { onSolved, onStep, mode = 'direct'
     if (isDone(line)) onSolved({ firstTry });
   };
 
-  const arc = (from, to, label, className) => {
+  const arc = ({ from, to, text, className }, label) => {
     const x1 = x(from);
     const x2 = x(to);
-    const h = Math.min(110, 24 + Math.abs(x2 - x1) * 0.6);
+    const h = arcHeight(x1, x2);
     const mid = (x1 + x2) / 2;
     return `<path class="${className}" d="M ${x1} ${BASE} Q ${mid} ${BASE - 2 * h} ${x2} ${BASE}"/>`
-      + `<text class="${className}-label" x="${mid}" y="${BASE - h - 12}">${label}</text>`;
+      + `<text class="${className}-label" x="${label.x}" y="${label.y}">${text}</text>`;
   };
 
   const drawing = () => {
@@ -105,17 +154,16 @@ export function mountNumberLine(el, problem, { onSolved, onStep, mode = 'direct'
     const goal = countingUp() ? problem.a : null;
     const reach = [start, countingUp() ? goal : answer, line.at, ...line.hops.map((hop) => hop.to)];
     if (pending !== null) reach.push(line.at + dir * pending);
-    const lo = Math.min(...reach);
-    const span = Math.max(...reach) - lo;
-    const pad = span * 0.08;
-    x = (v) => ((v - lo + pad) / (span + 2 * pad)) * W;
+    x = lineScale(reach);
 
     const parts = [`<line class="nl-axis" x1="0" y1="${BASE}" x2="${W}" y2="${BASE}"/>`];
     if (goal !== null) {
       parts.push(`<circle class="nl-ring" cx="${x(goal)}" cy="${BASE}" r="22"/>`);
     }
-    for (const hop of line.hops) parts.push(arc(hop.from, hop.to, `${signOf(hop.to - hop.from)}${hop.size}`, 'nl-hop'));
-    if (pending !== null) parts.push(arc(line.at, line.at + dir * pending, `${signOf(dir)}${pending}`, 'nl-pending'));
+    const arcs = line.hops.map((hop) => ({ from: hop.from, to: hop.to, text: `${signOf(hop.to - hop.from)}${hop.size}`, className: 'nl-hop' }));
+    if (pending !== null) arcs.push({ from: line.at, to: line.at + dir * pending, text: `${signOf(dir)}${pending}`, className: 'nl-pending' });
+    const labels = hopLabels(arcs, x);
+    arcs.forEach((a, i) => parts.push(arc(a, labels[i])));
 
     // Newest first, so the current spot (and the goal) is always labelled and older crowded labels are the ones dropped.
     const labelled = [line.at];
