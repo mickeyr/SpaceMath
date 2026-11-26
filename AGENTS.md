@@ -111,6 +111,10 @@ The Wardrobe screen's words and state come from `wardrobeScreen` in
 The Helpers screen's words and state come from `helpersScreen` in
 `src/helpers.js`, and its drawings from `drawHelper` in
 `src/ui/helper-view.js`, where a new helper needs a look.
+Break apart (`src/ui/breakapart-view.js`) and number bonds
+(`src/ui/bonds-view.js`) draw their tree twice, a wide and a compact layout,
+and `style.css` shows the compact one only where the keypad is packed on
+sideways windows 600px wide or less.
 Mine deals through `dealProblem`, and which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 The method buttons' names are `METHOD_LABELS` in `src/mine.js`, so a new tool

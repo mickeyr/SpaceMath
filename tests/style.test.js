@@ -151,6 +151,36 @@ test('the number line keys sit at the bottom right on sideways windows 360px tal
   }
 });
 
+test('break apart and number bonds draw the compact tree exactly where their pad is packed on sideways windows up to 600px wide', () => {
+  const packed = (width, height) => declares(':is(.ba, .nb) .ba-pad', ['align-self: safe end'], width, height);
+  const compact = (width, height) => declares('.ba-compact', ['display: block'], width, height);
+  const wideHidden = (width, height) => declares('.ba-wide', ['display: none'], width, height);
+  for (const width of [568, 584, 600]) {
+    for (const height of [320, 340, 359, 360, 361, 400, 449, 450, 500, 599]) {
+      assert.equal(compact(width, height), packed(width, height), `.ba-compact at ${width}x${height}`);
+      assert.equal(wideHidden(width, height), packed(width, height), `.ba-wide at ${width}x${height}`);
+    }
+  }
+  for (const [width, height] of [[568, 320], [568, 360], [568, 361], [568, 449], [600, 449]]) {
+    assert.ok(compact(width, height) && wideHidden(width, height), `${width}x${height}`);
+  }
+  for (const [width, height] of [[640, 480], [640, 360], [740, 360], [390, 844], [375, 667], [1280, 800]]) {
+    assert.ok(!compact(width, height) && !wideHidden(width, height), `${width}x${height}`);
+  }
+});
+
+test('the compact tree\'s numbers, sums and top line are 50 units, and the wide tree keeps its 34, 32 and 56 unit text', () => {
+  const sizes = (selector) => topLevelRules(css).filter((r) => r.selector === selector)
+    .map((r) => /font-size:\s*([^;]+?)\s*(?:;|$)/.exec(r.body)?.[1]).filter(Boolean);
+  assert.deepEqual(sizes('.ba-compact .ba-bubble text'), ['50px']);
+  assert.deepEqual(sizes('.ba-compact .ba-eq'), ['50px']);
+  assert.deepEqual(sizes('.ba-compact .ba-whole'), ['50px']);
+  assert.deepEqual(sizes('.ba-bubble text'), ['34px']);
+  assert.deepEqual(sizes('.ba-tree .ba-eq'), ['32px']);
+  assert.deepEqual(sizes('.ba-whole'), ['56px']);
+  assert.ok(topLevelRules(css).some((r) => r.selector === '.ba-compact' && /display:\s*none/.test(r.body)));
+});
+
 test('the solved tree gets the empty rows back only on an upright phone up to 500px wide and 501-600px tall', () => {
   // The keypad's own rule hides it everywhere; every other rule naming a hidden keypad is keyed on a solved tree.
   const solved = mediaRules(css).filter(({ selector }) => selectorItems(selector)
