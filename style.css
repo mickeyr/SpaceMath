@@ -1078,6 +1078,22 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .ba-filled circle { fill: var(--panel); stroke: var(--hop); }
 .ba-empty circle { stroke-dasharray: 10 8; opacity: 0.6; }
 .ba-now circle { fill: rgba(255, 204, 51, 0.2); stroke: var(--gold); stroke-width: 8; }
+.ba-compact { display: none; }
+.ba-compact .ba-bubble text { font-size: 50px; }
+.ba-compact .ba-eq { font-size: 50px; }
+.ba-compact .ba-whole { font-size: 50px; }
+
+/* Where the keypad is packed on a sideways window 600px wide or less, its column leaves the tree 282px wide at 568px and
+   314px at 600px, so the wide drawing's bubble numbers were 9.6–10.7px and its sums 9.0–10.0px. Bigger fonts alone don't
+   fit it: a three-place sum such as "300 + 200 =" runs off the drawing's left edge and three-digit numbers spill out of
+   their bubbles. The compact drawing has bigger bubbles, numbers and sums of at least 14px, and on three places each
+   place's sum on two lines. Its viewBox is short enough that its numbers stay 14px in the 121px-tall box the solved
+   screen's reward strip leaves at 320px tall, and its bubbles fit three digits only, as no sum the game deals passes
+   999. */
+@media (orientation: landscape) and (max-width: 600px) {
+  .ba-wide { display: none; }
+  .ba-compact { display: block; }
+}
 
 .ba-pad { grid-area: pad; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
 /* Two lines are always reserved so the keypad stays put when a prompt wraps. */

@@ -3,13 +3,15 @@ import { say, ROUND_NAMES } from '../messages.js';
 import { createKeypad } from './keypad.js';
 import { speakerLine } from './speaker-view.js';
 
-const W = 1000;
-const H = 580;
-const R = 46;
-const TOP = 70;
-const PARTS = 210;
-const EQ_X = 640;
-const EQ_Y = [350, 490];
+// Each layout's sizes, in the drawing's own units. style.css shows the compact one where a short sideways phone leaves
+// the bond too little room for the wide one's numbers. Its bigger numbers need bigger bubbles, sized for three digits
+// because no sum the game deals goes past 999.
+const WIDE = {
+  name: 'ba-wide', W: 1000, H: 580, R: 46, TOP: 70, stem: 30, PARTS: 210, EQ_X: 640, EQ_Y: [350, 490], gap: 14,
+};
+const COMPACT = {
+  name: 'ba-compact', W: 1000, H: 430, R: 56, TOP: 31, stem: 22, PARTS: 126, EQ_X: 640, EQ_Y: [248, 370], gap: 14,
+};
 const sign = (op) => (op === '+' ? '+' : '−');
 
 export function mountBonds(el, problem, { onSolved, onStep }) {
@@ -19,11 +21,11 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
 
   const { steps } = bond;
   const splitX = problem.op === '+' ? 700 : 300;
-  const spots = [
-    { x: splitX - 110, y: PARTS },
-    { x: splitX + 110, y: PARTS },
-    { x: EQ_X, y: EQ_Y[0] },
-    { x: EQ_X, y: EQ_Y[1] },
+  const spotsIn = (L) => [
+    { x: splitX - 110, y: L.PARTS },
+    { x: splitX + 110, y: L.PARTS },
+    { x: L.EQ_X, y: L.EQ_Y[0] },
+    { x: L.EQ_X, y: L.EQ_Y[1] },
   ];
 
   const fill = (n) => {
@@ -40,20 +42,22 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
     if (isDone(bond)) onSolved({ firstTry });
   };
 
-  const drawing = () => {
+  const drawn = (L) => {
+    const { R, TOP, PARTS } = L;
+    const spots = spotsIn(L);
     const now = bond.filled.length;
     const parts = [
       `<text class="ba-whole" x="300" y="${TOP}">${problem.a}</text>`,
       `<text class="ba-whole" x="500" y="${TOP}">${sign(problem.op)}</text>`,
       `<text class="ba-whole" x="700" y="${TOP}">${problem.b}</text>`,
-      `<line class="ba-branch" x1="${splitX}" y1="${TOP + 30}" x2="${spots[0].x}" y2="${PARTS - R}"/>`,
-      `<line class="ba-branch" x1="${splitX}" y1="${TOP + 30}" x2="${spots[1].x}" y2="${PARTS - R}"/>`,
+      `<line class="ba-branch" x1="${splitX}" y1="${TOP + L.stem}" x2="${spots[0].x}" y2="${PARTS - R}"/>`,
+      `<line class="ba-branch" x1="${splitX}" y1="${TOP + L.stem}" x2="${spots[1].x}" y2="${PARTS - R}"/>`,
     ];
     // Each equation appears once both numbers on its left are known: the first part, then the first equation's answer.
     [[2, 1], [3, 3]].forEach(([i, knownAt]) => {
       const { x, y, op } = steps[i];
       if (now >= knownAt) {
-        parts.push(`<text class="ba-eq" x="${EQ_X - R - 14}" y="${spots[i].y}">${x} ${sign(op)} ${y} =</text>`);
+        parts.push(`<text class="ba-eq" x="${L.EQ_X - R - L.gap}" y="${spots[i].y}">${x} ${sign(op)} ${y} =</text>`);
       }
     });
     spots.forEach(({ x, y }, i) => {
@@ -63,10 +67,11 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
     });
 
     const wrap = document.createElement('div');
-    wrap.className = 'ba-tree';
-    wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Number bond for ${problem.a} ${sign(problem.op)} ${problem.b}">${parts.join('')}</svg>`;
+    wrap.className = `ba-tree ${L.name}`;
+    wrap.innerHTML = `<svg viewBox="0 0 ${L.W} ${L.H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Number bond for ${problem.a} ${sign(problem.op)} ${problem.b}">${parts.join('')}</svg>`;
     return wrap;
   };
+  const drawing = () => [drawn(WIDE), drawn(COMPACT)];
 
   const ask = () => {
     if (isDone(bond)) return 'All done!';
@@ -104,7 +109,7 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
     pad.className = 'ba-pad';
     pad.append(prompt, keypad);
 
-    root.replaceChildren(drawing(), aloud.line, pad);
+    root.replaceChildren(...drawing(), aloud.line, pad);
     if (keepFocus && !isDone(bond)) keypad.querySelector('.key-digit').focus({ preventScroll: true });
     onStep?.({ bond });
   }
