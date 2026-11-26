@@ -58,7 +58,10 @@ also gives each column's "took N of M" tally. A refused press announces its
 refusal instead. The drawing's label uses the same line. `countsLine` and the
 controls' names say the places as words ("2 tens", "1 one", "Add a tens
 disk"), from `PLACE_WORDS` in `src/disks.js`, while the drawn column headings
-keep the short `PLACES` labels `100s`, `10s`, `1s`.
+keep the short `PLACES` labels `100s`, `10s`, `1s`. Their size is
+`labelSize` in `src/ui/disks-view.js`, which `fit` sets on the drawing as
+`--dk-label-size`: 30 drawing units, raised to 14px where the drawing is small,
+and never wider than a column.
 In taking away, where `pressedColumn` in `src/ui/disks-view.js` finds the
 drawn disk under 44px, a press anywhere in a column (split at the gap
 midpoints by `colAt`, with the outer columns taking the box beside the

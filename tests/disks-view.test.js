@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pressedColumn, drawingFor, TALL, WIDE } from '../src/ui/disks-view.js';
+import { pressedColumn, drawingFor, labelSize, TALL, WIDE } from '../src/ui/disks-view.js';
 
 // About an 8.7px disk, as on a 320×450 phone.
 const SMALL = 0.19;
@@ -91,6 +91,45 @@ test('once taking away is done and the keypad is open an empty column or a large
 test('before the table is ready a press beside the drawing still goes to the outer column', () => {
   assert.equal(pressedColumn(-100, SMALL, FULL, TALL, false), 2);
   assert.equal(pressedColumn(518, SMALL, FULL, TALL, false), 0);
+});
+
+test('the column labels draw at 14px or more at the scales small windows give the tall drawing', () => {
+  for (const [s, where] of [
+    [0.3158, '480×320 Mine 800 − 588, keypad open'], [0.3254, '480×320 Mine, keypad open'],
+    [0.3301, '480×320 lesson, keypad open'], [0.3869, '568×320 keypad open'], [0.3876, '640×360 Mine, keypad open'],
+    [0.4092, '320×568 lesson, keypad open'], [0.4286, '320×568 keypad step'], [0.4405, '640×360 lesson'],
+    [0.4509, '320×568 lesson'], [0.4522, '667×375 Mine, keypad open'], [0.4628, '667×375 lesson'],
+  ]) {
+    assert.ok(labelSize(s) * s >= 14 - 1e-9, `${where}: ${labelSize(s) * s}px`);
+  }
+});
+
+test('the column labels draw at 14px or more at the scales small windows give the wide drawing', () => {
+  for (const [s, where] of [
+    [0.2731, '320×450 Mine, control focused'], [0.3341, '320×450 lesson'], [0.3521, '390×480 Mine, control focused'],
+    [0.3111, '390×480 lesson, keypad open'], [0.4131, '390×480 lesson'],
+  ]) {
+    assert.ok(labelSize(s, WIDE) * s >= 14 - 1e-9, `${where}: ${labelSize(s, WIDE) * s}px`);
+  }
+});
+
+test('the column labels stay at 30 units on large screens', () => {
+  for (const s of [0.8616, 0.9435, 1, 14 / 30]) {
+    assert.equal(labelSize(s, TALL), 30, `tall at ${s}`);
+    assert.equal(labelSize(s, WIDE), 30, `wide at ${s}`);
+  }
+});
+
+test('where a column is too narrow for a 14px 100s the label is as wide as the column holds', () => {
+  // 480×320, Mine, keypad open, a disk control focused.
+  const size = labelSize(0.1962);
+  assert.ok(size < 14 / 0.1962);
+  assert.ok(size * 2.6 <= TALL.CW - 8);
+  assert.ok(size > 30);
+});
+
+test('the column labels have a size even at a scale of 0', () => {
+  assert.ok(Number.isFinite(labelSize(0)));
 });
 
 test('the wide drawing is 886 by 360 with columns 286 wide and the tall one is unchanged', () => {

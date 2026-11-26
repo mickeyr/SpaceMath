@@ -75,6 +75,18 @@ export function pressedColumn(x, scale, cols, drawn = TALL, ready = false) {
   return cols[col] === 0 ? null : col;
 }
 
+const LABEL = 30;
+const LABEL_MIN_PX = 14;
+const LABEL_INSET = 4;
+const LABEL_EMS = 2.6;
+
+// The column labels' size in drawing units: as drawn on a large screen, raised to 14px where the drawing is small.
+export function labelSize(scale, drawn = TALL) {
+  // A bold "100s" is about 2.44em wide; capped at 2.6em for wider device fonts, it stays inside its column.
+  const widest = (drawn.CW - 2 * LABEL_INSET) / LABEL_EMS;
+  return Math.min(Math.max(LABEL, LABEL_MIN_PX / scale), widest);
+}
+
 // Zeros in front of a number are not written: 47 is "47", not "047".
 const leading = (ds, col) => col > 0 && ds.slice(col).every((d) => d === 0);
 
@@ -201,6 +213,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
     }
     const { W, H, CW, colX } = drawn;
     const s = scale();
+    svg.style.setProperty('--dk-label-size', `${labelSize(s, drawn)}px`);
     keys.style.width = `${W * s}px`;
     keys.style.height = `${H * s}px`;
     keys.style.left = `${(w - W * s) / 2}px`;
