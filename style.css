@@ -1127,13 +1127,16 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .ba .keypad { flex-direction: row; align-items: start; gap: 4px; }
   .ba .keypad-display { width: 72px; }
   .ba .keypad-keys { gap: 4px; }
-  /* Number bonds shares the pad, which is taller than its space here and rises into the top line. Beside the speaker the
-     lesson line takes three lines down to that line's bottom, so the pad packs the same way and stays below it. */
-  .play:has(.lesson .speaker) .nb .ba-pad { gap: 4px; }
-  .play:has(.lesson .speaker) .nb .ba-prompt { line-height: 1.2; min-height: 2.4em; width: 222px; }
-  .play:has(.lesson .speaker) .nb .keypad { flex-direction: row; align-items: start; gap: 4px; }
-  .play:has(.lesson .speaker) .nb .keypad-display { width: 72px; }
-  .play:has(.lesson .speaker) .nb .keypad-keys { gap: 4px; }
+  /* Number bonds' top line is taller than break apart's: Show me how and its link stack beside the bar, and a lesson line
+     takes up to seven lines beside the speaker. Even packed that way, its pad rose into the top line over Show me how and
+     still pushed ✓ off the bottom. So the prompt and display move into a column left of the keys, the keys take the short
+     screen's 46px, and the pad sits on the bottom edge, so a taller top line never moves the keys. */
+  .nb { --key: 46px; padding-bottom: 8px; }
+  .nb .ba-pad { display: grid; gap: 4px; grid-template: "prompt keys" minmax(0, 1fr) "display keys" auto / 104px auto; align-self: safe end; }
+  .nb .keypad:not([hidden]) { display: contents; }
+  .nb .ba-prompt { grid-area: prompt; width: auto; line-height: 1.2; min-height: 0; }
+  .nb .keypad-display { grid-area: display; width: auto; }
+  .nb .keypad-keys { grid-area: keys; gap: 4px; }
 }
 
 /* Motion only when the device allows it. Later animated screens add their animations inside this block too. */
