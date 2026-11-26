@@ -5,12 +5,12 @@ import { createKeypad } from './keypad.js';
 import { speakerLine } from './speaker-view.js';
 
 // Each layout's sizes, in the drawing's own units, keyed by the number of places where they differ. style.css shows the
-// compact one where a short sideways phone leaves the tree too little room for the wide one's numbers. Its bigger
-// numbers need bigger bubbles, sized for three digits because no sum the game deals goes past 999, and on three places
-// each place's sum breaks after its sign onto two lines, lineGap above and below its bubble's middle, because one line
-// leaves no room for the bubble beside it. Each place's branch meets the total's bubble on its edge, turned from its
-// top toward the place by up to meet radians: the compact rows sit so close that a branch to the top would run almost
-// flat, along the bottom of the place bubbles it passes.
+// compact one where a window, such as a short sideways phone or an upright phone narrower than 462px, leaves the tree
+// too little room for the wide one's numbers. Its bigger numbers need bigger bubbles, sized for three digits because no
+// sum the game deals goes past 999, and on three places each place's sum breaks after its sign onto two lines, lineGap
+// above and below its bubble's middle, because one line leaves no room for the bubble beside it. Each place's branch
+// meets the total's bubble on its edge, turned from its top toward the place by up to meet radians: the compact rows
+// sit so close that a branch to the top would run almost flat, along the bottom of the place bubbles it passes.
 export const WIDE = {
   name: 'ba-wide', W: 1000, H: 580, R: 46, TOP: 70, stem: 20, PARTS: 200, PLACES: 370, TOTAL: 520, totalX: 630, gap: 12,
   spread: { 2: [-100, 100], 3: [-150, 0, 150] }, placeAt: { 2: 80, 3: 80 }, twoLines: { 2: false, 3: false },

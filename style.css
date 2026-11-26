@@ -1106,8 +1106,17 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    screen's reward strip leaves at 320px tall, and its bubbles fit three digits only, as no sum the game deals passes
    999. On an upright phone narrower than 462px the wide drawing's text measured 6.8–14.0px, partly from the narrow
    width and partly from the short tree box a long prompt and the keypad leave; the compact drawing measures 14px or
-   more there. */
-@media (orientation: landscape) and (max-width: 600px), (orientation: portrait) and (max-width: 461px) {
+   more there. On sideways windows over 600px wide the wide drawing's sums, its smallest text, need a box 437.5px wide
+   and 253.75px tall to reach 14px, and measured 10.8px at 640x360 and 740x360, 11.4px at 667x375 and 812x375, 12.2px
+   at 844x390, 13.6px at 736x414 and 896x414 and 13.8px at 640x480. At 361-500px tall the tree box is the window less
+   210px wide and 168px tall, and 360px tall and under it is at most 196px tall, so the sums are under 14px up to 647px
+   wide or 421px tall; from 501px tall the bigger keys and the solved screen's reward strip leave it 288px narrower and
+   about 287px shorter, so up to 725px wide or 540px tall. Each bound is the last whole pixel measured under 14px; one
+   more reaches 14.0px, and 932x430 (14.5px) and 1024x768 (23.6px) keep the wide drawing. The compact drawing measures
+   15.6px or more there, smallest at 601x501. */
+@media (orientation: landscape) and (max-width: 647px), (orientation: landscape) and (max-height: 421px),
+  (orientation: landscape) and (min-height: 501px) and (max-width: 725px),
+  (orientation: landscape) and (min-height: 501px) and (max-height: 540px), (orientation: portrait) and (max-width: 461px) {
   .ba-wide { display: none; }
   .ba-compact { display: block; }
 }
