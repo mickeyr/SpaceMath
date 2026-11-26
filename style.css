@@ -76,6 +76,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .home > .home-button { align-self: flex-start; }
 /* 3px keeps the ring inside the 16px padding and the short ready screen's 12px top, and clear of the line 12px below. */
 .home > .home-button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+/* Every other button and link on a .home screen gets the same ring, so a new one needs no rule of its own. 3px reaches
+   7px, clear of the 8px gaps between a panel's rows and inside the short screens' 8px padding. Where the Mission
+   screen's buttons sit closer, the rules in its @media blocks set a smaller offset. */
+.home :is(button, a):focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 /* The dealt problem sits in the column, so it must not stretch the way it does in the play bar. */
 .home > .problem { flex: none; }
 /* A focused heading or problem line can span its whole row, so the ring goes around the span holding its words. The
@@ -110,7 +114,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .base-scene { flex: none; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 560px, 40dvh * 15 / 7); aspect-ratio: 600 / 280; }
 .base-drawing { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .base-scene .base-slot { position: relative; padding: 0; background: transparent; }
-.base-scene .base-slot:focus-visible { outline: 4px solid var(--hop); outline-offset: -4px; }
+/* The three slots touch, so a focused slot's ring is drawn inside it and stops 1px short of the slot beside it. */
+.base-scene .base-slot:focus-visible { outline: 4px solid var(--gold); outline-offset: -5px; }
 .base-mark { display: none; fill: var(--gold); stroke: var(--sky); stroke-width: 3; }
 .base-mark.base-mark-on { display: inline; }
 .base-info button { min-height: 52px; font-size: 22px; }
@@ -168,6 +173,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .goal { gap: 4px; padding: 8px 16px 12px; }
   .goal-text { font-size: 26px; }
   .mission-buttons button { min-height: 48px; }
+  /* The goal's speaker line sits 4px above Go, so their rings reach 3px. While the speaker speaks the ring overlaps its
+     gold fill, because clearing Go comes first. */
+  .goal :is(.speaker, .start):focus-visible { outline-offset: -1px; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
@@ -257,6 +265,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .mission .goal .start { min-height: 48px; font-size: 22px; }
   .mission .mission-buttons { row-gap: 4px; }
   .mission:has(.mission-info .notice) { row-gap: 2px; }
+  /* The goal's speaker line sits 2px above Go, so their rings reach 1px, and the Mission buttons' rows 4px apart, so
+     theirs reach 3px. */
+  .mission .goal :is(.speaker, .start):focus-visible { outline-offset: -3px; }
+  .mission .mission-buttons button:focus-visible { outline-offset: -1px; }
 }
 
 /* Below 714px the looser sizes still push the last row of buttons off at 320px wide with a warning, and reaching past
@@ -322,6 +334,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .mission:has(.mission-info .notice) .goal { padding-top: 2px; padding-bottom: 2px; }
   .mission:has(.mission-info .notice) :is(.place, .ore) { font-size: 14px; }
   .mission:has(.mission-info .notice) .mission-buttons { row-gap: 2px; }
+  /* With a warning the Mission buttons' rows are 2px apart and Go can sit 2px above them, so their rings reach 1px. Go
+     already gets that from the tight rules above. */
+  .mission:has(.mission-info .notice) .mission-buttons button:focus-visible { outline-offset: -3px; }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
