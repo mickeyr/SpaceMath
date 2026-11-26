@@ -66,7 +66,9 @@ keep the short `PLACES` labels `100s`, `10s`, `1s`.
 In taking away, where `pressedColumn` in `src/ui/disks-view.js` finds the
 drawn disk under 44px, a press anywhere in a column (split at the gap
 midpoints by `colAt`, with the outer columns taking the box beside the
-drawing) counts as a press on that column's last disk.
+drawing) counts as a press on that column's last disk. Once every column has
+been taken and the keypad is open (`countBlocker` returns null), a press in
+the box beside the drawing counts as no press.
 The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start

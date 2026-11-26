@@ -67,6 +67,32 @@ test('with the wide drawing disks drawn at 44px or more only count when pressed 
   assert.equal(pressedColumn(443, 1, FULL, WIDE), null);
 });
 
+test('once taking away is done and the keypad is open a press beside the drawing gives nothing', () => {
+  for (const x of [-100, -1, 419, 518]) assert.equal(pressedColumn(x, SMALL, FULL, TALL, true), null, `tall ${x}`);
+  for (const x of [-100, -1, 887, 986]) assert.equal(pressedColumn(x, WIDE_SMALL, FULL, WIDE, true), null, `wide ${x}`);
+});
+
+test('once taking away is done and the keypad is open a press inside the drawing still gives its column', () => {
+  for (const [x, col] of [[0, 2], [65, 2], [134, 2], [140, 1], [209, 1], [353, 0], [418, 0]]) {
+    assert.equal(pressedColumn(x, SMALL, FULL, TALL, true), col, `tall ${x}`);
+  }
+  for (const [x, col] of [[0, 2], [292, 2], [294, 1], [443, 1], [886, 0]]) {
+    assert.equal(pressedColumn(x, WIDE_SMALL, FULL, WIDE, true), col, `wide ${x}`);
+  }
+});
+
+test('once taking away is done and the keypad is open an empty column or a large disk still gives nothing', () => {
+  assert.equal(pressedColumn(209, SMALL, [3, 0, 5], TALL, true), null);
+  assert.equal(pressedColumn(443, WIDE_SMALL, [3, 0, 5], WIDE, true), null);
+  assert.equal(pressedColumn(209, 1, FULL, TALL, true), null);
+  assert.equal(pressedColumn(443, 1, FULL, WIDE, true), null);
+});
+
+test('before the table is ready a press beside the drawing still goes to the outer column', () => {
+  assert.equal(pressedColumn(-100, SMALL, FULL, TALL, false), 2);
+  assert.equal(pressedColumn(518, SMALL, FULL, TALL, false), 0);
+});
+
 test('the wide drawing is 886 by 360 with columns 286 wide and the tall one is unchanged', () => {
   assert.deepEqual([WIDE.W, WIDE.H, WIDE.CW, WIDE.FRAME, WIDE.BOTTOM], [886, 360, 286, 104, 300]);
   assert.deepEqual([TALL.W, TALL.H, TALL.CW, TALL.FRAME, TALL.BOTTOM], [418, 672, 130, 260, 612]);
