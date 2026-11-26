@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CURRICULUM, STANDARDS, curriculumFor } from '../src/curriculum.js';
+import { CURRICULUM, STANDARDS, curriculumFor, curriculumLinks } from '../src/curriculum.js';
 import { generateProblem } from '../src/problems.js';
 import { seeded } from './rng.js';
 
@@ -137,6 +137,38 @@ test('every tool has an entry for every level and operation', () => {
 
 test('an unknown tool is a caller bug and throws', () => {
   assert.throws(() => curriculumFor('abacus', { a: 34, b: 25, op: '+' }), /Unknown tool "abacus": use one of numberline, disks, breakapart, bonds\./);
+});
+
+test('curriculumLinks lists each card\'s links in page order and skips the missing ones', () => {
+  assert.deepEqual(CURRICULUM.map((entry) => curriculumLinks(entry).length), [3, 3, 3, 3, 2, 1]);
+  for (const entry of CURRICULUM) {
+    const expected = [
+      [entry.eureka, 'Eureka Math tip sheet (PDF)'],
+      [entry.im, 'Illustrative Mathematics page'],
+      [entry.khan, 'Khan Academy video'],
+    ].filter(([href]) => href !== null);
+    assert.deepEqual(curriculumLinks(entry).map(({ href, text }) => [href, text]), expected, entry.name);
+  }
+});
+
+test('every card link\'s name says which method it is for and that it opens a new tab', () => {
+  for (const entry of CURRICULUM) {
+    for (const { text, label } of curriculumLinks(entry)) {
+      assert.ok(label.startsWith(`${entry.name}: `), label);
+      assert.ok(label.endsWith(' (opens in a new tab)'), label);
+      assert.equal(label, `${entry.name}: ${text} (opens in a new tab)`);
+    }
+  }
+  assert.deepEqual(curriculumLinks(CURRICULUM[0]).map(({ label }) => label), [
+    'Number line: Eureka Math tip sheet (PDF) (opens in a new tab)',
+    'Number line: Illustrative Mathematics page (opens in a new tab)',
+    'Number line: Khan Academy video (opens in a new tab)',
+  ]);
+});
+
+test('no two links on the page for grown-ups share a name', () => {
+  const labels = CURRICULUM.flatMap((entry) => curriculumLinks(entry).map(({ label }) => label));
+  assert.equal(new Set(labels).size, labels.length);
 });
 
 test('the list cannot be changed', () => {

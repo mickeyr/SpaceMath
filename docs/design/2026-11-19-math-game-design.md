@@ -273,6 +273,9 @@ is the one from class.
   order, each with its standards and explanation, then its links: the Eureka
   Math tip sheet first, the Illustrative Mathematics page where there is one,
   then the Khan Academy video where there is one, each named by its source.
+  Each link opens in a new tab, its spoken name ends with "(opens in a new
+  tab)", and it shows a small new-tab marker, an arrow leaving a box, after
+  its words.
   The video link is on this page only: "How does this work?" and the lesson
   "?" stay on the Eureka sheet, because Khan's pages suggest more videos and
   ask the viewer to sign in. The page explains the

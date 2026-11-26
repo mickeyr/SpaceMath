@@ -20,7 +20,9 @@ close together or near the edge of the screen, so a new play-screen button
 gets the ring without a rule of its own.
 The links in the "How each method works" cards get the same ring from
 `.method .how:focus-visible` in `style.css`, offset 3px because they sit 8px
-apart.
+apart. The card links' words and names come from `curriculumLinks` in
+`src/curriculum.js`, and each name ends with the new-tab cue, "(opens in a new
+tab)", and each link shows the new-tab marker.
 On the play screen, `solved` in `play` focuses the solved banner's Next,
 without scrolling, because the tool's keypad goes inert or hidden as the
 problem is solved; Next ignores a held key's repeats, so they never skip the

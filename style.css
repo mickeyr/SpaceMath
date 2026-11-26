@@ -613,6 +613,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 /* A card's links sit 8px apart and 8px below its explanation, so a 3px offset stops the ring 1px short of them. */
 .method .how:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+/* On a narrow card the words wrap inside the link, with room above and below inside its 44px, and the new-tab mark keeps
+   its size beside them. */
+.method .how { gap: 8px; max-width: 100%; line-height: 1.1; }
+.method .how .new-tab { flex: none; width: 1em; height: 1em; }
 .bar .how { flex: none; width: 44px; padding: 0; font-size: 20px; }
 /* Beside the link, Show me how and the link each keep their label on one line where the width allows, and a label that
    still wraps has room above and below inside its 44px. */

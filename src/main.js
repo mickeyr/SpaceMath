@@ -29,7 +29,7 @@ import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
 import { nextTutorial, tripArrives, tutorialScreen } from './tutorial.js';
-import { CURRICULUM, STANDARDS, curriculumFor } from './curriculum.js';
+import { CURRICULUM, STANDARDS, curriculumFor, curriculumLinks } from './curriculum.js';
 
 const TOOLS = {
   numberline: { label: METHOD_LABELS.numberline, mount: mountNumberLine },
@@ -746,7 +746,13 @@ function showGrownUps() {
   show(page);
 }
 
-function methodBlock({ name, standards, explanation, eureka, im, khan }) {
+// An arrow leaving a box, drawn in the link's own text colour; the link's name already says it opens a new tab.
+const NEW_TAB_MARK = '<svg class="new-tab" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" '
+  + 'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'
+  + '<path d="M13 4h7v7M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+
+function methodBlock(entry) {
+  const { name, standards, explanation } = entry;
   const block = h('section', 'method');
   block.append(h('h2', '', name));
   for (const code of standards) {
@@ -755,19 +761,12 @@ function methodBlock({ name, standards, explanation, eureka, im, khan }) {
     block.append(line);
   }
   block.append(h('p', '', explanation));
-  // Several blocks share each visible text, so the accessible name says which method's page it is.
-  const sheet = outLink(eureka, 'Eureka Math tip sheet (PDF)');
-  sheet.setAttribute('aria-label', `${name}: Eureka Math tip sheet (PDF)`);
-  block.append(sheet);
-  if (im !== null) {
-    const page = outLink(im, 'Illustrative Mathematics page');
-    page.setAttribute('aria-label', `${name}: Illustrative Mathematics page`);
-    block.append(page);
-  }
-  if (khan !== null) {
-    const video = outLink(khan, 'Khan Academy video');
-    video.setAttribute('aria-label', `${name}: Khan Academy video`);
-    block.append(video);
+  for (const { href, text, label } of curriculumLinks(entry)) {
+    const link = outLink(href, text);
+    link.setAttribute('aria-label', label);
+    link.replaceChildren(h('span', '', text));
+    link.insertAdjacentHTML('beforeend', NEW_TAB_MARK);
+    block.append(link);
   }
   return block;
 }

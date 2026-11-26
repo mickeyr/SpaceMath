@@ -123,3 +123,15 @@ export function curriculumFor(toolId, problem) {
   }
   return PICKS[toolId](problem);
 }
+
+// The links open a new tab, so their spoken names say so; the page draws the same cue as a mark beside the words.
+const NEW_TAB = ' (opens in a new tab)';
+
+// A card's links in page order. Several cards share each visible text, so the label also says which method's page it is.
+export function curriculumLinks({ name, eureka, im, khan }) {
+  return [
+    [eureka, 'Eureka Math tip sheet (PDF)'],
+    [im, 'Illustrative Mathematics page'],
+    [khan, 'Khan Academy video'],
+  ].filter(([href]) => href !== null).map(([href, text]) => ({ href, text, label: `${name}: ${text}${NEW_TAB}` }));
+}
