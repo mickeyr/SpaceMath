@@ -131,6 +131,21 @@ test('break apart and number bonds make the number display as tall as a key on a
   }
 });
 
+// Just above 501px and 558px tall, where the keys grow, the pad is taller than the tool and stays centred, so safe
+// alignment never pushes ✓ off the bottom there.
+test('break apart and number bonds keep their pad on the bottom edge on sideways windows over 600px wide from 361px tall, except just above where the keys grow', () => {
+  const bottom = ['justify-content: safe flex-end'];
+  for (const [width, height] of [[601, 361], [601, 400], [640, 480], [667, 375], [736, 414], [812, 375], [844, 390], [896, 414],
+    [601, 500], [601, 512], [667, 530], [640, 540], [1280, 557], [601, 576], [640, 600], [800, 768], [1024, 768], [1180, 820],
+    [1280, 800], [1920, 1080]]) {
+    assert.ok(declares(':is(.ba, .nb) .ba-pad', bottom, width, height), `${width}x${height}`);
+  }
+  for (const [width, height] of [[640, 360], [600, 500], [568, 450], [390, 844], [768, 1024], [601, 501], [640, 511], [1280, 558],
+    [800, 575]]) {
+    assert.ok(!declares(':is(.ba, .nb) .ba-pad', bottom, width, height), `${width}x${height}`);
+  }
+});
+
 test('break apart and number bonds keep 56px keys on an upright phone and take 46px on sideways windows 360px tall and under and wider than 600px', () => {
   for (const [width, height] of [[390, 844], [375, 667], [320, 568]]) {
     for (const tool of ['.ba', '.nb']) assert.equal(toolKey(tool, width, height), '56px', `${tool} at ${width}x${height}`);
