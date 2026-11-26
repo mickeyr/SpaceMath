@@ -50,6 +50,13 @@ test('Enter is left to a focused button or link', () => {
   assert.equal(keypadKey({ key: 'Enter' }, { tagName: 'A' }, true), 'enter');
 });
 
+test("Enter on the keypad's own digit or delete key checks the answer", () => {
+  assert.equal(keypadKey({ key: 'Enter' }, { tagName: 'BUTTON' }, true, true), 'enter');
+  assert.equal(keypadKey({ key: 'Enter', repeat: true }, { tagName: 'BUTTON' }, true, true), null);
+  assert.equal(keypadKey({ key: ' ' }, { tagName: 'BUTTON' }, true, true), null);
+  assert.equal(keypadKey({ key: 'Enter', ctrlKey: true }, { tagName: 'BUTTON' }, true, true), null);
+});
+
 test('a digit and Backspace still act while a button has focus', () => {
   const button = { tagName: 'BUTTON' };
   assert.equal(keypadKey({ key: '5' }, button, true), '5');

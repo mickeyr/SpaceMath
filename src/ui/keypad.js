@@ -16,12 +16,15 @@ function key(label, className, onClick) {
 // One page-wide listener rather than one per keypad, so a replaced keypad can never answer a key as well.
 function onKeydown(event) {
   const keypad = [...document.querySelectorAll('.keypad')].find((k) => k.closest('[hidden], [inert]') === null);
-  const pressed = keypadKey(event, document.activeElement, Boolean(keypad));
+  const active = document.activeElement;
+  const onKey = Boolean(keypad?.contains(active) && active.matches('.key-digit, .key-back'));
+  const pressed = keypadKey(event, active, Boolean(keypad), onKey);
   if (pressed === null) return;
   const { typeDigit, deleteLast, enter } = actions.get(keypad);
   if (pressed === 'back') deleteLast();
   else if (pressed === 'enter') {
-    if (!enter()) return;
+    // On a focused key an unused Enter is still prevented, or the key would take it as a press.
+    if (!enter() && !onKey) return;
   } else typeDigit(pressed);
   event.preventDefault();
 }
