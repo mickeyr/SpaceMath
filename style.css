@@ -1106,7 +1106,17 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    screen's reward strip leaves at 320px tall, and its bubbles fit three digits only, as no sum the game deals passes
    999. On an upright phone narrower than 462px the wide drawing's text measured 6.8–14.0px, partly from the narrow
    width and partly from the short tree box a long prompt and the keypad leave; the compact drawing measures 14px or
-   more there. On sideways windows over 600px wide the wide drawing's sums, its smallest text, need a box 437.5px wide
+   more there except at these sizes, where its box is short. Under 450px tall the keys stay in four rows and leave the
+   tree no height: a 0px box at 375x400 and 390x449. At 450–488px tall at 320px wide and 450–458px to 450–467px at
+   340–387px wide (bonds 492px and 462–471px), under a short window's two rows of six keys, it measured 9.42px in a
+   78.3px box at 320x450 and 11.90px in a 99px box at 375x450. Above 600px tall the four rows of keys come back: at
+   601–639px tall, at every width, it measured 9.31px in a 77.5px box at 601px and 13.88px in a 115.5px box at 639px
+   (bonds 601–621px, 11.63px in a 100px box at 601px). With "Progress can't be saved on this device right now." above
+   the tool it is under 14px up to 521px tall at 320–340px wide, falling to 463px from 403px wide (bonds 503px and
+   467px), where the solved screen's tree gets no height at 320x450; and at 601–687px tall up to 402px wide and
+   601–663px from 403px wide (bonds 669px and 645px), down to 3.55px in a 29.5px box at 320x601 and 8.23px in a
+   68.5px box at 320x640.
+   On sideways windows over 600px wide the wide drawing's sums, its smallest text, need a box 437.5px wide
    and 253.75px tall to reach 14px, and measured 10.8px at 640x360 and 740x360, 11.4px at 667x375 and 812x375, 12.2px
    at 844x390, 13.6px at 736x414 and 896x414 and 13.8px at 640x480. At 361-500px tall the tree box is the window less
    210px wide and 168px tall, and 360px tall and under it is at most 196px tall, so the sums are under 14px up to 647px
