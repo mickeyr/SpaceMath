@@ -528,6 +528,7 @@ test('outside a lesson the bar narrows beside Show me how and the link, with 16p
     [`${OUTSIDE_LESSON} > .bar`, ['gap: 6px', 'padding-left: 6px', 'padding-right: 6px']],
     [`${OUTSIDE_LESSON} > .lesson`, ['gap: 6px', 'padding-right: 6px']],
     [`${OUTSIDE_LESSON} .home-button`, ['flex-shrink: 0', 'padding: 0 4px']],
+    [`#app ${OUTSIDE_LESSON} > .bar > p.problem[tabindex="-1"]:focus-visible > .focus-text`, ['outline-offset: 1px']],
   ];
   for (const [selector, declarations] of rules) {
     for (const [width, height] of [[568, 320], [568, 360], [600, 360], [640, 360], [667, 375], [700, 400], [739, 360], [739, 500]]) {
@@ -546,7 +547,9 @@ test('outside a lesson the bar narrows beside Show me how and the link, with 16p
     .filter(({ media }) => media === '(orientation: landscape) and (max-height: 500px) and (min-width: 568px) and (max-width: 739px)');
   assert.equal(block.length, rules.length);
   for (const { selector } of block) {
-    for (const item of selectorItems(selector)) assert.ok(item.startsWith(OUTSIDE_LESSON), `${item} could reach a lesson's bar`);
+    for (const item of selectorItems(selector)) {
+      assert.ok(item.replace(/^#app /, '').startsWith(OUTSIDE_LESSON), `${item} could reach a lesson's bar`);
+    }
   }
 });
 
@@ -911,6 +914,30 @@ test('the goal\'s speaker and Go keep their rings clear of each other and of the
   // The 501-567px upright block with a warning puts Go 2px above the buttons.
   assert.equal(cascadedPx(goal(true), 'padding-bottom', 390, 540) + 2 * cascadedPx(rows(true), 'row-gap', 390, 540), 2);
   assert.equal(tightest, 2);
+});
+
+// The narrowed bar's column is only as wide as the problem's words, so the problem's ring sits one gap from Home and the
+// stats.
+const PROBLEM_RING = '#app :is(h1, h2, p.problem)[tabindex="-1"]:focus-visible > .focus-text';
+
+test('the focused problem\'s ring stops short of Home and the stats across the narrowed sideways bar\'s gaps, and keeps 3px elsewhere', () => {
+  const width = Number(/^(\d+)px solid var\(--gold\)$/.exec(topLevelValue(PROBLEM_RING, 'outline'))[1]);
+  const cases = [
+    ['.play:has(.lesson .how)', [[568, 320], [600, 360], [640, 360], [667, 375], [739, 360], [739, 500]],
+      [[567, 320], [740, 360], [844, 390], [568, 501], [390, 844], [1024, 768]]],
+    ['.play:has(.lesson .lesson-line)', [[480, 320], [533, 320], [568, 320], [640, 360], [666, 375], [666, 500]],
+      [[667, 375], [740, 360], [844, 390], [320, 568], [390, 844], [1024, 768]]],
+  ];
+  for (const [play, narrowed, usual] of cases) {
+    const ring = [PROBLEM_RING, `#app ${play} > .bar > p.problem[tabindex="-1"]:focus-visible > .focus-text`];
+    for (const [w, h] of narrowed) {
+      const reach = width + cascadedPx(ring, 'outline-offset', w, h);
+      const gap = cascadedPx(['.bar', `${play} > .bar`], 'column-gap', w, h);
+      assert.ok(reach < gap, `the ring reaches ${reach}px across a ${gap}px gap in ${play} at ${w}x${h}`);
+    }
+    for (const [w, h] of usual) assert.equal(cascadedPx(ring, 'outline-offset', w, h), 3, `${play} at ${w}x${h}`);
+  }
+  assert.equal(topLevelValue(PROBLEM_RING, 'outline-offset'), '3px');
 });
 
 test('a focused Base slot gets the gold ring inside its own edge', () => {
