@@ -1345,9 +1345,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    how and the link off the right edge on every tool; the row goes back under the bar. */
 @media (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
   .play:has(.lesson) { display: flex; }
-  /* Under the bar the row takes no width from it, so a lesson row without a speaker leaves the bar as it was. */
-  .play:has(.lesson .lesson-line):not(:has(.lesson .speaker)) :is(.problem, .stats span) { white-space: normal; }
-  .play:has(.lesson .lesson-line):not(:has(.lesson .speaker)) .stats { line-height: inherit; }
+  /* Under the bar the row takes none of its width, so a lesson's bar keeps the one-line problem and the two tight stats
+     lines from the block above with or without a speaker. */
   .play:has(:is(.ba, .nb, .dk)) > .lesson, .play:has(.nl) > .lesson:has(.how) { padding-left: 12px; }
   /* With the 42px speaker, 6px keeps its ring on screen and leaves the line the width it has beside a 48px speaker. */
   .play:has(.nl) > .lesson:has(.speaker) { padding-left: 6px; }
