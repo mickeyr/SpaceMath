@@ -972,6 +972,25 @@ test('on its side 501-557px tall the number line takes 56px keys and its pad kee
   }
 });
 
+test('on its side 361-500px tall the number line\'s pad keeps the 158px width of the prompt\'s cap, so the keys never move 3px when the prompt changes', () => {
+  const cap = 'calc(3 * var(--key) + 20px)';
+  for (const [width, height] of [[568, 361], [500, 400], [568, 375], [639, 381], [667, 375], [740, 400], [844, 390],
+    [900, 480], [932, 500]]) {
+    assert.equal(lastValue('.nl .nl-pad', 'min-width', width, height), cap, `.nl .nl-pad at ${width}x${height}`);
+    assert.equal(lastValue('.nl-prompt', 'max-width', width, height), cap, `.nl-prompt at ${width}x${height}`);
+    assert.equal(toolKey('.nl', width, height), '46px', `.nl at ${width}x${height}`);
+  }
+  for (const [width, height] of [[568, 360], [640, 360]]) {
+    assert.equal(lastValue('.nl .nl-pad', 'display', width, height), 'contents', `.nl .nl-pad at ${width}x${height}`);
+  }
+  for (const [width, height] of [[568, 501], [1280, 557]]) {
+    assert.equal(lastValue('.nl .nl-pad', 'min-width', width, height), '236px', `.nl .nl-pad at ${width}x${height}`);
+  }
+  for (const [width, height] of [[1024, 768], [390, 844], [360, 640], [320, 568], [600, 900]]) {
+    assert.notEqual(lastValue('.nl .nl-pad', 'min-width', width, height), cap, `.nl .nl-pad at ${width}x${height}`);
+  }
+});
+
 test('on its side over 600px wide and 501-557px tall break apart and number bonds take 56px keys and keep the 256px prompt of the 72px keys', () => {
   const prompt = ':is(.ba, .nb) .ba-prompt';
   for (const tool of ['.ba', '.nb']) {
