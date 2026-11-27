@@ -861,6 +861,71 @@ test('on an upright window 501-600px wide and 601px tall or more the disk table\
   assert.notEqual(lastValue(dk, 'grid-template-areas', 500, 601), areas, '.dk at 500x601');
 });
 
+test('on an upright window over 600px wide, up to 768px wide or 873px tall, the disk table\'s open keypad keeps three lines of message, packing the panel only where it is short', () => {
+  const dk = '.dk:has(.keypad:not([hidden]))';
+  const panel = '"prompt prompt" "msg msg" "actions display" "keys keys"';
+  const table = '"table wf" "table panel"';
+  // The keys' three columns and their gaps fit the panel, two fifths of the width inside the tool's padding and gap.
+  const fitted = 'min(72px, calc((40vw - 36px) / 3))';
+  const key = (value, width) => (value === '44px' ? 44 : value === fitted ? Math.min(72, (0.4 * width - 36) / 3) : NaN);
+  const px = (value) => Number((/^(\d+(?:\.\d+)?)px$/.exec(value ?? '') ?? [])[1]);
+  const packed = [[601, 601], [601, 640], [601, 675], [601, 676], [601, 680], [601, 885], [700, 800], [768, 768], [768, 885], [640, 885], [769, 769], [769, 873],
+    [800, 840], [873, 873]];
+  const tall = [[601, 886], [601, 1366], [640, 1024], [700, 2000], [768, 886], [768, 1024], [768, 2000]];
+  for (const [width, height] of [...packed, ...tall]) {
+    const at = `at ${width}x${height}`;
+    // The table keeps its box at every size: only the panel changes.
+    assert.equal(lastValue('.dk', 'grid-template-areas', width, height), table, `.dk ${at}`);
+    assert.equal(lastValue(dk, 'grid-template-areas', width, height), null, `${dk} ${at}`);
+    const size = key(lastValue(dk, '--key', width, height), width);
+    assert.ok(size >= 44, `${dk} gets --key ${lastValue(dk, '--key', width, height)} ${at}`);
+    const font = lastValue(`${dk} .message`, 'font-size', width, height);
+    assert.ok(px(font) >= 16, `the message is ${font} ${at}`);
+    // Three lines of the 16px message at 1.25: the longest refusal measured three lines here.
+    assert.equal(lastValue(`${dk} .message`, 'min-height', width, height), '3.75em', `the message's height ${at}`);
+  }
+  for (const [width, height] of packed) {
+    const at = `at ${width}x${height}`;
+    assert.equal(lastValue(`${dk} .dk-panel`, 'grid-template-areas', width, height), panel, `.dk-panel ${at}`);
+    assert.equal(lastValue(dk, '--key', width, height), '44px', `${dk} --key ${at}`);
+    assert.equal(lastValue(`${dk} .message-line`, 'contain', width, height), 'inline-size', `.message-line ${at}`);
+    // Count it's column takes its label's width, so the 28px label stays on one line beside a narrower display.
+    assert.equal(lastValue(`${dk} .dk-panel`, 'grid-template-columns', width, height), 'auto minmax(0, calc(2 * var(--key)))',
+      `.dk-panel columns ${at}`);
+    assert.equal(lastValue('.dk .keypad:not([hidden]) .keypad-display', 'width', width, height), null, `.keypad-display width ${at}`);
+  }
+  // Tall windows up to 768px wide keep the stacked panel and keys that fit it; only the message changes.
+  for (const [width, height] of tall) {
+    const at = `at ${width}x${height}`;
+    assert.equal(lastValue(`${dk} .dk-panel`, 'grid-template-areas', width, height), null, `.dk-panel ${at}`);
+    assert.equal(lastValue(dk, '--key', width, height), fitted, `${dk} --key ${at}`);
+  }
+  // The written problem, the prompt and Count it shrink only up to 675px tall, where the packed panel needs their room.
+  const shrinks = [[`${dk} .wf-num`, 'font-size', '22px'], [`${dk} .dk-prompt`, 'font-size', '18px'],
+    [`${dk} .dk-actions button`, 'font-size', '22px']];
+  for (const [width, height] of [[601, 601], [601, 640], [601, 675], [660, 660], [675, 675]]) {
+    for (const [selector, property, value] of shrinks) {
+      assert.equal(lastValue(selector, property, width, height), value, `${selector} at ${width}x${height}`);
+    }
+  }
+  for (const [width, height] of [[601, 676], [676, 676], [700, 800], [873, 873], [601, 1024], [768, 1024]]) {
+    for (const [selector, property] of shrinks) {
+      assert.equal(lastValue(selector, property, width, height), null, `${selector} at ${width}x${height}`);
+    }
+  }
+  // 1px past each edge, on its side, and the tablets that measured clean keep today's panel and 72px keys.
+  for (const [width, height] of [[769, 874], [769, 1024], [769, 2000], [874, 874], [874, 873], [700, 699], [810, 1080], [820, 1180]]) {
+    const at = `at ${width}x${height}`;
+    assert.equal(lastValue(dk, '--key', width, height), null, `${dk} --key ${at}`);
+    for (const selector of ['.dk .message', `${dk} .message`]) {
+      assert.equal(lastValue(selector, 'font-size', width, height), null, `${selector} ${at}`);
+    }
+    assert.equal(lastValue(`${dk} .dk-panel`, 'grid-template-areas', width, height), null, `.dk-panel ${at}`);
+    assert.equal(lastValue(`${dk} .wf-num`, 'font-size', width, height), null, `.wf-num ${at}`);
+    if (width <= height) assert.equal(lastValue('.dk', 'grid-template-areas', width, height), table, `.dk ${at}`);
+  }
+});
+
 test('the written problem\'s column headings beside the disk table are 14px or more at every window size', () => {
   const sizes = mediaRules(css)
     .filter(({ selector }) => selectorItems(selector).some((item) => item.endsWith('.wf-head')))

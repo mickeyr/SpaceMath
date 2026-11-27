@@ -944,12 +944,73 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .dk-actions button { min-height: 64px; font-size: 28px; }
 .keypad[hidden] { display: none; }
 
+/* Upright over 600px wide the table fills the left, with the written problem and the panel beside it. Up to 768px wide
+   or 873px tall the next three blocks fit the panel to the open keypad. */
 @media (orientation: portrait) and (min-width: 601px) {
   .dk {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: "table wf" "table panel";
   }
+}
+
+/* Upright over 600px wide, with the keypad up, the panel under the written problem held the prompt, the 22px message,
+   Count it, the display and four rows of 72px keys, and only two lines of message were kept. At 601x640 "That column
+   already has enough. Take away first." took 4 lines and "A column has 10 or more. Bundle 10 of them first." 3, the
+   page scrolled by 125px to 141px with the keypad up, the panel ran over the written problem, and the keys and display
+   moved down 23.4px and 10.4px as the message came and went. Up to 768px wide the adding refusal still took 3 lines
+   and moved the keys 10.4px, at every height, 768x1024 included; from 769px it takes 2. Up to 873px tall the open
+   keypad scrolled a lesson by at least 1px, at every width; from 874px it fits. These three blocks cover both.
+   810x1080 and 820x1180 measured clean (2 lines, no scroll, nothing moved), so they are left alone. Here the message
+   is 16px with three lines kept, so a refusal never moves the keys, and on a tall window that is all that changes:
+   the written problem, the prompt and Count it keep their sizes and the keypad stays under them. Below 630px wide the
+   keys narrow so their three columns fit the panel (68px at 601px) instead of spilling 6px past it either side; the
+   panel is two fifths of the width inside the tool's 12px padding and 16px gap, so the key's formula follows them. */
+@media (orientation: portrait) and (min-width: 601px) and (max-width: 768px),
+  (orientation: portrait) and (min-width: 601px) and (max-height: 873px) {
+  .dk:has(.keypad:not([hidden])) { --key: min(72px, calc((40vw - 36px) / 3)); }
+  .dk:has(.keypad:not([hidden])) .message { font-size: 16px; line-height: 1.25; min-height: 3.75em; }
+}
+
+/* Up to 873px tall the stacked panel is taller than the room under the written problem. The display moves beside
+   Count it and the keys drop to 44px, and the message is contained so its words never widen the columns, which moved
+   the keys by up to 118px. Up to 768px wide this runs to 885px tall: there the 72px keys and the message's third line
+   ran a lesson's panel over the written problem (by 0.1px at 885px, and scrolled 1px at 876px); from 886px it fits.
+   Count it's column keeps the 28px label on one line, and the display takes what is left, up to two keys wide: below
+   631px wide that is less (76px at 601px), as the label would otherwise wrap. The table keeps its box, so the drawing's
+   columns stay as wide as they were (99px at 601x640). */
+@media (orientation: portrait) and (min-width: 601px) and (max-height: 873px),
+  (orientation: portrait) and (min-width: 601px) and (max-width: 768px) and (max-height: 885px) {
+  .dk:has(.keypad:not([hidden])) { --key: 44px; }
+  .dk:has(.keypad:not([hidden])) .dk-panel {
+    display: grid;
+    gap: 6px 12px;
+    align-content: center;
+    justify-content: center;
+    grid-template-columns: auto minmax(0, calc(2 * var(--key)));
+    grid-template-areas: "prompt prompt" "msg msg" "actions display" "keys keys";
+  }
+  .dk:has(.keypad:not([hidden])) .dk-info { display: contents; }
+  .dk:has(.keypad:not([hidden])) .dk-prompt { grid-area: prompt; }
+  .dk:has(.keypad:not([hidden])) .message-line { contain: inline-size; }
+  .dk:has(.keypad:not([hidden])) .dk-actions { grid-area: actions; }
+  .dk .keypad:not([hidden]) { display: contents; }
+  .dk .keypad:not([hidden]) .keypad-display { grid-area: display; height: 44px; line-height: 44px; font-size: 32px; }
+  .dk .keypad:not([hidden]) .keypad-keys { grid-area: keys; gap: 6px; justify-content: center; }
+}
+
+/* Up to 675px tall the packed panel still ran over the written problem's 40px digits in a lesson (by 0.1px at 601x675
+   and 7.6px at 601x660, where the page also scrolled 4px), and the drawing fills its box's height, so the table can
+   give none. While the keypad shows, the written problem takes a phone's 22px digits, the prompt 18px and Count it
+   48px: at 601x601 the panel under the written problem is 263px tall in a lesson. From 676px tall it fits with the
+   40px digits at every width. */
+@media (orientation: portrait) and (min-width: 601px) and (max-height: 675px) {
+  .dk:has(.keypad:not([hidden])) .wf > span { line-height: 1; min-height: 1em; }
+  .dk:has(.keypad:not([hidden])) .wf-head { font-size: 14px; }
+  .dk:has(.keypad:not([hidden])) .wf-num { font-size: 22px; }
+  .dk:has(.keypad:not([hidden])) .wf-small { font-size: 14px; }
+  .dk:has(.keypad:not([hidden])) .dk-prompt { font-size: 18px; }
+  .dk:has(.keypad:not([hidden])) .dk-actions button { min-height: 48px; font-size: 22px; }
 }
 
 /* Narrow columns show their controls beside the drawing, so the table keeps a strip clear of the written problem for
