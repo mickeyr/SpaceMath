@@ -1081,7 +1081,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    A narrower display or grid gap would give the table the same width, but they narrow the message too, and a message
    4px narrower wraps the adding refusal onto three lines. The two rows of keys can then be wider than the written
    problem, Count it and the display above them, and the spare width widens those columns, so the display keeps to the
-   right edge, where an unbundle would otherwise move it up to 1.4px.
+   right edge, where an unbundle would otherwise move it up to 1.4px. Count it was centred in its own column, so it
+   moved with the spare width: its left edge at 480×320 for 332 − 164 was 247.0px, then 249.0px and 249.1px after the
+   two unbundles. So its box spans its column and the display's, held to the end 12px left of the display, and stays at
+   249.1px; the columns keep their widths, as its box needs the same width the two did.
    While the keypad is closed the table also keeps the left with the written problem beside it, and the prompt, the
    message and the button centred beside that: stacked above them it kept about 83px of drawing at 568×320, with 16px
    columns. Beside them it measured larger at every sideways height up to 599px, so that covers every height too. */
@@ -1104,6 +1107,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .dk:has(.keypad:not([hidden])) .dk-prompt { align-self: end; }
   .dk:has(.keypad:not([hidden])) .message-line { contain: inline-size; }
   .dk:has(.keypad:not([hidden])) .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
+  .dk:has(.keypad:not([hidden])) .dk-actions { grid-column: actions / display; justify-self: end; margin-right: calc(2 * var(--key) + 12px); }
   .dk .keypad:not([hidden]) { display: contents; }
   .dk .keypad:not([hidden]) .keypad-display { grid-area: display; width: calc(2 * var(--key)); align-self: center; justify-self: end; }
   .dk .keypad:not([hidden]) .keypad-keys { grid-area: keys; justify-self: end; gap: 6px; grid-template-columns: repeat(6, var(--key)); }
