@@ -1081,7 +1081,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    A narrower display or grid gap would give the table the same width, but they narrow the message too, and a message
    4px narrower wraps the adding refusal onto three lines. The two rows of keys can then be wider than the written
    problem, Count it and the display above them, and the spare width widens those columns, so the display keeps to the
-   right edge, where an unbundle would otherwise move it up to 1.4px.
+   right edge, where an unbundle would otherwise move it up to 1.4px. Count it was centred in its own column, so it
+   moved with the spare width: its left edge at 480×320 for 332 − 164 was 247.0px, then 249.0px and 249.1px after the
+   two unbundles. So its box spans its column and the display's, held to the end 12px left of the display, and stays at
+   249.1px; the columns keep their widths, as its box needs the same width the two did.
    While the keypad is closed the table also keeps the left with the written problem beside it, and the prompt, the
    message and the button centred beside that: stacked above them it kept about 83px of drawing at 568×320, with 16px
    columns. Beside them it measured larger at every sideways height up to 599px, so that covers every height too. */
@@ -1104,6 +1107,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .dk:has(.keypad:not([hidden])) .dk-prompt { align-self: end; }
   .dk:has(.keypad:not([hidden])) .message-line { contain: inline-size; }
   .dk:has(.keypad:not([hidden])) .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
+  .dk:has(.keypad:not([hidden])) .dk-actions { grid-column: actions / display; justify-self: end; margin-right: calc(2 * var(--key) + 12px); }
   .dk .keypad:not([hidden]) { display: contents; }
   .dk .keypad:not([hidden]) .keypad-display { grid-area: display; width: calc(2 * var(--key)); align-self: center; justify-self: end; }
   .dk .keypad:not([hidden]) .keypad-keys { grid-area: keys; justify-self: end; gap: 6px; grid-template-columns: repeat(6, var(--key)); }
@@ -1210,9 +1214,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    480x900 (14.6px), 600x900 (16.5px) and 768x1024 (20.4px) keep the wide drawing. The compact drawing measures
    14.0px or more in this range (14.0px at 462x640) except where its box is shorter than about 116.5px (break apart)
    or 120.4px (bonds), and there it is still larger than the wide drawing: 11.4-13.5px at 462-480px wide and
-   463-481px tall, 9.3px at 601px tall up to 500px wide, and 0.2-11.8px wider than 600px at 650-775px tall, where the
-   keypad leaves the tree almost no room. At 501-600px wide up to 735px tall the keys' two rows of six now leave it
-   14.03px or more. */
+   463-481px tall and 9.3px at 601px tall up to 500px wide. At 501-600px wide up to 735px tall the keys' two rows of
+   six now leave it 14.03px or more, and wider than 600px up to 793px tall 21.24px or more. */
 @media (orientation: landscape) and (max-width: 647px), (orientation: landscape) and (max-height: 421px),
   (orientation: landscape) and (min-height: 501px) and (max-width: 725px),
   (orientation: landscape) and (min-height: 501px) and (max-height: 540px), (orientation: portrait) and (max-width: 461px),
@@ -1501,9 +1504,16 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    width, was 0px tall in a lesson of either tool at 501x501, 0px at 601px tall (number bonds 10.6px, its text 1.24px),
    and 116px tall at 735px, its text 13.95px. 735px is the last height any state measured under 14px; at 736px four rows
    leave it 117px and 14.07px. With the two rows, and the lesson and solved rows around them, it measures 14.03px or
-   more. */
+   more.
+   An upright window wider than 600px gets the two rows up to 793px tall. With four rows of keys its compact tree, at
+   every width, was 0px tall in break apart taking away 985 − 196 at 601x601 (number bonds 10.6px, its text 1.24px),
+   42px at 655px under the 56px keys (5.05px), 0px again at 656px where the 72px keys come back (bonds 1.6px, 0.19px),
+   98px at 775px (11.78px) and 116px at 793px (13.95px). 793px is the last height any state measured under 14px; at
+   794px four rows leave it 117px and 14.07px. With the two rows it measures 21.24px or more, so neither the lesson nor
+   the solved rows are needed there. */
 @media (max-width: 500px) and (min-height: 501px) and (max-height: 600px), (orientation: portrait) and (min-height: 450px) and (max-height: 500px),
-  (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 735px) {
+  (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 735px),
+  (orientation: portrait) and (min-width: 601px) and (max-height: 793px) {
   :is(.ba, .nb) .ba-pad { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prompt display" "keys keys"; }
   :is(.ba, .nb) .keypad:not([hidden]) { display: contents; }
   :is(.ba, .nb) .ba-prompt { grid-area: prompt; width: auto; }
@@ -1822,12 +1832,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    are taller than the play area, so break apart and number bonds scrolled: a lesson by 31px at 601x602 with ✓ ending
    below the window up to 633px tall, Practice adding by 25px with ✓ to 627px, and break apart taking away, whose
    borrowing prompt takes three lines at 256px, by 54px with ✓ to 655px, at every width from 601px. 56px keys fit. The
-   prompt keeps the 256px width the 72px keys give it, so it wraps as before. An upright window is at least as tall as
-   it is wide, so the 655px height bound also ends this at 655px wide. Upright windows 600px wide or less keep their own
-   56px keys. */
+   two rows of six keys reach every upright height up to 793px, this whole range included, so the prompt spans its row
+   beside the display there rather than keeping the 256px width of the 72px keys, which only sideways windows over
+   600px wide keep. An upright window is at least as tall as it is wide, so the 655px height bound also ends this at
+   655px wide. Upright windows 600px wide or less keep their own 56px keys. */
 @media (orientation: portrait) and (min-width: 601px) and (max-height: 655px) {
   .ba, .nb { --key: 56px; }
-  :is(.ba, .nb) .ba-prompt { width: 256px; }
 }
 
 /* Motion only when the device allows it. Later animated screens add their animations inside this block too. */
