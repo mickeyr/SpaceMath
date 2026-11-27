@@ -132,17 +132,17 @@ test('break apart and number bonds make the number display as tall as a key on a
   }
 });
 
-// Just above 501px and 558px tall, where the keys grow, the pad is taller than the tool and stays centred, so safe
-// alignment never pushes ✓ off the bottom there.
-test('break apart and number bonds keep their pad on the bottom edge on sideways windows over 600px wide from 361px tall, except just above where the keys grow', () => {
+// The keys grow only at 512px and 576px tall, where a lesson's pad first fits beside the tree, so the pad fits at every
+// sideways height and safe alignment never pushes ✓ off the bottom.
+test('break apart and number bonds keep their pad on the bottom edge on sideways windows over 600px wide from 361px tall', () => {
   const bottom = ['justify-content: safe flex-end'];
   for (const [width, height] of [[601, 361], [601, 400], [640, 480], [667, 375], [736, 414], [812, 375], [844, 390], [896, 414],
-    [601, 500], [601, 512], [667, 530], [640, 540], [1280, 557], [601, 576], [640, 600], [800, 768], [1024, 768], [1180, 820],
-    [1280, 800], [1920, 1080]]) {
+    [601, 500], [601, 501], [800, 505], [601, 511], [640, 511], [601, 512], [1280, 517], [667, 530], [640, 540], [1280, 557],
+    [1280, 558], [601, 570], [800, 575], [601, 576], [800, 581], [640, 600], [800, 768], [1024, 768], [1180, 820], [1280, 800],
+    [1920, 1080]]) {
     assert.ok(declares(':is(.ba, .nb) .ba-pad', bottom, width, height), `${width}x${height}`);
   }
-  for (const [width, height] of [[640, 360], [600, 500], [568, 450], [390, 844], [768, 1024], [601, 501], [640, 511], [1280, 558],
-    [800, 575]]) {
+  for (const [width, height] of [[640, 360], [600, 500], [568, 450], [390, 844], [768, 1024]]) {
     assert.ok(!declares(':is(.ba, .nb) .ba-pad', bottom, width, height), `${width}x${height}`);
   }
 });
@@ -1084,14 +1084,18 @@ test('on its side 361-500px tall the number line\'s pad keeps the 158px width of
   }
 });
 
-test('on its side over 600px wide and 501-557px tall break apart and number bonds take 56px keys and keep the 256px prompt of the 72px keys', () => {
+test('on its side over 600px wide break apart and number bonds take 46px keys at 501-511px tall and 56px at 512-575px, and keep the 256px prompt of the 72px keys', () => {
   const prompt = ':is(.ba, .nb) .ba-prompt';
   for (const tool of ['.ba', '.nb']) {
-    for (const [width, height] of [[601, 501], [800, 501], [667, 530], [800, 540], [601, 557], [1280, 557]]) {
+    for (const [width, height] of [[601, 501], [800, 501], [640, 511], [1280, 511]]) {
+      assert.equal(toolKey(tool, width, height), '46px', `${tool} at ${width}x${height}`);
+      assert.equal(lastValue(prompt, 'width', width, height), '256px', `${prompt} at ${width}x${height}`);
+    }
+    for (const [width, height] of [[601, 512], [667, 530], [800, 540], [1280, 557], [601, 558], [800, 570], [1280, 575]]) {
       assert.equal(toolKey(tool, width, height), '56px', `${tool} at ${width}x${height}`);
       assert.equal(lastValue(prompt, 'width', width, height), '256px', `${prompt} at ${width}x${height}`);
     }
-    for (const [width, height] of [[800, 558], [1280, 558], [1280, 800], [1024, 768]]) {
+    for (const [width, height] of [[800, 576], [1280, 576], [1280, 800], [1024, 768]]) {
       assert.equal(toolKey(tool, width, height), '72px', `${tool} at ${width}x${height}`);
       assert.notEqual(lastValue(prompt, 'width', width, height), '256px', `${prompt} at ${width}x${height}`);
     }
