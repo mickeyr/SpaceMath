@@ -412,11 +412,12 @@ test('the disk table\'s focused controls stand at the top of its box, taking no 
     [`${open} .dk-keys-top-row > div`, ['flex-direction: row']],
   ];
   for (const [selector, declarations] of rules) {
-    for (const [width, height] of [[320, 707], [341, 739], [361, 767], [406, 839], [451, 923], [340, 601], [320, 501], [500, 501]]) {
+    for (const [width, height] of [[320, 707], [341, 739], [361, 767], [406, 839], [451, 923], [340, 601], [320, 501], [500, 501],
+      [501, 601], [501, 970], [526, 1010], [551, 1050], [576, 1091], [600, 601]]) {
       assert.ok(declares(selector, declarations, width, height), `${selector} misses ${width}x${height}`);
     }
-    for (const [width, height] of [[320, 708], [341, 740], [361, 768], [406, 840], [451, 924], [501, 700], [320, 500], [568, 320],
-      [640, 360]]) {
+    for (const [width, height] of [[320, 708], [341, 740], [361, 768], [406, 840], [451, 924], [501, 600], [501, 971], [526, 1011],
+      [551, 1051], [576, 1092], [600, 600], [320, 500], [568, 320], [640, 360]]) {
       assert.ok(!declares(selector, declarations, width, height), `${selector} reaches ${width}x${height}`);
     }
   }
@@ -799,11 +800,12 @@ test('on its side up to 600px wide the disk table keeps its drawing beside the w
   }
 });
 
-test('on an upright phone 320-500px wide from 501px tall up to 707-923px tall depending on the width, the open keypad\'s written problem, Count it and display sit beside the disk table', () => {
+test('on an upright window 320-500px wide from 501px tall, or 501-600px wide from 601px tall, up to 707-1091px tall depending on the width, the open keypad\'s written problem, Count it and display sit beside the disk table', () => {
   const areas = '"table wf" "table actions" "table display" "prompt prompt" "msg msg" "keys keys"';
   const speaker = '.dk:has(.keypad:not([hidden])) .message-line .speaker';
   for (const [width, height] of [[320, 501], [360, 568], [390, 600], [450, 540], [500, 501], [500, 600], [320, 601], [450, 839],
-    [500, 923]]) {
+    [500, 923], [501, 601], [501, 970], [525, 970], [526, 601], [526, 1010], [550, 1010], [551, 1050], [575, 1050], [576, 1091],
+    [600, 601], [600, 1091]]) {
     assert.equal(lastValue('.dk:has(.keypad:not([hidden]))', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
     assert.equal(lastValue(speaker, 'width', width, height), '40px', `speaker width at ${width}x${height}`);
     assert.equal(lastValue(speaker, 'height', width, height), '40px', `speaker height at ${width}x${height}`);
@@ -812,7 +814,8 @@ test('on an upright phone 320-500px wide from 501px tall up to 707-923px tall de
     assert.ok(inset, `${speaker}::before sets no negative px inset at ${width}x${height}`);
     assert.ok(40 + 2 * Number(inset[1]) >= 44, `the speaker's touch area is ${40 + 2 * Number(inset[1])}px at ${width}x${height}`);
   }
-  for (const [width, height] of [[320, 500], [320, 708], [501, 568], [568, 320], [390, 844], [320, 450]]) {
+  for (const [width, height] of [[320, 500], [320, 708], [501, 568], [568, 320], [390, 844], [320, 450], [501, 600], [501, 971],
+    [525, 971], [526, 1011], [550, 1011], [551, 1051], [575, 1051], [576, 1092], [600, 1092], [600, 600]]) {
     assert.notEqual(lastValue('.dk:has(.keypad:not([hidden]))', 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
   }
 });
@@ -838,19 +841,37 @@ test('on an upright phone 320-500px wide and 601px tall or more the disk table\'
     assert.equal(at(width, 601)[0], beside, `.dk at ${width}x601`);
     assert.equal(at(width, 924)[0], full, `.dk at ${width}x924`);
   }
-  for (const [width, height] of [[319, 640], [501, 700]]) {
+  for (const [width, height] of [[319, 640], [501, 600], [501, 1387]]) {
     assert.ok(![full, beside].includes(at(width, height)[0]), `.dk at ${width}x${height}`);
   }
 });
 
-test('on an upright window 501-600px wide and 601px tall or more the disk table\'s open keypad keeps four rows of keys beside the message', () => {
+test('on an upright window 501-600px wide and 601-1386px tall the disk table\'s open keypad puts its keys in two rows of six, with the written problem beside the table up to 970-1091px tall', () => {
   const dk = '.dk:has(.keypad:not([hidden]))';
-  const areas = '"table table" "wf pad" "prompt pad" "msg pad" "actions pad"';
+  const keys = 'repeat(6, min(var(--key), calc((100vw - 54px) / 6)))';
+  const beside = '"table wf" "table actions" "table display" "prompt prompt" "msg msg" "keys keys"';
+  const full = '"table table table" "wf prompt prompt" "wf msg msg" "wf actions display" "keys keys keys"';
+  const four = '"table table" "wf pad" "prompt pad" "msg pad" "actions pad"';
+  const at = (width, height) => [lastValue(dk, 'grid-template-areas', width, height),
+    lastValue('.dk .keypad:not([hidden]) .keypad-keys', 'grid-template-columns', width, height)];
+  // Each width band keeps the written problem beside the table up to the height where the full-width table draws columns
+  // at least as wide, and the full-width table runs up to where today's four rows of keys catch up with it at 600px wide.
+  const top = (width) => [[525, 970], [550, 1010], [575, 1050], [600, 1091]].find(([widest]) => width <= widest)[1];
   for (let width = 501; width <= 600; width++) {
-    for (const height of [601, 640, 740, 900, 1200]) {
-      assert.equal(lastValue(dk, 'grid-template-areas', width, height), areas, `.dk at ${width}x${height}`);
-      const keys = lastValue('.dk .keypad:not([hidden]) .keypad-keys', 'grid-template-columns', width, height) ?? '';
-      assert.ok(!keys.startsWith('repeat(6,'), `.keypad-keys at ${width}x${height} has ${keys}`);
+    const inside = [[601, beside], [640, beside], [top(width), beside], [top(width) + 1, full], [1386, full]];
+    for (const [height, areas] of inside) {
+      assert.deepEqual(at(width, height), [areas, keys], `.dk at ${width}x${height}`);
+      // The longest refusals were measured at two lines of the 16px message, so a longer one would need measuring again.
+      assert.equal(lastValue(`${dk} .message`, 'font-size', width, height), '16px', `the message at ${width}x${height}`);
+      assert.equal(lastValue(`${dk} .message`, 'min-height', width, height), '2.5em', `the message's height at ${width}x${height}`);
+      // Each key is min(--key, (100vw - 54px) / 6) wide, which is the 46px --key at every width here.
+      assert.equal(lastValue(dk, '--key', width, height), '46px', `${dk} --key at ${width}x${height}`);
+      assert.ok((width - 54) / 6 >= 46, `six keys narrow to ${(width - 54) / 6}px at ${width}px wide`);
+    }
+    for (const height of [600, 1387]) {
+      assert.equal(at(width, height)[0], four, `.dk at ${width}x${height}`);
+      const columns = at(width, height)[1] ?? '';
+      assert.ok(!columns.startsWith('repeat(6,'), `.keypad-keys at ${width}x${height} has ${columns}`);
       // The longest refusal was measured at three lines at 22px, so a smaller message here would need measuring again.
       assert.equal(lastValue('.message', 'font-size', width, height), '22px', `.message at ${width}x${height}`);
       for (const selector of ['.dk .message', `${dk} .message`]) {
@@ -858,7 +879,6 @@ test('on an upright window 501-600px wide and 601px tall or more the disk table\
       }
     }
   }
-  assert.notEqual(lastValue(dk, 'grid-template-areas', 500, 601), areas, '.dk at 500x601');
 });
 
 test('on an upright window over 600px wide, up to 768px wide or 873px tall, the disk table\'s open keypad keeps three lines of message, packing the panel only where it is short', () => {
