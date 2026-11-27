@@ -263,17 +263,39 @@ test('the compact tree\'s numbers, sums and top line are 50 units, and the wide 
   assert.ok(topLevelRules(css).some((r) => r.selector === '.ba-compact' && /display:\s*none/.test(r.body)));
 });
 
-test('the solved tree gets the empty rows back only on an upright phone up to 500px wide and 501-732px tall', () => {
+// Measured in headless Chromium with 499 + 499, 999 − 888, 985 − 196, Mine and the lessons: on an upright window 501-600px
+// wide the compact tree's text is under 14px up to 735px tall with four rows of keys. With two rows it is still under 14px
+// in a lesson up to 514px tall and once solved up to 578px tall, so those get the narrower phones' lesson and solved rows.
+test('break apart and number bonds put the keys in two rows of six on an upright window 501-600px wide up to 735px tall', () => {
+  const twoRows = (width, height) => declares(':is(.ba, .nb) .ba-pad', ['grid-template-areas: "prompt display" "keys keys"'], width, height);
+  for (const [width, height] of [[501, 501], [501, 502], [540, 600], [600, 600], [580, 601], [540, 700], [501, 735], [600, 735]]) {
+    assert.ok(twoRows(width, height), `four rows at ${width}x${height}`);
+    assert.equal(lastValue(':is(.ba, .nb) .keypad-keys', 'grid-template-columns', width, height),
+      'repeat(6, min(var(--key), calc((100vw - 42px) / 6)))', `keys at ${width}x${height}`);
+  }
+  for (const [width, height] of [[501, 736], [540, 736], [600, 736], [500, 650], [601, 602], [601, 700], [600, 501], [601, 501]]) {
+    assert.ok(!twoRows(width, height), `two rows at ${width}x${height}`);
+  }
+  const lessonRows = (width, height) => declares('.play:has(.lesson) :is(.ba, .nb)', ['--key: 52px', 'gap: 6px'], width, height);
+  for (const [width, height] of [[501, 501], [501, 514], [514, 514]]) assert.ok(lessonRows(width, height), `lesson at ${width}x${height}`);
+  for (const [width, height] of [[501, 515], [514, 515], [540, 600], [600, 600], [601, 602], [600, 501]]) {
+    assert.ok(!lessonRows(width, height), `lesson rows at ${width}x${height}`);
+  }
+});
+
+test('the solved tree gets the empty rows back only on an upright phone up to 500px wide and 501-732px tall, and on an upright window 501-600px wide up to 578px tall', () => {
   // The keypad's own rule hides it everywhere; every other rule naming a hidden keypad is keyed on a solved tree.
   const solved = mediaRules(css).filter(({ selector }) => selectorItems(selector)
     .some((item) => item !== '.keypad[hidden]' && item.includes('.keypad[hidden]')));
   assert.ok(solved.length > 0, 'no rule selects the solved state by .keypad[hidden]');
   for (const { media, selector } of solved) {
     assert.notEqual(media, null, `${selector} applies at every window size`);
-    for (const [width, height] of [[320, 501], [390, 501], [500, 600], [320, 600], [390, 601], [500, 689], [426, 715], [320, 732], [500, 732]]) {
+    for (const [width, height] of [[320, 501], [390, 501], [500, 600], [320, 600], [390, 601], [500, 689], [426, 715], [320, 732], [500, 732],
+      [501, 501], [501, 578], [578, 578]]) {
       assert.ok(matches(media, width, height), `${selector} misses ${width}x${height}`);
     }
-    for (const [width, height] of [[501, 600], [501, 700], [390, 733], [500, 733], [390, 500], [390, 844], [568, 320], [640, 360]]) {
+    for (const [width, height] of [[501, 579], [578, 579], [579, 578], [501, 600], [501, 700], [600, 600], [390, 733], [500, 733], [390, 500],
+      [390, 844], [568, 320], [640, 360]]) {
       assert.ok(!matches(media, width, height), `${selector} reaches ${width}x${height}`);
     }
   }
