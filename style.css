@@ -1647,10 +1647,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    beside the message left the narrowest column 28.4px wide at 601px tall and 36.0px at 640px (27.3px and 34.8px in a
    lesson), at 501px and 600px wide alike, as the drawing is limited by the height. So this block covers those widths
    from 601px up to 1386px tall too, and with the next block's written problem beside the table the column is 58.8px at
-   601px tall and 66.4px at 640px (57.6px and 65.2px in a lesson), again at 501px and 600px wide alike. That column
-   stops at 970px, 1010px, 1050px or 1091px tall, by width, and the two rows of keys under the full-width table run on
-   to 1386px, where the four rows at 600px wide in a lesson, as at every narrower width from lower down (1227px at
-   501px), give the table its full width and draw columns as wide. */
+   601px tall and 66.4px at 640px (57.6px and 65.2px in a lesson), again at 501px and 600px wide alike. The written
+   problem stays beside the table up to 970px, 1010px, 1050px or 1091px tall, by width, and the two rows of keys under
+   the full-width table run on to 1386px. Above that the four rows give the table its full width and draw columns as
+   wide: at 600px wide in a lesson from 1387px, and at narrower widths from lower down (from 1227px at 501px). */
 @media (min-width: 320px) and (max-width: 500px) and (min-height: 501px),
   (min-width: 501px) and (max-width: 600px) and (min-height: 601px) and (max-height: 1386px) {
   .dk:has(.keypad:not([hidden])) {
@@ -1682,7 +1682,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    message left columns only 28.4px wide there (58.8px here), and runs in bands of 25px of width to 970px, 1010px,
    1050px and 1091px tall: there the full-width table catches up with the columns this layout draws at each band's
    widest (116.4px at 525px wide to 139.7px at 600px), even in a lesson, whose row above the tool is 6px taller than
-   outside one. A focused column's buttons stand at the top of the table's box, right of the drawing,
+   outside a lesson. A focused column's buttons stand at the top of the table's box, right of the drawing,
    over the free space above the written problem, stacked or else side by side, wherever fit (besidePlace in
    src/ui/disks-view.js) finds them and their rings 6px clear of it, so the table keeps its width and no disk moves.
    Where neither fits, below 562px tall from 320px to 412px wide and up to 540px tall from 430px to 500px wide, they take
