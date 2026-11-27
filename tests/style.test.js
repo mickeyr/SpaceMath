@@ -801,6 +801,19 @@ test('on its side up to 600px wide the open keypad\'s written problem packs its 
   }
 });
 
+test('on its side up to 600px wide the open keypad\'s Count it keeps 12px left of the display, so unbundles never move it', () => {
+  const actions = '.dk:has(.keypad:not([hidden])) .dk-actions';
+  for (const [width, height] of [[480, 320], [480, 360], [533, 320], [568, 320], [600, 340], [600, 400]]) {
+    const at = `${actions} at ${width}x${height}`;
+    assert.equal(lastValue(actions, 'grid-column', width, height), 'actions / display', at);
+    assert.equal(lastValue(actions, 'justify-self', width, height), 'end', at);
+    assert.equal(lastValue(actions, 'margin-right', width, height), 'calc(2 * var(--key) + 12px)', at);
+  }
+  for (const [width, height] of [[390, 640], [320, 600], [360, 568], [640, 360], [667, 375], [1024, 768]]) {
+    assert.notEqual(lastValue(actions, 'grid-column', width, height), 'actions / display', `${actions} at ${width}x${height}`);
+  }
+});
+
 test('on its side up to 600px wide the disk table keeps its drawing beside the written problem while the keypad is closed', () => {
   const areas = '"table wf ." "table wf prompt" "table wf msg" "table wf actions" "table wf ."';
   for (const [width, height] of [[568, 320], [480, 320], [480, 360], [533, 320], [600, 340], [600, 400], [500, 450], [500, 480],
