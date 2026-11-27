@@ -1149,8 +1149,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    480x900 (14.6px), 600x900 (16.5px) and 768x1024 (20.4px) keep the wide drawing. The compact drawing measures
    14.0px or more in this range (14.0px at 462x640) except where its box is shorter than about 116.5px (break apart)
    or 120.4px (bonds), and there it is still larger than the wide drawing: 11.4-13.5px at 462-480px wide and
-   463-481px tall, 9.3px at 601px tall up to 500px wide, 1.1-13.7px at 501-600px wide and 526-733px tall, and
-   0.2-11.8px wider than 600px at 650-775px tall, where the keypad leaves the tree almost no room. */
+   463-481px tall, 9.3px at 601px tall up to 500px wide, and 0.2-11.8px wider than 600px at 650-775px tall, where the
+   keypad leaves the tree almost no room. At 501-600px wide up to 735px tall the keys' two rows of six now leave it
+   14.03px or more. */
 @media (orientation: landscape) and (max-width: 647px), (orientation: landscape) and (max-height: 421px),
   (orientation: landscape) and (min-height: 501px) and (max-width: 725px),
   (orientation: landscape) and (min-height: 501px) and (max-height: 540px), (orientation: portrait) and (max-width: 461px),
@@ -1408,8 +1409,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* On a short phone the lesson row takes its height from the tree, so the rows below the tree give it back and the tree's
    numbers stay as large as without the row. Two lines stay reserved for the prompt and message so the keypad never moves.
-   An upright phone from 450px to 500px tall gets the same rows. */
-@media (max-width: 500px) and (min-height: 501px) and (max-height: 760px), (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
+   An upright phone from 450px to 500px tall gets the same rows. So does an upright window 501-600px wide up to 514px
+   tall: under the two rows of keys below, a lesson's compact tree was 106.6px tall at 501x501, its text 12.40px in
+   number bonds and 12.82px in break apart, and 119.6px at 514px (13.91px). 514px is the last height a lesson measured
+   under 14px; at 515px the two rows alone leave it 14.03px. With these rows it measures 18.14px or more there. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 760px), (orientation: portrait) and (min-height: 450px) and (max-height: 500px),
+  (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 514px) {
   .play:has(.lesson) :is(.ba, .nb) { --key: 52px; gap: 6px; }
   .play:has(.lesson) :is(.ba, .nb) .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
   .play:has(.lesson) :is(.ba, .nb) .message-line.can-speak { min-height: 40px; }
@@ -1430,8 +1435,14 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    bonds shares break apart's pad, so it gets the same rows.
    An upright phone from 450px to 500px tall gets the two rows too. Below 354px wide six keys would hang past the screen's
    edges, so they narrow until the row and its focus rings fit with 6px to spare. Their height stays, so the prompt, the
-   message and the tree above them don't move. */
-@media (max-width: 500px) and (min-height: 501px) and (max-height: 600px), (orientation: portrait) and (min-height: 450px) and (max-height: 500px) {
+   message and the tree above them don't move.
+   An upright window 501-600px wide gets the two rows up to 735px tall. With four rows of keys its compact tree, at every
+   width, was 0px tall in a lesson of either tool at 501x501, 0px at 601px tall (number bonds 10.6px, its text 1.24px),
+   and 116px tall at 735px, its text 13.95px. 735px is the last height any state measured under 14px; at 736px four rows
+   leave it 117px and 14.07px. With the two rows, and the lesson and solved rows around them, it measures 14.03px or
+   more. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 600px), (orientation: portrait) and (min-height: 450px) and (max-height: 500px),
+  (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 735px) {
   :is(.ba, .nb) .ba-pad { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prompt display" "keys keys"; }
   :is(.ba, .nb) .keypad:not([hidden]) { display: contents; }
   :is(.ba, .nb) .ba-prompt { grid-area: prompt; width: auto; }
@@ -1448,8 +1459,13 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    When this stopped at 600px, the default rows came back at 601px, and with the mine line and the save warning the tree
    fell from about 323px to 119px tall: its text from 18.3px to 13.8px at 390px wide, and from 15.2px to 10.4px at 500px.
    So it reaches 732px. From 733px the default rows leave the solved tree as wide as the window allows in every state:
-   measured from 689px tall, and from 715px with the wide drawing at every width. */
-@media (max-width: 500px) and (min-height: 501px) and (max-height: 732px) {
+   measured from 689px tall, and from 715px with the wide drawing at every width.
+   An upright window 501-600px wide gets these up to 578px tall: under the two rows of keys above, the solved tree with
+   the mine line and the save warning was 42.6px tall at 501x501, its text 4.96px in number bonds and 5.12px in break
+   apart, and 119.6px at 578px (13.91px). 578px is the last height a solved tree measured under 14px; at 579px the two
+   rows alone leave it 14.03px. With these rows it measures 23.85px or more there, as wide as the window allows. */
+@media (max-width: 500px) and (min-height: 501px) and (max-height: 732px),
+  (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 578px) {
   :is(.ba, .nb):has(.keypad[hidden]) { grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "tree" "pad"; }
   :is(.ba, .nb):has(.keypad[hidden]) .message-line { display: none; }
   :is(.ba, .nb):has(.keypad[hidden]) .ba-pad { grid-template: "prompt" / minmax(0, 1fr); }
