@@ -273,13 +273,26 @@ test('break apart and number bonds put the keys in two rows of six on an upright
     assert.equal(lastValue(':is(.ba, .nb) .keypad-keys', 'grid-template-columns', width, height),
       'repeat(6, min(var(--key), calc((100vw - 42px) / 6)))', `keys at ${width}x${height}`);
   }
-  for (const [width, height] of [[501, 736], [540, 736], [600, 736], [500, 650], [601, 602], [601, 700], [600, 501], [601, 501]]) {
+  for (const [width, height] of [[501, 736], [540, 736], [600, 736], [500, 650], [601, 794], [700, 900], [600, 501], [601, 501]]) {
     assert.ok(!twoRows(width, height), `two rows at ${width}x${height}`);
   }
   const lessonRows = (width, height) => declares('.play:has(.lesson) :is(.ba, .nb)', ['--key: 52px', 'gap: 6px'], width, height);
   for (const [width, height] of [[501, 501], [501, 514], [514, 514]]) assert.ok(lessonRows(width, height), `lesson at ${width}x${height}`);
   for (const [width, height] of [[501, 515], [514, 515], [540, 600], [600, 600], [601, 602], [600, 501]]) {
     assert.ok(!lessonRows(width, height), `lesson rows at ${width}x${height}`);
+  }
+});
+
+// Measured the same way: on an upright window wider than 600px the compact tree's text is under 14px up to 793px tall
+// with four rows of keys, at every width, and 21.24px or more with two, so neither the lesson nor the solved rows reach it.
+test('break apart and number bonds put the keys in two rows of six, with the prompt spanning its row, on an upright window wider than 600px up to 793px tall', () => {
+  const twoRows = (width, height) => declares(':is(.ba, .nb) .ba-pad', ['grid-template-areas: "prompt display" "keys keys"'], width, height);
+  for (const [width, height] of [[601, 601], [601, 650], [650, 700], [700, 700], [768, 775], [601, 793], [793, 793]]) {
+    assert.ok(twoRows(width, height), `four rows at ${width}x${height}`);
+    assert.equal(lastValue(':is(.ba, .nb) .ba-prompt', 'width', width, height), 'auto', `prompt at ${width}x${height}`);
+  }
+  for (const [width, height] of [[601, 794], [768, 794], [768, 1024], [600, 794], [656, 655], [800, 601], [844, 390]]) {
+    assert.ok(!twoRows(width, height), `two rows at ${width}x${height}`);
   }
 });
 
@@ -1204,7 +1217,7 @@ test('on its side over 600px wide and 501-603px tall break apart and number bond
   }
 });
 
-test('on an upright window over 600px wide and up to 655px tall break apart and number bonds take 56px keys and keep the 256px prompt of the 72px keys', () => {
+test('on an upright window over 600px wide and up to 655px tall break apart and number bonds take 56px keys, and only the sideways 56px keys keep the 256px prompt of the 72px keys', () => {
   const prompt = ':is(.ba, .nb) .ba-prompt';
   // 800x540 is in the sideways block; 656x655 and 700x655 are sideways and over its 557px.
   const inside = [[601, 601], [601, 602], [601, 633], [620, 633], [601, 655], [640, 655], [655, 655], [800, 540]];
@@ -1212,7 +1225,8 @@ test('on an upright window over 600px wide and up to 655px tall break apart and 
   for (const tool of ['.ba', '.nb']) {
     for (const [width, height] of inside) {
       assert.equal(toolKey(tool, width, height), '56px', `${tool} at ${width}x${height}`);
-      assert.equal(lastValue(prompt, 'width', width, height), '256px', `${prompt} at ${width}x${height}`);
+      // Upright, the two rows of six keys reach 793px tall, so the prompt takes their auto width.
+      assert.equal(lastValue(prompt, 'width', width, height), width > height ? '256px' : 'auto', `${prompt} at ${width}x${height}`);
     }
     for (const [width, height] of outside) {
       assert.equal(toolKey(tool, width, height), '72px', `${tool} at ${width}x${height}`);
