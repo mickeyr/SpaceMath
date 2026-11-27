@@ -184,8 +184,8 @@ Two or three sentences on the decision, citing the code you looked at.
   never posted. The factory refuses to move the job when an ACCEPT, NEEDS-INFO
   or REJECT has none, or an empty one.
 - `## Follow-ups` is for ACCEPT only. On `advance <id> spec` the factory files
-  one `factory` issue per entry, held by a `Depends on #<this issue>` line, so
-  each one comes back through intake after this one is done. Every piece of
+  one `factory:proposed` issue per entry, held by a `Depends on #<this issue>` line;
+  it comes back through intake only once a person labels it `factory`. Every piece of
   work the issue asked for that you cut to keep the PR small gets an entry:
   work that is cut and has no entry is lost, since this issue closes when its
   PR merges. There is no limit on the number of entries, and an issue the

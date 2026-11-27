@@ -65,6 +65,10 @@ JOBS = FACTORY / "jobs"
 BIN = FACTORY / "bin"
 CONFIG = json.loads((FACTORY / "config.json").read_text())
 LABELS = CONFIG["labels"]
+# Follow-ups wait for a person: queued straight away, each job's follow-ups became jobs
+# that filed more, and 8 issues grew into 302 near-duplicate ones.
+PROPOSED = (f"It is labeled `{LABELS['proposed']}`, which the factory doesn't build. "
+            f"To have it built, label it `{LABELS['queue']}`.")
 BASE = CONFIG["base_branch"]
 MARKER = "<!-- factory -->"
 # Where the issues and pull requests live: {"type": "github"}, or {"type": "gitea", "url": "https://git.example.com"}.
@@ -552,7 +556,7 @@ def file_follow_ups(job, entries):
             continue
         depends = f"Depends on #{source}" + "".join(f", #{numbers[n]}" for n in e["needs"])
         body = (f"{e['body']}\n\nThis was part of the request in #{source}, left out of that change to keep it "
-                f"small. The factory will pick it up once #{source} is closed.\n\n{depends}\n\n{marker}")
+                f"small. {PROPOSED}\n\n{depends}\n\n{marker}")
         numbers[e["k"]] = filed(mine, e["title"], body)
     return "\n\n### Follow-up issues\n\n" + "\n".join(f"- #{numbers[e['k']]} {e['title']}" for e in entries)
 
@@ -586,7 +590,7 @@ def file_late_follow_ups(job, late):
                 continue
             depends = f"Depends on #{source}" + "".join(f", #{numbers[n]}" for n in e["needs"])
             body = (f"{e['body']}\n\nThis came up while building #{source} and was left out of that change. "
-                    f"The factory will pick it up once #{source} is closed.\n\n{depends}\n\n{marker}")
+                    f"{PROPOSED}\n\n{depends}\n\n{marker}")
             numbers[e["k"]] = filed(mine, e["title"], body)
             new.append(f"- #{numbers[e['k']]} {e['title']}")
     if new:
@@ -619,14 +623,14 @@ def same_follow_up(issues, title):
 
 def filed(issues, title, body):
     """File a follow-up and add it to `issues`, so a later entry with the same title reuses it."""
-    number = create_issue(title, body)["number"]
+    number = create_issue(title, body, LABELS["proposed"])["number"]
     issues.append({"number": number, "title": title, "body": body})
     return number
 
 
-def create_issue(title, body):
+def create_issue(title, body, label=None):
     return api_json("issues", "-X", "POST", "-f", f"title={title}", "-f", f"body={body}",
-                    "-f", f"labels[]={LABELS['queue']}")
+                    "-f", f"labels[]={label or LABELS['queue']}")
 
 
 def file_slices(job, slices):
