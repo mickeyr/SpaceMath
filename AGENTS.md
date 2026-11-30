@@ -42,7 +42,8 @@ cancels a quick second single-finger tap on `.play` so iPad Safari can't
 double-tap zoom, and presses the tapped button or link itself, so a new
 play-screen button needs nothing of its own; a new play-screen control that
 acts on anything other than `click` or pointer events must be checked against
-it.
+it. It hears each lift on the touched element, not the document, because the
+disk table redraws a touched column before its `touchend`.
 A tool view whose redraw rebuilds or moves its keypad puts focus back on the
 keypad's `1`, without scrolling, when the keypad held focus; on the disk table,
 focus on the action button stays on the redrawn button, or goes to the keypad
