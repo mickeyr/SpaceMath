@@ -12,12 +12,13 @@ export function liftsInside(rect, point) {
 
 export function guardDoubleTap(doc) {
   let lastLift = null;
-  doc.addEventListener('touchend', (event) => {
+  const inPlay = new WeakMap();
+  const onLift = (event) => {
     const lift = {
       time: event.timeStamp,
       down: event.touches.length,
       lifted: event.changedTouches.length,
-      inPlay: event.target.closest('.play') !== null,
+      inPlay: inPlay.get(event.target) === true,
     };
     const cancels = cancelsTap(lastLift, lift);
     if (lift.down === 0 && lift.lifted === 1) lastLift = lift.time;
@@ -30,5 +31,12 @@ export function guardDoubleTap(doc) {
     if (control?.isConnected && liftsInside(control.getBoundingClientRect(), { x: touch.clientX, y: touch.clientY })) {
       control.click();
     }
-  }, { passive: false });
+  };
+  // A touch's end goes to the element it started on even when that element has left the page, and the disk table
+  // redraws the touched column on pointerup, before touchend, so the lift is heard on the element itself, and whether
+  // it is on the play screen is read while it still is.
+  doc.addEventListener('touchstart', (event) => {
+    inPlay.set(event.target, event.target.closest('.play') !== null);
+    event.target.addEventListener('touchend', onLift, { passive: false });
+  });
 }
