@@ -23,6 +23,7 @@ import { drawSpace } from './ui/space-view.js';
 import { drawHelper } from './ui/helper-view.js';
 import { drawReady, drawStoryPanel } from './ui/story-view.js';
 import { widestLine } from './ui/focus-text.js';
+import { guardDoubleTap } from './ui/double-tap.js';
 import { wholeWordParts } from './ui/whole-word.js';
 import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, placeLabel } from './ui/map-view.js';
 import { nameSpeaker, speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
@@ -59,6 +60,7 @@ let tool = Object.keys(TOOLS)[0];
 const app = document.getElementById('app');
 const announcer = document.getElementById('announcer');
 document.addEventListener('gesturestart', (e) => e.preventDefault());
+guardDoubleTap(document);
 
 // The ore the helpers have trickled since the page loaded. It is never saved, so each load is a new sitting.
 let sitting = 0;

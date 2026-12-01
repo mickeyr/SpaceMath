@@ -754,7 +754,7 @@ class FollowUpsTest(unittest.TestCase):
 
 def filed_body(text, source, k, depends):
     return (f"{text}\n\nThis was part of the request in #{source}, left out of that change to keep it small. "
-            f"The factory will pick it up once #{source} is closed."
+            "It is labeled `factory:proposed`, which the factory doesn't build. To have it built, label it `factory`."
             f"\n\nDepends on {depends}\n\n<!-- factory follow-up of #{source}, entry {k} -->")
 
 
@@ -780,9 +780,9 @@ class IntakeFollowUpsTest(JobFilesTest):
         creates = [c for c in self.gh.calls if self.gh.key(c) == self.CREATE]
         self.assertEqual(creates, [
             ["api", "repos/o/r/issues", "-X", "POST", "-f", "title=Add the export endpoint",
-             "-f", "body=" + filed_body("Export every consumer as CSV.", 5, 1, "#5"), "-f", "labels[]=factory"],
+             "-f", "body=" + filed_body("Export every consumer as CSV.", 5, 1, "#5"), "-f", "labels[]=factory:proposed"],
             ["api", "repos/o/r/issues", "-X", "POST", "-f", "title=Schedule the export",
-             "-f", "body=" + filed_body("Run the export nightly.", 5, 2, "#5, #41"), "-f", "labels[]=factory"]])
+             "-f", "body=" + filed_body("Run the export nightly.", 5, 2, "#5, #41"), "-f", "labels[]=factory:proposed"]])
         self.assertIn(["api", "repos/o/r/issues?creator=op&state=all&per_page=100&page=1"], self.gh.calls)
         keys = self.gh.keys()
         self.assertLess(max(i for i, k in enumerate(keys) if k == self.CREATE),
@@ -850,7 +850,7 @@ class IntakeFollowUpsTest(JobFilesTest):
     def test_filed_body_reads_back_as_a_follow_up_with_its_dependencies(self):
         body = filed_body("<body>", 5, 1, "#5")
         self.assertEqual(body, "<body>\n\nThis was part of the request in #5, left out of that change to keep it "
-                               "small. The factory will pick it up once #5 is closed.\n\nDepends on #5\n\n"
+                               "small. It is labeled `factory:proposed`, which the factory doesn't build. To have it built, label it `factory`.\n\nDepends on #5\n\n"
                                "<!-- factory follow-up of #5, entry 1 -->")
         self.assertEqual(job.dependencies(filed_body("Run it.", 5, 2, "#5, #41")), [5, 41])
 
@@ -1747,8 +1747,8 @@ class MergeTest(JobFilesTest):
         # move to merged then finds every issue the move to merging filed.
         filed, create = [], job.create_issue
 
-        def create_and_list(title, body):
-            made = create(title, body)
+        def create_and_list(title, body, label=None):
+            made = create(title, body, label)
             filed.append(issue(made["number"], author="op", body=body))
             return made
 
@@ -1803,7 +1803,7 @@ class MergeTest(JobFilesTest):
         self.write("round-1/review-ui.md", "PASS\n\n## Follow-ups\n### 1. Name the buttons\nAgain.\n"
                                            "\n### 2. Then test them\nNeeds: 1\nBody.\n")
         self.write("decision.md", "ESCALATE\n\n## Why\nx\n")
-        replace(self, create_issue=lambda title, body: {"number": {"Name the buttons": 42,
+        replace(self, create_issue=lambda title, body, label=None: {"number": {"Name the buttons": 42,
                                                                     "Then test them": 43}[title]})
         job.save(job.advance(job.sync(j), "merged"))
         [said] = [c[-1] for c in self.gh.calls if self.gh.key(c) == self.COMMENT]

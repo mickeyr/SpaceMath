@@ -394,8 +394,8 @@ at most 120 characters), then an optional `Needs: <j>[, <j>...]` line naming
 earlier entries of this file it builds on, then a body for a reader with no
 context: what exists today, what is missing, and what to build. Write no
 `Depends on` line and no `<!-- factory` text, and nothing in the section but
-entries. Before the PR merges, the factory files one `factory` issue per
-entry, held until this issue is closed. There is no limit on the number of
+entries. Before the PR merges, the factory files one `factory:proposed` issue per
+entry, which the factory builds only once a person labels it `factory`. There is no limit on the number of
 entries. Omit the section when you have none. The factory refuses to move the
 job while the section breaks this format.
 

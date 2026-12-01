@@ -387,11 +387,13 @@ new feature, ask.
 
 - Only issues labeled `factory` run. Labels need triage or write access, so the
   label is the trust boundary. `job create` refuses unlabeled issues.
-- The factory itself applies the `factory` label only to the follow-up issues
-  `job advance <id> spec` files from intake's `## Follow-ups` and the slices
-  `job advance <id> split` files from its `## Slices`. Their number has no
-  limit, and an issue the factory filed (a follow-up or a slice) files its
-  own in turn: work left out of a change is never dropped. The steps after
+- The factory itself applies the `factory` label only to the slices
+  `job advance <id> split` files from intake's `## Slices`. Follow-up issues
+  (from intake's `## Follow-ups` on `job advance <id> spec`, and from the later
+  steps below) get `factory:proposed` instead, which the queue ignores: a
+  person reads them and labels the ones worth building `factory`. Queued
+  straight away, every job's follow-ups became jobs that filed more, and 8
+  issues grew into 302. The steps after
   intake list theirs under `## Follow-ups` in `spec.md`, `build.md`, the last
   round's reviews and `decision.md`; `job merge` files those before it merges,
   and `job queue` files them for a PR a person merged. When `job` refuses a
