@@ -3,7 +3,8 @@
 // Well below full, so an effect sits under the read-aloud voice.
 export const VOLUME = 0.15;
 
-// Each note is { at, length } in seconds from the effect's start, its pitch in Hz and its oscillator wave.
+// Each note is { at, length } in seconds from the effect's start, its pitch in Hz and its oscillator wave. A note with
+// `to` slides from `freq` to that pitch in Hz by its end.
 export const EFFECTS = {
   // C, E, G, then the high C held: a short run up that sounds like "done!".
   solved: [
@@ -12,7 +13,41 @@ export const EFFECTS = {
     { at: 0.2, length: 0.12, freq: 783.99, wave: 'triangle' },
     { at: 0.3, length: 0.45, freq: 1046.5, wave: 'triangle' },
   ],
+  // Three even beeps, like a computer calling for attention.
+  signal: [
+    { at: 0, length: 0.1, freq: 880, wave: 'square' },
+    { at: 0.18, length: 0.1, freq: 880, wave: 'square' },
+    { at: 0.36, length: 0.1, freq: 880, wave: 'square' },
+  ],
+  // A low buzz climbing under a whoosh that climbs faster: the engines firing and the rocket rising. The whoosh comes
+  // in once the buzz has faded, so the two together stay near VOLUME.
+  liftoff: [
+    { at: 0, length: 0.95, freq: 55, to: 110, wave: 'sawtooth' },
+    { at: 0.2, length: 0.75, freq: 300, to: 1200, wave: 'triangle' },
+  ],
+  // The engines winding down, then a low thump as the legs touch the ground.
+  landing: [
+    { at: 0, length: 0.4, freq: 600, to: 200, wave: 'triangle' },
+    { at: 0.4, length: 0.4, freq: 110, to: 40, wave: 'sawtooth' },
+  ],
+  // Short blips at uneven pitches and gaps, so they crackle like a radio finding its station.
+  radio: [
+    { at: 0, length: 0.04, freq: 1800, wave: 'square' },
+    { at: 0.06, length: 0.03, freq: 900, wave: 'square' },
+    { at: 0.1, length: 0.05, freq: 2400, wave: 'square' },
+    { at: 0.19, length: 0.03, freq: 1200, wave: 'square' },
+    { at: 0.24, length: 0.06, freq: 3000, wave: 'square' },
+    { at: 0.33, length: 0.03, freq: 700, wave: 'square' },
+    { at: 0.37, length: 0.05, freq: 2000, wave: 'square' },
+    { at: 0.45, length: 0.04, freq: 1500, wave: 'square' },
+  ],
 };
+
+// The story scenes that sound, each by the effect of its own name. Every other scene, story break and ending panel is
+// silent.
+const SCENE_SOUNDS = Object.freeze(['signal', 'liftoff', 'landing', 'radio']);
+
+export const sceneSound = (id) => (SCENE_SOUNDS.includes(id) ? id : null);
 
 const ATTACK = 0.01;
 const SILENT = 0.001;
@@ -57,12 +92,17 @@ export function makeSounds(env, { isOn, isSpeaking }) {
       out.gain.value = VOLUME;
       out.connect(context.destination);
       const now = context.currentTime;
-      for (const { at, length, freq, wave } of notes) {
+      for (const { at, length, freq, to, wave } of notes) {
         const start = now + at;
         const end = start + length;
         const oscillator = context.createOscillator();
         oscillator.type = wave;
-        oscillator.frequency.value = freq;
+        if (to === undefined) {
+          oscillator.frequency.value = freq;
+        } else {
+          oscillator.frequency.setValueAtTime(freq, start);
+          oscillator.frequency.exponentialRampToValueAtTime(to, end);
+        }
         // A fast rise and a fade to near silence, so no note starts or ends with a click.
         const envelope = context.createGain();
         envelope.gain.setValueAtTime(0, start);

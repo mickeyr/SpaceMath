@@ -32,7 +32,7 @@ import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, place
 import {
   isSpeaking, nameSpeaker, onSpeechStart, speakerButton, speakerLine, stopSpeaking,
 } from './ui/speaker-view.js';
-import { makeSounds } from './sound.js';
+import { makeSounds, sceneSound } from './sound.js';
 import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
@@ -265,11 +265,16 @@ function showStory(panels, lastLabel, after) {
     clearTimeout(announce);
     announcer.textContent = '';
     stopSpeaking();
+    sounds?.stop();
   };
   const next = button('Next', () => {
     const following = nextPanel(panels, index);
-    if (following === null) after();
-    else drawPanel(following);
+    if (following === null) {
+      after();
+    } else {
+      drawPanel(following);
+      playScene();
+    }
   }, 'start story-next');
   const buttons = h('div', 'story-buttons');
   buttons.append(button('Skip', after, 'secondary story-skip'), next);
@@ -302,8 +307,16 @@ function showStory(panels, lastLabel, after) {
     }, 100);
   }
 
+  // After quiet has stopped any reading, which makes isSpeaking false at once, so the scene's effect is not skipped.
+  function playScene() {
+    const effect = sceneSound(panels[index].id);
+    if (effect) sounds?.play(effect);
+  }
+
   drawPanel(0);
   show(story, quiet);
+  // Only once show has run the last screen's cleanup, which may stop sounds.
+  playScene();
   next.focus();
 }
 
@@ -715,7 +728,9 @@ function showFlight(from, to, land) {
   show(screen, () => {
     clearTimeout(timer);
     document.removeEventListener('keydown', onKey);
+    sounds?.stop();
   });
+  sounds?.play('liftoff');
   heading.focus();
 }
 

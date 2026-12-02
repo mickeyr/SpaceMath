@@ -367,10 +367,21 @@ One space world; both modes feed it.
 - **Reading.** Short lines on screen, with a speaker button that reads them
   aloud using the browser's built-in speech.
 - **Sounds.** Effects are made in the browser with the Web Audio API, so the
-  game ships no sound files and loads nothing for them. Today there is one: a
-  short rising jingle, under a second, each time a problem is solved, on
-  every tool and in every mode, the same for a first-try solve and a later
-  one. The rules every effect follows:
+  game ships no sound files and loads nothing for them. There are five, each
+  under a second:
+  - `solved`: a short rising jingle each time a problem is solved, on every
+    tool and in every mode, the same for a first-try solve and a later one.
+  - `signal`: three beeps on the story scene where the computer picks up the
+    signal.
+  - `liftoff`: a rising blast-off rumble on the liftoff scene, and on the
+    flight screen between two places on the map (which reduced motion skips).
+  - `landing`: a falling touchdown on the landing scene.
+  - `radio`: a crackle of short blips on the radio message scene.
+
+  The scenes sound the same in "Watch the story". No other story scene, story
+  break, ending panel or button has a sound. A scene's effect stops when the
+  scene is left, and the flight's when the flight ends. The rules every
+  effect follows:
   - Never over read-aloud. An effect due while a line is being read is
     skipped, not saved for later, and an effect still sounding stops when a
     line starts being read. Read-aloud is never cut or delayed by an effect.

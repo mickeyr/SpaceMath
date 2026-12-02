@@ -165,10 +165,15 @@ argument, and a line rewritten in place under the same button calls
 `nameSpeaker`.
 Sound effects live in `src/sound.js`: `EFFECTS` holds each effect's notes,
 `VOLUME` is the one level for all of them, and `makeSounds` makes the player.
+A note with an optional `to` slides its pitch from `freq` to `to` by its end.
 `src/main.js` makes the page's one `sounds` and unlocks its audio from
 capture-phase `pointerdown`, `pointerup` and `keydown` listeners on
 `document`, because iPad Safari starts audio only inside a tap or key press.
 A new effect is one `EFFECTS` entry plus one `sounds?.play('<name>')` call.
+A story scene's effect is one `EFFECTS` entry named for the scene's panel id
+plus that id in `sceneSound`'s list in `src/sound.js`: `showStory` plays it
+for every scene it draws and stops it when the scene is left. `showFlight`
+plays `liftoff` and stops it when the flight ends.
 Effects never play over read-aloud: `play` skips while `isSpeaking` in
 `src/ui/speaker-view.js` is true, and `onSpeechStart` stops a sounding effect.
 The save's `sound` field (on unless saved `false`) turns them off, set by the

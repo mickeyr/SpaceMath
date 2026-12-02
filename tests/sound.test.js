@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EFFECTS, VOLUME, makeSounds } from '../src/sound.js';
+import { EFFECTS, VOLUME, makeSounds, sceneSound } from '../src/sound.js';
 import { makeSpeaker } from '../src/speech.js';
+import { ARRIVAL, BREAKS, ENDING, OPENING, STORY } from '../src/story.js';
 import { fakeEnv } from './fake-speech.js';
 
 class FakeParam {
@@ -132,21 +133,24 @@ test('making the sounds creates no audio context', () => {
   assert.equal(audio.contexts.length, 0);
 });
 
-test('with sound off, unlock and play create no context and start nothing', () => {
-  const audio = fakeAudio();
-  const sounds = soundsOn(audio, { isOn: always(false) });
-  sounds.unlock();
-  sounds.play('solved');
-  assert.equal(audio.contexts.length, 0);
-  assert.equal(audio.oscillators.length, 0);
-});
+for (const name of Object.keys(EFFECTS)) {
+  test(`with sound off, unlock and play('${name}') create no context and start nothing`, () => {
+    const audio = fakeAudio();
+    const sounds = soundsOn(audio, { isOn: always(false) });
+    sounds.unlock();
+    sounds.play(name);
+    assert.equal(audio.contexts.length, 0);
+    assert.equal(audio.oscillators.length, 0);
+  });
 
-test('play before any unlock creates no context and starts nothing', () => {
-  const audio = fakeAudio();
-  soundsOn(audio).play('solved');
-  assert.equal(audio.contexts.length, 0);
-  assert.equal(audio.oscillators.length, 0);
-});
+  test(`play('${name}') before any unlock creates no context, starts nothing, and logs or throws nothing`, () =>
+    quietly(() => {
+      const audio = fakeAudio();
+      soundsOn(audio).play(name);
+      assert.equal(audio.contexts.length, 0);
+      assert.equal(audio.oscillators.length, 0);
+    }));
+}
 
 test('unlock makes one context, resumes it while suspended, and a second unlock makes no second context', async () => {
   const audio = fakeAudio({ state: 'suspended' });
@@ -189,26 +193,29 @@ test('a running context plays every note through its envelope into one gain at V
   assert.deepEqual(out.connected, [context.destination]);
 });
 
-for (const state of ['suspended', 'interrupted', 'closed']) {
-  test(`a ${state} context plays nothing, and the skipped effect never plays once it runs`, () => {
-    const audio = fakeAudio({ state });
-    const sounds = soundsOn(audio);
+for (const name of Object.keys(EFFECTS)) {
+  for (const state of ['suspended', 'interrupted', 'closed']) {
+    test(`a ${state} context plays nothing of '${name}', logs or throws nothing, and never plays it once it runs`, () =>
+      quietly(() => {
+        const audio = fakeAudio({ state });
+        const sounds = soundsOn(audio);
+        sounds.unlock();
+        sounds.play(name);
+        assert.equal(audio.oscillators.length, 0);
+        audio.contexts[0].state = 'running';
+        sounds.unlock();
+        assert.equal(audio.oscillators.length, 0);
+      }));
+  }
+
+  test(`while a line is being read aloud, play('${name}') starts nothing`, () => {
+    const audio = fakeAudio();
+    const sounds = soundsOn(audio, { isSpeaking: always(true) });
     sounds.unlock();
-    sounds.play('solved');
-    assert.equal(audio.oscillators.length, 0);
-    audio.contexts[0].state = 'running';
-    sounds.unlock();
+    sounds.play(name);
     assert.equal(audio.oscillators.length, 0);
   });
 }
-
-test('while a line is being read aloud, play starts nothing', () => {
-  const audio = fakeAudio();
-  const sounds = soundsOn(audio, { isSpeaking: always(true) });
-  sounds.unlock();
-  sounds.play('solved');
-  assert.equal(audio.oscillators.length, 0);
-});
 
 test('turning sound off after audio started stops later effects from playing', () => {
   const audio = fakeAudio();
@@ -251,21 +258,42 @@ test('a second play cuts off the first effect before starting its own notes', ()
   assert.ok(second.every((o) => !audio.cutOff(o)));
 });
 
-test('a line starting to be read cuts off a sounding effect, and the line is still read in full', () => {
+for (const name of Object.keys(EFFECTS)) {
+  test(`a line starting to be read cuts off every note of '${name}', and the line is still read in full`, () => {
+    const speech = fakeEnv();
+    const speaker = makeSpeaker(speech.env);
+    const audio = fakeAudio();
+    const sounds = soundsOn(audio, { isSpeaking: speaker.isSpeaking });
+    speaker.onStart(() => sounds.stop());
+    sounds.unlock();
+    sounds.play(name);
+    assert.equal(audio.started().length, EFFECTS[name].length);
+    speaker.line('Count up from 38.', () => {})();
+    assert.ok(audio.oscillators.every(audio.cutOff));
+    assert.deepEqual(speech.calls, [['cancel'], ['speak', 'Count up from 38.']], 'only the tap itself cancels');
+    sounds.play(name);
+    assert.equal(audio.oscillators.length, EFFECTS[name].length, 'no effect starts over the line');
+    assert.deepEqual(speech.calls.at(-1), ['speak', 'Count up from 38.']);
+  });
+}
+
+test('Next while a line is read: stopping the reading first lets the next scene\'s radio play in full', () => {
   const speech = fakeEnv();
   const speaker = makeSpeaker(speech.env);
   const audio = fakeAudio();
   const sounds = soundsOn(audio, { isSpeaking: speaker.isSpeaking });
   speaker.onStart(() => sounds.stop());
   sounds.unlock();
-  sounds.play('solved');
-  assert.equal(audio.started().length, EFFECTS.solved.length);
-  speaker.line('Count up from 38.', () => {})();
-  assert.ok(audio.oscillators.every(audio.cutOff));
-  assert.deepEqual(speech.calls, [['cancel'], ['speak', 'Count up from 38.']], 'only the tap itself cancels');
-  sounds.play('solved');
-  assert.equal(audio.oscillators.length, EFFECTS.solved.length, 'no effect starts over the line');
-  assert.deepEqual(speech.calls.at(-1), ['speak', 'Count up from 38.']);
+  speaker.line('A message is coming in.', () => {})();
+  assert.equal(speaker.isSpeaking(), true);
+  speaker.stop();
+  sounds.play('radio');
+  assert.equal(audio.started().length, EFFECTS.radio.length);
+  assert.ok(audio.oscillators.every((o) => !audio.cutOff(o)));
+  const cancelled = speech.calls.findLastIndex(([call]) => call === 'cancel');
+  assert.ok(cancelled !== -1);
+  const readAfter = speech.calls.slice(cancelled + 1).filter(([call]) => call === 'speak');
+  assert.deepEqual(readAfter, [], 'nothing is read after the cancel');
 });
 
 test('a constructor that throws is caught, logs nothing, and the next unlock tries again', () =>
@@ -308,15 +336,90 @@ test('an effect that is not in EFFECTS throws, naming it and where to add it', (
 });
 
 test('every effect is quiet, short and made of well-formed notes, and the solve jingle rises', () => {
+  assert.deepEqual(Object.keys(EFFECTS).sort(), ['landing', 'liftoff', 'radio', 'signal', 'solved']);
   assert.ok(VOLUME > 0 && VOLUME <= 0.25);
   for (const [name, notes] of Object.entries(EFFECTS)) {
     assert.ok(notes.length > 0, name);
-    for (const { at, length, freq, wave } of notes) {
+    for (const note of notes) {
+      const { at, length, freq, wave } = note;
       assert.ok(at >= 0 && length > 0 && at + length <= 1, `${name} ends by a second`);
       assert.ok(freq > 0, name);
+      if ('to' in note) assert.ok(typeof note.to === 'number' && note.to > 0, `${name} slides to a pitch above 0`);
       assert.ok(['sine', 'square', 'sawtooth', 'triangle'].includes(wave), name);
     }
   }
   const pitches = EFFECTS.solved.map((note) => note.freq);
   assert.deepEqual(pitches, [...pitches].sort((a, b) => a - b));
+});
+
+for (const name of ['signal', 'liftoff', 'landing', 'radio']) {
+  test(`'${name}' starts one oscillator per note with its wave, pitch and start, sliding each note with a to`, () => {
+    const audio = fakeAudio();
+    const sounds = soundsOn(audio);
+    sounds.unlock();
+    sounds.play(name);
+    const [context] = audio.contexts;
+    const started = audio.started();
+    assert.equal(started.length, EFFECTS[name].length);
+    started.forEach((oscillator, i) => {
+      const { at, length, freq, to, wave } = EFFECTS[name][i];
+      const start = context.currentTime + at;
+      assert.equal(oscillator.type, wave);
+      assert.equal(oscillator.started, start);
+      if (to === undefined) {
+        assert.equal(oscillator.frequency.value, freq);
+        assert.deepEqual(oscillator.frequency.changes, []);
+      } else {
+        assert.deepEqual(oscillator.frequency.changes, [['set', freq, start], ['exponential', to, start + length]]);
+      }
+    });
+  });
+}
+
+test('every solved note holds its pitch, with no scheduled pitch change', () => {
+  const audio = fakeAudio();
+  const sounds = soundsOn(audio);
+  sounds.unlock();
+  sounds.play('solved');
+  assert.equal(audio.started().length, EFFECTS.solved.length);
+  for (const oscillator of audio.started()) assert.deepEqual(oscillator.frequency.changes, []);
+});
+
+test('the signal is two to four beeps of one wave and pitch, each after the one before has ended', () => {
+  const beeps = EFFECTS.signal;
+  assert.ok(beeps.length >= 2 && beeps.length <= 4);
+  assert.equal(new Set(beeps.map((b) => b.wave)).size, 1);
+  assert.equal(new Set(beeps.map((b) => b.freq)).size, 1);
+  assert.ok(beeps.every((b) => !('to' in b)));
+  for (let i = 1; i < beeps.length; i += 1) assert.ok(beeps[i].at >= beeps[i - 1].at + beeps[i - 1].length);
+});
+
+test('the liftoff has a note that slides upward', () => {
+  assert.ok(EFFECTS.liftoff.some((note) => 'to' in note && note.to > note.freq));
+});
+
+test('the landing\'s last-ending note slides downward', () => {
+  const ends = EFFECTS.landing.map((note) => note.at + note.length);
+  const last = EFFECTS.landing.filter((note, i) => ends[i] === Math.max(...ends));
+  assert.equal(last.length, 1, 'one note ends last');
+  assert.ok('to' in last[0] && last[0].to < last[0].freq);
+});
+
+test('the radio is a crackle of three or more blips, each no longer than 0.1 s', () => {
+  assert.ok(EFFECTS.radio.length >= 3);
+  assert.ok(EFFECTS.radio.every((note) => note.length <= 0.1));
+});
+
+test('sceneSound gives the effect of each sounding story scene and null for every other panel', () => {
+  for (const id of ['signal', 'liftoff', 'landing', 'radio']) {
+    assert.equal(sceneSound(id), id);
+    assert.ok(id in EFFECTS, `${id} is an effect`);
+  }
+  assert.ok(OPENING.some((panel) => panel.id === 'signal'));
+  for (const id of ['liftoff', 'landing', 'radio']) assert.ok(ARRIVAL.some((panel) => panel.id === id), id);
+  const sounding = ['signal', 'liftoff', 'landing', 'radio'];
+  const panels = [STORY, ENDING, ...Object.values(BREAKS)].flat();
+  assert.ok(panels.some((panel) => panel.id === 'touchdown'), 'the story break touchdown is checked');
+  for (const { id } of panels) if (!sounding.includes(id)) assert.equal(sceneSound(id), null, id);
+  assert.equal(sceneSound('nope'), null);
 });
