@@ -267,11 +267,19 @@ A whole with two parts beneath it, used to reach a round number.
   2A lesson 5).
 - Subtraction, "take from the ten": `73 − 47`. He names the ten just above
   `47` (`50`), splits `73` into `50` and `23`, then `50 − 47 = 3`, then
-  `3 + 23 = 26`. When the second number is a round ten, he takes from the
-  hundred (`143 − 90` → `100` and `43`).
-- Problems that don't suit a bond (nothing to make, or the round number is
-  bigger than the first number) are not offered with this tool; another
-  problem is drawn.
+  `3 + 23 = 26`. The bond takes from the next ten only when the number taken
+  away ends in 7, 8 or 9. It takes from the next hundred when that number is
+  90 to 99 past a hundred (`145 − 94` → `100` and `45`, then `100 − 94 = 6`,
+  then `6 + 45 = 51`) or is a round ten (`143 − 90` → `100` and `43`). Eureka
+  Math² only says "close"; the limits of 3 below a ten and 10 below a hundred
+  are mine (issue #526), not the curriculum's. Whenever the round number is a
+  hundred, the prompt and the wrong-answer line say "hundred" (`145 − 98`
+  asks which hundred comes just after `98`).
+- Problems that don't suit a bond (nothing to make, the round number is
+  bigger than the first number, or the number taken away is not close to its
+  next ten or hundred) are not offered with this tool. Mine says so in a line
+  read aloud ("14 is not close to the next ten or hundred. Try another way."
+  for `52 − 14`); Practice draws another problem.
 - Every bubble and each equation result is typed and checked in order.
 
 ### Place value disks: written form alongside — *from curriculum research; details my call*

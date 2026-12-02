@@ -228,6 +228,14 @@ test('picking a method in Mine opens the very problem dealt, or refuses it, and 
   assert.ok(refused > 0, 'no pick was refused, so the refusal path went untested');
 });
 
+test('number bonds refuses a take-away not close to its next ten or hundred, and opens one 90 to 99 past a hundred', () => {
+  const refused = pickMethod('bonds', { a: 52, b: 14, op: '-' }, FRESH);
+  assert.deepEqual(refused, { refusal: { reason: 'bond-not-close', b: 14 } });
+  assert.equal(say(refused.refusal), '14 is not close to the next ten or hundred. Try another way.');
+  const problem = { a: 145, b: 94, op: '-' };
+  assert.deepEqual(pickMethod('bonds', problem, FRESH), { tool: 'bonds', problem, lesson: null });
+});
+
 // The removed reason is built from its parts, so a search for it finds nothing left anywhere in the repo.
 test('the tutorial no longer refuses a method, so it has no message for that', () => {
   const reason = ['tutorial', 'pick'].join('-');

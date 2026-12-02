@@ -6,7 +6,8 @@ const REASONS = [
   'bad-size', 'mixed-places', 'off-line', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
   'mixed-columns', 'not-ten', 'fewer-than-ten', 'wrong-column', 'took-enough', 'nothing-to-take', 'regroup-first', 'take-first', 'wrong-total', 'needed-here', 'not-needed',
   'wrong-part', 'needs-regroup', 'needs-give', 'wrong-place', 'wrong-combine', 'wrong-hop-total',
-  'wrong-gap', 'wrong-round', 'wrong-rest', 'bond-round-hundred', 'bond-too-small', 'bond-round-too-big', 'breakapart-not-yet',
+  'wrong-gap', 'wrong-round', 'wrong-rest', 'bond-round-hundred', 'bond-too-small', 'bond-round-too-big', 'bond-not-close',
+  'breakapart-not-yet',
 ];
 
 test('every refusal reason has a sentence', () => {
@@ -64,6 +65,7 @@ test('why number bonds cannot show a problem', () => {
   assert.equal(say({ reason: 'bond-round-hundred', n: 300 }), '300 is already a round hundred. Try another way.');
   assert.equal(say({ reason: 'bond-too-small', a: 47, b: 3, round: 50 }), '47 + 3 does not go past 50. Try another way.');
   assert.equal(say({ reason: 'bond-round-too-big', a: 73, b: 40, round: 100 }), '40 rounds up to 100, and 73 is not bigger. Try another way.');
+  assert.equal(say({ reason: 'bond-not-close', b: 14 }), '14 is not close to the next ten or hundred. Try another way.');
 });
 
 test('why break apart cannot split a take-away yet', () =>

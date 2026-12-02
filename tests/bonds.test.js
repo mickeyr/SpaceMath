@@ -43,6 +43,29 @@ test('a round ten goes to the next hundred', () => {
   assert.equal(newBond({ a: 143, b: 90, op: '-' }).steps[0].unit, 100);
 });
 
+test('taking away from 90 to 99 or a round ten takes from the next hundred, and 7, 8 or 9 from the next ten', () => {
+  for (const [a, b, want, unit] of [
+    [145, 94, [100, 45, 6, 51], 100],
+    [145, 98, [100, 45, 2, 47], 100],
+    [143, 60, [100, 43, 40, 83], 100],
+    [145, 89, [90, 55, 1, 56], 10],
+    [52, 17, [20, 32, 3, 35], 10],
+    [245, 197, [200, 45, 3, 48], 100],
+  ]) {
+    const p = { a, b, op: '-' };
+    assert.deepEqual(wants(p), want, `${a} − ${b}`);
+    assert.equal(newBond(p).steps[0].unit, unit, `${a} − ${b}`);
+    assert.deepEqual(fillAll(p).filled, want, `${a} − ${b}`);
+  }
+});
+
+test('taking away a number not close to its next ten or hundred is refused before a round number too big', () => {
+  assert.deepEqual(bondRefusal({ a: 52, b: 14, op: '-' }), { reason: 'bond-not-close', b: 14 });
+  assert.deepEqual(bondRefusal({ a: 143, b: 64, op: '-' }), { reason: 'bond-not-close', b: 64 });
+  assert.deepEqual(bondRefusal({ a: 20, b: 14, op: '-' }), { reason: 'bond-not-close', b: 14 });
+  assert.deepEqual(bondRefusal({ a: 95, b: 94, op: '-' }), { reason: 'bond-round-too-big', a: 95, b: 94, round: 100 });
+});
+
 test('25 + 38 makes the ten with 38, the closer number, and splits 25: 2, 23, 40, 63', () => {
   const p = { a: 25, b: 38, op: '+' };
   const bond = newBond(p);
@@ -99,7 +122,7 @@ test('problems that do not fit', () => {
   assert.equal(fits({ a: 300, b: 145, op: '+' }), false, '300 is a round hundred: no next ten or hundred to reach');
   assert.equal(fits({ a: 5, b: 5, op: '+' }), false, 'each gap equals the other number: nothing left for the other part');
   assert.equal(fits({ a: 40, b: 37, op: '+' }), false, '40 is a round ten: 60 to the next hundred is more than 37');
-  assert.equal(fits({ a: 47, b: 43, op: '-' }), false, '50 is more than 47');
+  assert.equal(fits({ a: 47, b: 43, op: '-' }), false, '43 is not close to the next ten or hundred');
   assert.equal(fits({ a: 50, b: 47, op: '-' }), false, '50 equals a: nothing left for the other part');
   assert.equal(fits({ a: 73, b: 40, op: '-' }), false, '40 is a round ten: 100 is more than 73');
   assert.equal(fits({ a: 500, b: 300, op: '-' }), false, '300 is a round hundred');
@@ -113,7 +136,7 @@ test('bondRefusal says why a problem does not fit', () => {
   assert.deepEqual(bondRefusal({ a: 5, b: 5, op: '+' }), { reason: 'bond-too-small', a: 5, b: 5, round: 10 });
   assert.deepEqual(bondRefusal({ a: 40, b: 38, op: '+' }), { reason: 'bond-too-small', a: 40, b: 38, round: 100 });
   assert.deepEqual(bondRefusal({ a: 40, b: 37, op: '+' }), { reason: 'bond-too-small', a: 40, b: 37, round: 100 });
-  assert.deepEqual(bondRefusal({ a: 47, b: 43, op: '-' }), { reason: 'bond-round-too-big', a: 47, b: 43, round: 50 });
+  assert.deepEqual(bondRefusal({ a: 47, b: 43, op: '-' }), { reason: 'bond-not-close', b: 43 });
   assert.deepEqual(bondRefusal({ a: 50, b: 47, op: '-' }), { reason: 'bond-round-too-big', a: 50, b: 47, round: 50 });
   assert.deepEqual(bondRefusal({ a: 73, b: 40, op: '-' }), { reason: 'bond-round-too-big', a: 73, b: 40, round: 100 });
 });
@@ -135,6 +158,7 @@ test('wrong round asks for the ten just after the second number', () => {
   const before = structuredClone(bond);
   assert.deepEqual(tryFill(bond, 40), { ok: false, reason: 'wrong-round', after: 47, unit: 10 });
   assert.deepEqual(tryFill(newBond({ a: 143, b: 90, op: '-' }), 90), { ok: false, reason: 'wrong-round', after: 90, unit: 100 });
+  assert.deepEqual(tryFill(newBond({ a: 145, b: 94, op: '-' }), 95), { ok: false, reason: 'wrong-round', after: 94, unit: 100 });
   assert.deepEqual(bond, before);
 });
 
@@ -215,6 +239,31 @@ test('every subtraction bond that fits splits and takes away correctly', () => {
     }
   }
   assert.ok(count > 1000, `only ${count} subtraction problems fit`);
+});
+
+// Written out from the rule in issue #526 rather than from takeFrom, so the sweep checks the code against it.
+function expectedRound(b) {
+  if (b % 100 === 0) return null;
+  if (b % 10 === 0 || b % 100 >= 90) return Math.ceil((b + 1) / 100) * 100;
+  if ([7, 8, 9].includes(b % 10)) return Math.ceil(b / 10) * 10;
+  return null;
+}
+
+test('taking away fits exactly when b is close to its next ten or hundred and that round number is below a', () => {
+  for (let a = 11; a <= 999; a++) {
+    for (let b = 10; b < a; b++) {
+      const p = { a, b, op: '-' };
+      const round = expectedRound(b);
+      const label = `${a} − ${b}`;
+      if (fits(p) !== (round !== null && round < a)) assert.fail(`${label}: fits is ${fits(p)}, expected round ${round}`);
+      if (!fits(p)) continue;
+      const { want, unit } = newBond(p).steps[0];
+      if (want !== round) assert.fail(`${label}: takes from ${want}, expected ${round}`);
+      if ((unit === 100) !== (want % 100 === 0)) assert.fail(`${label}: unit ${unit} for ${want}`);
+      if (unit === 10 && want - b > 3) assert.fail(`${label}: ${b} is ${want - b} below its ten`);
+      if (b % 10 !== 0 && want - b > 10) assert.fail(`${label}: ${b} is ${want - b} below its hundred`);
+    }
+  }
 });
 
 test('every level and operation has plenty of problems that fit', () => {

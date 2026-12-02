@@ -16,13 +16,26 @@ function tenMaker({ a, b }) {
   return gapB < a ? 'b' : 'a';
 }
 
+// Taking away takes from the next ten when b is 1 to 3 below it, or from the next hundred when b is a round ten or
+// 1 to 10 below it. Eureka Math² only says "close"; the limits are the author's (issue #526).
+function takeFrom(b) {
+  if (b % 100 === 0) return { refusal: { reason: 'bond-round-hundred', n: b } };
+  const unit = b % 10 === 0 || b % 100 >= 90 ? 100 : b % 10 >= 7 ? 10 : 0;
+  if (!unit) return { refusal: { reason: 'bond-not-close', b } };
+  return { unit, round: (Math.floor(b / unit) + 1) * unit };
+}
+
 export function bondRefusal(problem) {
   const { a, b, op } = problem;
-  const n = op === '-' ? b : tenMaker(problem) === 'a' ? a : b;
+  if (op === '-') {
+    const t = takeFrom(b);
+    if (t.refusal) return t.refusal;
+    return t.round < a ? null : { reason: 'bond-round-too-big', a, b, round: t.round };
+  }
+  const n = tenMaker(problem) === 'a' ? a : b;
   const r = roundAbove(n);
   if (!r) return { reason: 'bond-round-hundred', n };
-  if (op === '+') return r.round - n < a + b - n ? null : { reason: 'bond-too-small', a, b, round: r.round };
-  return r.round < a ? null : { reason: 'bond-round-too-big', a, b, round: r.round };
+  return r.round - n < a + b - n ? null : { reason: 'bond-too-small', a, b, round: r.round };
 }
 
 export const fits = (problem) => bondRefusal(problem) === null;
@@ -45,7 +58,7 @@ export function newBond(problem) {
     ];
     return { problem, split, steps, filled: [] };
   }
-  const { unit, round } = roundAbove(b);
+  const { unit, round } = takeFrom(b);
   const rest = a - round;
   const steps = [
     { kind: 'round', want: round, after: b, unit },

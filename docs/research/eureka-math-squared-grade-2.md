@@ -541,12 +541,17 @@ Differences:
    L5].
 2. **When to take from a ten.** Eureka Math² uses take from a ten when the
    number taken away is close to a ten, and take from a hundred when it is
-   close to a hundred. The game offers the bond for any problem its rules
-   accept (`bondRefusal` in `src/bonds.js`). Verified [ER3, 2C L18].
+   close to a hundred. The game now offers take from a ten only when the
+   number taken away is 1 to 3 below its next ten (it ends in 7, 8 or 9),
+   and refuses other numbers (`bondRefusal` in `src/bonds.js`). Eureka Math²
+   gives no number for "close": the limits of 3 below a ten and 10 below a
+   hundred are the author's choice (issue #526), not Eureka Math²'s.
+   Verified [ER3, 2C L18].
 3. **Take from a hundred within 200.** Eureka Math² teaches it in 2C. The
-   game takes from the hundred only when the number taken away is a round
-   ten. Verified that 2C teaches it [ER3, 2C L18]; which problems it uses,
-   unverified.
+   game takes from the hundred when the number taken away is within 10 below
+   its next hundred (90 to 99 past a hundred, as `145 − 94`), or is a round
+   ten (`143 − 60`). Verified that 2C teaches it [ER3, 2C L18]; which
+   problems it uses, unverified.
 4. **"Split".** The game says split; Eureka Math² says decompose. Verified
    [ER2, 2A L5].
 5. **The bond's drawing.** Whether Eureka Math²'s grade 2 number bond is
