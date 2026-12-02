@@ -98,8 +98,10 @@ Pure functions, no DOM, covered by tests (`node --test`, no test framework).
   Starting level is selectable. Level rises after a run of correct problems
   and drops after repeated misses (exact thresholds: builder's call).
 
-  These levels are the game today. The plan to replace them with Eureka
-  Math² modules and topics is in Module structure below.
+  These levels now drive only Practice and the `Level N ·` shown on
+  Practice and lesson play screens; Mine deals by the place's module and
+  topics. The plan to replace them with Eureka Math² modules and topics is
+  in Module structure below.
 
 - **Step checker per method.** Given the problem and the steps taken so far,
   says whether the latest step is valid and whether the problem is complete.
@@ -404,17 +406,23 @@ One space world; both modes feed it.
 ## Module structure
 
 This section is the plan for following Eureka Math² grade 2, the curriculum
-the player's school uses. It describes what the game will do, not what it
-does today. Today every problem comes from the five levels under The math
-core (`LEVELS` in `src/problems.js`), which rise and fall with his streak.
-Lessons are already taught by module (`TUTORIAL` in `src/tutorial.js`): the
-four Module 1 lessons on the trip to the Moon, and each later module's
-lessons once he first reaches its stop (below), so Module 2's six wait for
-Mars. The first landing on Mars plays Module 2's story break, a few story
-panels after the fact card saying why bigger numbers need new ways to solve
-them, and each Module 2 lesson's ready screen has its own story line, a job
-there, while Mars is the farthest stop he has reached. Until the later changes of #484 build the rest of this section, the
-rest of this document describes the game as it is.
+the player's school uses. Part of it is built. Mine deals by Stops and Topics
+per stop below (`src/topics.js`), by the place he is at alone, and a Mine
+problem's play screen shows where it came from (`Module 1 ·`,
+`Module 2, Topic B ·`, `Review ·`) in place of `Level N ·`. Lessons are
+taught by module (`TUTORIAL` in `src/tutorial.js`): the four Module 1
+lessons on the trip to the Moon, and each later module's lessons once he
+first reaches its stop, so Module 2's six wait for Mars. The first landing on
+Mars plays Module 2's story break, a few story panels after the fact card
+saying why bigger numbers need new ways to solve them, and each Module 2
+lesson's ready screen has its own story line, a job there, while Mars is the
+farthest stop he has reached. The rest describes what the game will do, not
+what it does today: a saved current topic and the "Where he is / Mine deals"
+table, Preview, Practice's Topic choice and the end of levels, Moving to the
+next topic, Old saves, and the grown-ups setting. Until those are built,
+Practice still deals from the five levels under The math core (`LEVELS` in
+`src/problems.js`), which rise and fall with his streak, and the rest of this
+document describes the game as it is.
 
 Every fact about Eureka Math² used here comes from
 `docs/research/eureka-math-squared-grade-2.md`, cited by topic: 2B is

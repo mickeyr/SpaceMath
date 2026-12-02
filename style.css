@@ -749,11 +749,39 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    405px wide the bar narrows its gaps and side padding to 8px and Home gives up its padding, as beside the lesson link,
    and the problem shrinks with the width to fit. 205.2px is what the rest of the bar then takes: 16px of side padding,
    two 8px gaps, a 62.4px Home and the 110.8px stats part. The font is never under 22px at 320px wide and reaches its
-   full 30px at 362px. The widths were measured in Chromium in SF Pro Rounded, the page's first font. */
+   full 30px at 362px. The widths were measured in Chromium in SF Pro Rounded, the page's first font. A Mine problem's
+   stats show its label in place of "Level N ·", wider than any ore part, so its bar has its own spacing below. */
 @media (min-width: 320px) and (max-width: 405px) and (min-height: 501px) {
   .bar:not(:has(.how)) { gap: 8px; padding-left: 8px; padding-right: 8px; }
   .bar:not(:has(.how)) .home-button { padding: 0 4px; }
   .bar:not(:has(.how)) .problem { font-size: min(30px, calc((100vw - 205.2px) / 5.2)); }
+}
+
+/* A Mine problem's bar keeps the problem on one line and breaks the stats between the label and the ore on every upright
+   phone from 450px tall, where the 30px problem otherwise broke onto three lines beside the label from 450px to 500px
+   tall. Its widest stats part is the 14px label, 111.5px, so the narrow spacing up to 405px wide gives the stats 2px
+   more by sitting them 6px from the right edge, where there is no ring to keep on screen: the rest of the bar takes
+   203.9px (8px and 6px of side padding, two 8px gaps, a 62.4px Home and the label), so the problem is 22.3px at 320px
+   wide and its full 30px from 360px. The usual spacing fits from 406px, as outside Mine. */
+@media (orientation: portrait) and (min-width: 320px) and (max-width: 500px) and (min-height: 450px) {
+  .bar:has(.mine-label) .home-button { flex-shrink: 0; }
+  .bar:has(.mine-label) .problem { white-space: nowrap; }
+  .bar:has(.mine-label) .stats { min-width: 0; line-height: 1.25; }
+  .bar:has(.mine-label) .stats span { white-space: nowrap; }
+}
+@media (orientation: portrait) and (min-width: 320px) and (max-width: 405px) and (min-height: 450px) {
+  .bar:has(.mine-label) { gap: 8px; padding-left: 8px; padding-right: 6px; }
+  .bar:has(.mine-label) .home-button { padding: 0 4px; }
+  .bar:has(.mine-label) .problem { font-size: min(30px, calc((100vw - 203.9px) / 5.2)); }
+}
+/* From 501px wide and tall the 40px problem broke onto two lines beside the stats up to 646px wide; a Mine problem's
+   stats break between their two parts instead, two 20px lines in Home's 44px. Its 16px label, 127.4px, is narrower than
+   the 20px "Methane 99999", 138.5px, so the bar needs 485px with the widest problem, and Home keeps its word. */
+@media (min-width: 501px) and (min-height: 501px) {
+  .bar:has(.mine-label) .home-button { flex-shrink: 0; }
+  .bar:has(.mine-label) .problem { white-space: nowrap; }
+  .bar:has(.mine-label) .stats { min-width: 0; line-height: 1.1; }
+  .bar:has(.mine-label) .stats span { white-space: nowrap; }
 }
 
 @media (max-height: 500px) {
@@ -779,6 +807,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
 .problem { flex: 1; margin: 0; text-align: center; font-size: 40px; font-weight: 800; }
 .stats { margin: 0; font-size: 20px; color: var(--gold); text-align: right; }
+/* Where a Mine problem was dealt from, "Module 4, Topic C ·" at its widest, is wider than "Level 5 ·" and every ore
+   part, so it sits a step under the stats' size: 16px beside 20px stats, and 14px, the smallest text the game uses,
+   beside 16px stats, where it is 111.5px, within a pixel of the widest ore part, "Methane 99999". */
+.mine-label { font-size: max(14px, 0.8em); }
 .home-button { font-size: 20px; }
 
 /* The lesson row sits above the tool, outside the solved banner. Two lines stay reserved so the tool never moves when a line wraps. */
@@ -1449,6 +1481,40 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .play:has(.lesson .how) > .lesson { gap: 6px; padding-right: 6px; }
   .play:has(.lesson .how) .home-button { flex-shrink: 0; padding: 0 4px; }
   #app .play:has(.lesson .how) > .bar > p.problem[tabindex="-1"]:focus-visible > .focus-text { outline-offset: 1px; }
+}
+
+/* In that narrowed bar a Mine problem's 14px label is 0.7px wider than the widest ore part, which left Show me how a
+   fraction of a pixel short of two lines at 568px wide, so it took three and the top line grew to 67px. The bar's right
+   padding gives up 2px: Show me how's ring, at no offset here, still ends at the stats' words. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 568px) and (max-width: 739px) {
+  .play:has(.lesson .how) > .bar:has(.mine-label) { padding-right: 4px; }
+}
+
+/* On its side up to 567px wide, beside a Mine problem's bar on one line or even with its stats on two, Show me how and
+   How does this work? had under 120px and ran past the window's right edge. The stats move under the problem, on one
+   line, with Home beside both, so the bar is 279px wide at its widest ("Module 4, Topic C · Iron 99999"). That leaves
+   Show me how and the link three lines each at 480px wide, with 2px above and below inside their pills so the letters
+   stay within them, and two lines from 520px. The top line is at most 71px at 480px wide, under the 87px it took
+   before, and 66px from 520px, under the 67px of the disk table's narrowed bar before. In this grid Home
+   doesn't shrink as a flex item would, and beside a short problem its column fell to the button's 44px minimum, under
+   its word, so Home keeps its word's width. The problem's ring sits 1px off its words, as in the narrowed bars above. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 567px) {
+  .play:has(.mine-label) { grid-template-columns: min-content minmax(0, 1fr); }
+  .play:has(.mine-label) > .bar { display: grid; grid-template-columns: auto auto; gap: 4px 6px; padding-left: 6px; padding-right: 6px; }
+  .play:has(.mine-label) .home-button { grid-row: 1 / 3; padding: 0 4px; min-width: max-content; }
+  .play:has(.mine-label) .problem { white-space: nowrap; }
+  .play:has(.mine-label) .stats { font-size: 16px; line-height: 1.1; white-space: nowrap; text-align: center; }
+  .play:has(.mine-label) > .lesson { gap: 6px; padding-right: 6px; }
+  .play:has(.mine-label) > .lesson :is(button, .how) { padding: 2px 12px; }
+  #app .play:has(.mine-label) > .bar > p.problem[tabindex="-1"]:focus-visible > .focus-text { outline-offset: 1px; }
+}
+/* From 740px wide a Mine problem's bar on one line, with its label, left Show me how and the link three lines each;
+   its stats break between their two parts instead, two 20px lines in Home's 44px. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 740px) {
+  .play:has(.mine-label) { grid-template-columns: min-content minmax(0, 1fr); }
+  .play:has(.mine-label) :is(.problem, .stats span) { white-space: nowrap; }
+  .play:has(.mine-label) .stats { line-height: 1.1; }
+  .play:has(.mine-label) .home-button { flex-shrink: 0; }
 }
 
 @media (max-width: 500px) {

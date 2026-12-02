@@ -657,6 +657,98 @@ test('outside a lesson the bar keeps the problem on one line and fits the widest
   assert.ok(barSpacing(320, 900).font >= 22, `the problem is ${barSpacing(320, 900).font}px at 320px wide`);
 });
 
+// Measured as HOME_WORD was, in headless Chromium in SF Pro Rounded: the widest of the ten Mine labels with its dot,
+// "Module 4, Topic C ·", at the label's 14px beside 16px stats. It is wider than every ore part, so it is the widest
+// part of a Mine problem's stats.
+const WIDEST_MINE_STATS = 111.48;
+const MINE_BAR = '.bar:has(.mine-label)';
+
+// The label's size beside stats this size, from its max(Apx, Bem).
+function mineLabelPx(statsPx) {
+  const form = /^max\((\d+)px, (\d+(?:\.\d+)?)em\)$/.exec(topLevelValue('.mine-label', 'font-size'));
+  assert.ok(form, `the Mine label's font-size should be max(Apx, Bem), got ${topLevelValue('.mine-label', 'font-size')}`);
+  return Math.max(Number(form[1]), Number(form[2]) * statsPx);
+}
+
+test('a Mine problem\'s bar keeps the problem on one line and fits the widest problem and its widest stats on an upright phone 320-500px wide and 450px tall or more', () => {
+  const bars = [MINE_BAR, OUTSIDE_LESSON_BAR];
+  const oneLine = [[' .home-button', 'flex-shrink', '0'], [' .problem', 'white-space', 'nowrap'],
+    [' .stats', 'min-width', '0'], [' .stats span', 'white-space', 'nowrap']];
+  for (const [width, height] of [[320, 450], [320, 501], [344, 900], [390, 500], [404, 900], [405, 900], [430, 932], [500, 1000]]) {
+    const at = `at ${width}x${height}`;
+    for (const [part, property, value] of oneLine) assert.equal(barValue(part, property, width, height, bars), value, `${part} ${property} ${at}`);
+    const statsPx = Number(/^(\d+)px$/.exec(lastValue('.stats', 'font-size', width, height))[1]);
+    assert.equal(mineLabelPx(statsPx), 14, `the label ${at}`);
+    // Two lines of stats stay within Home's 44px, so they never make the bar taller.
+    const statsLines = 2 * Number(barValue(' .stats', 'line-height', width, height, bars)) * statsPx;
+    assert.ok(statsLines <= 44, `two lines of stats take ${statsLines}px ${at}`);
+  }
+  for (const [width, height] of [[320, 449], [480, 450], [568, 320], [740, 360]]) {
+    for (const [part, property] of oneLine) {
+      assert.equal(lastValue(`${MINE_BAR}${part}`, property, width, height), null, `${part} ${property} reaches ${width}x${height}`);
+    }
+  }
+  assert.ok(WIDEST_MINE_STATS > WIDEST_STATS, 'the label is the widest part of a Mine problem\'s stats');
+  const usual = (bar) => bar.gap === 12 && bar.left === 12 && bar.right === 12 && bar.home === 18;
+  const needs = (bar, font) => bar.left + bar.right + 2 * bar.gap + HOME_WORD + 2 * bar.home + WIDEST_MINE_STATS
+    + WIDEST_PROBLEM_EM * font;
+  // Up to the widest upright window of each height.
+  for (const height of [450, 900]) {
+    for (let width = 320; width <= Math.min(500, height - 1); width++) {
+      const at = `at ${width}x${height}`;
+      const bar = barSpacing(width, height, bars);
+      assert.ok(needs(bar, bar.font) <= width, `the bar needs ${needs(bar, bar.font)}px ${at}`);
+      if (usual(bar)) assert.equal(bar.font, 30, `the problem is ${bar.font}px with the usual spacing ${at}`);
+      // The narrow spacing only where the usual spacing and a 30px problem would not fit.
+      else assert.ok(needs({ gap: 12, left: 12, right: 12, home: 18 }, 30) > width, `the bar narrows ${at}`);
+    }
+    assert.ok(barSpacing(320, height, bars).font >= 22, `the problem is ${barSpacing(320, height, bars).font}px at 320x${height}`);
+  }
+  // Beside the disk table's open keypad the bar keeps its own narrow spacing up to 500px wide.
+  for (const width of [320, 340, 360, 405, 406, 450, 500]) {
+    const bar = barSpacing(width, 600, [KEYPAD_BAR, ...bars]);
+    assert.ok(needs(bar, bar.font) <= width, `beside the keypad the bar needs ${needs(bar, bar.font)}px at ${width}x600`);
+  }
+});
+
+test('a Mine problem\'s bar keeps the problem on one line from 501px wide and tall, and on its side moves its stats under the problem, beside Home, up to 567px wide, gives up 2px on the right from 568px to 739px and breaks them from 740px', () => {
+  const blocks = [
+    [[[`${MINE_BAR} .home-button`, ['flex-shrink: 0']], [`${MINE_BAR} .problem`, ['white-space: nowrap']],
+      [`${MINE_BAR} .stats`, ['min-width: 0', 'line-height: 1.1']], [`${MINE_BAR} .stats span`, ['white-space: nowrap']]],
+    [[501, 900], [520, 900], [768, 1024], [1024, 768], [1180, 820]], [[320, 449], [568, 320], [740, 360], [501, 500]]],
+    [[['.play:has(.mine-label)', ['grid-template-columns: min-content minmax(0, 1fr)']],
+      ['.play:has(.mine-label) > .bar', ['display: grid', 'grid-template-columns: auto auto', 'padding-left: 6px', 'padding-right: 6px']],
+      // A grid item doesn't keep its width as a flex item with flex-shrink: 0 does, so Home keeps its word's this way.
+      ['.play:has(.mine-label) .home-button', ['grid-row: 1 / 3', 'padding: 0 4px', 'min-width: max-content']],
+      ['.play:has(.mine-label) .stats', ['font-size: 16px', 'white-space: nowrap']],
+      ['.play:has(.mine-label) > .lesson :is(button, .how)', ['padding: 2px 12px']]],
+    [[480, 320], [533, 320], [480, 450], [520, 450], [567, 500]], [[568, 320], [739, 360], [390, 844], [320, 450], [1024, 768]]],
+    [[['.play:has(.lesson .how) > .bar:has(.mine-label)', ['padding-right: 4px']]],
+      [[568, 320], [640, 360], [667, 375], [739, 360]], [[567, 320], [740, 360], [390, 844], [1024, 768]]],
+    [[['.play:has(.mine-label)', ['grid-template-columns: min-content minmax(0, 1fr)']],
+      ['.play:has(.mine-label) :is(.problem, .stats span)', ['white-space: nowrap']],
+      ['.play:has(.mine-label) .stats', ['line-height: 1.1']], ['.play:has(.mine-label) .home-button', ['flex-shrink: 0']]],
+    [[740, 360], [844, 390], [932, 430], [1000, 500]], [[739, 360], [1024, 768], [568, 320], [390, 844]]],
+  ];
+  for (const [rules, reached, missed] of blocks) {
+    for (const [selector, declarations] of rules) {
+      for (const [width, height] of reached) assert.ok(declares(selector, declarations, width, height), `${selector} misses ${width}x${height}`);
+      for (const [width, height] of missed) assert.ok(!declares(selector, declarations, width, height), `${selector} reaches ${width}x${height}`);
+    }
+  }
+  // Beside 20px stats the label is 16px, 127.4px at its widest, so two lines of stats at 1.1 fill Home's 44px.
+  assert.equal(mineLabelPx(20), 16);
+});
+
+// Practice and lesson bars show "Level N ·" and no label, so no rule written for a Mine problem's bar reaches them.
+test('every rule for a Mine problem\'s bar names its label, so Practice and lesson bars keep their layout', () => {
+  const mine = mediaRules(css).filter(({ selector }) => selector.includes('.mine-label'));
+  assert.ok(mine.length > 0);
+  for (const { selector } of mine) {
+    for (const item of selectorItems(selector)) assert.ok(item.includes('.mine-label'), `${item} could reach a bar without the label`);
+  }
+});
+
 test('a disk table problem narrows the bar beside the Practice row only on sideways windows up to 567px wide and 500px tall', () => {
   const rules = [
     ['.play:has(.dk)', ['grid-template-columns: min-content minmax(0, 1fr)']],
@@ -698,9 +790,11 @@ test('outside a lesson the bar narrows beside Show me how and the link, with 16p
     assert.equal(lastValue(`${OUTSIDE_LESSON} .stats`, 'font-size', width, height), '16px', `${width}x${height}`);
     assert.equal(lastValue('.stats', 'font-size', width, height), '20px', `${width}x${height}`);
   }
-  // A lesson's bar has no .how in its row, so none of these rules can reach it.
+  // A lesson's bar has no .how in its row, so none of these rules can reach it. A Mine problem's bar has a rule of its
+  // own in the same window, tested with the Mine bar's other rules.
   const block = mediaRules(css)
-    .filter(({ media }) => media === '(orientation: landscape) and (max-height: 500px) and (min-width: 568px) and (max-width: 739px)');
+    .filter(({ media }) => media === '(orientation: landscape) and (max-height: 500px) and (min-width: 568px) and (max-width: 739px)')
+    .filter(({ selector }) => !selector.includes('.mine-label'));
   assert.equal(block.length, rules.length);
   for (const { selector } of block) {
     for (const item of selectorItems(selector)) {
@@ -1228,6 +1322,8 @@ test('the focused problem\'s ring stops short of Home and the stats across the n
       [[567, 320], [740, 360], [844, 390], [568, 501], [390, 844], [1024, 768]]],
     ['.play:has(.lesson .lesson-line)', [[480, 320], [533, 320], [568, 320], [640, 360], [666, 375], [666, 500]],
       [[667, 375], [740, 360], [844, 390], [320, 568], [390, 844], [1024, 768]]],
+    ['.play:has(.mine-label)', [[480, 320], [533, 320], [480, 450], [520, 450], [567, 500]],
+      [[568, 320], [740, 360], [844, 390], [320, 568], [390, 844], [1024, 768]]],
   ];
   for (const [play, narrowed, usual] of cases) {
     const ring = [PROBLEM_RING, `#app ${play} > .bar > p.problem[tabindex="-1"]:focus-visible > .focus-text`];

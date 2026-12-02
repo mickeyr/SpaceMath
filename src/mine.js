@@ -1,5 +1,6 @@
 import { generateProblem, countRegroups } from './problems.js';
 import { bondRefusal } from './bonds.js';
+import { dealLabel, stopTopics, topicProblem } from './topics.js';
 
 const showsEverything = () => null;
 
@@ -42,8 +43,13 @@ export function pickMethod(method, problem, progress) {
   return refusal ? { refusal } : { tool: method, problem, lesson: null };
 }
 
-export function dealProblem(level, rng = Math.random) {
-  return generateProblem(level, rng() < 0.5 ? '+' : '-', rng);
+// Mine deals by the place alone: one of its stop's topics, then either operation, every choice equally likely. The
+// label says on the play screen where the problem came from.
+export function dealProblem(place, rng = Math.random) {
+  const topics = stopTopics(place);
+  const topic = topics[Math.floor(rng() * topics.length)];
+  const problem = topicProblem(topic, rng() < 0.5 ? '+' : '-', rng);
+  return { problem, topic, label: dealLabel(place, topic) };
 }
 
 // The level of the same number size whose take-aways never regroup.

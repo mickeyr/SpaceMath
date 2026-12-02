@@ -5,6 +5,7 @@ import { fits, newBond } from '../src/bonds.js';
 import { generateProblem, countRegroups } from '../src/problems.js';
 import { say } from '../src/messages.js';
 import { FRESH } from '../src/progress.js';
+import { PLACES } from '../src/world.js';
 import { seeded } from './rng.js';
 
 const LEVELS = [1, 2, 3, 4, 5];
@@ -18,21 +19,61 @@ function problems(level, op, count = 300) {
   return Array.from({ length: count }, () => generateProblem(level, op, rng));
 }
 
-test('dealProblem deals both addition and subtraction at every level', () => {
-  for (const level of LEVELS) {
-    const rng = seeded(level);
-    const ops = new Set(Array.from({ length: 100 }, () => dealProblem(level, rng).op));
-    assert.deepEqual([...ops].sort(), ['+', '-'], `level ${level}`);
+const MODULE_TOPICS = { 1: ['1'], 2: ['2A', '2B', '2C', '2D'], 4: ['4A', '4B', '4C', '4D', '4E'] };
+const ALL_TOPICS = [...MODULE_TOPICS[1], ...MODULE_TOPICS[2], ...MODULE_TOPICS[4]];
+const REVIEW_PLACES = ['europa', 'titan', 'pluto', 'proxima-b', 'trappist-1e', 'andromeda'];
+const PLACE_TOPICS = { moon: MODULE_TOPICS[1], mars: MODULE_TOPICS[2], psyche: MODULE_TOPICS[4],
+  ...Object.fromEntries(REVIEW_PLACES.map((place) => [place, ALL_TOPICS])) };
+const DRAWS = 4000;
+
+function deals(place, seed, count = DRAWS) {
+  const rng = seeded(seed);
+  return Array.from({ length: count }, () => dealProblem(place, rng));
+}
+
+test('every place deals every topic of its module, and only those, all ten at a review place, and both operations', () => {
+  assert.deepEqual(Object.keys(PLACE_TOPICS), [...PLACES]);
+  for (const [i, place] of PLACES.entries()) {
+    const dealt = deals(place, 100 + i);
+    assert.deepEqual([...new Set(dealt.map(({ topic }) => topic))].sort(), [...PLACE_TOPICS[place]].sort(), place);
+    assert.deepEqual([...new Set(dealt.map(({ problem }) => problem.op))].sort(), ['+', '-'], place);
   }
 });
 
-test('the same seed deals the same problems', () => {
-  for (const level of LEVELS) {
-    const first = seeded(42 + level);
-    const again = seeded(42 + level);
-    for (let i = 0; i < 50; i++) assert.deepEqual(dealProblem(level, first), dealProblem(level, again));
+test('every problem dealt at every place can be shown by some method, with and without Mars reached', () => {
+  for (const [i, place] of PLACES.entries()) {
+    const saves = [{ ...FRESH, at: place, reached: [place] }, { ...FRESH, at: place, reached: [...new Set(['moon', 'mars', place])] }];
+    for (const { problem } of deals(place, 200 + i)) {
+      for (const progress of saves) {
+        assert.ok(METHODS.some((method) => cantShow(method, problem, progress) === null),
+          `${place}: ${problem.a} ${problem.op} ${problem.b} reached ${progress.reached}`);
+      }
+    }
   }
 });
+
+test('the label names the module and, on Mars and Psyche, the topic, and says Review at every review place', () => {
+  for (const [i, place] of PLACES.entries()) {
+    for (const { topic, label } of deals(place, 300 + i, 500)) {
+      const expected = place === 'moon' ? 'Module 1'
+        : place === 'mars' || place === 'psyche' ? `Module ${topic[0]}, Topic ${topic[1]}` : 'Review';
+      assert.equal(label, expected, `${place} ${topic}`);
+    }
+  }
+  assert.equal(deals('mars', 7, 200).find(({ topic }) => topic === '2B').label, 'Module 2, Topic B');
+  assert.equal(deals('psyche', 7, 200).find(({ topic }) => topic === '4E').label, 'Module 4, Topic E');
+});
+
+test('the same seed deals the same problems, and the save\'s level plays no part', () => {
+  for (const place of PLACES) assert.deepEqual(deals(place, 42, 200), deals(place, 42, 200), place);
+  for (const level of LEVELS) {
+    const save = { ...FRESH, level, at: 'psyche' };
+    assert.deepEqual(deals(save.at, 43, 200), deals('psyche', 43, 200), `level ${level}`);
+  }
+});
+
+test('an unknown place is a caller bug and throws, naming it', () =>
+  assert.throws(() => dealProblem('venus', seeded(1)), /"venus".*moon, mars, psyche/));
 
 test('number bonds refuses exactly the problems it cannot show, and says why, the same before and after Mars', () => {
   let refused = 0;
@@ -165,16 +206,15 @@ test('practiceProblem leaves the progress and its level alone', () => {
 test('an unknown method is a caller bug and throws', () =>
   assert.throws(() => cantShow('abacus', { a: 47, b: 38, op: '+' }, FRESH), /abacus.*numberline, disks, breakapart, bonds/));
 
-test('picking a method in Mine opens the very problem dealt, or refuses it, and never a lesson, at every level', () => {
+test('picking a method in Mine opens the very problem dealt, or refuses it, and never a lesson, at every place', () => {
   let refused = 0;
-  for (const level of LEVELS) {
-    const rng = seeded(900 + level);
-    for (let i = 0; i < 200; i++) {
-      const problem = dealProblem(level, rng);
+  for (const [i, place] of PLACES.entries()) {
+    const save = { ...FRESH, at: place, reached: [place] };
+    for (const { problem } of deals(place, 900 + i, 200)) {
       for (const method of METHODS) {
-        const label = `${method} level ${level}: ${problem.a} ${problem.op} ${problem.b}`;
-        const refusal = cantShow(method, problem, FRESH);
-        const picked = pickMethod(method, problem, FRESH);
+        const label = `${method} at ${place}: ${problem.a} ${problem.op} ${problem.b}`;
+        const refusal = cantShow(method, problem, save);
+        const picked = pickMethod(method, problem, save);
         if (refusal) {
           assert.deepEqual(picked, { refusal }, label);
           refused++;

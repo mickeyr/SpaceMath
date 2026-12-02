@@ -1,0 +1,690 @@
+Mine deals by module: does a Mine problem's play screen still fit?
+
+Measured in headless Chromium (Playwright, Chromium 151.0.7922.34) in SF Pro Rounded, on the base branch, main at
+b3ffbe7 ("before"), and on this branch ("after"). Each row is a fresh page. Mine deals a fixed problem through a copy of
+src/mine.js whose dealProblem returns it, so before and after show the same problem; on this branch it also returns the
+label. Each case pairs a label and an ore the game really shows together, with a problem that place can deal:
+  psyche: "Module 4, Topic C · Iron 99999", 888 − 788. The widest label is dealt only at Psyche, which mines iron.
+  titan:  "Review · Methane 99999", 888 − 788. The widest ore part shows only at Titan and Andromeda, which deal review.
+  moon:   "Module 1 · Iron 9", 94 − 22. The shortest stats beside a two-digit problem, where Home has the least beside it.
+Before, the same save at level 5 shows "Level 5 ·" with the same ore. The player opens Mine and picks the tool. The
+disks+keypad rows build the first number, take away the second with the table's own controls, and press Count it.
+
+before/after: the tool's height, document.querySelector('.tool').getBoundingClientRect().height, in CSS px.
+top: the top line's height (the bar, or the row beside it where they share the line), before -> after.
+1 line: the problem's words take one line box. font: the problem's font size after. min: the smallest text in the bar after.
+controls: every visible button and link on the play screen, after: inside the window, no two overlapping, no button's
+words past its pill, and the bar's words (problem and stats) overlapping no control and each other. scroll: the page
+scrolls sideways (document scrollWidth > clientWidth), after.
+
+== Upright phones, 501px tall or more (320-500px wide) ==
+size      case    tool          before  after           top           1 line  font  min  controls                        scroll
+320x501   psyche  numberline    389     389    equal    60 -> 60      yes     22.3  14   all 18 on screen, none overlap  no
+320x501   psyche  disks         389     389    equal    60 -> 60      yes     22.3  14   all 4 on screen, none overlap   no
+320x501   psyche  disks+keypad  389     389    equal    60 -> 60      yes     22.3  14   all 16 on screen, none overlap  no
+320x501   psyche  breakapart    389     389    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+320x501   psyche  bonds         389     389    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+320x501   titan   numberline    389     389    equal    60 -> 60      yes     22.3  14   all 18 on screen, none overlap  no
+320x501   titan   disks         389     389    equal    60 -> 60      yes     22.3  14   all 4 on screen, none overlap   no
+320x501   titan   disks+keypad  389     389    equal    60 -> 60      yes     22.3  14   all 16 on screen, none overlap  no
+320x501   titan   breakapart    389     389    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+320x501   titan   bonds         389     389    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+320x501   moon    numberline    389     389    equal    60 -> 60      yes     22.3  14   all 18 on screen, none overlap  no
+320x501   moon    disks         389     389    equal    60 -> 60      yes     22.3  14   all 4 on screen, none overlap   no
+320x501   moon    disks+keypad  389     389    equal    60 -> 60      yes     22.3  14   all 16 on screen, none overlap  no
+320x501   moon    breakapart    389     389    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+320x501   moon    bonds         389     389    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+320x568   psyche  numberline    456     456    equal    60 -> 60      yes     22.3  14   all 18 on screen, none overlap  no
+320x568   psyche  disks         456     456    equal    60 -> 60      yes     22.3  14   all 4 on screen, none overlap   no
+320x568   psyche  disks+keypad  456     456    equal    60 -> 60      yes     22.3  14   all 16 on screen, none overlap  no
+320x568   psyche  breakapart    456     456    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+320x568   psyche  bonds         456     456    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+320x568   titan   numberline    456     456    equal    60 -> 60      yes     22.3  14   all 18 on screen, none overlap  no
+320x568   titan   disks         456     456    equal    60 -> 60      yes     22.3  14   all 4 on screen, none overlap   no
+320x568   titan   disks+keypad  456     456    equal    60 -> 60      yes     22.3  14   all 16 on screen, none overlap  no
+320x568   titan   breakapart    456     456    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+320x568   titan   bonds         456     456    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+320x568   moon    numberline    456     456    equal    60 -> 60      yes     22.3  14   all 18 on screen, none overlap  no
+320x568   moon    disks         456     456    equal    60 -> 60      yes     22.3  14   all 4 on screen, none overlap   no
+320x568   moon    disks+keypad  456     456    equal    60 -> 60      yes     22.3  14   all 16 on screen, none overlap  no
+320x568   moon    breakapart    456     456    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+320x568   moon    bonds         456     456    equal    60 -> 60      yes     22.3  14   all 15 on screen, none overlap  no
+344x900   psyche  numberline    788     788    equal    60 -> 60      yes     26.9  14   all 18 on screen, none overlap  no
+344x900   psyche  disks         788     788    equal    60 -> 60      yes     26.9  14   all 4 on screen, none overlap   no
+344x900   psyche  disks+keypad  788     788    equal    60 -> 60      yes     26.9  14   all 16 on screen, none overlap  no
+344x900   psyche  breakapart    788     788    equal    60 -> 60      yes     26.9  14   all 15 on screen, none overlap  no
+344x900   psyche  bonds         788     788    equal    60 -> 60      yes     26.9  14   all 15 on screen, none overlap  no
+344x900   titan   numberline    788     788    equal    60 -> 60      yes     26.9  14   all 18 on screen, none overlap  no
+344x900   titan   disks         788     788    equal    60 -> 60      yes     26.9  14   all 4 on screen, none overlap   no
+344x900   titan   disks+keypad  788     788    equal    60 -> 60      yes     26.9  14   all 16 on screen, none overlap  no
+344x900   titan   breakapart    788     788    equal    60 -> 60      yes     26.9  14   all 15 on screen, none overlap  no
+344x900   titan   bonds         788     788    equal    60 -> 60      yes     26.9  14   all 15 on screen, none overlap  no
+344x900   moon    numberline    788     788    equal    60 -> 60      yes     26.9  14   all 18 on screen, none overlap  no
+344x900   moon    disks         788     788    equal    60 -> 60      yes     26.9  14   all 4 on screen, none overlap   no
+344x900   moon    disks+keypad  788     788    equal    60 -> 60      yes     26.9  14   all 16 on screen, none overlap  no
+344x900   moon    breakapart    788     788    equal    60 -> 60      yes     26.9  14   all 15 on screen, none overlap  no
+344x900   moon    bonds         788     788    equal    60 -> 60      yes     26.9  14   all 15 on screen, none overlap  no
+360x640   psyche  numberline    528     528    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+360x640   psyche  disks         528     528    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+360x640   psyche  disks+keypad  528     528    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+360x640   psyche  breakapart    528     528    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+360x640   psyche  bonds         528     528    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+360x640   titan   numberline    528     528    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+360x640   titan   disks         528     528    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+360x640   titan   disks+keypad  528     528    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+360x640   titan   breakapart    528     528    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+360x640   titan   bonds         528     528    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+360x640   moon    numberline    528     528    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+360x640   moon    disks         528     528    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+360x640   moon    disks+keypad  528     528    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+360x640   moon    breakapart    528     528    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+360x640   moon    bonds         528     528    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+375x667   psyche  numberline    555     555    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+375x667   psyche  disks         555     555    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+375x667   psyche  disks+keypad  555     555    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+375x667   psyche  breakapart    555     555    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+375x667   psyche  bonds         555     555    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+375x667   titan   numberline    555     555    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+375x667   titan   disks         555     555    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+375x667   titan   disks+keypad  555     555    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+375x667   titan   breakapart    555     555    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+375x667   titan   bonds         555     555    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+375x667   moon    numberline    555     555    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+375x667   moon    disks         555     555    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+375x667   moon    disks+keypad  555     555    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+375x667   moon    breakapart    555     555    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+375x667   moon    bonds         555     555    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+390x844   psyche  numberline    732     732    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+390x844   psyche  disks         732     732    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+390x844   psyche  disks+keypad  732     732    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+390x844   psyche  breakapart    732     732    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+390x844   psyche  bonds         732     732    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+390x844   titan   numberline    732     732    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+390x844   titan   disks         732     732    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+390x844   titan   disks+keypad  732     732    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+390x844   titan   breakapart    732     732    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+390x844   titan   bonds         732     732    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+390x844   moon    numberline    732     732    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+390x844   moon    disks         732     732    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+390x844   moon    disks+keypad  732     732    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+390x844   moon    breakapart    732     732    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+390x844   moon    bonds         732     732    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+404x900   psyche  numberline    788     788    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+404x900   psyche  disks         788     788    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+404x900   psyche  disks+keypad  788     788    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+404x900   psyche  breakapart    788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+404x900   psyche  bonds         788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+404x900   titan   numberline    788     788    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+404x900   titan   disks         788     788    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+404x900   titan   disks+keypad  788     788    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+404x900   titan   breakapart    788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+404x900   titan   bonds         788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+404x900   moon    numberline    788     788    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+404x900   moon    disks         788     788    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+404x900   moon    disks+keypad  788     788    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+404x900   moon    breakapart    788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+404x900   moon    bonds         788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+405x900   psyche  numberline    788     788    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+405x900   psyche  disks         788     788    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+405x900   psyche  disks+keypad  788     788    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+405x900   psyche  breakapart    788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+405x900   psyche  bonds         788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+405x900   titan   numberline    788     788    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+405x900   titan   disks         788     788    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+405x900   titan   disks+keypad  788     788    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+405x900   titan   breakapart    788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+405x900   titan   bonds         788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+405x900   moon    numberline    788     788    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+405x900   moon    disks         788     788    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+405x900   moon    disks+keypad  788     788    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+405x900   moon    breakapart    788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+405x900   moon    bonds         788     788    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+412x915   psyche  numberline    803     803    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+412x915   psyche  disks         803     803    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+412x915   psyche  disks+keypad  803     803    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+412x915   psyche  breakapart    803     803    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+412x915   psyche  bonds         803     803    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+412x915   titan   numberline    803     803    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+412x915   titan   disks         803     803    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+412x915   titan   disks+keypad  803     803    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+412x915   titan   breakapart    803     803    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+412x915   titan   bonds         803     803    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+412x915   moon    numberline    803     803    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+412x915   moon    disks         803     803    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+412x915   moon    disks+keypad  803     803    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+412x915   moon    breakapart    803     803    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+412x915   moon    bonds         803     803    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+430x932   psyche  numberline    820     820    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+430x932   psyche  disks         820     820    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+430x932   psyche  disks+keypad  820     820    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+430x932   psyche  breakapart    820     820    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+430x932   psyche  bonds         820     820    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+430x932   titan   numberline    820     820    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+430x932   titan   disks         820     820    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+430x932   titan   disks+keypad  820     820    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+430x932   titan   breakapart    820     820    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+430x932   titan   bonds         820     820    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+430x932   moon    numberline    820     820    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+430x932   moon    disks         820     820    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+430x932   moon    disks+keypad  820     820    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+430x932   moon    breakapart    820     820    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+430x932   moon    bonds         820     820    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+500x1000  psyche  numberline    888     888    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+500x1000  psyche  disks         888     888    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+500x1000  psyche  disks+keypad  888     888    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+500x1000  psyche  breakapart    888     888    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+500x1000  psyche  bonds         888     888    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+500x1000  titan   numberline    888     888    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+500x1000  titan   disks         888     888    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+500x1000  titan   disks+keypad  888     888    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+500x1000  titan   breakapart    888     888    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+500x1000  titan   bonds         888     888    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+500x1000  moon    numberline    888     888    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+500x1000  moon    disks         888     888    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+500x1000  moon    disks+keypad  888     888    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+500x1000  moon    breakapart    888     888    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+500x1000  moon    bonds         888     888    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+
+== Upright phones 450-500px tall ==
+size      case    tool          before  after           top           1 line  font  min  controls                        scroll
+320x450   psyche  numberline    282     346    taller   116 -> 52     yes     22.3  14   all 18 on screen, none overlap  no
+320x450   psyche  disks         282     346    taller   116 -> 52     yes     22.3  14   all 4 on screen, none overlap   no
+320x450   psyche  disks+keypad  282     346    taller   116 -> 52     yes     22.3  14   all 16 on screen, none overlap  no
+320x450   psyche  breakapart    282     346    taller   116 -> 52     yes     22.3  14   all 15 on screen, none overlap  no
+320x450   psyche  bonds         282     346    taller   116 -> 52     yes     22.3  14   all 15 on screen, none overlap  no
+320x450   titan   numberline    282     346    taller   116 -> 52     yes     22.3  14   all 18 on screen, none overlap  no
+320x450   titan   disks         282     346    taller   116 -> 52     yes     22.3  14   all 4 on screen, none overlap   no
+320x450   titan   disks+keypad  282     346    taller   116 -> 52     yes     22.3  14   all 16 on screen, none overlap  no
+320x450   titan   breakapart    282     346    taller   116 -> 52     yes     22.3  14   all 15 on screen, none overlap  no
+320x450   titan   bonds         282     346    taller   116 -> 52     yes     22.3  14   all 15 on screen, none overlap  no
+320x450   moon    numberline    318     346    taller   80 -> 52      yes     22.3  14   all 18 on screen, none overlap  no
+320x450   moon    disks         318     346    taller   80 -> 52      yes     22.3  14   all 4 on screen, none overlap   no
+320x450   moon    disks+keypad  318     346    taller   80 -> 52      yes     22.3  14   all 16 on screen, none overlap  no
+320x450   moon    breakapart    318     346    taller   80 -> 52      yes     22.3  14   all 15 on screen, none overlap  no
+320x450   moon    bonds         318     346    taller   80 -> 52      yes     22.3  14   all 15 on screen, none overlap  no
+390x500   psyche  numberline    368     396    taller   80 -> 52      yes     30    14   all 18 on screen, none overlap  no
+390x500   psyche  disks         368     396    taller   80 -> 52      yes     30    14   all 4 on screen, none overlap   no
+390x500   psyche  disks+keypad  368     396    taller   80 -> 52      yes     30    14   all 16 on screen, none overlap  no
+390x500   psyche  breakapart    368     396    taller   80 -> 52      yes     30    14   all 15 on screen, none overlap  no
+390x500   psyche  bonds         368     396    taller   80 -> 52      yes     30    14   all 15 on screen, none overlap  no
+390x500   titan   numberline    332     396    taller   116 -> 52     yes     30    14   all 18 on screen, none overlap  no
+390x500   titan   disks         332     396    taller   116 -> 52     yes     30    14   all 4 on screen, none overlap   no
+390x500   titan   disks+keypad  332     396    taller   116 -> 52     yes     30    14   all 16 on screen, none overlap  no
+390x500   titan   breakapart    332     396    taller   116 -> 52     yes     30    14   all 15 on screen, none overlap  no
+390x500   titan   bonds         332     396    taller   116 -> 52     yes     30    14   all 15 on screen, none overlap  no
+390x500   moon    numberline    396     396    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+390x500   moon    disks         396     396    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+390x500   moon    disks+keypad  396     396    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+390x500   moon    breakapart    396     396    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+390x500   moon    bonds         396     396    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+
+== The disk table's open keypad on upright phones 501-600px tall (see the disks+keypad rows) ==
+size      case    tool          before  after           top           1 line  font  min  controls                        scroll
+340x568   psyche  numberline    456     456    equal    60 -> 60      yes     26.2  14   all 18 on screen, none overlap  no
+340x568   psyche  disks         456     456    equal    60 -> 60      yes     26.2  14   all 4 on screen, none overlap   no
+340x568   psyche  disks+keypad  456     456    equal    60 -> 60      yes     26.2  14   all 16 on screen, none overlap  no
+340x568   psyche  breakapart    456     456    equal    60 -> 60      yes     26.2  14   all 15 on screen, none overlap  no
+340x568   psyche  bonds         456     456    equal    60 -> 60      yes     26.2  14   all 15 on screen, none overlap  no
+340x568   titan   numberline    456     456    equal    60 -> 60      yes     26.2  14   all 18 on screen, none overlap  no
+340x568   titan   disks         456     456    equal    60 -> 60      yes     26.2  14   all 4 on screen, none overlap   no
+340x568   titan   disks+keypad  456     456    equal    60 -> 60      yes     26.2  14   all 16 on screen, none overlap  no
+340x568   titan   breakapart    456     456    equal    60 -> 60      yes     26.2  14   all 15 on screen, none overlap  no
+340x568   titan   bonds         456     456    equal    60 -> 60      yes     26.2  14   all 15 on screen, none overlap  no
+340x568   moon    numberline    456     456    equal    60 -> 60      yes     26.2  14   all 18 on screen, none overlap  no
+340x568   moon    disks         456     456    equal    60 -> 60      yes     26.2  14   all 4 on screen, none overlap   no
+340x568   moon    disks+keypad  456     456    equal    60 -> 60      yes     26.2  14   all 16 on screen, none overlap  no
+340x568   moon    breakapart    456     456    equal    60 -> 60      yes     26.2  14   all 15 on screen, none overlap  no
+340x568   moon    bonds         456     456    equal    60 -> 60      yes     26.2  14   all 15 on screen, none overlap  no
+500x600   psyche  numberline    488     488    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+500x600   psyche  disks         488     488    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+500x600   psyche  disks+keypad  488     488    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+500x600   psyche  breakapart    488     488    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+500x600   psyche  bonds         488     488    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+500x600   titan   numberline    488     488    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+500x600   titan   disks         488     488    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+500x600   titan   disks+keypad  488     488    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+500x600   titan   breakapart    488     488    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+500x600   titan   bonds         488     488    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+500x600   moon    numberline    488     488    equal    60 -> 60      yes     30    14   all 18 on screen, none overlap  no
+500x600   moon    disks         488     488    equal    60 -> 60      yes     30    14   all 4 on screen, none overlap   no
+500x600   moon    disks+keypad  488     488    equal    60 -> 60      yes     30    14   all 16 on screen, none overlap  no
+500x600   moon    breakapart    488     488    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+500x600   moon    bonds         488     488    equal    60 -> 60      yes     30    14   all 15 on screen, none overlap  no
+
+== Just past the phone rules, upright ==
+size      case    tool          before  after           top           1 line  font  min  controls                        scroll
+501x900   psyche  numberline    736     784    taller   112 -> 64     yes     40    16   all 18 on screen, none overlap  no
+501x900   psyche  disks         736     784    taller   112 -> 64     yes     40    16   all 4 on screen, none overlap   no
+501x900   psyche  disks+keypad  736     784    taller   112 -> 64     yes     40    16   all 16 on screen, none overlap  no
+501x900   psyche  breakapart    736     784    taller   112 -> 64     yes     40    16   all 15 on screen, none overlap  no
+501x900   psyche  bonds         736     784    taller   112 -> 64     yes     40    16   all 15 on screen, none overlap  no
+501x900   titan   numberline    736     784    taller   112 -> 64     yes     40    16   all 18 on screen, none overlap  no
+501x900   titan   disks         736     784    taller   112 -> 64     yes     40    16   all 4 on screen, none overlap   no
+501x900   titan   disks+keypad  736     784    taller   112 -> 64     yes     40    16   all 16 on screen, none overlap  no
+501x900   titan   breakapart    736     784    taller   112 -> 64     yes     40    16   all 15 on screen, none overlap  no
+501x900   titan   bonds         736     784    taller   112 -> 64     yes     40    16   all 15 on screen, none overlap  no
+501x900   moon    numberline    784     784    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+501x900   moon    disks         784     784    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+501x900   moon    disks+keypad  784     784    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+501x900   moon    breakapart    784     784    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+501x900   moon    bonds         784     784    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+520x900   psyche  numberline    784     784    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+520x900   psyche  disks         784     784    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+520x900   psyche  disks+keypad  784     784    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+520x900   psyche  breakapart    784     784    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+520x900   psyche  bonds         784     784    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+520x900   titan   numberline    736     784    taller   112 -> 64     yes     40    16   all 18 on screen, none overlap  no
+520x900   titan   disks         736     784    taller   112 -> 64     yes     40    16   all 4 on screen, none overlap   no
+520x900   titan   disks+keypad  736     784    taller   112 -> 64     yes     40    16   all 16 on screen, none overlap  no
+520x900   titan   breakapart    736     784    taller   112 -> 64     yes     40    16   all 15 on screen, none overlap  no
+520x900   titan   bonds         736     784    taller   112 -> 64     yes     40    16   all 15 on screen, none overlap  no
+520x900   moon    numberline    784     784    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+520x900   moon    disks         784     784    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+520x900   moon    disks+keypad  784     784    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+520x900   moon    breakapart    784     784    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+520x900   moon    bonds         784     784    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+
+== Sideways, up to 567px wide ==
+size      case    tool          before  after           top           1 line  font  min  controls                        scroll
+480x320   psyche  numberline    232.8   248.6  taller   87.2 -> 71.4  yes     30    14   all 18 on screen, none overlap  no
+480x320   psyche  disks         232.8   248.6  taller   87.2 -> 71.4  yes     30    14   all 4 on screen, none overlap   no
+480x320   psyche  disks+keypad  232.8   248.6  taller   87.2 -> 71.4  yes     30    14   all 16 on screen, none overlap  no
+480x320   psyche  breakapart    232.8   248.6  taller   87.2 -> 71.4  yes     30    14   all 15 on screen, none overlap  no
+480x320   psyche  bonds         232.8   248.6  taller   87.2 -> 71.4  yes     30    14   all 15 on screen, none overlap  no
+480x320   titan   numberline    232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 18 on screen, none overlap  no
+480x320   titan   disks         232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 4 on screen, none overlap   no
+480x320   titan   disks+keypad  232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 16 on screen, none overlap  no
+480x320   titan   breakapart    232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+480x320   titan   bonds         232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+480x320   moon    numberline    232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 18 on screen, none overlap  no
+480x320   moon    disks         232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 4 on screen, none overlap   no
+480x320   moon    disks+keypad  232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 16 on screen, none overlap  no
+480x320   moon    breakapart    232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+480x320   moon    bonds         232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+533x320   psyche  numberline    232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 18 on screen, none overlap  no
+533x320   psyche  disks         232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 4 on screen, none overlap   no
+533x320   psyche  disks+keypad  232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 16 on screen, none overlap  no
+533x320   psyche  breakapart    232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+533x320   psyche  bonds         232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+533x320   titan   numberline    232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 18 on screen, none overlap  no
+533x320   titan   disks         232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 4 on screen, none overlap   no
+533x320   titan   disks+keypad  232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 16 on screen, none overlap  no
+533x320   titan   breakapart    232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+533x320   titan   bonds         232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+533x320   moon    numberline    232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 18 on screen, none overlap  no
+533x320   moon    disks         252.6   254.4  taller   67.4 -> 65.6  yes     30    14   all 4 on screen, none overlap   no
+533x320   moon    disks+keypad  252.6   254.4  taller   67.4 -> 65.6  yes     30    14   all 16 on screen, none overlap  no
+533x320   moon    breakapart    232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+533x320   moon    bonds         232.8   254.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+480x450   psyche  numberline    362.8   378.6  taller   87.2 -> 71.4  yes     30    14   all 18 on screen, none overlap  no
+480x450   psyche  disks         362.8   378.6  taller   87.2 -> 71.4  yes     30    14   all 4 on screen, none overlap   no
+480x450   psyche  disks+keypad  362.8   378.6  taller   87.2 -> 71.4  yes     30    14   all 16 on screen, none overlap  no
+480x450   psyche  breakapart    362.8   378.6  taller   87.2 -> 71.4  yes     30    14   all 15 on screen, none overlap  no
+480x450   psyche  bonds         362.8   378.6  taller   87.2 -> 71.4  yes     30    14   all 15 on screen, none overlap  no
+480x450   titan   numberline    362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 18 on screen, none overlap  no
+480x450   titan   disks         362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 4 on screen, none overlap   no
+480x450   titan   disks+keypad  362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 16 on screen, none overlap  no
+480x450   titan   breakapart    362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+480x450   titan   bonds         362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+480x450   moon    numberline    362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 18 on screen, none overlap  no
+480x450   moon    disks         362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 4 on screen, none overlap   no
+480x450   moon    disks+keypad  362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 16 on screen, none overlap  no
+480x450   moon    breakapart    362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+480x450   moon    bonds         362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+520x450   psyche  numberline    362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 18 on screen, none overlap  no
+520x450   psyche  disks         362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 4 on screen, none overlap   no
+520x450   psyche  disks+keypad  362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 16 on screen, none overlap  no
+520x450   psyche  breakapart    362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+520x450   psyche  bonds         362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+520x450   titan   numberline    362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 18 on screen, none overlap  no
+520x450   titan   disks         362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 4 on screen, none overlap   no
+520x450   titan   disks+keypad  362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 16 on screen, none overlap  no
+520x450   titan   breakapart    362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+520x450   titan   bonds         362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+520x450   moon    numberline    362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 18 on screen, none overlap  no
+520x450   moon    disks         382.6   384.4  taller   67.4 -> 65.6  yes     30    14   all 4 on screen, none overlap   no
+520x450   moon    disks+keypad  382.6   384.4  taller   67.4 -> 65.6  yes     30    14   all 16 on screen, none overlap  no
+520x450   moon    breakapart    362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+520x450   moon    bonds         362.8   384.4  taller   87.2 -> 65.6  yes     30    14   all 15 on screen, none overlap  no
+
+== Sideways, 568-739px wide ==
+size      case    tool          before  after           top           1 line  font  min  controls                        scroll
+568x320   psyche  numberline    268     268    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+568x320   psyche  disks         268     268    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+568x320   psyche  disks+keypad  268     268    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+568x320   psyche  breakapart    268     268    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+568x320   psyche  bonds         268     268    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+568x320   titan   numberline    268     268    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+568x320   titan   disks         268     268    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+568x320   titan   disks+keypad  268     268    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+568x320   titan   breakapart    268     268    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+568x320   titan   bonds         268     268    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+568x320   moon    numberline    268     268    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+568x320   moon    disks         268     268    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+568x320   moon    disks+keypad  268     268    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+568x320   moon    breakapart    268     268    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+568x320   moon    bonds         268     268    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+600x360   psyche  numberline    308     308    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+600x360   psyche  disks         308     308    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+600x360   psyche  disks+keypad  308     308    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+600x360   psyche  breakapart    308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+600x360   psyche  bonds         308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+600x360   titan   numberline    308     308    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+600x360   titan   disks         308     308    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+600x360   titan   disks+keypad  308     308    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+600x360   titan   breakapart    308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+600x360   titan   bonds         308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+600x360   moon    numberline    308     308    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+600x360   moon    disks         308     308    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+600x360   moon    disks+keypad  308     308    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+600x360   moon    breakapart    308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+600x360   moon    bonds         308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+640x360   psyche  numberline    308     308    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+640x360   psyche  disks         308     308    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+640x360   psyche  disks+keypad  308     308    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+640x360   psyche  breakapart    308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+640x360   psyche  bonds         308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+640x360   titan   numberline    308     308    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+640x360   titan   disks         308     308    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+640x360   titan   disks+keypad  308     308    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+640x360   titan   breakapart    308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+640x360   titan   bonds         308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+640x360   moon    numberline    308     308    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+640x360   moon    disks         308     308    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+640x360   moon    disks+keypad  308     308    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+640x360   moon    breakapart    308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+640x360   moon    bonds         308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+667x375   psyche  numberline    323     323    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+667x375   psyche  disks         323     323    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+667x375   psyche  disks+keypad  323     323    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+667x375   psyche  breakapart    323     323    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+667x375   psyche  bonds         323     323    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+667x375   titan   numberline    323     323    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+667x375   titan   disks         323     323    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+667x375   titan   disks+keypad  323     323    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+667x375   titan   breakapart    323     323    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+667x375   titan   bonds         323     323    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+667x375   moon    numberline    323     323    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+667x375   moon    disks         323     323    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+667x375   moon    disks+keypad  323     323    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+667x375   moon    breakapart    323     323    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+667x375   moon    bonds         323     323    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+700x400   psyche  numberline    348     348    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+700x400   psyche  disks         348     348    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+700x400   psyche  disks+keypad  348     348    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+700x400   psyche  breakapart    348     348    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+700x400   psyche  bonds         348     348    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+700x400   titan   numberline    348     348    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+700x400   titan   disks         348     348    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+700x400   titan   disks+keypad  348     348    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+700x400   titan   breakapart    348     348    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+700x400   titan   bonds         348     348    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+700x400   moon    numberline    348     348    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+700x400   moon    disks         348     348    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+700x400   moon    disks+keypad  348     348    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+700x400   moon    breakapart    348     348    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+700x400   moon    bonds         348     348    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+739x360   psyche  numberline    308     308    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+739x360   psyche  disks         308     308    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+739x360   psyche  disks+keypad  308     308    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+739x360   psyche  breakapart    308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+739x360   psyche  bonds         308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+739x360   titan   numberline    308     308    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+739x360   titan   disks         308     308    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+739x360   titan   disks+keypad  308     308    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+739x360   titan   breakapart    308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+739x360   titan   bonds         308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+739x360   moon    numberline    308     308    equal    52 -> 52      yes     30    14   all 18 on screen, none overlap  no
+739x360   moon    disks         308     308    equal    52 -> 52      yes     30    14   all 4 on screen, none overlap   no
+739x360   moon    disks+keypad  308     308    equal    52 -> 52      yes     30    14   all 16 on screen, none overlap  no
+739x360   moon    breakapart    308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+739x360   moon    bonds         308     308    equal    52 -> 52      yes     30    14   all 15 on screen, none overlap  no
+
+== Sideways, 740px wide or more and up to 500px tall ==
+size      case    tool          before  after           top           1 line  font  min  controls                        scroll
+740x360   psyche  numberline    308     308    equal    52 -> 52      yes     30    16   all 18 on screen, none overlap  no
+740x360   psyche  disks         308     308    equal    52 -> 52      yes     30    16   all 4 on screen, none overlap   no
+740x360   psyche  disks+keypad  308     308    equal    52 -> 52      yes     30    16   all 16 on screen, none overlap  no
+740x360   psyche  breakapart    308     308    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+740x360   psyche  bonds         308     308    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+740x360   titan   numberline    308     308    equal    52 -> 52      yes     30    16   all 18 on screen, none overlap  no
+740x360   titan   disks         308     308    equal    52 -> 52      yes     30    16   all 4 on screen, none overlap   no
+740x360   titan   disks+keypad  308     308    equal    52 -> 52      yes     30    16   all 16 on screen, none overlap  no
+740x360   titan   breakapart    308     308    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+740x360   titan   bonds         308     308    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+740x360   moon    numberline    308     308    equal    52 -> 52      yes     30    16   all 18 on screen, none overlap  no
+740x360   moon    disks         308     308    equal    52 -> 52      yes     30    16   all 4 on screen, none overlap   no
+740x360   moon    disks+keypad  308     308    equal    52 -> 52      yes     30    16   all 16 on screen, none overlap  no
+740x360   moon    breakapart    308     308    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+740x360   moon    bonds         308     308    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+844x390   psyche  numberline    338     338    equal    52 -> 52      yes     30    16   all 18 on screen, none overlap  no
+844x390   psyche  disks         338     338    equal    52 -> 52      yes     30    16   all 4 on screen, none overlap   no
+844x390   psyche  disks+keypad  338     338    equal    52 -> 52      yes     30    16   all 16 on screen, none overlap  no
+844x390   psyche  breakapart    338     338    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+844x390   psyche  bonds         338     338    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+844x390   titan   numberline    338     338    equal    52 -> 52      yes     30    16   all 18 on screen, none overlap  no
+844x390   titan   disks         338     338    equal    52 -> 52      yes     30    16   all 4 on screen, none overlap   no
+844x390   titan   disks+keypad  338     338    equal    52 -> 52      yes     30    16   all 16 on screen, none overlap  no
+844x390   titan   breakapart    338     338    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+844x390   titan   bonds         338     338    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+844x390   moon    numberline    338     338    equal    52 -> 52      yes     30    16   all 18 on screen, none overlap  no
+844x390   moon    disks         338     338    equal    52 -> 52      yes     30    16   all 4 on screen, none overlap   no
+844x390   moon    disks+keypad  338     338    equal    52 -> 52      yes     30    16   all 16 on screen, none overlap  no
+844x390   moon    breakapart    338     338    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+844x390   moon    bonds         338     338    equal    52 -> 52      yes     30    16   all 15 on screen, none overlap  no
+
+== iPad, upright and sideways ==
+size      case    tool          before  after           top           1 line  font  min  controls                        scroll
+768x1024  psyche  numberline    908     908    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+768x1024  psyche  disks         908     908    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+768x1024  psyche  disks+keypad  908     908    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+768x1024  psyche  breakapart    908     908    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+768x1024  psyche  bonds         908     908    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+768x1024  titan   numberline    908     908    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+768x1024  titan   disks         908     908    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+768x1024  titan   disks+keypad  908     908    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+768x1024  titan   breakapart    908     908    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+768x1024  titan   bonds         908     908    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+768x1024  moon    numberline    908     908    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+768x1024  moon    disks         908     908    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+768x1024  moon    disks+keypad  908     908    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+768x1024  moon    breakapart    908     908    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+768x1024  moon    bonds         908     908    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1024x768  psyche  numberline    652     652    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+1024x768  psyche  disks         652     652    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+1024x768  psyche  disks+keypad  652     652    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+1024x768  psyche  breakapart    652     652    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1024x768  psyche  bonds         652     652    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1024x768  titan   numberline    652     652    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+1024x768  titan   disks         652     652    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+1024x768  titan   disks+keypad  652     652    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+1024x768  titan   breakapart    652     652    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1024x768  titan   bonds         652     652    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1024x768  moon    numberline    652     652    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+1024x768  moon    disks         652     652    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+1024x768  moon    disks+keypad  652     652    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+1024x768  moon    breakapart    652     652    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1024x768  moon    bonds         652     652    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+810x1080  psyche  numberline    964     964    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+810x1080  psyche  disks         964     964    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+810x1080  psyche  disks+keypad  964     964    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+810x1080  psyche  breakapart    964     964    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+810x1080  psyche  bonds         964     964    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+810x1080  titan   numberline    964     964    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+810x1080  titan   disks         964     964    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+810x1080  titan   disks+keypad  964     964    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+810x1080  titan   breakapart    964     964    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+810x1080  titan   bonds         964     964    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+810x1080  moon    numberline    964     964    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+810x1080  moon    disks         964     964    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+810x1080  moon    disks+keypad  964     964    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+810x1080  moon    breakapart    964     964    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+810x1080  moon    bonds         964     964    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1080x810  psyche  numberline    694     694    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+1080x810  psyche  disks         694     694    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+1080x810  psyche  disks+keypad  694     694    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+1080x810  psyche  breakapart    694     694    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1080x810  psyche  bonds         694     694    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1080x810  titan   numberline    694     694    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+1080x810  titan   disks         694     694    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+1080x810  titan   disks+keypad  694     694    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+1080x810  titan   breakapart    694     694    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1080x810  titan   bonds         694     694    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1080x810  moon    numberline    694     694    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+1080x810  moon    disks         694     694    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+1080x810  moon    disks+keypad  694     694    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+1080x810  moon    breakapart    694     694    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1080x810  moon    bonds         694     694    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+820x1180  psyche  numberline    1064    1064   equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+820x1180  psyche  disks         1064    1064   equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+820x1180  psyche  disks+keypad  1064    1064   equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+820x1180  psyche  breakapart    1064    1064   equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+820x1180  psyche  bonds         1064    1064   equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+820x1180  titan   numberline    1064    1064   equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+820x1180  titan   disks         1064    1064   equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+820x1180  titan   disks+keypad  1064    1064   equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+820x1180  titan   breakapart    1064    1064   equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+820x1180  titan   bonds         1064    1064   equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+820x1180  moon    numberline    1064    1064   equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+820x1180  moon    disks         1064    1064   equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+820x1180  moon    disks+keypad  1064    1064   equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+820x1180  moon    breakapart    1064    1064   equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+820x1180  moon    bonds         1064    1064   equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1180x820  psyche  numberline    704     704    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+1180x820  psyche  disks         704     704    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+1180x820  psyche  disks+keypad  704     704    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+1180x820  psyche  breakapart    704     704    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1180x820  psyche  bonds         704     704    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1180x820  titan   numberline    704     704    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+1180x820  titan   disks         704     704    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+1180x820  titan   disks+keypad  704     704    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+1180x820  titan   breakapart    704     704    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1180x820  titan   bonds         704     704    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1180x820  moon    numberline    704     704    equal    64 -> 64      yes     40    16   all 18 on screen, none overlap  no
+1180x820  moon    disks         704     704    equal    64 -> 64      yes     40    16   all 4 on screen, none overlap   no
+1180x820  moon    disks+keypad  704     704    equal    64 -> 64      yes     40    16   all 16 on screen, none overlap  no
+1180x820  moon    breakapart    704     704    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+1180x820  moon    bonds         704     704    equal    64 -> 64      yes     40    16   all 15 on screen, none overlap  no
+
+== Before, where origin/main itself did not fit with the widest stats ==
+501x900   psyche  numberline    problem on 2 line(s);
+501x900   psyche  disks         problem on 2 line(s);
+501x900   psyche  disks+keypad  problem on 2 line(s);
+501x900   psyche  breakapart    problem on 2 line(s);
+501x900   psyche  bonds         problem on 2 line(s);
+501x900   titan   numberline    problem on 2 line(s);
+501x900   titan   disks         problem on 2 line(s);
+501x900   titan   disks+keypad  problem on 2 line(s);
+501x900   titan   breakapart    problem on 2 line(s);
+501x900   titan   bonds         problem on 2 line(s);
+520x900   titan   numberline    problem on 2 line(s);
+520x900   titan   disks         problem on 2 line(s);
+520x900   titan   disks+keypad  problem on 2 line(s);
+520x900   titan   breakapart    problem on 2 line(s);
+520x900   titan   bonds         problem on 2 line(s);
+320x450   psyche  numberline    problem on 3 line(s);
+320x450   psyche  disks         problem on 3 line(s);
+320x450   psyche  disks+keypad  problem on 3 line(s);
+320x450   psyche  breakapart    problem on 3 line(s);
+320x450   psyche  bonds         problem on 3 line(s);
+320x450   titan   numberline    problem on 3 line(s);
+320x450   titan   disks         problem on 3 line(s);
+320x450   titan   disks+keypad  problem on 3 line(s);
+320x450   titan   breakapart    problem on 3 line(s);
+320x450   titan   bonds         problem on 3 line(s);
+320x450   moon    numberline    problem on 2 line(s);
+320x450   moon    disks         problem on 2 line(s);
+320x450   moon    disks+keypad  problem on 2 line(s);
+320x450   moon    breakapart    problem on 2 line(s);
+320x450   moon    bonds         problem on 2 line(s);
+390x500   psyche  numberline    problem on 2 line(s);
+390x500   psyche  disks         problem on 2 line(s);
+390x500   psyche  disks+keypad  problem on 2 line(s);
+390x500   psyche  breakapart    problem on 2 line(s);
+390x500   psyche  bonds         problem on 2 line(s);
+390x500   titan   numberline    problem on 3 line(s);
+390x500   titan   disks         problem on 3 line(s);
+390x500   titan   disks+keypad  problem on 3 line(s);
+390x500   titan   breakapart    problem on 3 line(s);
+390x500   titan   bonds         problem on 3 line(s);
+480x450   psyche  numberline    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x450   psyche  disks         problem on 1 line(s); words past: Show me how, How does this work?
+480x450   psyche  disks+keypad  problem on 1 line(s); words past: Show me how, How does this work?
+480x450   psyche  breakapart    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x450   psyche  bonds         problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x450   titan   numberline    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x450   titan   disks         problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x450   titan   disks+keypad  problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x450   titan   breakapart    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x450   titan   bonds         problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x450   moon    numberline    problem on 1 line(s); words past: Show me how, How does this work?
+480x450   moon    disks         problem on 1 line(s); words past: Show me how, How does this work?
+480x450   moon    disks+keypad  problem on 1 line(s); words past: Show me how, How does this work?
+480x450   moon    breakapart    problem on 1 line(s); words past: Show me how, How does this work?
+480x450   moon    bonds         problem on 1 line(s); words past: Show me how, How does this work?
+520x450   psyche  numberline    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+520x450   psyche  disks         problem on 1 line(s); words past: Show me how, How does this work?
+520x450   psyche  disks+keypad  problem on 1 line(s); words past: Show me how, How does this work?
+520x450   psyche  breakapart    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+520x450   psyche  bonds         problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+520x450   titan   numberline    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+520x450   titan   disks         problem on 1 line(s); page scrolls sideways; words past: Show me how, How does this work?
+520x450   titan   disks+keypad  problem on 1 line(s); page scrolls sideways; words past: Show me how, How does this work?
+520x450   titan   breakapart    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+520x450   titan   bonds         problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+520x450   moon    numberline    problem on 1 line(s); words past: Show me how, How does this work?
+520x450   moon    disks         problem on 1 line(s); words past: Show me how, How does this work?
+520x450   moon    disks+keypad  problem on 1 line(s); words past: Show me how, How does this work?
+520x450   moon    breakapart    problem on 1 line(s); words past: Show me how, How does this work?
+520x450   moon    bonds         problem on 1 line(s); words past: Show me how, How does this work?
+480x320   psyche  numberline    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x320   psyche  disks         problem on 1 line(s); words past: Show me how, How does this work?
+480x320   psyche  disks+keypad  problem on 1 line(s); words past: Show me how, How does this work?
+480x320   psyche  breakapart    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x320   psyche  bonds         problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x320   titan   numberline    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x320   titan   disks         problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x320   titan   disks+keypad  problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x320   titan   breakapart    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x320   titan   bonds         problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+480x320   moon    numberline    problem on 1 line(s); words past: Show me how, How does this work?
+480x320   moon    disks         problem on 1 line(s); words past: Show me how, How does this work?
+480x320   moon    disks+keypad  problem on 1 line(s); words past: Show me how, How does this work?
+480x320   moon    breakapart    problem on 1 line(s); words past: Show me how, How does this work?
+480x320   moon    bonds         problem on 1 line(s); words past: Show me how, How does this work?
+533x320   psyche  numberline    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+533x320   psyche  disks         problem on 1 line(s); words past: Show me how, How does this work?
+533x320   psyche  disks+keypad  problem on 1 line(s); words past: Show me how, How does this work?
+533x320   psyche  breakapart    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+533x320   psyche  bonds         problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+533x320   titan   numberline    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+533x320   titan   disks         problem on 1 line(s); words past: Show me how, How does this work?
+533x320   titan   disks+keypad  problem on 1 line(s); words past: Show me how, How does this work?
+533x320   titan   breakapart    problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+533x320   titan   bonds         problem on 1 line(s); page scrolls sideways; off screen: How does this work?; words past: Show me how, How does this work?
+533x320   moon    numberline    problem on 1 line(s); words past: Show me how, How does this work?
+533x320   moon    disks         problem on 1 line(s); words past: Show me how
+533x320   moon    disks+keypad  problem on 1 line(s); words past: Show me how
+533x320   moon    breakapart    problem on 1 line(s); words past: Show me how, How does this work?
+533x320   moon    bonds         problem on 1 line(s); words past: Show me how, How does this work?
+
+Summary: 525 rows after; 525 keep the problem on one line, 525 never scroll sideways, 525 have every control on screen with none overlapping, 525 keep a tool at least as tall as before, and every bar's smallest text is 14px or more.
+
+== The stats parts, measured in the stats font (SF Pro Rounded, 400) ==
+text                    14px     16px     20px
+Module 1 ·              59.73    68.27    85.33
+Module 2, Topic A ·     110.17   125.91   157.39
+Module 2, Topic B ·     109.81   125.48   156.86
+Module 2, Topic C ·     110.95   126.80   158.50
+Module 2, Topic D ·     110.84   126.67   158.34
+Module 4, Topic A ·     110.72   126.53   158.16
+Module 4, Topic B ·     110.34   126.11   157.64
+Module 4, Topic C ·     111.48   127.41   159.27
+Module 4, Topic D ·     111.38   127.28   159.11
+Module 4, Topic E ·     109.61   125.27   156.59
+Review ·                48.80    55.77    69.70
+Level 5 ·               48.39    55.30    69.13
+Methane 99999           96.92    110.77   138.47
+
+A Mine problem's label is max(14px, 0.8em): 14px beside 16px stats and 16px beside 20px stats. The widest label,
+"Module 4, Topic C ·", is dealt only at Psyche, whose ore is iron; "Methane 99999" shows only beside "Review ·".

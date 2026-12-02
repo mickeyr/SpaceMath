@@ -385,7 +385,8 @@ function showMission() {
 }
 
 function showMine() {
-  showMethods(dealProblem(progress.level), showMission, (picked) => play(picked.tool, picked.problem, showMine));
+  const { problem, label } = dealProblem(progress.at);
+  showMethods(problem, showMission, (picked) => play(picked.tool, picked.problem, showMine, { label }));
 }
 
 // One guided problem for the first lesson not done, which Start opens straight into the lesson's tool. Next and Skip
@@ -842,8 +843,9 @@ function practise() {
 
 // Mine, Practice and the tutorial share this screen; each says what the banner's Next does and where Home goes. A
 // lesson teaches on its own problem. Show me how sets the problem aside for it, and Skip comes back to that problem in
-// the lesson's mode; a tutorial lesson's Skip goes to skipTo instead, so it never opens a different problem.
-function play(toolId, problem, next, { lesson = null, mode = 'direct', home = showMission, skipTo = null } = {}) {
+// the lesson's mode; a tutorial lesson's Skip goes to skipTo instead, so it never opens a different problem. A Mine
+// problem's label, where it was dealt from, shows in place of the level everywhere but in its Show me how lesson.
+function play(toolId, problem, next, { lesson = null, mode = 'direct', home = showMission, skipTo = null, label = null } = {}) {
   const shown = lesson ? LESSON_DATA[lesson].problem : problem;
   const { eureka } = curriculumFor(toolId, shown);
   const screen = h('div', 'play');
@@ -869,7 +871,7 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
       progress = finishLesson(progress, lesson);
       notice = save(storage, progress) ? '' : UNSAVED;
       if (skipTo) skipTo();
-      else play(toolId, problem, next, { mode: startMode, home });
+      else play(toolId, problem, next, { mode: startMode, home, label });
     });
     // Beside the live region, not in it, so a screen reader announces only the instruction. It reads the line on screen at the tap.
     const speaker = speakerButton(() => instruction.textContent, instruction.textContent);
@@ -896,7 +898,7 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
     const how = outLink(eureka, 'How does this work?');
     const offer = (current) => {
       const offered = lessonFor(toolId, problem, current);
-      const replay = offered === null ? [] : [button('Show me how', () => play(toolId, problem, next, { lesson: offered, home }))];
+      const replay = offered === null ? [] : [button('Show me how', () => play(toolId, problem, next, { lesson: offered, home, label }))];
       row.replaceChildren(...replay, how);
     };
     area.before(row);
@@ -913,7 +915,8 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
   function showStats() {
     const here = oreHere(progress);
     // Two parts, so a bar short of room breaks the line between them and never between an ore and its amount.
-    stats.replaceChildren(h('span', '', `Level ${progress.level} ·`), ' ', h('span', '', `${here.name} ${here.amount}`));
+    const where = label === null || lesson ? h('span', '', `Level ${progress.level} ·`) : h('span', 'mine-label', `${label} ·`);
+    stats.replaceChildren(where, ' ', h('span', '', `${here.name} ${here.amount}`));
   }
 
   function solved({ firstTry }) {

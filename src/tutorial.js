@@ -1,5 +1,6 @@
 import { LESSON_DATA } from './lessons.js';
 import { BREAKS, READY, STORY } from './story.js';
+import { MODULE_STOPS, stopModule } from './topics.js';
 import { PLACES, START_PLACE } from './world.js';
 
 // Every lesson, taught one problem each, the earlier module's first and simplest first within each method. A new lesson
@@ -9,13 +10,9 @@ export const TUTORIAL = Object.freeze([
   'numberline:countup', 'disks:+', 'disks:-', 'breakapart:regroup', 'bonds:+', 'bonds:-',
 ]);
 
-// The place where each curriculum module is taught. #496 adds a place-to-stop table for what Mine deals; whichever of
-// the two lands second joins them, so the stops are said in one place.
-export const STOPS = Object.freeze({ 1: 'moon', 2: 'mars', 4: 'psyche' });
-
 for (const [id, { module }] of Object.entries(LESSON_DATA)) {
-  if (!PLACES.includes(STOPS[module])) {
-    throw new Error(`Lesson "${id}" is in module ${module}, which has no stop: add the place that teaches it to STOPS.`);
+  if (!PLACES.includes(MODULE_STOPS[module])) {
+    throw new Error(`Lesson "${id}" is in module ${module}, which has no stop: add the place that teaches it to STOPS in src/topics.js.`);
   }
 }
 
@@ -26,8 +23,8 @@ export function checkStory(lessonData, ready, breaks) {
     if (!Object.hasOwn(ready, id)) {
       throw new Error(`Lesson "${id}" has no ready line: add its line to READY in src/story.js, keyed by its lesson id "${id}".`);
     }
-    if (STOPS[module] !== START_PLACE && !Object.hasOwn(breaks, module)) {
-      throw new Error(`Module ${module} has lessons but no story break for its stop, ${STOPS[module]}: add its panels to BREAKS in src/story.js, keyed by the module number ${module}.`);
+    if (MODULE_STOPS[module] !== START_PLACE && !Object.hasOwn(breaks, module)) {
+      throw new Error(`Module ${module} has lessons but no story break for its stop, ${MODULE_STOPS[module]}: add its panels to BREAKS in src/story.js, keyed by the module number ${module}.`);
     }
   }
 }
@@ -43,22 +40,22 @@ const hasReached = ({ reached }, place) => reached.some((id) => PLACES.indexOf(i
 // Given the progress from before the flight, like endingOnArrival, so the break plays only on the first landing at its
 // module's stop and nothing is saved for it.
 export function breakOnArrival(progress, placeId) {
-  const module = Object.keys(STOPS).find((id) => STOPS[id] === placeId);
-  return module !== undefined && Object.hasOwn(BREAKS, module) && !hasReached(progress, placeId) ? BREAKS[module] : null;
+  const module = stopModule(placeId);
+  return module !== null && Object.hasOwn(BREAKS, module) && !hasReached(progress, placeId) ? BREAKS[module] : null;
 }
 
 // Watch the story replays the opening and then the break of each stop reached, in the order they are flown to.
 export const storyReplay = (progress) => Object.freeze([
   ...STORY,
-  ...Object.keys(BREAKS).filter((module) => hasReached(progress, STOPS[module]))
-    .sort((a, b) => PLACES.indexOf(STOPS[a]) - PLACES.indexOf(STOPS[b]))
+  ...Object.keys(BREAKS).filter((module) => hasReached(progress, MODULE_STOPS[module]))
+    .sort((a, b) => PLACES.indexOf(MODULE_STOPS[a]) - PLACES.indexOf(MODULE_STOPS[b]))
     .flatMap((module) => BREAKS[module]),
 ]);
 
 // Nothing new is saved: the lessons done and the places reached are the tutorial's progress, so a lesson waits until
 // its module's stop is reached and is never taught twice.
 export function nextTutorial(progress) {
-  return TUTORIAL.find((id) => !progress.lessons.includes(id) && hasReached(progress, STOPS[LESSON_DATA[id].module]))
+  return TUTORIAL.find((id) => !progress.lessons.includes(id) && hasReached(progress, MODULE_STOPS[LESSON_DATA[id].module]))
     ?? null;
 }
 
@@ -106,7 +103,7 @@ export function tutorialScreen(progress) {
     lesson,
     tool,
     problem,
-    text: farthest(progress) === STOPS[module] ? READY[lesson].text : (mode === 'count-up' ? COUNT_UP : PLAIN[tool]),
+    text: farthest(progress) === MODULE_STOPS[module] ? READY[lesson].text : (mode === 'count-up' ? COUNT_UP : PLAIN[tool]),
     step: onTrip(progress) ? tripStep(progress) : null,
   });
 }

@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  STOPS, TRIP_LESSONS, TUTORIAL, breakOnArrival, checkStory, grownUpsHome, nextTutorial, onTrip, readyLabel, storyReplay,
+  TRIP_LESSONS, TUTORIAL, breakOnArrival, checkStory, grownUpsHome, nextTutorial, onTrip, readyLabel, storyReplay,
   tripArrives, tripStep, tutorialScreen,
 } from '../src/tutorial.js';
 import { LESSON_DATA, finishLesson } from '../src/lessons.js';
 import { BREAKS, READY, STORY } from '../src/story.js';
+import { MODULE_STOPS } from '../src/topics.js';
 import { LESSONS, PLACES } from '../src/world.js';
 import { FRESH } from '../src/progress.js';
 import { load, save } from '../src/store.js';
@@ -59,9 +60,9 @@ test('every lesson names its module as the design\'s lessons by module table giv
 });
 
 test('every lesson\'s module has a stop: the Moon for Module 1, Mars for Module 2 and Psyche for Module 4', () => {
-  assert.deepEqual(STOPS, { 1: 'moon', 2: 'mars', 4: 'psyche' });
-  for (const id of LESSONS) assert.ok(STOPS[LESSON_DATA[id].module], id);
-  assert.ok(Object.isFrozen(STOPS));
+  assert.deepEqual(MODULE_STOPS, { 1: 'moon', 2: 'mars', 4: 'psyche' });
+  for (const id of LESSONS) assert.ok(MODULE_STOPS[LESSON_DATA[id].module], id);
+  assert.ok(Object.isFrozen(MODULE_STOPS));
 });
 
 test('the tutorial holds every lesson once, Module 1\'s and then Module 2\'s, and cannot be changed', () => {

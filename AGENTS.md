@@ -151,8 +151,8 @@ so Mars ready screens show Module 2's lines (with no gauge), and otherwise a pla
 line naming the tool; only the trip shows the gauge.
 The first landing on a later module's stop plays its story break, the panels in
 `BREAKS` in `src/story.js` keyed by module number, after the fact card's OK and
-before its first ready screen: `breakOnArrival` in `src/tutorial.js` decides it
-from the progress before the flight, as `endingOnArrival` decides the ending, so
+before its first ready screen: `breakOnArrival` in `src/tutorial.js` decides it,
+from the place's module (`stopModule` in `src/topics.js`) and the progress before the flight, as `endingOnArrival` decides the ending, so
 nothing is saved for it. `checkStory` in `src/tutorial.js` throws at load when a
 lesson has no `READY` line or a module with lessons whose stop is not
 `START_PLACE` has no `BREAKS` entry, so a new module's stop needs its `BREAKS`
@@ -219,7 +219,15 @@ on a pending hop from `arrowHead`. `wayHint` in `src/lessons.js` reads the
 lessons' own wrong-way and past steps and words, and gives both the button's
 ring (`nl-nudge`) and, outside a lesson (the view's `hintWay` option), the
 message line's words.
-Mine deals through `dealProblem`, and which method can show a problem is
+Mine deals through `dealProblem` by the place the player is at,
+`progress.at`, never by the level: the place's stop and each topic's rule are
+in `src/topics.js` (`STOPS` and `RULES`, from the design's Module structure),
+so a new place needs its stop there. `STOPS` is the game's one stops table:
+the tutorial's `MODULE_STOPS` and `stopModule` come from it. A Mine problem's play screen shows the
+deal's label (`Module 1 ·`, `Module 2, Topic B ·`, `Review ·`, from
+`dealLabel`) in place of `Level N ·`, in `span.mine-label`, which every Mine
+bar rule in `style.css` names; Practice and lesson play screens keep
+`Level N ·`. Which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 The method buttons' names are `METHOD_LABELS` in `src/mine.js`, so a new tool
 adds its label there too. What tapping a method in Mine opens is `pickMethod`
@@ -236,9 +244,9 @@ view. `play()` in `src/main.js` shows the instruction line, Skip and Show me
 how. During a lesson the number line hides its Count back / Count up choice
 (`canChooseMode`), because a lesson teaches one method.
 Every lesson is taught in the tutorial once it is due: not done, and its
-module's stop reached. `STOPS` in `src/tutorial.js` gives each module's stop
-(Module 1 the Moon, Module 2 Mars, Module 4 Psyche) until #496's place-to-stop
-table replaces it, and a stop counts as reached once it or any later place in
+module's stop reached. `MODULE_STOPS`, from the one stops table `STOPS` in
+`src/topics.js`, gives each module's stop (Module 1 the Moon, Module 2 Mars,
+Module 4 Psyche), and a stop counts as reached once it or any later place in
 `PLACES` is. So a new save learns Module 1's lessons on the trip and Module 2's
 after first reaching Mars, `TUTORIAL` order putting an earlier module's lessons
 first. `showMission` in `src/main.js` draws `showTutorial` instead while
