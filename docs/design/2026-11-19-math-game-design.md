@@ -383,7 +383,10 @@ core (`LEVELS` in `src/problems.js`), which rise and fall with his streak.
 Lessons are already taught by module (`TUTORIAL` in `src/tutorial.js`): the
 four Module 1 lessons on the trip to the Moon, and each later module's
 lessons once he first reaches its stop (below), so Module 2's six wait for
-Mars. Until the later changes of #484 build the rest of this section, the
+Mars. The first landing on Mars plays Module 2's story break, a few story
+panels after the fact card saying why bigger numbers need new ways to solve
+them, and each Module 2 lesson's ready screen has its own story line, a job
+there, while Mars is the farthest stop he has reached. Until the later changes of #484 build the rest of this section, the
 rest of this document describes the game as it is.
 
 Every fact about Eureka Math² used here comes from

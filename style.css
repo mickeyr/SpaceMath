@@ -466,6 +466,15 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .story-door-leaf { fill: #8a5a3c; }
 .story-panel-yard .explorer-drawing { justify-self: start; margin-left: 23cqw; height: min(44cqh, 28cqw); }
 .story-panel-yard .ready-row { justify-self: end; margin-right: 4cqw; height: min(70cqh, 48cqw); }
+/* Module 2's story break, on the ground of its stop. As in the arrival, sizes are of the picture's box, and nothing
+   reaches into the top left, where the backdrop's ringed planet is. The landed rocket keeps to the right. */
+.story-panel-touchdown, .story-panel-cargo, .story-panel-new-ways { container-type: size; }
+.story-panel-touchdown .ready-row, .story-panel-cargo .ready-row { justify-self: end; margin-right: 8cqw; height: min(64cqh, 60cqw); }
+.story-panel-touchdown .explorer-drawing { justify-self: end; margin-right: 48cqw; height: min(44cqh, 36cqw); }
+.story-panel-cargo .story-ore { justify-self: start; width: min(50cqw, 90cqh); margin: 0 0 0 4cqw; }
+.story-panel-new-ways .story-base { justify-self: start; width: 54%; margin-left: 2%; }
+.story-panel-new-ways .explorer-drawing { justify-self: end; margin-right: 8cqw; height: min(50cqh, 36cqw); }
+.story-panel-new-ways .story-signal { width: 16%; margin: 4% 5% 0 0; }
 .story-words { grid-area: words; display: grid; width: min(100%, 640px); }
 .story-line { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 12px; width: min(100%, 640px); }
 .story-text { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.25; text-wrap: balance; }

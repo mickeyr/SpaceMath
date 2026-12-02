@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ARRIVAL, ENDING, OPENING, READY, STORY, arrivalMoment, cutAtReady, endingOnArrival, missionDone, missionLine, momentFor,
+  ARRIVAL, BREAKS, ENDING, OPENING, READY, STORY, arrivalMoment, cutAtReady, endingOnArrival, missionDone, missionLine, momentFor,
   nextPanel, storyOnPlay, storySoFar,
 } from '../src/story.js';
 import { TUTORIAL } from '../src/tutorial.js';
@@ -151,16 +151,47 @@ test('next walks the opening and the arrival in turn and then ends', () => {
   assert.deepEqual(seen, [0, 1, 2, 3, 4]);
 });
 
-test('there is one ready line for each lesson on the trip, Module 1\'s, keyed in tutorial order, each with exactly its words', () => {
-  assert.deepEqual(Object.keys(READY), ['numberline:+', 'numberline:-', 'breakapart:+', 'breakapart:-']);
-  assert.deepEqual(Object.keys(READY), TUTORIAL.filter((id) => LESSON_DATA[id].module === 1));
+test('there is one ready line for each lesson, keyed in tutorial order, each with exactly its words', () => {
+  assert.deepEqual(Object.keys(READY), TUTORIAL);
   assert.deepEqual(Object.values(READY).map(({ text }) => text), [
     'Your rocket needs fuel. Hop along the number line to find the fuel cans.',
     'Some fuel cans rolled back down the trail. Hop back along the number line to get them.',
     "Pour fuel into the rocket's tanks. Break the numbers into tens and ones to pour it in.",
     'One tank is too full. Break the numbers apart to pour some fuel out.',
+    'The ship is not full yet. Count up on the number line to see how much more ore fits.',
+    'Pour two piles of ore into one crate. Add them up on the disk table.',
+    'The ship takes some ore from the crate. Use the disk table to see what is left.',
+    'Unload some ore from the ship. Break the numbers apart to find how much stays.',
+    'Add more ore to the big pile. Make a ten with number bonds to add it fast.',
+    'Some ore rolls off the pile. Use number bonds to find how much is still there.',
   ]);
   assert.ok(Object.isFrozen(READY));
+});
+
+// The tool's words are the plain lines', so a player who reads only the story line still knows which tool opens.
+const TOOL_WORDS = {
+  'numberline:countup': [/number line/i, /count up/i],
+  'disks:+': [/disk table/i],
+  'disks:-': [/disk table/i],
+  'breakapart:regroup': [/break.*apart/i],
+  'bonds:+': [/number bonds/i],
+  'bonds:-': [/number bonds/i],
+};
+
+// The ready screen sizes its words for Module 1's lines, so no later line is longer than the longest of them.
+test('each Module 2 ready line names its tool, no real place at all, and is no longer than the longest Module 1 line', () => {
+  const module1 = TUTORIAL.filter((id) => LESSON_DATA[id].module === 1);
+  const longest = Math.max(...module1.map((id) => READY[id].text.length));
+  assert.equal(longest, 86);
+  const module2 = TUTORIAL.filter((id) => LESSON_DATA[id].module === 2);
+  assert.deepEqual(Object.keys(TOOL_WORDS), module2);
+  const names = Object.values(PLACE_DATA).map(({ name }) => name);
+  for (const id of module2) {
+    const { text } = READY[id];
+    assert.ok(text.length <= longest, `${id}: ${text.length}`);
+    for (const words of TOOL_WORDS[id]) assert.match(text, words, id);
+    for (const name of names) assert.ok(!text.includes(name), `${name} in "${text}"`);
+  }
 });
 
 // A digit could state the answer to the problem the line sits above.
@@ -308,4 +339,42 @@ test('the mission is done exactly when the last place has been reached', () => {
   for (const id of PLACES.filter((p) => p !== 'andromeda')) assert.equal(missionDone({ reached: ['moon', id] }), false, id);
   assert.equal(missionDone(ALL_REACHED), true);
   assert.equal(missionDone({ reached: ['andromeda'] }), true);
+});
+
+test('the only story break is Module 2\'s, three panels in order, each with exactly its words', () => {
+  assert.deepEqual(Object.keys(BREAKS), ['2']);
+  assert.ok(Object.isFrozen(BREAKS));
+  assert.ok(Object.isFrozen(BREAKS[2]));
+  assert.ok(BREAKS[2].length >= 2 && BREAKS[2].length <= 3, String(BREAKS[2].length));
+  assert.deepEqual(BREAKS[2].map(({ id, text }) => [id, text]), [
+    ['touchdown', 'You climb out onto new ground. To follow the signal farther, you will need a much bigger ship.'],
+    ['cargo', 'A bigger ship carries bigger loads of ore, and bigger loads mean bigger numbers.'],
+    ['new-ways', "So here you will learn new ways to solve big numbers. Let's get to work!"],
+  ]);
+});
+
+// Every panel is drawn through one table of pictures, so a shared id would give one panel another's picture.
+test('no break panel shares an id with a story panel, an ending panel or another break panel', () => {
+  const taken = [...STORY, ...ENDING].map(({ id }) => id);
+  const ids = Object.values(BREAKS).flat().map(({ id }) => id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) assert.ok(!taken.includes(id), id);
+});
+
+// The story screen sizes its words to the run's longest panel, so a break panel no longer than the longest story panel
+// fits wherever the story does.
+test('each break panel is frozen, holds only its id and words, is one or two sentences, holds no digit, names no real place and is no longer than the longest story panel', () => {
+  const names = Object.values(PLACE_DATA).map(({ name }) => name);
+  const longest = Math.max(...STORY.map(({ text }) => text.length));
+  assert.equal(longest, 101);
+  for (const entry of Object.values(BREAKS).flat()) {
+    assert.deepEqual(Object.keys(entry), ['id', 'text'], entry.id);
+    assert.ok(Object.isFrozen(entry), entry.id);
+    const sentences = entry.text.split(/(?<=[.!?])\s+/);
+    assert.ok(sentences.length >= 1 && sentences.length <= 2, entry.id);
+    for (const sentence of sentences) assert.match(sentence, /^[A-Z].*[.!?]$/, entry.id);
+    assert.doesNotMatch(entry.text, /\d/, entry.id);
+    for (const name of names) assert.ok(!entry.text.includes(name), `${name} in "${entry.text}"`);
+    assert.ok(entry.text.length <= longest, `${entry.id}: ${entry.text.length}`);
+  }
 });
