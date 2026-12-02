@@ -1,6 +1,6 @@
 import { generateProblem, countRegroups } from './problems.js';
 import { bondRefusal } from './bonds.js';
-import { dealLabel, stopTopics, topicProblem } from './topics.js';
+import { stopModule, stopTopics, topicLabel, topicModule, topicProblem } from './topics.js';
 
 const showsEverything = () => null;
 
@@ -43,13 +43,17 @@ export function pickMethod(method, problem, progress) {
   return refusal ? { refusal } : { tool: method, problem, lesson: null };
 }
 
-// Mine deals by the place alone: one of its stop's topics, then either operation, every choice equally likely. The
-// label says on the play screen where the problem came from.
-export function dealProblem(place, rng = Math.random) {
-  const topics = stopTopics(place);
-  const topic = topics[Math.floor(rng() * topics.length)];
-  const problem = topicProblem(topic, rng() < 0.5 ? '+' : '-', rng);
-  return { problem, topic, label: dealLabel(place, topic) };
+// Mine deals by the design's "Where he is / Mine deals" table: his current topic at its own module's stop, a later
+// one or a review place, and review at the stop of a module he has finished, or everywhere once every topic is. Review
+// draws one of the stop's topics, every one equally likely, then either operation. The label says on the play screen
+// where the problem came from.
+export function dealProblem({ at, topic }, rng = Math.random) {
+  const module = stopModule(at);
+  const current = topic !== null && (module === null || module >= topicModule(topic));
+  const topics = current ? [topic] : stopTopics(at);
+  const dealt = topics[Math.floor(rng() * topics.length)];
+  const problem = topicProblem(dealt, rng() < 0.5 ? '+' : '-', rng);
+  return { problem, topic: dealt, review: !current, label: current ? topicLabel(topic) : 'Review' };
 }
 
 // The level of the same number size whose take-aways never regroup.

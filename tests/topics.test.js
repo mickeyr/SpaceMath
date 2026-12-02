@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOPICS, dealLabel, stopTopics, topicProblem } from '../src/topics.js';
+import { TOPICS, nextTopic, stopTopics, topicLabel, topicModule, topicProblem } from '../src/topics.js';
 import { dealProblem } from '../src/mine.js';
 import { countRegroups, placeRegroups, solve } from '../src/problems.js';
-import { PLACES } from '../src/world.js';
+import { FRESH } from '../src/progress.js';
+import { PLACES, TOPICS as WORLD_TOPICS } from '../src/world.js';
 import { seeded } from './rng.js';
 
 const DRAWS = 2000;
@@ -41,8 +42,10 @@ const RULES = {
   '4E': { '+': PSYCHE_ADD, '-': PSYCHE_TAKE },
 };
 
-test('the ten topics are the design\'s, in its order', () => {
+test('the ten topics are the design\'s, in its order, the one list in src/world.js', () => {
   assert.deepEqual(TOPICS, ['1', '2A', '2B', '2C', '2D', '4A', '4B', '4C', '4D', '4E']);
+  assert.equal(TOPICS, WORLD_TOPICS);
+  assert.ok(Object.isFrozen(WORLD_TOPICS));
   assert.deepEqual(Object.keys(RULES), [...TOPICS]);
 });
 
@@ -91,14 +94,15 @@ test('2A, 2B and 4B put the smaller range first or second', () => {
   }
 });
 
-function dealtAt(place, seed) {
+function dealtAt(place, topic, seed) {
   const rng = seeded(seed);
-  return Array.from({ length: DRAWS }, () => dealProblem(place, rng));
+  return Array.from({ length: DRAWS }, () => dealProblem({ ...FRESH, at: place, topic }, rng));
 }
 
+// Review, once every topic is finished, deals every topic of a place's stop.
 test('each stop keeps to its module\'s limits, and every take-away\'s answer is at least 1', () => {
   for (const [i, place] of PLACES.entries()) {
-    for (const { problem: p, topic } of dealtAt(place, 1000 + i)) {
+    for (const { problem: p, topic } of dealtAt(place, null, 1000 + i)) {
       const label = `${place} ${topic}: ${show(p)}`;
       const biggest = Math.max(p.a, p.b, p.op === '+' ? solve(p) : 0);
       if (p.op === '-') assert.ok(solve(p) >= 1, label);
@@ -113,11 +117,11 @@ test('each stop keeps to its module\'s limits, and every take-away\'s answer is 
 });
 
 test('2A never composes a hundred, 2C never decomposes both a ten and a hundred, and 4A deals only plain tens', () => {
-  for (const { problem: p, topic } of dealtAt('mars', 2000)) {
+  for (const { problem: p, topic } of dealtAt('mars', null, 2000)) {
     if (topic === '2A' && p.op === '+') assert.equal(placeRegroups(p)[1], 0, show(p));
     if (topic === '2C' && p.op === '-') assert.ok(countRegroups(p) <= 1, show(p));
   }
-  for (const { problem: p, topic } of dealtAt('psyche', 2001)) {
+  for (const { problem: p, topic } of dealtAt('psyche', null, 2001)) {
     if (topic !== '4A') continue;
     assert.ok(p.a % 10 === 0 && p.b % 10 === 0, show(p));
     assert.equal(countRegroups(p), 0, show(p));
@@ -132,17 +136,75 @@ test('every place has a stop, and its topics are its module\'s', () => {
   assert.deepEqual([...PLACES], ['moon', 'mars', 'psyche', ...REVIEW_PLACES]);
 });
 
-test('the label is the module at the Moon, the module and topic on Mars and Psyche, and Review at a review place', () => {
-  assert.equal(dealLabel('moon', '1'), 'Module 1');
-  for (const letter of 'ABCD') assert.equal(dealLabel('mars', `2${letter}`), `Module 2, Topic ${letter}`);
-  for (const letter of 'ABCDE') assert.equal(dealLabel('psyche', `4${letter}`), `Module 4, Topic ${letter}`);
-  for (const place of REVIEW_PLACES) for (const topic of TOPICS) assert.equal(dealLabel(place, topic), 'Review');
+test('each topic\'s module, the topic after it, and its label: the module, with the topic after Module 1', () => {
+  assert.deepEqual(TOPICS.map(topicModule), [1, 2, 2, 2, 2, 4, 4, 4, 4, 4]);
+  assert.deepEqual(TOPICS.map(nextTopic), ['2A', '2B', '2C', '2D', '4A', '4B', '4C', '4D', '4E', null]);
+  assert.equal(topicLabel('1'), 'Module 1');
+  for (const letter of 'ABCD') assert.equal(topicLabel(`2${letter}`), `Module 2, Topic ${letter}`);
+  for (const letter of 'ABCDE') assert.equal(topicLabel(`4${letter}`), `Module 4, Topic ${letter}`);
 });
 
-test('an unknown place, topic or operation, or a topic not dealt at the place, is a caller bug and throws', () => {
+// Each row of the design's "Where he is / Mine deals" table: who is where, on which topic, and the topics it may deal.
+const current = (place, topic) => ({ place, topic, review: false, label: topicLabel(topic), topics: [topic] });
+const review = (place, topic, topics) => ({ place, topic, review: true, label: 'Review', topics });
+const DEAL_ROWS = [
+  ['at the stop of his current topic\'s module, the current topic', [
+    current('moon', '1'), ...['2A', '2B', '2C', '2D'].map((t) => current('mars', t)),
+    ...['4A', '4B', '4C', '4D', '4E'].map((t) => current('psyche', t)),
+  ]],
+  ['at the stop of a later module, the current topic', [
+    current('mars', '1'), current('psyche', '1'), current('psyche', '2A'), current('psyche', '2D'),
+  ]],
+  ['at a review place before every topic is finished, the current topic', [
+    ...REVIEW_PLACES.map((place, i) => current(place, TOPICS[i])), current('europa', '4E'), current('andromeda', '1'),
+  ]],
+  ['at the stop of a module he has finished, review of that module', [
+    review('moon', '2A', ['1']), review('moon', '4E', ['1']), review('mars', '4A', ['2A', '2B', '2C', '2D']),
+    review('mars', '4E', ['2A', '2B', '2C', '2D']),
+  ]],
+  ['at any module stop once every topic is finished, review of that module', [
+    review('moon', null, ['1']), review('mars', null, ['2A', '2B', '2C', '2D']),
+    review('psyche', null, ['4A', '4B', '4C', '4D', '4E']),
+  ]],
+  ['at a review place once every topic is finished, mixed review of all ten', REVIEW_PLACES.map((place) => review(place, null, TOPICS))],
+];
+
+for (const [row, cases] of DEAL_ROWS) {
+  test(`Mine deals ${row}`, () => {
+    for (const [i, { place, topic, review: isReview, label, topics }] of cases.entries()) {
+      const name = `${place} on ${topic}`;
+      const dealt = dealtAt(place, topic, 3000 + 10 * i);
+      for (const d of dealt) {
+        assert.deepEqual([d.review, d.label], [isReview, label], name);
+        assert.ok(RULES[d.topic][d.problem.op](d.problem), `${name}: ${d.topic} ${show(d.problem)}`);
+      }
+      assert.deepEqual([...new Set(dealt.map((d) => d.topic))].sort(), [...topics].sort(), name);
+      assert.deepEqual([...new Set(dealt.map((d) => d.problem.op))].sort(), ['+', '-'], name);
+    }
+  });
+}
+
+test('review of a module and mixed review deal each of their topics about equally often', () => {
+  for (const [place, topics] of [['mars', stopTopics('mars')], ['psyche', stopTopics('psyche')], ['europa', TOPICS]]) {
+    const even = DRAWS / topics.length;
+    const counts = Object.fromEntries(topics.map((t) => [t, 0]));
+    for (const { topic } of dealtAt(place, null, 4000)) counts[topic]++;
+    for (const t of topics) assert.ok(Math.abs(counts[t] - even) <= 0.2 * even, `${place} ${t}: ${counts[t]} of ${DRAWS}`);
+  }
+  const fromMars = Object.fromEntries(stopTopics('mars').map((t) => [t, 0]));
+  for (const { topic } of dealtAt('mars', '4B', 4001)) fromMars[topic]++;
+  for (const t of stopTopics('mars')) assert.ok(Math.abs(fromMars[t] - DRAWS / 4) <= 0.2 * DRAWS / 4, `mars on 4B ${t}`);
+});
+
+test('an unknown place, topic or operation is a caller bug and throws, naming the valid ones', () => {
   assert.throws(() => stopTopics('venus'), /"venus".*moon, mars, psyche, europa/);
+  assert.throws(() => dealProblem({ ...FRESH, at: 'venus' }), /"venus".*moon, mars, psyche, europa/);
   assert.throws(() => topicProblem('3A', '+'), /Unknown topic 3A.*1, 2A, 2B, 2C, 2D, 4A, 4B, 4C, 4D, 4E/);
   assert.throws(() => topicProblem('2A', '*'), /Unknown operation \*.*'\+' or '-'/);
-  assert.throws(() => dealLabel('venus', '1'), /"venus"/);
-  assert.throws(() => dealLabel('moon', '2A'), /2A is not dealt at "moon"/);
+  for (const topic of ['3A', 1, '', null, undefined, '2a']) {
+    for (const helper of [topicModule, nextTopic, topicLabel]) {
+      assert.throws(() => helper(topic), (e) => e instanceof RangeError
+        && /Unknown topic .*: use one of 1, 2A, 2B, 2C, 2D, 4A, 4B, 4C, 4D, 4E/.test(e.message), `${helper.name}(${topic})`);
+    }
+  }
 });
