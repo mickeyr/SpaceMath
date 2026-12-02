@@ -20,7 +20,7 @@ test('nothing saved → new, with the documented fresh game', () => {
   assert.deepEqual(FRESH, {
     version: 2, ore: { iron: 0, ice: 0, methane: 0 }, level: 1, streak: 0, slips: 0,
     ships: [], at: 'moon', reached: ['moon'], bases: {}, suits: ['starter'], wearing: 'starter',
-    helpers: [], lessons: [],
+    helpers: [], lessons: [], sound: true,
   });
 });
 
@@ -46,6 +46,7 @@ test('round trip of a version 2 save with every field set', () => {
     wearing: 'starter',
     helpers: [],
     lessons: ['numberline:countup', 'disks:+', 'bonds:-'],
+    sound: false,
   };
   assert.equal(save(storage, progress), true);
   assert.deepEqual(load(storage), { progress, status: 'loaded' });
@@ -179,6 +180,25 @@ test('a missing or wrong-typed new field takes its fresh value and keeps the ore
     assert.deepEqual(progress[field], FRESH[field], `${field}: ${JSON.stringify(value)}`);
     assert.deepEqual(progress.ore, ore, `${field}: ${JSON.stringify(value)}`);
   }
+});
+
+test('a version 1 save and a version 2 save from before the sound setting load with sound on and keep their ore', () => {
+  const v1 = load(fake('{"version":1,"ore":87,"level":3,"streak":2,"slips":1}')).progress;
+  assert.deepEqual([v1.sound, v1.ore], [true, { iron: 87, ice: 0, methane: 0 }]);
+  const { sound: _, ...before } = { ...FRESH, ore: { iron: 40, ice: 7, methane: 3 } };
+  const v2 = load(stored(before));
+  assert.equal(v2.status, 'loaded');
+  assert.deepEqual([v2.progress.sound, v2.progress.ore], [true, { iron: 40, ice: 7, methane: 3 }]);
+});
+
+test('only a saved false turns sound off; any other saved value loads as on', () => {
+  for (const value of ['off', 0, null, 'false', true]) {
+    const { progress, status } = loaded({ ore: { iron: 9, ice: 1, methane: 0 }, sound: value });
+    assert.equal(status, 'loaded', JSON.stringify(value));
+    assert.equal(progress.sound, true, JSON.stringify(value));
+    assert.deepEqual(progress.ore, { iron: 9, ice: 1, methane: 0 }, JSON.stringify(value));
+  }
+  assert.equal(loaded({ sound: false }).progress.sound, false);
 });
 
 test('unknown top-level fields are not copied', () =>

@@ -1,4 +1,4 @@
-import { recordSolve, setLevel, payTrickle, TRICKLE_EVERY_MS } from './progress.js';
+import { recordSolve, setLevel, setSound, payTrickle, TRICKLE_EVERY_MS } from './progress.js';
 import { load, loadStorySeen, save, saveStorySeen } from './store.js';
 import {
   placeName, oreHeld, oreHere, shipyard, buildShip, finishBases, buildModule, spaceMap, factCard, fly, buySuit, wearSuit,
@@ -29,7 +29,10 @@ import { guardDoubleTap } from './ui/double-tap.js';
 import { guardPinch } from './ui/zoom.js';
 import { wholeWordParts } from './ui/whole-word.js';
 import { FLIGHT_MS, drawPlace, drawShip, drawTrail, flightLabel, mapSpots, placeLabel } from './ui/map-view.js';
-import { nameSpeaker, speakerButton, speakerLine, stopSpeaking } from './ui/speaker-view.js';
+import {
+  isSpeaking, nameSpeaker, onSpeechStart, speakerButton, speakerLine, stopSpeaking,
+} from './ui/speaker-view.js';
+import { makeSounds } from './sound.js';
 import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
@@ -64,6 +67,14 @@ const app = document.getElementById('app');
 const announcer = document.getElementById('announcer');
 guardPinch(document, window);
 guardDoubleTap(document);
+
+const sounds = makeSounds(globalThis, { isOn: () => progress.sound, isSpeaking });
+// An effect never plays over a line being read aloud.
+onSpeechStart(() => sounds?.stop());
+// Heard before any control acts, so the press that solves a problem finds audio already started.
+for (const type of ['pointerdown', 'pointerup', 'keydown']) {
+  document.addEventListener(type, () => sounds?.unlock(), { capture: true, passive: true });
+}
 
 // The ore the helpers have trickled since the page loaded. It is never saved, so each load is a new sitting.
 let sitting = 0;
@@ -757,8 +768,29 @@ function showGrownUps() {
   const home = () => (grownUpsHome(progress) === 'start' ? showStart() : showMission());
   page.append(button('Home', home, 'home-button'), h('h1', '', 'How each method works'));
   if (notice) page.append(h('p', 'notice', notice));
+  page.append(soundSwitch());
   for (const entry of CURRICULUM) page.append(methodBlock(entry));
   show(page);
+}
+
+// The state is spoken from aria-checked, so its word is hidden from the name, which stays "Sound effects".
+function soundSwitch() {
+  const state = h('span');
+  state.setAttribute('aria-hidden', 'true');
+  const toggle = button('Sound effects', () => {
+    progress = setSound(progress, !progress.sound);
+    notice = save(storage, progress) ? '' : UNSAVED;
+    if (!progress.sound) sounds?.stop();
+    draw();
+  }, 'sound-switch');
+  toggle.setAttribute('role', 'switch');
+  toggle.append(state);
+  const draw = () => {
+    state.textContent = progress.sound ? ': On' : ': Off';
+    toggle.setAttribute('aria-checked', String(progress.sound));
+  };
+  draw();
+  return toggle;
 }
 
 // An arrow leaving a box, drawn in the link's own text colour; the link's name already says it opens a new tab.
@@ -914,6 +946,7 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
     });
     banner.append(onward);
     area.append(banner);
+    sounds?.play('solved');
     // The tool's keypad goes inert or hidden as the problem is solved, which would drop a keyboard user's focus to the page.
     onward.focus({ preventScroll: true });
   }

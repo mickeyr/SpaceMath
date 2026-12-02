@@ -47,6 +47,8 @@ function fromVersion2(p) {
     wearing: suits.includes(p.wearing) ? p.wearing : FREE_SUIT,
     helpers: known(HELPERS, p.helpers),
     lessons: known(LESSONS, p.lessons),
+    // Only a saved off turns sound off, so a damaged value never silences the game.
+    sound: p.sound !== false,
   };
 }
 

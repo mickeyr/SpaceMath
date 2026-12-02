@@ -30,6 +30,14 @@ export function stopSpeaking() {
   speaker?.stop();
 }
 
+export function isSpeaking() {
+  return speaker?.isSpeaking() ?? false;
+}
+
+export function onSpeechStart(listener) {
+  speaker?.onStart(listener);
+}
+
 // A message rewritten in place gets a fresh button for each text, beside it rather than inside it, so a screen reader
 // never reads the button's label as part of the message. Only this line's own speech is stopped, so a rewrite never cuts
 // off another line speaking on the page.

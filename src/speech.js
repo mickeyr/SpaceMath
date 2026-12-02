@@ -3,6 +3,7 @@ export function makeSpeaker(env) {
   const { speechSynthesis: synth, SpeechSynthesisUtterance: Utterance } = env;
   if (!synth || !Utterance) return null;
   let speaking = null;
+  const starts = [];
 
   // Forgets the speaking line before cancelling: browsers differ in whether cancel() fires the cancelled utterance's
   // end or error, and when, so that event must find nothing to reset.
@@ -30,11 +31,15 @@ export function makeSpeaker(env) {
       // Marked as speaking before speak(), so an error fired at once still resets this line.
       speaking = { tap, utterance, onChange };
       onChange(true);
+      for (const listener of starts) listener();
       synth.speak(utterance);
     };
   }
 
-  return { line, stop };
+  const isSpeaking = () => speaking !== null;
+  const onStart = (listener) => void starts.push(listener);
+
+  return { line, stop, isSpeaking, onStart };
 }
 
 // A button's name is its line's first words, so buttons side by side never sound alike, and short, so the line itself

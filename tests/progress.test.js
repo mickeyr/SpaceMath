@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   FRESH, MINE_BONUS, SMALLEST_SOLVE, TRICKLE_EVERY_MS, TRICKLE_LIMIT, helperBonus, mineBonus, payTrickle, recordSolve,
-  setLevel,
+  setLevel, setSound,
 } from '../src/progress.js';
 import { HELPERS, HELPER_DATA, PLACE_DATA } from '../src/world.js';
 
@@ -58,6 +58,14 @@ test('level never passes 5', () =>
 
 test('setLevel resets streak and slips', () =>
   assert.deepEqual(setLevel({ ...built, streak: 2, slips: 1 }, 4), { ...built, level: 4, streak: 0, slips: 0 }));
+
+test('setSound changes only the sound setting and leaves FRESH as it was', () => {
+  const { sound, ...rest } = setSound(FRESH, false);
+  assert.equal(sound, false);
+  const { sound: _, ...fresh } = FRESH;
+  assert.deepEqual(rest, fresh);
+  assert.equal(FRESH.sound, true);
+});
 
 test('recordSolve does not mutate its input', () => {
   const before = { ...FRESH };
@@ -393,6 +401,6 @@ test('FRESH cannot be changed', () => {
   assert.deepEqual(FRESH, {
     version: 2, ore: { iron: 0, ice: 0, methane: 0 }, level: 1, streak: 0, slips: 0,
     ships: [], at: 'moon', reached: ['moon'], bases: {}, suits: ['starter'], wearing: 'starter',
-    helpers: [], lessons: [],
+    helpers: [], lessons: [], sound: true,
   });
 });

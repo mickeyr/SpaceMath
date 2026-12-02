@@ -163,6 +163,16 @@ aloud: " plus the first four words its line shows. A caller whose spoken words
 differ from the shown words passes the shown words as `speakerButton`'s second
 argument, and a line rewritten in place under the same button calls
 `nameSpeaker`.
+Sound effects live in `src/sound.js`: `EFFECTS` holds each effect's notes,
+`VOLUME` is the one level for all of them, and `makeSounds` makes the player.
+`src/main.js` makes the page's one `sounds` and unlocks its audio from
+capture-phase `pointerdown`, `pointerup` and `keydown` listeners on
+`document`, because iPad Safari starts audio only inside a tap or key press.
+A new effect is one `EFFECTS` entry plus one `sounds?.play('<name>')` call.
+Effects never play over read-aloud: `play` skips while `isSpeaking` in
+`src/ui/speaker-view.js` is true, and `onSpeechStart` stops a sounding effect.
+The save's `sound` field (on unless saved `false`) turns them off, set by the
+"Sound effects" switch on the grown-ups page.
 `tripArrives` decides when Next or Skip plays `ARRIVAL` instead of going
 straight on, so the arrival plays only when the last Module 1 lesson is
 finished on the trip, and never after a later module's lessons. New

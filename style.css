@@ -700,6 +700,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    its size beside them. */
 .method .how { gap: 8px; max-width: 100%; line-height: 1.1; }
 .method .how .new-tab { flex: none; width: 1em; height: 1em; }
+/* The grown-ups page's sound switch sits just above the cards, so its words match their links. */
+.sound-switch { font-size: 18px; }
 .bar .how { flex: none; width: 44px; padding: 0; font-size: 20px; }
 /* Beside the link, Show me how and the link each keep their label on one line where the width allows, and a label that
    still wraps has room above and below inside its 44px. */
