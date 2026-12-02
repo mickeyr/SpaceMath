@@ -1,5 +1,5 @@
-import { FRESH } from './progress.js';
-import { FREE_SUIT, HELPERS, LESSONS, MODULES, PLACES, SHIPS, START_PLACE, SUITS } from './world.js';
+import { FRESH, TOPIC_SOLVES } from './progress.js';
+import { FREE_SUIT, HELPERS, LESSONS, MODULES, PLACES, SHIPS, START_PLACE, SUITS, TOPICS } from './world.js';
 
 export const KEY = 'space-math-v1';
 
@@ -26,8 +26,18 @@ function knownBases(saved) {
   return bases;
 }
 
+// The design's "Old saves": a save from before topics, or with a damaged one, starts at Module 2, Topic A, with Module
+// 1 counted as finished. null is a save that has finished every topic.
+const OLD_SAVE_TOPIC = '2A';
+
+function knownTopic({ topic, topicSolves }) {
+  if (topic === null) return { topic: null, topicSolves: 0 };
+  if (!TOPICS.includes(topic)) return { topic: OLD_SAVE_TOPIC, topicSolves: 0 };
+  return { topic, topicSolves: isCount(topicSolves) && topicSolves < TOPIC_SOLVES ? topicSolves : 0 };
+}
+
 function fromVersion1({ ore, level, streak, slips }) {
-  return { ...FRESH, ore: { iron: ore, ice: 0, methane: 0 }, level, streak, slips };
+  return { ...FRESH, ore: { iron: ore, ice: 0, methane: 0 }, level, streak, slips, topic: OLD_SAVE_TOPIC, topicSolves: 0 };
 }
 
 function fromVersion2(p) {
@@ -49,6 +59,7 @@ function fromVersion2(p) {
     lessons: known(LESSONS, p.lessons),
     // Only a saved off turns sound off, so a damaged value never silences the game.
     sound: p.sound !== false,
+    ...knownTopic(p),
   };
 }
 

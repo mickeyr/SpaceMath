@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { FRESH } from '../src/progress.js';
 import { KEY, STORY_KEY, load, loadStorySeen, save, saveStorySeen } from '../src/store.js';
 import { buildModule, buyHelper, buySuit, wearSuit } from '../src/universe.js';
-import { HELPERS } from '../src/world.js';
+import { HELPERS, LESSONS } from '../src/world.js';
 import { missionDone } from '../src/story.js';
 
 function fake(text) {
@@ -20,13 +20,15 @@ test('nothing saved → new, with the documented fresh game', () => {
   assert.deepEqual(FRESH, {
     version: 2, ore: { iron: 0, ice: 0, methane: 0 }, level: 1, streak: 0, slips: 0,
     ships: [], at: 'moon', reached: ['moon'], bases: {}, suits: ['starter'], wearing: 'starter',
-    helpers: [], lessons: [], sound: true,
+    helpers: [], lessons: [], sound: true, topic: '1', topicSolves: 0,
   });
 });
 
-test('a version 1 save upgrades with nothing lost', () =>
+test('a version 1 save upgrades with nothing lost, at Module 2, Topic A', () =>
   assert.deepEqual(load(fake('{"version":1,"ore":87,"level":3,"streak":2,"slips":1}')), {
-    progress: { ...FRESH, version: 2, ore: { iron: 87, ice: 0, methane: 0 }, level: 3, streak: 2, slips: 1 },
+    progress: {
+      ...FRESH, version: 2, ore: { iron: 87, ice: 0, methane: 0 }, level: 3, streak: 2, slips: 1, topic: '2A', topicSolves: 0,
+    },
     status: 'loaded',
   }));
 
@@ -47,6 +49,8 @@ test('round trip of a version 2 save with every field set', () => {
     helpers: [],
     lessons: ['numberline:countup', 'disks:+', 'bonds:-'],
     sound: false,
+    topic: '2D',
+    topicSolves: 4,
   };
   assert.equal(save(storage, progress), true);
   assert.deepEqual(load(storage), { progress, status: 'loaded' });
@@ -199,6 +203,66 @@ test('only a saved false turns sound off; any other saved value loads as on', ()
     assert.deepEqual(progress.ore, { iron: 9, ice: 1, methane: 0 }, JSON.stringify(value));
   }
   assert.equal(loaded({ sound: false }).progress.sound, false);
+});
+
+// Every save made before topics: the design's "Old saves" rows, each with nothing but its topic and count added.
+const { topic: _topic, topicSolves: _solves, ...BEFORE_TOPICS } = FRESH;
+const CRUISER = ['scout', 'hauler', 'cruiser'];
+const OLD_SAVES = [
+  ['at the Moon part-way through the old tutorial', {
+    ...BEFORE_TOPICS, ore: { iron: 64, ice: 0, methane: 0 }, level: 2, streak: 1, lessons: ['numberline:+', 'disks:+', 'bonds:-'],
+  }],
+  ['that finished the old tutorial at the Moon', {
+    ...BEFORE_TOPICS, ore: { iron: 230, ice: 0, methane: 0 }, level: 3, slips: 1, lessons: [...LESSONS], sound: false,
+    bases: { moon: ['pad', 'dome'] }, suits: ['starter', 'rocket'], wearing: 'rocket', helpers: ['zib'],
+  }],
+  ['that has reached Mars', {
+    ...BEFORE_TOPICS, ore: { iron: 12, ice: 40, methane: 0 }, level: 4, ships: ['scout'], at: 'mars',
+    reached: ['moon', 'mars'], bases: { moon: ['pad', 'dome', 'mine'] }, lessons: [...LESSONS],
+  }],
+  ['that has reached Psyche', {
+    ...BEFORE_TOPICS, ore: { iron: 90, ice: 3, methane: 0 }, level: 5, streak: 4, ships: ['scout', 'hauler'], at: 'psyche',
+    reached: ['moon', 'mars', 'psyche'], lessons: [...LESSONS], helpers: ['zib', 'puff'],
+  }],
+  ['that has reached a place beyond Psyche', {
+    ...BEFORE_TOPICS, ore: { iron: 5, ice: 9, methane: 2 }, ships: CRUISER, at: 'titan',
+    reached: ['moon', 'mars', 'psyche', 'europa', 'titan'], lessons: [...LESSONS],
+  }],
+];
+
+for (const [name, saved] of OLD_SAVES) {
+  test(`an old version 2 save ${name} lands at Module 2, Topic A, count 0, with everything else as saved`, () =>
+    assert.deepEqual(load(stored(saved)), { progress: { ...saved, topic: '2A', topicSolves: 0 }, status: 'loaded' }));
+}
+
+test('a damaged or unknown topic lands at Module 2, Topic A, count 0, with everything else unchanged', () => {
+  const saved = { ...FRESH, ore: { iron: 33, ice: 4, methane: 0 }, level: 2, at: 'mars', reached: ['moon', 'mars'] };
+  for (const topic of ['3A', 5, 1, '', {}, [], true, '2a']) {
+    assert.deepEqual(load(stored({ ...saved, topic, topicSolves: 4 })),
+      { progress: { ...saved, topic: '2A', topicSolves: 0 }, status: 'loaded' }, JSON.stringify(topic));
+  }
+});
+
+test('a valid topic with a damaged count keeps the topic, with a count of 0', () => {
+  for (const topicSolves of [-1, 2.5, '3', 10, 11, null, undefined]) {
+    const saved = { ...FRESH, ore: { iron: 8, ice: 0, methane: 0 }, topic: '2B', topicSolves };
+    if (topicSolves === undefined) delete saved.topicSolves;
+    assert.deepEqual(load(stored(saved)), { progress: { ...saved, topicSolves: 0 }, status: 'loaded' },
+      JSON.stringify(topicSolves));
+  }
+});
+
+test('a save that has finished every topic round-trips, and a stray count on it loads as 0', () => {
+  const finished = { ...FRESH, ships: CRUISER, at: 'europa', reached: ['moon', 'mars', 'psyche', 'europa'], topic: null };
+  assert.deepEqual(load(stored(finished)), { progress: finished, status: 'loaded' });
+  assert.deepEqual(load(stored({ ...finished, topicSolves: 3 })), { progress: finished, status: 'loaded' });
+});
+
+test('a save at Module 2, Topic C with 7 counted round-trips unchanged', () => {
+  const storage = fake();
+  const progress = { ...FRESH, at: 'mars', reached: ['moon', 'mars'], topic: '2C', topicSolves: 7 };
+  assert.equal(save(storage, progress), true);
+  assert.deepEqual(load(storage), { progress, status: 'loaded' });
 });
 
 test('unknown top-level fields are not copied', () =>

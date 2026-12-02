@@ -398,8 +398,9 @@ function showMission() {
 }
 
 function showMine() {
-  const { problem, label } = dealProblem(progress.at);
-  showMethods(problem, showMission, (picked) => play(picked.tool, picked.problem, showMine, { label }));
+  const { problem, topic, review, label } = dealProblem(progress);
+  const counts = review ? null : topic;
+  showMethods(problem, showMission, (picked) => play(picked.tool, picked.problem, showMine, { label, topic: counts }));
 }
 
 // One guided problem for the first lesson not done, which Start opens straight into the lesson's tool. Next and Skip
@@ -859,8 +860,12 @@ function practise() {
 // Mine, Practice and the tutorial share this screen; each says what the banner's Next does and where Home goes. A
 // lesson teaches on its own problem. Show me how sets the problem aside for it, and Skip comes back to that problem in
 // the lesson's mode; a tutorial lesson's Skip goes to skipTo instead, so it never opens a different problem. A Mine
-// problem's label, where it was dealt from, shows in place of the level everywhere but in its Show me how lesson.
-function play(toolId, problem, next, { lesson = null, mode = 'direct', home = showMission, skipTo = null, label = null } = {}) {
+// problem's label, where it was dealt from, shows in place of the level everywhere but in its Show me how lesson. Its
+// topic, set only for a problem dealt from his current topic, counts a first-try solve toward finishing that topic;
+// Show me how and its Skip leave it out, so a problem he was shown how to do never counts.
+function play(toolId, problem, next, {
+  lesson = null, mode = 'direct', home = showMission, skipTo = null, label = null, topic = null,
+} = {}) {
   const shown = lesson ? LESSON_DATA[lesson].problem : problem;
   const { eureka } = curriculumFor(toolId, shown);
   const screen = h('div', 'play');
@@ -935,7 +940,7 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
   }
 
   function solved({ firstTry }) {
-    const result = recordSolve(progress, { firstTry });
+    const result = recordSolve(progress, { firstTry, topic: lesson ? null : topic });
     progress = lesson ? finishLesson(result.progress, lesson) : result.progress;
     // The lesson is over, so there is nothing left to skip.
     skip?.remove();
