@@ -5,6 +5,7 @@ import {
   nextPanel, storyOnPlay, storySoFar,
 } from '../src/story.js';
 import { TUTORIAL } from '../src/tutorial.js';
+import { LESSON_DATA } from '../src/lessons.js';
 import { PLACES, PLACE_DATA } from '../src/world.js';
 import { FRESH } from '../src/progress.js';
 
@@ -150,19 +151,14 @@ test('next walks the opening and the arrival in turn and then ends', () => {
   assert.deepEqual(seen, [0, 1, 2, 3, 4]);
 });
 
-test('there is one ready line for each tutorial lesson, keyed in tutorial order, each with exactly its words', () => {
-  assert.deepEqual(Object.keys(READY), TUTORIAL);
+test('there is one ready line for each lesson on the trip, Module 1\'s, keyed in tutorial order, each with exactly its words', () => {
+  assert.deepEqual(Object.keys(READY), ['numberline:+', 'numberline:-', 'breakapart:+', 'breakapart:-']);
+  assert.deepEqual(Object.keys(READY), TUTORIAL.filter((id) => LESSON_DATA[id].module === 1));
   assert.deepEqual(Object.values(READY).map(({ text }) => text), [
     'Your rocket needs fuel. Hop along the number line to find the fuel cans.',
     'Some fuel cans rolled back down the trail. Hop back along the number line to get them.',
-    'How far away is the last fuel can? Count up along the number line to find out.',
-    'Gather the fuel cells into the tray. Bundle every ten cells together.',
-    'The engine needs some fuel cells from the tray. Take them away and see how many are left.',
     "Pour fuel into the rocket's tanks. Break the numbers into tens and ones to pour it in.",
     'One tank is too full. Break the numbers apart to pour some fuel out.',
-    'Pour out a little more fuel. This time, move a ten over to the ones first.',
-    'Match the two halves of the launch code. Make a ten to fit them together.',
-    'One last launch code starts the engines! Take away from a ten to crack it.',
   ]);
   assert.ok(Object.isFrozen(READY));
 });

@@ -15,6 +15,8 @@ const deepFreeze = (value) => {
 };
 
 // A new lesson is one entry here, keyed by an id listed in LESSONS, with a line for every step its reader gives.
+// Each entry names the curriculum module that teaches it, the only place a lesson's module is said: the tutorial
+// teaches a lesson once its module's stop is reached.
 // An entry may name the number line mode it is taught in; one without a mode is 'direct'.
 // An entry may say with `regroups` whether it teaches problems that regroup; one that says nothing teaches any problem
 // of its operation.
@@ -22,6 +24,7 @@ const deepFreeze = (value) => {
 export const LESSON_DATA = deepFreeze({
   'numberline:+': {
     tool: 'numberline',
+    module: 1,
     problem: { a: 34, b: 25, op: '+' },
     lines: {
       first: ({ b, hop }) => `Hop the tens of ${b} first. Type ${hop}.`,
@@ -35,6 +38,7 @@ export const LESSON_DATA = deepFreeze({
   },
   'numberline:-': {
     tool: 'numberline',
+    module: 1,
     problem: { a: 68, b: 25, op: '-' },
     lines: {
       first: ({ b, hop }) => `Hop the tens of ${b} first. Type ${hop}.`,
@@ -48,6 +52,7 @@ export const LESSON_DATA = deepFreeze({
   },
   'numberline:countup': {
     tool: 'numberline',
+    module: 2,
     mode: 'count-up',
     problem: { a: 52, b: 47, op: '-' },
     lines: {
@@ -63,6 +68,7 @@ export const LESSON_DATA = deepFreeze({
   },
   'disks:+': {
     tool: 'disks',
+    module: 2,
     problem: { a: 38, b: 27, op: '+' },
     lines: {
       'build-a': ({ a }) => `Make ${a} on top. Then tap Built it.`,
@@ -75,6 +81,7 @@ export const LESSON_DATA = deepFreeze({
   },
   'disks:-': {
     tool: 'disks',
+    module: 2,
     problem: { a: 32, b: 15, op: '-' },
     lines: {
       'build-a': ({ a }) => `Make ${a}. Then tap Built it.`,
@@ -87,6 +94,7 @@ export const LESSON_DATA = deepFreeze({
   },
   'breakapart:+': {
     tool: 'breakapart',
+    module: 1,
     problem: { a: 43, b: 25, op: '+' },
     lines: {
       'split-a': ({ a, place }) => `Split ${a} into tens and ones. Type the ${place} part.`,
@@ -98,6 +106,7 @@ export const LESSON_DATA = deepFreeze({
   },
   'breakapart:-': {
     tool: 'breakapart',
+    module: 1,
     regroups: false,
     problem: { a: 87, b: 23, op: '-' },
     lines: {
@@ -110,6 +119,7 @@ export const LESSON_DATA = deepFreeze({
   },
   'breakapart:regroup': {
     tool: 'breakapart',
+    module: 2,
     regroups: true,
     problem: { a: 52, b: 17, op: '-' },
     lines: {
@@ -123,6 +133,7 @@ export const LESSON_DATA = deepFreeze({
   },
   'bonds:+': {
     tool: 'bonds',
+    module: 2,
     problem: { a: 38, b: 25, op: '+' },
     lines: {
       gap: ({ a }) => `Tens are easy to add. Count up from ${a} to the next ten.`,
@@ -134,6 +145,7 @@ export const LESSON_DATA = deepFreeze({
   },
   'bonds:-': {
     tool: 'bonds',
+    module: 2,
     problem: { a: 52, b: 17, op: '-' },
     lines: {
       round: ({ b }) => `Taking from a ten is easy. Find the ten just after ${b}.`,

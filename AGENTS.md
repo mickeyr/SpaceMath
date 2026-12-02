@@ -129,7 +129,7 @@ Play shows the three opening scenes (`OPENING`): asleep in bed, the signal
 on the computer, and the run out to the rocket with an empty fuel gauge. Then
 each tutorial problem is a job getting the rocket ready on Earth, and the
 five animated arrival scenes (`ARRIVAL`: `liftoff`, `flight`, `landing`,
-`radio` and `orders`) play when the last lesson is finished. `OPENING` and
+`radio` and `orders`) play when the last Module 1 lesson is finished. `OPENING` and
 `ARRIVAL` are cut from `STORY` around the `ready` panel by `cutAtReady` in
 `src/story.js`, which throws at load if `STORY` has no `ready` panel, the arrival as every
 panel after it, so "Watch the story" replays the same words: all nine panels,
@@ -137,19 +137,22 @@ with the `ready` panel (the rocket and a full fuel gauge) standing in for the
 problems. The kid in the opening is drawn with `drawExplorer` in the chosen
 suit, and the bedroom comes from `roomMarkup` in `src/ui/story-view.js`.
 `onTrip` in `src/tutorial.js` decides whether a save gets the story: only while
-every place it has reached is the Moon. On the trip each tutorial ready screen
-shows its lesson's `READY` line (`src/story.js`, keyed by lesson id) and the
-fuel gauge, `drawReady` in `src/ui/story-view.js`, one cell fuller for each
-lesson done; the gauge's drawing is the pure `gaugeMarkup`. A save that has
-been farther gets a plain line naming the tool and no gauge.
+every place it has reached is the Moon, so only Module 1's lessons are taught on
+the trip. On the trip each tutorial ready screen shows its lesson's `READY` line
+(`src/story.js`, keyed by lesson id, one for each Module 1 lesson) and the fuel
+gauge, `drawReady` in `src/ui/story-view.js`, one cell fuller for each Module 1
+lesson done; the gauge's drawing is the pure `gaugeMarkup`, one cell per
+Module 1 lesson (`TRIP_LESSONS` in `src/tutorial.js`) inside a tank whose shape
+matches the `.ready-gauge` `aspect-ratio` in `style.css`. A save that has been
+farther gets a plain line naming the tool and no gauge.
 Every speaker button is named by `speakerLabel` in `src/speech.js`: "Read
 aloud: " plus the first four words its line shows. A caller whose spoken words
 differ from the shown words passes the shown words as `speakerButton`'s second
 argument, and a line rewritten in place under the same button calls
 `nameSpeaker`.
 `tripArrives` decides when Next or Skip plays `ARRIVAL` instead of going
-straight on, so the arrival plays only when the last lesson is finished on the
-trip. New
+straight on, so the arrival plays only when the last Module 1 lesson is
+finished on the trip, and never after a later module's lessons. New
 animations go inside the `prefers-reduced-motion: no-preference` block in
 `style.css`, so a device that asks for reduced motion gets none. An animated
 scene's resting style, the one reduced motion sees, is its finished still
@@ -202,20 +205,28 @@ lesson.
 
 Lessons live in `src/lessons.js`. A new lesson is one `LESSON_DATA` entry (its
 id must be in `LESSONS` in `src/world.js`) plus its wording, one line per step,
-plus its place in `TUTORIAL` in `src/tutorial.js`.
+plus its place in `TUTORIAL` in `src/tutorial.js`, among its module's lessons.
+The entry names its curriculum module (`module`), the only place a lesson's
+module is said.
 A new tool adds its step reader to `STEP_READERS` and calls `onStep` from its
 view. `play()` in `src/main.js` shows the instruction line, Skip and Show me
 how. During a lesson the number line hides its Count back / Count up choice
 (`canChooseMode`), because a lesson teaches one method.
-Every lesson is taught first in the tutorial: `showMission` in `src/main.js`
-draws `showTutorial` instead while `nextTutorial` (`src/tutorial.js`) finds a
-lesson not done, so every way into the game passes through it. Each tutorial
+Every lesson is taught in the tutorial once it is due: not done, and its
+module's stop reached. `STOPS` in `src/tutorial.js` gives each module's stop
+(Module 1 the Moon, Module 2 Mars, Module 4 Psyche) until #496's place-to-stop
+table replaces it, and a stop counts as reached once it or any later place in
+`PLACES` is. So a new save learns Module 1's lessons on the trip and Module 2's
+after first reaching Mars, `TUTORIAL` order putting an earlier module's lessons
+first. `showMission` in `src/main.js` draws `showTutorial` instead while
+`nextTutorial` (`src/tutorial.js`) finds a lesson due, so every way into the
+game passes through it. Each tutorial
 problem gets a ready screen whose words and state come from `tutorialScreen`
 in `src/tutorial.js`: the problem, the gauge on the trip, the line with its
 speaker button, and `Start`, which opens the lesson's tool on the lesson's own
 problem through `play`, with no method to choose. Home during the tutorial
 goes to the start screen, and so does the grown-ups page's Home while a
-lesson is left (`grownUpsHome` in `src/tutorial.js`).
+lesson is due (`grownUpsHome` in `src/tutorial.js`).
 Show me how replays a lesson chosen by tool, operation, mode and, where the
 entry says so with `regroups`, whether the problem regroups (`lessonFor` in
 `src/lessons.js`).

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { ENDING, STORY } from '../src/story.js';
 import {
   STORY_PICTURES, countdownMarkup, drawStoryPanel, gaugeMarkup, readyRowMarkup, roomMarkup,
@@ -25,25 +26,39 @@ test('every ending panel has a picture', () => {
   for (const { id } of ENDING) assert.ok(STORY_PICTURES.includes(id), id);
 });
 
-test('the fuel gauge has ten cells with exactly as many full as the steps done, and looks different for each', () => {
+test('the fuel gauge has four cells, one per lesson on the trip, with exactly as many full as the steps done, and looks different for each', () => {
   const markups = [];
-  for (let step = 0; step <= 10; step += 1) {
+  for (let step = 0; step <= 4; step += 1) {
     const markup = gaugeMarkup(step);
-    assert.equal(markup.match(/class="ready-cell-(full|empty)"/g).length, 10, String(step));
+    assert.equal(markup.match(/class="ready-cell-(full|empty)"/g).length, 4, String(step));
     assert.equal((markup.match(/class="ready-cell-full"/g) ?? []).length, step, String(step));
     markups.push(markup);
   }
-  assert.equal(new Set(markups).size, 11);
+  assert.equal(new Set(markups).size, 5);
 });
 
 test('a fuel gauge for a step that does not exist is refused, naming it and the range', () => {
-  assert.throws(() => gaugeMarkup(-1), /-1.*0 to 10/);
-  assert.throws(() => gaugeMarkup(11), /11.*0 to 10/);
-  assert.throws(() => gaugeMarkup(1.5), /1\.5.*0 to 10/);
+  assert.throws(() => gaugeMarkup(-1), /-1.*0 to 4/);
+  assert.throws(() => gaugeMarkup(5), /5.*0 to 4/);
+  assert.throws(() => gaugeMarkup(1.5), /1\.5.*0 to 4/);
+});
+
+// A box with another shape would leave an empty band above or below the tank, beside the rocket.
+test('the fuel gauge\'s box in style.css has the shape of its drawing, and its cells and tank fit inside it', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const [, w, h] = css.match(/\.ready-gauge \{[^}]*aspect-ratio: (\d+) \/ (\d+);/);
+  for (let step = 0; step <= 4; step += 1) {
+    const markup = gaugeMarkup(step);
+    const [, vw, vh] = markup.match(/viewBox="0 0 (\d+) (\d+)"/).map(Number);
+    assert.deepEqual([vw, vh], [Number(w), Number(h)], String(step));
+    for (const [, y, height] of markup.matchAll(/ y="([\d.]+)" width="\d+" height="([\d.]+)"/g)) {
+      assert.ok(Number(y) >= 0 && Number(y) + Number(height) <= vh, `${step}: ${y} + ${height}`);
+    }
+  }
 });
 
 test('the rocket standing beside its fuel gauge has no flame at any step', () => {
-  for (let step = 0; step <= 10; step += 1) {
+  for (let step = 0; step <= 4; step += 1) {
     const markup = readyRowMarkup(step);
     for (const part of ['ready-rocket ready-grounded', 'flight-ship', gaugeMarkup(step)]) assert.ok(markup.includes(part), `${step} ${part}`);
     assert.ok(!markup.includes('ship-flame'), String(step));
@@ -51,7 +66,7 @@ test('the rocket standing beside its fuel gauge has no flame at any step', () =>
 });
 
 test('a rocket beside a fuel gauge for a step that does not exist is refused as the gauge is', () => {
-  assert.throws(() => readyRowMarkup(11), /11.*0 to 10/);
+  assert.throws(() => readyRowMarkup(5), /5.*0 to 4/);
 });
 
 // The signal scene's screen is lit and shows the signal with no motion at all, so its still matches its words.

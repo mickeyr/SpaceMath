@@ -3,7 +3,7 @@ import { drawExplorer } from './explorer-view.js';
 import { drawHelper } from './helper-view.js';
 import { PLACE_LOOKS, drawPlace, drawShip, shipMarkup } from './map-view.js';
 import { drawSpace } from './space-view.js';
-import { TUTORIAL, readyLabel } from '../tutorial.js';
+import { TRIP_LESSONS, readyLabel } from '../tutorial.js';
 
 // The night sky at home has only stars. The space backdrop's made-up ringed planet is nothing anyone sees from Earth, so
 // the pictures there draw their own sky. Each star is [x%, y%, radius, twinkle], as in the space backdrop.
@@ -99,17 +99,22 @@ const notes = () => svg('story-notes', '0 0 100 50', '<g class="story-notes-shap
   + '<rect x="70.5" y="4" width="3.5" height="32"/><rect x="94.5" y="0" width="3.5" height="30"/>'
   + '<path d="M70.5 4 L98 0 V7 L70.5 11 Z"/></g>');
 
-// A tank of one cell for each tutorial problem, filled from the bottom. The empty cells keep their outline, so every
+// The height inside the tank that its cells share. The tank keeps its shape whatever the number of cells, so its
+// viewBox stays the 40 by 129 that the .ready-gauge aspect-ratio in style.css gives it.
+const TANK_ROOM = 120;
+
+// A tank of one cell for each lesson on the trip, filled from the bottom. The empty cells keep their outline, so every
 // count from none to full looks different. Only markup, so it is tested without a document.
 export function gaugeMarkup(step) {
-  const cells = TUTORIAL.length;
+  const cells = TRIP_LESSONS.length;
   if (!Number.isInteger(step) || step < 0 || step > cells) {
     throw new Error(`Gauge step ${JSON.stringify(step)} does not exist: pass a whole number from 0 to ${cells}.`);
   }
+  const pitch = TANK_ROOM / cells;
   const rects = Array.from({ length: cells }, (_, i) => `<rect class="${i < step ? 'ready-cell-full' : 'ready-cell-empty'}"`
-    + ` x="7" y="${6 + (cells - 1 - i) * 12}" width="26" height="9" rx="2"/>`).join('');
-  return `<svg class="ready-gauge" viewBox="0 0 40 ${cells * 12 + 9}" aria-hidden="true">`
-    + `<rect class="ready-tank" x="2" y="2" width="36" height="${cells * 12 + 5}" rx="8"/>${rects}</svg>`;
+    + ` x="7" y="${6 + (cells - 1 - i) * pitch}" width="26" height="${pitch - 3}" rx="2"/>`).join('');
+  return `<svg class="ready-gauge" viewBox="0 0 40 ${TANK_ROOM + 9}" aria-hidden="true">`
+    + `<rect class="ready-tank" x="2" y="2" width="36" height="${TANK_ROOM + 5}" rx="8"/>${rects}</svg>`;
 }
 
 // The countdown at liftoff, on a board standing on its legs. The line beside the picture says the countdown in words, so
@@ -228,7 +233,7 @@ const DRAW = {
   bed: (suitId) => [room(false, suitId), ground(FLOOR, '')],
   signal: (suitId) => [room(true, suitId), ground(FLOOR, '')],
   yard: (suitId) => [earthSky(), ground(EARTH_GROUND, ''), door(), explorer(suitId), readyRow(0)],
-  ready: () => readyScene(TUTORIAL.length),
+  ready: () => readyScene(TRIP_LESSONS.length),
   liftoff: () => [earthSky(), ground(EARTH_GROUND, ''), rocketRow(fromMarkup(countdownMarkup()))],
   flight: () => [drawSpace(), earthGlobe(), drawPlace('moon'), drawShip()],
   landing: () => [drawSpace(), moonGround(), rocketRow(fromMarkup(gaugeMarkup(0)))],
