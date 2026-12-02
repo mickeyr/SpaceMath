@@ -22,6 +22,7 @@ import { drawBase } from './ui/base-view.js';
 import { drawCelebration } from './ui/celebration-view.js';
 import { drawExplorer } from './ui/explorer-view.js';
 import { drawSpace } from './ui/space-view.js';
+import { soundMark } from './ui/sound-view.js';
 import { drawHelper } from './ui/helper-view.js';
 import { drawReady, drawStoryPanel } from './ui/story-view.js';
 import { widestLine } from './ui/focus-text.js';
@@ -227,7 +228,9 @@ function showStart() {
   if (!storyOnPlay(loaded.status, storySeen)) watch.append(button('Watch the story', watchStory, 'secondary'));
   if (missionDone(progress)) watch.append(button('Watch the ending', watchEnding, 'secondary'));
   if (watch.childElementCount > 0) start.append(watch);
-  start.append(button('For grown-ups', showGrownUps, 'secondary start-grown-ups'));
+  const foot = h('div', 'start-foot');
+  foot.append(button('For grown-ups', showGrownUps, 'secondary start-grown-ups'), startSoundSwitch());
+  start.append(foot);
   show(start, () => {
     paying = true;
     runTrickle();
@@ -797,14 +800,19 @@ function showGrownUps() {
   show(page);
 }
 
+// Both sound switches flip the one saved setting here, so they always agree.
+function flipSound() {
+  progress = setSound(progress, !progress.sound);
+  notice = save(storage, progress) ? '' : UNSAVED;
+  if (!progress.sound) sounds?.stop();
+}
+
 // The state is spoken from aria-checked, so its word is hidden from the name, which stays "Sound effects".
 function soundSwitch() {
   const state = h('span');
   state.setAttribute('aria-hidden', 'true');
   const toggle = button('Sound effects', () => {
-    progress = setSound(progress, !progress.sound);
-    notice = save(storage, progress) ? '' : UNSAVED;
-    if (!progress.sound) sounds?.stop();
+    flipSound();
     draw();
   }, 'sound-switch');
   toggle.setAttribute('role', 'switch');
@@ -813,6 +821,25 @@ function soundSwitch() {
     state.textContent = progress.sound ? ': On' : ': Off';
     toggle.setAttribute('aria-checked', String(progress.sound));
   };
+  draw();
+  return toggle;
+}
+
+// The start screen's switch is a picture, so it fits beside "For grown-ups" at 320px without adding a row; it takes the
+// grown-ups switch's name, so a screen reader says the same on both screens. Redrawn in place, so it keeps focus.
+function startSoundSwitch() {
+  const toggle = h('button', 'start-sound');
+  toggle.type = 'button';
+  toggle.setAttribute('role', 'switch');
+  toggle.setAttribute('aria-label', 'Sound effects');
+  const draw = () => {
+    toggle.innerHTML = soundMark(progress.sound);
+    toggle.setAttribute('aria-checked', String(progress.sound));
+  };
+  toggle.addEventListener('click', () => {
+    flipSound();
+    draw();
+  });
   draw();
   return toggle;
 }

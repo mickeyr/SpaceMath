@@ -356,7 +356,13 @@ is the one from class.
   Right under its heading sits one setting, a switch reading "Sound
   effects: On" or "Sound effects: Off". It turns every sound effect on or
   off at once and is remembered in the save. It is a setting, not a report:
-  the page still shows nothing about how he is doing.
+  the page still shows nothing about how he is doing. The start screen has
+  the same switch beside "For grown-ups", drawn as two music notes, struck
+  through when off, so he can turn sound on and off himself. It is notes,
+  not a speaker, because the read-aloud speaker on the same screen still
+  reads with effects off. A screen reader hears the same name and state,
+  "Sound effects, switch, on" or "off", and both switches change the one
+  saved setting.
 - **Link, never copy.** The game links to curriculum pages and never copies,
   quotes or loads their content. The explanations are the game's own words,
   and the page still loads nothing from the network.
@@ -410,8 +416,9 @@ One space world; both modes feed it.
     the reading voice.
   - Never in the way. Playing an effect returns at once; no button waits for
     it and no timer holds the game.
-  - Its own setting only. The grown-ups page switch turns effects off; the
-    device's reduced-motion setting does not.
+  - Its own setting only. The grown-ups page switch and the start screen's
+    music note switch turn effects off; the device's reduced-motion setting
+    does not.
   - Nothing for screen readers. An effect adds no words, no element and
     nothing spoken; the solved banner reads the same with sound on or off.
   - Silent where audio can't play. Audio is created or resumed only from a
@@ -429,9 +436,9 @@ One space world; both modes feed it.
   starts playing for real. **Open: where it is hosted.**
 - The speaker button counts as the tap iPad Safari requires before it will
   speak.
-- The sound effects setting is kept in the same entry (`sound`), on unless a
-  grown-up turned it off; a save from before it, or one holding anything but
-  off, loads with sound on.
+- The sound effects setting is kept in the same entry (`sound`), on unless it
+  was turned off on the start screen or the grown-ups page; a save from
+  before it, or one holding anything but off, loads with sound on.
 - His current topic is kept in the same entry (`topic`: `1`, `2A` … `4E`, or
   `null` once every topic is finished), with how many of its Mine problems he
   has solved on the first try (`topicSolves`, 0 to 9). A new save starts on

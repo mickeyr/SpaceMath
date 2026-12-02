@@ -177,7 +177,10 @@ plays `liftoff` and stops it when the flight ends.
 Effects never play over read-aloud: `play` skips while `isSpeaking` in
 `src/ui/speaker-view.js` is true, and `onSpeechStart` stops a sounding effect.
 The save's `sound` field (on unless saved `false`) turns them off, set by the
-"Sound effects" switch on the grown-ups page.
+"Sound effects" switch on the grown-ups page and by the start screen's music
+note switch beside "For grown-ups", both through `flipSound` in `src/main.js`;
+the start screen's picture is `soundMark` in `src/ui/sound-view.js`, never a
+speaker, so it can't be taken for a read-aloud button.
 `tripArrives` decides when Next or Skip plays `ARRIVAL` instead of going
 straight on, so the arrival plays only when the last Module 1 lesson is
 finished on the trip, and never after a later module's lessons. New

@@ -206,7 +206,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .start-scene .explorer-drawing { position: relative; height: 74%; }
 .start-screen .start-play { grid-area: play; min-height: 96px; padding: 0 72px; font-size: 44px; }
 .start-screen .start-watch { grid-area: watch; display: flex; justify-content: center; gap: 12px; }
-.start-screen .start-grown-ups { grid-area: grown-ups; }
+/* The sound switch shares the grown-ups row, so the start screen gains no row and the scene keeps its height. */
+.start-screen .start-foot { grid-area: grown-ups; display: flex; justify-content: center; gap: 12px; }
+.start-screen .start-sound { padding: 0; }
+.start-sound svg { display: block; margin: auto; }
 .start-screen button:focus-visible { outline: 4px solid var(--gold); outline-offset: 4px; }
 
 @media (orientation: landscape) {
