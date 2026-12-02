@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  FRESH, MINE_BONUS, SMALLEST_SOLVE, TRICKLE_EVERY_MS, TRICKLE_LIMIT, helperBonus, mineBonus, payTrickle, recordSolve,
-  setLevel, setSound,
+  FRESH, MINE_BONUS, SMALLEST_SOLVE, TOPIC_SOLVES, TRICKLE_EVERY_MS, TRICKLE_LIMIT, helperBonus, mineBonus, payTrickle,
+  recordSolve, setLevel, setSound,
 } from '../src/progress.js';
 import { HELPERS, HELPER_DATA, PLACE_DATA } from '../src/world.js';
 
@@ -55,6 +55,58 @@ test('two slips in a row level down, never below 1', () => {
 
 test('level never passes 5', () =>
   assert.equal(repeat({ ...FRESH, level: 5 }, 3, good).level, 5));
+
+const counted = (topic) => ({ firstTry: true, topic });
+const topicOf = ({ topic, topicSolves }) => ({ topic, topicSolves });
+
+test('a topic is finished by 10 first-try solves of its problems: 9 keep it, the 10th moves to the next at 0', () => {
+  assert.equal(TOPIC_SOLVES, 10);
+  assert.deepEqual(topicOf(repeat(FRESH, 9, counted('1'))), { topic: '1', topicSolves: 9 });
+  assert.deepEqual(topicOf(repeat(FRESH, 10, counted('1'))), { topic: '2A', topicSolves: 0 });
+  assert.deepEqual(topicOf(repeat({ ...FRESH, topic: '2C', topicSolves: 3 }, 7, counted('2C'))), { topic: '2D', topicSolves: 0 });
+  assert.deepEqual(topicOf(repeat({ ...FRESH, topic: '2D' }, 10, counted('2D'))), { topic: '4A', topicSolves: 0 });
+});
+
+test('slips between counted solves neither add to the count nor take from it', () => {
+  let p = FRESH;
+  for (let i = 0; i < 9; i++) {
+    p = recordSolve(p, counted('1')).progress;
+    p = repeat(p, 2, { firstTry: false, topic: '1' });
+  }
+  assert.deepEqual(topicOf(p), { topic: '1', topicSolves: 9 });
+  assert.deepEqual(topicOf(recordSolve(p, counted('1')).progress), { topic: '2A', topicSolves: 0 });
+});
+
+test('a first-try solve with no topic, or a topic other than the current one, changes neither field', () => {
+  const p = { ...FRESH, topic: '2B', topicSolves: 9 };
+  for (const outcome of [good, counted(null), counted('2A'), counted('2C'), counted('1')]) {
+    assert.deepEqual(topicOf(recordSolve(p, outcome).progress), { topic: '2B', topicSolves: 9 }, JSON.stringify(outcome));
+  }
+});
+
+test('the 10th solve on 4E finishes every topic, and solves after that change nothing', () => {
+  const done = recordSolve({ ...FRESH, topic: '4E', topicSolves: 9 }, counted('4E')).progress;
+  assert.deepEqual(topicOf(done), { topic: null, topicSolves: 0 });
+  assert.deepEqual(topicOf(repeat(done, 12, counted(null))), { topic: null, topicSolves: 0 });
+  assert.deepEqual(topicOf(repeat(done, 12, counted('4E'))), { topic: null, topicSolves: 0 });
+});
+
+test('ore, streak, slips and level come out the same whatever topic is passed', () => {
+  const start = { ...built, topic: '2A', topicSolves: 5, level: 3 };
+  const outcomes = [good, slip, good, good, good, slip, slip, good, good, good, good, good, slip];
+  for (const topic of [null, '2A', '2B']) {
+    let p = start;
+    let q = start;
+    for (const outcome of outcomes) {
+      const r = recordSolve(p, { ...outcome, topic });
+      const s = recordSolve(q, outcome);
+      assert.deepEqual([r.earned, r.fromMine, r.fromHelpers], [s.earned, s.fromMine, s.fromHelpers], String(topic));
+      p = r.progress;
+      q = s.progress;
+      assert.deepEqual([p.ore, p.streak, p.slips, p.level], [q.ore, q.streak, q.slips, q.level], String(topic));
+    }
+  }
+});
 
 test('setLevel resets streak and slips', () =>
   assert.deepEqual(setLevel({ ...built, streak: 2, slips: 1 }, 4), { ...built, level: 4, streak: 0, slips: 0 }));
@@ -401,6 +453,6 @@ test('FRESH cannot be changed', () => {
   assert.deepEqual(FRESH, {
     version: 2, ore: { iron: 0, ice: 0, methane: 0 }, level: 1, streak: 0, slips: 0,
     ships: [], at: 'moon', reached: ['moon'], bases: {}, suits: ['starter'], wearing: 'starter',
-    helpers: [], lessons: [], sound: true,
+    helpers: [], lessons: [], sound: true, topic: '1', topicSolves: 0,
   });
 });

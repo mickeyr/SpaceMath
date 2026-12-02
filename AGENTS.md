@@ -224,15 +224,24 @@ on a pending hop from `arrowHead`. `wayHint` in `src/lessons.js` reads the
 lessons' own wrong-way and past steps and words, and gives both the button's
 ring (`nl-nudge`) and, outside a lesson (the view's `hintWay` option), the
 message line's words.
-Mine deals through `dealProblem` by the place the player is at,
-`progress.at`, never by the level: the place's stop and each topic's rule are
+Mine deals through `dealProblem(progress)` by the place the player is at,
+`progress.at`, and his current topic, `progress.topic`, never by the level, as
+the design's "Where he is / Mine deals" table says: the current topic at its
+own module's stop, a later one or a review place, and review at the stop of a
+finished module, or everywhere once every topic is finished (`topic` is
+`null`). The place's stop and each topic's rule are
 in `src/topics.js` (`STOPS` and `RULES`, from the design's Module structure),
 so a new place needs its stop there. `STOPS` is the game's one stops table:
 the tutorial's `MODULE_STOPS` and `stopModule` come from it. A Mine problem's play screen shows the
-deal's label (`Module 1 ·`, `Module 2, Topic B ·`, `Review ·`, from
-`dealLabel`) in place of `Level N ·`, in `span.mine-label`, which every Mine
+deal's label, which follows the deal (`Module 1 ·`, `Module 2, Topic B ·`
+from `topicLabel` for the current topic, `Review ·` for review), in place of
+`Level N ·`, in `span.mine-label`, which every Mine
 bar rule in `style.css` names; Practice and lesson play screens keep
-`Level N ·`. Which method can show a problem is
+`Level N ·`. The count toward finishing a topic lives in `recordSolve` in
+`src/progress.js`: `TOPIC_SOLVES` (10) first-try solves move him to the next
+topic and reset `topicSolves` to 0. Only a Mine problem dealt from the current
+topic counts, through `play`'s `topic` option: never review, Practice, a
+lesson, or a problem whose Show me how was opened. Which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 The method buttons' names are `METHOD_LABELS` in `src/mine.js`, so a new tool
 adds its label there too. They are the Eureka Math² names (Open number line,
@@ -273,7 +282,7 @@ The game's design is `docs/design/2026-11-19-math-game-design.md`: who it is
 for, its goals and anti-goals, and how each tool and mode should behave. Read
 it before changing what the game does.
 
-The ids of places, ships, base modules, suits, helpers and lessons live in `src/world.js`, and the save loader drops any id not listed there, so add new ids there.
+The ids of places, ships, base modules, suits, helpers, lessons and topics live in `src/world.js`, and the save loader drops any id not listed there, so add new ids there.
 
 ## Setup
 

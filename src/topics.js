@@ -1,4 +1,7 @@
 import { draw, placeRegroups } from './problems.js';
+import { TOPICS } from './world.js';
+
+export { TOPICS };
 
 // The rules of "Topics per stop" in the design's Module structure. Each operation's rule gives the two numbers' ranges
 // (counted in steps of `step`), whether the smaller range may be either number, the largest sum, and which regroups it
@@ -27,14 +30,31 @@ const RULES = Object.freeze({
   '4E': { '+': PSYCHE_ADD, '-': PSYCHE_TAKE },
 });
 
-// In the design's order, the Moon's one topic first.
-export const TOPICS = Object.freeze(['1', '2A', '2B', '2C', '2D', '4A', '4B', '4C', '4D', '4E']);
+const moduleOf = (topic) => Number(topic[0]);
 
-const MODULE_TOPICS = Object.freeze({
-  1: Object.freeze(['1']),
-  2: Object.freeze(['2A', '2B', '2C', '2D']),
-  4: Object.freeze(['4A', '4B', '4C', '4D', '4E']),
-});
+const MODULE_TOPICS = Object.freeze(Object.fromEntries([...new Set(TOPICS.map(moduleOf))]
+  .map((module) => [module, Object.freeze(TOPICS.filter((topic) => moduleOf(topic) === module))])));
+
+const checkTopic = (topic) => {
+  if (!TOPICS.includes(topic)) throw new RangeError(`Unknown topic ${topic}: use one of ${TOPICS.join(', ')}.`);
+};
+
+export function topicModule(topic) {
+  checkTopic(topic);
+  return moduleOf(topic);
+}
+
+// The topic he moves to once this one is finished, or null after the last.
+export function nextTopic(topic) {
+  checkTopic(topic);
+  return TOPICS[TOPICS.indexOf(topic) + 1] ?? null;
+}
+
+// How the play screen names a problem dealt from the topic: Module 1 has one topic, so its letter is left out.
+export function topicLabel(topic) {
+  const module = topicModule(topic);
+  return topic.length === 1 ? `Module ${module}` : `Module ${module}, Topic ${topic.slice(1)}`;
+}
 
 // Each place's stop: its module, or null for mixed review of every topic. A new place needs its stop here. The one table
 // of stops: Mine deals by it, and the tutorial teaches each module's lessons at its stop (MODULE_STOPS).
@@ -63,7 +83,7 @@ export function stopModule(place) {
   return STOPS[place];
 }
 
-// The topics a place deals from, every one equally likely.
+// The topics a place reviews, every one equally likely: its module's, or all of them at a review place.
 export function stopTopics(place) {
   const module = stopModule(place);
   return module === null ? TOPICS : MODULE_TOPICS[module];
@@ -80,12 +100,4 @@ export function topicProblem(topic, op, rng = Math.random) {
     const fits = op === '+' ? a + b <= max : a > b;
     if (fits && regroups(placeRegroups({ a, b, op }))) return { a, b, op };
   }
-}
-
-// Where a Mine problem came from, as the play screen names it: a review place says Review whatever the topic.
-export function dealLabel(place, topic) {
-  if (!stopTopics(place).includes(topic)) throw new RangeError(`Topic ${topic} is not dealt at "${place}".`);
-  const module = stopModule(place);
-  if (module === null) return 'Review';
-  return module === 1 ? 'Module 1' : `Module ${module}, Topic ${topic.slice(1)}`;
 }

@@ -1,5 +1,6 @@
 import { FREE_SUIT, START_PLACE, HELPERS, HELPER_DATA } from './world.js';
 import { oreAt } from './universe.js';
+import { nextTopic } from './topics.js';
 
 const { freeze } = Object;
 
@@ -19,6 +20,8 @@ export const FRESH = freeze({
   helpers: freeze([]),
   lessons: freeze([]),
   sound: true,
+  topic: '1',
+  topicSolves: 0,
 });
 
 const MIN_LEVEL = 1;
@@ -55,14 +58,25 @@ export function payTrickle(progress, sitting) {
   return { progress: { ...progress, ore: pay(progress, paid) }, sitting: sitting + paid };
 }
 
-export function recordSolve(progress, { firstTry }) {
+// First-try Mine solves of the current topic that finish it, in a row or not.
+export const TOPIC_SOLVES = 10;
+
+// Only a first-try solve of a problem dealt from his current topic counts; a slip never takes one away.
+function countTopic(progress, topic) {
+  if (topic === null || topic !== progress.topic) return {};
+  const topicSolves = progress.topicSolves + 1;
+  return topicSolves < TOPIC_SOLVES ? { topicSolves } : { topic: nextTopic(topic), topicSolves: 0 };
+}
+
+// topic is the current topic a Mine problem was dealt from, or null for any problem that cannot count.
+export function recordSolve(progress, { firstTry, topic = null }) {
   const fromMine = mineBonus(progress);
   const fromHelpers = helperBonus(progress);
   if (firstTry) {
     const streak = progress.streak + 1;
     const earned = SMALLEST_SOLVE + 2 * Math.min(streak, 5) + fromMine + fromHelpers;
     const level = streak % 3 === 0 ? clamp(progress.level + 1) : progress.level;
-    const next = { ...progress, ore: pay(progress, earned), level, streak, slips: 0 };
+    const next = { ...progress, ore: pay(progress, earned), level, streak, slips: 0, ...countTopic(progress, topic) };
     return { progress: next, earned, fromMine, fromHelpers };
   }
   const slipped = progress.slips + 1;
