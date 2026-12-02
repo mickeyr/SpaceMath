@@ -18,6 +18,7 @@ export const FRESH = freeze({
   wearing: FREE_SUIT,
   helpers: freeze([]),
   lessons: freeze([]),
+  sound: true,
 });
 
 const MIN_LEVEL = 1;
@@ -83,4 +84,8 @@ export function recordSolve(progress, { firstTry }) {
 
 export function setLevel(progress, level) {
   return { ...progress, level, streak: 0, slips: 0 };
+}
+
+export function setSound(progress, on) {
+  return { ...progress, sound: on };
 }
