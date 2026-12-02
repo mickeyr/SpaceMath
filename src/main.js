@@ -13,11 +13,13 @@ import {
   storySoFar,
 } from './story.js';
 import { helpersScreen } from './helpers.js';
+import { celebration } from './celebration.js';
 import { mountNumberLine } from './ui/numberline-view.js';
 import { mountDiskTable } from './ui/disks-view.js';
 import { mountBreakApart } from './ui/breakapart-view.js';
 import { mountBonds } from './ui/bonds-view.js';
 import { drawBase } from './ui/base-view.js';
+import { drawCelebration } from './ui/celebration-view.js';
 import { drawExplorer } from './ui/explorer-view.js';
 import { drawSpace } from './ui/space-view.js';
 import { drawHelper } from './ui/helper-view.js';
@@ -900,6 +902,7 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
       notice.id = 'solved-notice';
       banner.append(notice);
     }
+    banner.append(drawCelebration(celebration(progress.wearing, progress.helpers)));
     const onward = button('Next', next, 'start');
     // Spoken with the focus move to Next, which would cut off or race a live region.
     onward.setAttribute('aria-describedby', [...banner.querySelectorAll('p')].map((line) => line.id).join(' '));

@@ -37,6 +37,20 @@ problem is solved; Next ignores a held key's repeats, so they never skip the
 banner. Next's `aria-describedby` names the banner's lines by id, so a screen
 reader speaks them with the focus move instead of through a live region; a new
 banner line gets its own `solved-` id, which adds it there.
+`solved` appends a celebration to the banner before Next: the explorer in the
+suit being worn, then each owned helper, from `celebration` in
+`src/celebration.js`, which also gives each figure its dance (the explorer
+hops, the helpers bounce, spin, wobble and float by position), drawn by
+`drawCelebration` in `src/ui/celebration-view.js` with a burst of confetti. It
+is `aria-hidden`, with no `p` or id, so it adds nothing to Next's
+`aria-describedby`, and it takes no taps. It plays over the finished tool and
+takes no room: `drawCelebration` places and sizes it, again whenever the tool
+or its drawings change size, in the largest space `celebrationBox` finds clear
+of the banner's lines, Next and the child's work (on the number line its
+numbers and hop sizes; under the other tools every drawing, the written
+problem and every word in the tool). Its motion lives in the reduced-motion
+block in `style.css`, where the confetti is drawn only to burst and fade, and
+it is hidden wherever a figure would be drawn under 40px tall.
 `guardDoubleTap` in `src/ui/double-tap.js`, installed once in `src/main.js`,
 cancels a quick second single-finger tap on `.play` so iPad Safari can't
 double-tap zoom, and presses the tapped button or link itself, so a new

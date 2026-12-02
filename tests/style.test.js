@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { MOVES } from '../src/celebration.js';
 
 const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8');
 
@@ -479,6 +480,55 @@ test('the disk table\'s pop and fade play only when the device allows motion, an
     assert.ok(!top.some(({ selector }) => selector === `@keyframes ${name}`), `@keyframes ${name} is outside every @media`);
     assert.ok(topLevelRules(block.body).some(({ selector }) => selector === `@keyframes ${name}`), `@keyframes ${name} is not in @media ${motion}`);
   }
+});
+
+test('a solve\'s celebration and its confetti move only when the device allows motion, end on the still picture within 2s and take no taps', () => {
+  const motion = '(prefers-reduced-motion: no-preference)';
+  const declarations = (body) => body.split(';').map((d) => d.trim().replace(/\s+/g, ' ')).filter(Boolean);
+  const celebrating = mediaRules(css).filter(({ selector }) => selectorItems(selector).some((item) => /\.celebrat(?:ion|e-)|\.confetti/.test(item)));
+  for (const { media, selector, body } of celebrating.filter(({ media }) => media !== motion)) {
+    assert.ok(!declarations(body).some((d) => /^animation(?:-name)?:/.test(d)), `${selector} in ${media ?? 'no @media'} animates without asking the device`);
+  }
+  for (const name of MOVES) {
+    const moving = celebrating.filter(({ media, selector }) => media === motion && selectorItems(selector).includes(`.celebrate-${name}`));
+    assert.ok(moving.flatMap(({ body }) => declarations(body)).some((d) => new RegExp(`^animation: celebrate-${name}\\b`).test(d)),
+      `no ${motion} rule moves .celebrate-${name} with celebrate-${name}`);
+  }
+  const bursting = celebrating.filter(({ media, selector }) => media === motion && selectorItems(selector).includes('.confetti-piece'));
+  assert.ok(bursting.flatMap(({ body }) => declarations(body)).some((d) => /^animation: celebrate-confetti\b/.test(d)), `no ${motion} rule bursts the confetti`);
+  // Confetti rests faded out, and without motion it is not drawn at all.
+  assert.equal(topLevelValue('.confetti', 'display'), 'none');
+  assert.equal(topLevelValue('.confetti-piece', 'opacity'), '0');
+  // Wherever a figure's 50px slot can't fit, the confetti hides with it.
+  const hiding = topLevelRules(css.replace(/\/\*[\s\S]*?\*\//g, '')).filter(({ selector }) => selector.startsWith('@container'));
+  assert.ok(hiding.some(({ selector, body }) => /^@container celebrate \(width < 50px\) or \(height < 50px\)$/.test(selector) && /\.celebrate > svg \{ display: none; \}/.test(body)),
+    'no rule hides the figures below a 50px slot');
+  assert.ok(hiding.some(({ selector, body }) => /^@container celebration \(height < 50px\)$/.test(selector) && /\.celebration \.confetti \{ display: none; \}/.test(body)),
+    'no rule hides the confetti where the figures hide');
+
+  const seconds = (time) => (time.endsWith('ms') ? Number(time.slice(0, -2)) / 1000 : Number(time.slice(0, -1)));
+  for (const { selector, body } of celebrating.filter(({ media }) => media === motion)) {
+    for (const d of declarations(body).filter((d) => d.startsWith('animation'))) {
+      assert.match(d, /^animation: /, `${selector} sets ${d}: give the whole move in one animation shorthand`);
+      assert.doesNotMatch(d, /\binfinite\b/, `${selector} never stops moving`);
+      const [duration, delay = '0s'] = d.match(/\b\d*\.?\d+m?s\b/g);
+      const count = Number(/ (\d*\.?\d+)(?: |$)/.exec(d.slice('animation:'.length))?.[1] ?? 1);
+      assert.ok(seconds(delay) + seconds(duration) * count <= 2, `${selector} is still moving after 2s: ${d}`);
+    }
+  }
+
+  const top = topLevelRules(css);
+  const block = top.find(({ selector }) => selector === `@media ${motion}`);
+  assert.ok(!top.some(({ selector }) => selector.startsWith('@keyframes celebrate-')), '@keyframes celebrate-* outside every @media');
+  const frames = topLevelRules(block.body).filter(({ selector }) => selector.startsWith('@keyframes celebrate-'));
+  assert.deepEqual(frames.map(({ selector }) => selector).sort(), [...MOVES, 'confetti'].map((name) => `@keyframes celebrate-${name}`).sort());
+  for (const { selector, body } of frames) {
+    const stops = topLevelRules(body).flatMap((frame) => frame.selector.split(',').map((stop) => stop.trim()));
+    assert.ok(!stops.some((stop) => stop === 'to' || stop === '100%'), `${selector} has a last frame, so it does not end on the still picture`);
+  }
+
+  assert.equal(topLevelValue('.celebration', 'pointer-events'), 'none');
+  assert.equal(topLevelValue('.celebration', 'overflow'), 'hidden');
 });
 
 test('Count it keeps its label on one line with the keypad open on an upright phone 320-360px wide and 450px tall or more', () => {
