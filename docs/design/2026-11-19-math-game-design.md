@@ -215,9 +215,9 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
   `60 + 4 = 64`. Its lesson teaches that split only.
 - Taking away with regrouping splits the first number so every place can be
   subtracted: `52 − 17` splits `52` into `40` and `12`, then `40 − 10 = 30`,
-  `12 − 7 = 5`, `30 + 5 = 35`. Its lesson on `52 − 17` is taught in the
-  tutorial before free play, but in Mine it unlocks once Mars has been
-  reached.
+  `12 − 7 = 5`, `30 + 5 = 35`. Its lesson on `52 − 17` is a Module 2 lesson,
+  taught in the tutorial on first reaching Mars, and in Mine it unlocks once
+  Mars has been reached too.
 - Before then break apart turns a take-away that needs regrouping down with
   "Break apart can't split this one yet. Try another way.", so he picks
   another tool. In Practice it draws take-aways of the same size that need
@@ -400,10 +400,12 @@ One space world; both modes feed it.
 This section is the plan for following Eureka Math² grade 2, the curriculum
 the player's school uses. It describes what the game will do, not what it
 does today. Today every problem comes from the five levels under The math
-core (`LEVELS` in `src/problems.js`), which rise and fall with his streak,
-and every lesson is taught in a single ten-lesson tutorial on the trip to
-the Moon (`TUTORIAL` in `src/tutorial.js`). Until the later changes of #484
-build this section, the rest of this document describes the game as it is.
+core (`LEVELS` in `src/problems.js`), which rise and fall with his streak.
+Lessons are already taught by module (`TUTORIAL` in `src/tutorial.js`): the
+four Module 1 lessons on the trip to the Moon, and each later module's
+lessons once he first reaches its stop (below), so Module 2's six wait for
+Mars. Until the later changes of #484 build the rest of this section, the
+rest of this document describes the game as it is.
 
 Every fact about Eureka Math² used here comes from
 `docs/research/eureka-math-squared-grade-2.md`, cited by topic: 2B is
@@ -626,7 +628,7 @@ counts as finished, and 2A's count is 0.
 | Save | Lands in |
 |---|---|
 | A new save | The Moon's topic, count 0. It is not an old save. |
-| A save still inside the ten-lesson tutorial | 2A. Its finished lessons stay finished and are never taught again; it finishes the rest of today's tutorial until the tutorial is split by module. |
+| A save still inside the old tutorial of all ten lessons | 2A. Its finished lessons stay finished and are never taught again. At the Moon only, it finishes only its remaining Module 1 lessons on the trip, and its Module 2 lessons wait for Mars. |
 | A save that has finished the tutorial at the Moon only | 2A |
 | A save that has reached Mars | 2A |
 | A save that has reached Psyche | 2A |

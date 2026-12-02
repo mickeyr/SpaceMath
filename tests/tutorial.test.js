@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  TUTORIAL, grownUpsHome, nextTutorial, onTrip, readyLabel, tripArrives, tripStep, tutorialScreen,
+  STOPS, TRIP_LESSONS, TUTORIAL, grownUpsHome, nextTutorial, onTrip, readyLabel, tripArrives, tripStep, tutorialScreen,
 } from '../src/tutorial.js';
 import { LESSON_DATA, finishLesson } from '../src/lessons.js';
 import { READY } from '../src/story.js';
@@ -9,157 +9,213 @@ import { LESSONS } from '../src/world.js';
 import { FRESH } from '../src/progress.js';
 import { load, save } from '../src/store.js';
 
-const ORDER = [
-  'numberline:+', 'numberline:-', 'numberline:countup', 'disks:+', 'disks:-', 'breakapart:+', 'breakapart:-',
-  'breakapart:regroup', 'bonds:+', 'bonds:-',
-];
+// "Lessons by module" in docs/design/2026-11-19-math-game-design.md.
+const MODULE_OF = {
+  'numberline:+': 1, 'numberline:-': 1, 'breakapart:+': 1, 'breakapart:-': 1,
+  'numberline:countup': 2, 'disks:+': 2, 'disks:-': 2, 'breakapart:regroup': 2, 'bonds:+': 2, 'bonds:-': 2,
+};
+const MODULE_1 = ['numberline:+', 'numberline:-', 'breakapart:+', 'breakapart:-'];
+const MODULE_2 = ['numberline:countup', 'disks:+', 'disks:-', 'breakapart:regroup', 'bonds:+', 'bonds:-'];
+const ORDER = [...MODULE_1, ...MODULE_2];
 
-const done = (ids) => ids.reduce(finishLesson, FRESH);
+const PLAIN = {
+  'numberline:+': 'Solve this one on the number line.',
+  'numberline:-': 'Solve this one on the number line.',
+  'numberline:countup': 'Count up on the number line to solve this one.',
+  'disks:+': 'Solve this one with the disk table.',
+  'disks:-': 'Solve this one with the disk table.',
+  'breakapart:+': 'Solve this one by breaking the numbers apart.',
+  'breakapart:-': 'Solve this one by breaking the numbers apart.',
+  'breakapart:regroup': 'Solve this one by breaking the numbers apart.',
+  'bonds:+': 'Solve this one with number bonds.',
+  'bonds:-': 'Solve this one with number bonds.',
+};
+
+const done = (ids, reached = ['moon']) => ids.reduce(finishLesson, { ...FRESH, reached });
+const atMars = (ids) => done(ids, ['moon', 'mars']);
 
 function memoryStorage() {
   const map = new Map();
   return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
 }
 
-test('the tutorial holds every lesson once, in its fixed order, and cannot be changed', () => {
+// Walks the tutorial from a save, finishing each lesson it is given, and returns the screens it showed in order.
+function walk(progress) {
+  const screens = [];
+  let now = progress;
+  while (nextTutorial(now) !== null) {
+    const screen = tutorialScreen(now);
+    const after = finishLesson(now, screen.lesson);
+    screens.push({ ...screen, home: grownUpsHome(now), arrives: tripArrives(now, after) });
+    now = after;
+  }
+  return { screens, end: now };
+}
+
+test('every lesson names its module as the design\'s lessons by module table gives it', () => {
+  assert.deepEqual(Object.keys(MODULE_OF).sort(), [...LESSONS].sort());
+  for (const id of LESSONS) assert.equal(LESSON_DATA[id].module, MODULE_OF[id], id);
+});
+
+test('every lesson\'s module has a stop: the Moon for Module 1, Mars for Module 2 and Psyche for Module 4', () => {
+  assert.deepEqual(STOPS, { 1: 'moon', 2: 'mars', 4: 'psyche' });
+  for (const id of LESSONS) assert.ok(STOPS[LESSON_DATA[id].module], id);
+  assert.ok(Object.isFrozen(STOPS));
+});
+
+test('the tutorial holds every lesson once, Module 1\'s and then Module 2\'s, and cannot be changed', () => {
   assert.deepEqual(TUTORIAL, ORDER);
   assert.deepEqual([...TUTORIAL].sort(), [...LESSONS].sort());
-  assert.equal(new Set(TUTORIAL).size, TUTORIAL.length);
   assert.ok(Object.isFrozen(TUTORIAL));
+  assert.deepEqual(TRIP_LESSONS, MODULE_1);
+  assert.ok(Object.isFrozen(TRIP_LESSONS));
 });
 
-test('a fresh save starts the tutorial at the number line adding lesson', () =>
-  assert.equal(nextTutorial(FRESH), 'numberline:+'));
-
-test('a save with some lessons done gets the first one missing, in tutorial order', () => {
-  assert.equal(nextTutorial(done(['numberline:+', 'numberline:-', 'disks:+'])), 'numberline:countup');
-  assert.equal(nextTutorial(done(ORDER.filter((id) => id !== 'bonds:-'))), 'bonds:-');
-  assert.equal(nextTutorial(done(['bonds:-', 'disks:-'])), 'numberline:+');
+test('a new save learns the four Module 1 lessons on the trip, lands after the fourth and leaves Module 2 for Mars', () => {
+  const { screens, end } = walk(FRESH);
+  assert.deepEqual(screens, MODULE_1.map((lesson, step) => ({
+    lesson,
+    tool: LESSON_DATA[lesson].tool,
+    problem: LESSON_DATA[lesson].problem,
+    text: READY[lesson].text,
+    step,
+    home: 'start',
+    arrives: step === 3,
+  })));
+  assert.equal(nextTutorial(end), null);
+  assert.equal(grownUpsHome(end), 'mission');
+  assert.equal(onTrip(end), false);
+  assert.equal(ORDER.filter((id) => !end.lessons.includes(id)).length, 6);
 });
 
-test('a save with every lesson done has no tutorial left', () => {
-  assert.equal(nextTutorial(done(ORDER)), null);
-  assert.equal(nextTutorial(done([...ORDER].reverse())), null);
+test('first reaching Mars teaches the six Module 2 lessons in order with plain lines, no step and no landing', () => {
+  const { screens, end } = walk(atMars(MODULE_1));
+  assert.deepEqual(screens, MODULE_2.map((lesson) => ({
+    lesson,
+    tool: LESSON_DATA[lesson].tool,
+    problem: LESSON_DATA[lesson].problem,
+    text: PLAIN[lesson],
+    step: null,
+    home: 'start',
+    arrives: false,
+  })));
+  assert.equal(screens[0].text, 'Count up on the number line to solve this one.');
+  assert.equal(nextTutorial(end), null);
+  assert.equal(grownUpsHome(end), 'mission');
 });
 
-test('the grown-ups page\'s Home goes to the start screen while a lesson is left, then to the Mission screen', () => {
-  assert.equal(grownUpsHome(FRESH), 'start');
-  assert.equal(grownUpsHome(done(['numberline:+', 'disks:+'])), 'start');
-  assert.equal(grownUpsHome(done(ORDER.filter((id) => id !== 'bonds:-'))), 'start');
-  assert.equal(grownUpsHome(done(ORDER)), 'mission');
+test('a Moon save part-way through the old tutorial finishes only its Module 1 lessons, and Module 2 waits for Mars', () => {
+  const partWay = done(['numberline:+', 'numberline:-', 'numberline:countup', 'disks:+']);
+  assert.deepEqual(tutorialScreen(partWay), {
+    lesson: 'breakapart:+', tool: 'breakapart', problem: LESSON_DATA['breakapart:+'].problem,
+    text: READY['breakapart:+'].text, step: 2,
+  });
+  const three = finishLesson(partWay, 'breakapart:+');
+  assert.equal(tripArrives(partWay, three), false);
+  assert.equal(tutorialScreen(three).lesson, 'breakapart:-');
+  assert.equal(tutorialScreen(three).step, 3);
+  const four = finishLesson(three, 'breakapart:-');
+  assert.equal(tripArrives(three, four), true);
+  assert.equal(nextTutorial(four), null);
+  assert.equal(grownUpsHome(four), 'mission');
+  const { screens } = walk({ ...four, reached: ['moon', 'mars'] });
+  assert.deepEqual(screens.map(({ lesson }) => lesson), ['disks:-', 'breakapart:regroup', 'bonds:+', 'bonds:-']);
 });
 
-test('the next tutorial lesson is the same after the save is written and read back', () => {
-  for (const [ids, next] of [
-    [[], 'numberline:+'],
-    [['numberline:+', 'numberline:-', 'disks:+'], 'numberline:countup'],
-    [ORDER.filter((id) => id !== 'bonds:-'), 'bonds:-'],
-    [ORDER, null],
-  ]) {
-    const storage = memoryStorage();
-    assert.ok(save(storage, done(ids)));
-    const { progress } = load(storage);
-    assert.deepEqual(progress.lessons, ids, ids.join(', '));
-    assert.equal(nextTutorial(progress), next, ids.join(', '));
+test('a Moon save with every Module 1 lesson done and some of Module 2 has no lesson due and is not on the trip', () => {
+  for (const extra of [[], ['numberline:countup'], ['disks:+', 'bonds:-'], MODULE_2.slice(0, 5)]) {
+    const p = done([...MODULE_1, ...extra]);
+    assert.equal(nextTutorial(p), null, extra.join(', '));
+    assert.equal(onTrip(p), false, extra.join(', '));
+    assert.equal(tripArrives(p, p), false, extra.join(', '));
+    assert.equal(grownUpsHome(p), 'mission', extra.join(', '));
   }
 });
 
-const pastMoon = (progress) => ({ ...progress, reached: ['moon', 'mars'] });
-
-test('a save is on the trip while a lesson is left and every place it has reached is the Moon', () => {
-  assert.equal(onTrip(FRESH), true);
-  assert.equal(onTrip(done(['numberline:+', 'numberline:-', 'disks:+'])), true);
-  assert.equal(onTrip(done(ORDER.slice(0, 9))), true);
-  assert.equal(onTrip(pastMoon(FRESH)), false);
-  assert.equal(onTrip(pastMoon(done(['numberline:+', 'numberline:-', 'disks:+']))), false);
-  assert.equal(onTrip(done(ORDER)), false);
+test('a save at Mars, Psyche or beyond gets its due lessons in tutorial order with plain lines, and none already done', () => {
+  for (const reached of [['moon', 'mars'], ['moon', 'mars', 'psyche'], ['moon', 'mars', 'psyche', 'europa']]) {
+    assert.equal(nextTutorial(done(ORDER, reached)), null, reached.join(', '));
+    const had = ['breakapart:-', 'numberline:countup', 'bonds:+'];
+    const { screens } = walk(done(had, reached));
+    assert.deepEqual(screens.map(({ lesson }) => lesson), ORDER.filter((id) => !had.includes(id)), reached.join(', '));
+    for (const screen of screens) {
+      assert.equal(screen.text, PLAIN[screen.lesson], `${reached.join(', ')} ${screen.lesson}`);
+      assert.equal(screen.step, null, `${reached.join(', ')} ${screen.lesson}`);
+      assert.equal(screen.arrives, false, `${reached.join(', ')} ${screen.lesson}`);
+    }
+  }
 });
 
-test('the trip step counts the tutorial lessons done, in any order', () => {
+test('a save that has reached Psyche without Mars counts Mars as reached, so Module 2 lessons are due', () => {
+  const p = done(MODULE_1, ['moon', 'psyche']);
+  assert.equal(nextTutorial(p), 'numberline:countup');
+  assert.deepEqual(walk(p).screens.map(({ lesson }) => lesson), MODULE_2);
+});
+
+test('the next lesson due is the same after the save is written and read back', () => {
+  for (const [ids, reached, next] of [
+    [[], ['moon'], 'numberline:+'],
+    [['numberline:+', 'numberline:countup'], ['moon'], 'numberline:-'],
+    [MODULE_1, ['moon'], null],
+    [MODULE_1, ['moon', 'mars'], 'numberline:countup'],
+    [['numberline:+', 'disks:+'], ['moon', 'mars', 'psyche'], 'numberline:-'],
+    [ORDER, ['moon', 'mars'], null],
+  ]) {
+    const storage = memoryStorage();
+    assert.ok(save(storage, done(ids, reached)));
+    const { progress } = load(storage);
+    assert.deepEqual([...progress.lessons].sort(), [...ids].sort(), ids.join(', '));
+    assert.equal(nextTutorial(progress), next, `${ids.join(', ')} at ${reached.join(', ')}`);
+  }
+});
+
+test('the trip step counts the Module 1 lessons done, in any order, and nothing else', () => {
   assert.equal(tripStep(FRESH), 0);
   assert.equal(tripStep(done(['numberline:+'])), 1);
-  assert.equal(tripStep(done(['bonds:-', 'disks:-', 'numberline:+'])), 3);
-  assert.equal(tripStep(done(ORDER.slice(0, 9))), 9);
-  assert.equal(tripStep(done(ORDER)), 10);
-  assert.equal(tripStep(done([...ORDER].reverse())), 10);
+  assert.equal(tripStep(done(['breakapart:-', 'disks:-', 'numberline:+'])), 2);
+  assert.equal(tripStep(done(MODULE_2)), 0);
+  assert.equal(tripStep(done([...MODULE_1].reverse())), 4);
+  assert.equal(tripStep(done(ORDER)), 4);
 });
 
-test('the ready label says how many of the ten steps getting the rocket ready are done, a different one for each', () => {
-  assert.equal(readyLabel(0), 'Getting the rocket ready: 0 of 10 steps done');
-  assert.equal(readyLabel(3), 'Getting the rocket ready: 3 of 10 steps done');
-  assert.equal(readyLabel(10), 'Getting the rocket ready: 10 of 10 steps done');
-  const labels = Array.from({ length: 11 }, (_, step) => readyLabel(step));
-  assert.equal(new Set(labels).size, 11);
+test('the ready label says how many of the four steps getting the rocket ready are done, a different one for each', () => {
+  assert.equal(readyLabel(0), 'Getting the rocket ready: 0 of 4 steps done');
+  assert.equal(readyLabel(2), 'Getting the rocket ready: 2 of 4 steps done');
+  assert.equal(readyLabel(4), 'Getting the rocket ready: 4 of 4 steps done');
+  const labels = Array.from({ length: 5 }, (_, step) => readyLabel(step));
+  assert.equal(new Set(labels).size, 5);
 });
 
 test('a ready label for a step that does not exist is refused, naming it and the range', () => {
-  assert.throws(() => readyLabel(-1), /-1.*0 to 10/);
-  assert.throws(() => readyLabel(11), /11.*0 to 10/);
-  assert.throws(() => readyLabel(1.5), /1\.5.*0 to 10/);
-  assert.throws(() => readyLabel('1'), /"1".*0 to 10/);
+  assert.throws(() => readyLabel(-1), /-1.*0 to 4/);
+  assert.throws(() => readyLabel(5), /5.*0 to 4/);
+  assert.throws(() => readyLabel(1.5), /1\.5.*0 to 4/);
+  assert.throws(() => readyLabel('1'), /"1".*0 to 4/);
 });
 
-test('a fresh save\'s tutorial screen is the number line adding lesson, its problem, its ready line and no step done', () => {
-  assert.deepEqual(tutorialScreen(FRESH), {
-    lesson: 'numberline:+', tool: 'numberline', problem: LESSON_DATA['numberline:+'].problem,
-    text: 'Your rocket needs fuel. Hop along the number line to find the fuel cans.', step: 0,
-  });
-});
-
-test('on the trip each tutorial screen is the next lesson, with its ready line and the lessons done as its step', () => {
-  for (let i = 0; i < TUTORIAL.length; i += 1) {
-    const id = TUTORIAL[i];
-    const screen = tutorialScreen(done(TUTORIAL.slice(0, i)));
-    assert.equal(screen.lesson, id);
-    assert.equal(screen.tool, LESSON_DATA[id].tool, id);
-    assert.equal(screen.problem, LESSON_DATA[id].problem, id);
-    assert.equal(screen.text, READY[id].text, id);
-    assert.equal(screen.step, i, id);
-  }
-});
-
-test('a save that did lessons out of order gets the first lesson missing with its own line, and counts every lesson done', () => {
-  const screen = tutorialScreen(done(['bonds:-', 'disks:-']));
+test('a Moon save that did lessons out of order gets the first Module 1 lesson missing, counting its Module 1 lessons', () => {
+  const screen = tutorialScreen(done(['breakapart:-', 'disks:-']));
   assert.equal(screen.lesson, 'numberline:+');
   assert.equal(screen.text, READY['numberline:+'].text);
-  assert.equal(screen.step, 2);
+  assert.equal(screen.step, 1);
 });
 
-test('a save that has been past the Moon gets the plain line for each lesson and no step', () => {
-  const plain = {
-    'numberline:+': 'Solve this one on the number line.',
-    'numberline:-': 'Solve this one on the number line.',
-    'numberline:countup': 'Count up on the number line to solve this one.',
-    'disks:+': 'Solve this one with the disk table.',
-    'disks:-': 'Solve this one with the disk table.',
-    'breakapart:+': 'Solve this one by breaking the numbers apart.',
-    'breakapart:-': 'Solve this one by breaking the numbers apart.',
-    'breakapart:regroup': 'Solve this one by breaking the numbers apart.',
-    'bonds:+': 'Solve this one with number bonds.',
-    'bonds:-': 'Solve this one with number bonds.',
-  };
-  TUTORIAL.forEach((id, i) => {
-    const screen = tutorialScreen(pastMoon(done(TUTORIAL.slice(0, i))));
-    assert.equal(screen.lesson, id);
-    assert.equal(screen.problem, LESSON_DATA[id].problem, id);
-    assert.equal(screen.text, plain[id], id);
-    assert.equal(screen.step, null, id);
-  });
+test('a save with no lesson due has no tutorial screen, and asking for one throws', () => {
+  assert.throws(() => tutorialScreen(done(ORDER)), /No lesson is due/);
+  assert.throws(() => tutorialScreen(done(MODULE_1)), /No lesson is due/);
 });
-
-test('a save with every lesson done has no tutorial screen, and asking for one throws', () =>
-  assert.throws(() => tutorialScreen(done(ORDER)), /tutorial is finished/));
 
 test('the tutorial screen cannot be changed', () => {
   assert.ok(Object.isFrozen(tutorialScreen(FRESH)));
-  assert.ok(Object.isFrozen(tutorialScreen(pastMoon(FRESH))));
+  assert.ok(Object.isFrozen(tutorialScreen(atMars([]))));
 });
 
 test('the rocket lands only when the trip\'s last lesson is finished', () => {
-  const nine = done(ORDER.slice(0, 9));
-  assert.equal(tripArrives(nine, done(ORDER)), true);
-  assert.equal(tripArrives(nine, nine), false);
-  assert.equal(tripArrives(done(ORDER.slice(0, 3)), done(ORDER.slice(0, 4))), false);
-  assert.equal(tripArrives(pastMoon(nine), pastMoon(done(ORDER))), false);
+  const three = done(MODULE_1.slice(0, 3));
+  assert.equal(tripArrives(three, done(MODULE_1)), true);
+  assert.equal(tripArrives(three, three), false);
+  assert.equal(tripArrives(done(MODULE_1.slice(0, 2)), three), false);
+  assert.equal(tripArrives(atMars(MODULE_1.slice(0, 3)), atMars(MODULE_1)), false);
+  assert.equal(tripArrives(atMars(ORDER.slice(0, 9)), atMars(ORDER)), false);
   assert.equal(tripArrives(done(ORDER), done(ORDER)), false);
 });

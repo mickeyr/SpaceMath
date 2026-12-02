@@ -738,14 +738,15 @@ test('lessonFor finds the break apart adding lesson, the plain taking away lesso
   assert.equal(lessonFor('breakapart', baRegroupProblem), BA_REGROUP);
 });
 
-test('a save that holds the lessons up to the plain taking away one goes on to the regrouped one, not the plain one again', () => {
-  const upTo = TUTORIAL.slice(0, TUTORIAL.indexOf(BA_TAKE) + 1);
-  const done = upTo.reduce(finishLesson, FRESH);
+test('a save at Mars that holds the lessons up to the plain taking away one goes on to the regrouped one, not the plain one again', () => {
+  const upTo = TUTORIAL.slice(0, TUTORIAL.indexOf(BA_REGROUP));
+  assert.ok(upTo.includes(BA_TAKE));
+  const done = upTo.reduce(finishLesson, { ...FRESH, reached: ['moon', 'mars'] });
   const map = new Map();
   const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
   assert.ok(save(storage, done));
   const loaded = load(storage).progress;
-  assert.deepEqual(loaded.lessons, upTo);
+  assert.deepEqual([...loaded.lessons].sort(), [...upTo].sort());
   assert.equal(nextTutorial(loaded), BA_REGROUP);
 });
 

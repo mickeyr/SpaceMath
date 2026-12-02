@@ -31,22 +31,16 @@ export function cutAtReady(panels) {
 
 export const [OPENING, ARRIVAL] = cutAtReady(STORY);
 
-// One job getting the rocket ready on Earth for each tutorial problem, keyed by its lesson in tutorial order, so a save
-// that did lessons out of order still gets the job for the tool it is about to use. None holds a digit, so none can
-// state an answer, and none names a place but the Moon.
+// One job getting the rocket ready on Earth for each lesson taught on the trip (Module 1's), keyed by its lesson in
+// tutorial order, so a save that did lessons out of order still gets the job for the tool it is about to use. None
+// holds a digit, so none can state an answer, and none names a place but the Moon.
 const ready = (text) => Object.freeze({ text });
 
 export const READY = Object.freeze({
   'numberline:+': ready('Your rocket needs fuel. Hop along the number line to find the fuel cans.'),
   'numberline:-': ready('Some fuel cans rolled back down the trail. Hop back along the number line to get them.'),
-  'numberline:countup': ready('How far away is the last fuel can? Count up along the number line to find out.'),
-  'disks:+': ready('Gather the fuel cells into the tray. Bundle every ten cells together.'),
-  'disks:-': ready('The engine needs some fuel cells from the tray. Take them away and see how many are left.'),
   'breakapart:+': ready("Pour fuel into the rocket's tanks. Break the numbers into tens and ones to pour it in."),
   'breakapart:-': ready('One tank is too full. Break the numbers apart to pour some fuel out.'),
-  'breakapart:regroup': ready('Pour out a little more fuel. This time, move a ten over to the ones first.'),
-  'bonds:+': ready('Match the two halves of the launch code. Make a ten to fit them together.'),
-  'bonds:-': ready('One last launch code starts the engines! Take away from a ten to crack it.'),
 });
 
 // Played on the first arrival at the last place. It names no place, not even the one he stands on, because that name is

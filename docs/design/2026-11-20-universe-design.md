@@ -95,14 +95,14 @@ The owner picked A.
 Each visit opens on a start screen: the name, the mission line ("Mission:
 follow the mystery signal"), his character, Play, For
 grown-ups, and "You are at" for a saved game. Play leads to the Mission screen,
-by way of the method tutorial while any lesson is not done yet (see Lessons).
+by way of the method tutorial while any lesson is due (see Lessons).
 The first time a new player presses Play, the opening story is told around
 the tutorial, as pictures with a line each, with Next and Skip. First three
 scenes: he is asleep in bed at night, then his computer beeps with a mystery
 signal from far out in space. The last scene shows him running out to his
 rocket and finding its fuel tank empty. Its Next (or Skip) leads into the first tutorial problem, and each
-tutorial problem is a job getting the rocket ready on Earth. When he finishes
-the last lesson, its Next (or Skip) plays the arrival as five panels: liftoff,
+tutorial problem on the trip is a job getting the rocket ready on Earth. When he
+finishes the last Module 1 lesson, its Next (or Skip) plays the arrival as five panels: liftoff,
 the flight towards the Moon following the signal, the landing on the Moon with
 the engine out of fuel, a message from Mission Control that the signal comes
 from much deeper in space, and the orders to mine ore and build a base and
@@ -282,11 +282,17 @@ taking away with regrouping: ten in all.
   function, so it can be tested.
 - It pays ore like any problem.
 
-Every lesson is taught in a tutorial before free play: after the opening
-story's three scenes and before the Mission screen, one lesson at a time, in a fixed order
-(number line adding, taking away and count up; disk table adding and taking
-away; break apart adding, taking away and taking away with regrouping; number
-bonds adding and taking away).
+Each lesson is taught in the tutorial once it is due: not done yet, and its
+curriculum module's stop reached (Module 1 the Moon, Module 2 Mars, Module 4
+Psyche; see Module structure in the game design). A stop counts as reached
+once it or any place after it is. Lessons come one at a time, in a fixed
+order, Module 1's first: number line adding and taking away, then break apart
+adding and taking away (Module 1); then number line count up, disk table
+adding and taking away, break apart taking away with regrouping, and number
+bonds adding and taking away (Module 2). So a new player learns the four
+Module 1 lessons after the opening story's three scenes and before the
+Mission screen, and the six Module 2 lessons the first time he reaches Mars.
+Module 4 has no lessons, so reaching Psyche adds none.
 
 - Each tutorial problem opens on a ready screen: the lesson's problem, one line
   read aloud by its speaker button, and one Start button that opens the
@@ -295,32 +301,38 @@ bonds adding and taking away).
 - While every place a save has reached is the Moon, the line is the lesson's
   job getting the rocket ready on Earth, for example
   "Your rocket needs fuel. Hop along the number line to find the fuel cans."
-  The screen also shows the rocket on Earth beside a ten-cell fuel gauge, one
-  cell fuller for each lesson done. A screen reader hears the picture as
-  "Getting the rocket ready: 1 of 10 steps done"; only the line is announced.
+  The screen also shows the rocket on Earth beside a fuel gauge of four
+  cells, one per Module 1 lesson, one cell fuller for each done. A screen
+  reader hears the picture as "Getting the rocket ready: 1 of 4 steps done";
+  only the line is announced.
 - A save that has been past the Moon gets a plain line naming the tool, such
   as "Solve this one on the number line.", with no rocket, gauge or arrival.
 - The count-up lesson opens in count-up mode, and its line says to count up.
   Its plain line is "Count up on the number line to solve this one."
+- After the flight to Mars and its fact card's OK, a save that has not done
+  the Module 2 lessons gets them one after another, each on a ready screen
+  with its plain line, such as "Solve this one with the disk table.", and no
+  rocket or gauge. The arrival never plays after them.
 - Solving the lesson, or pressing Skip in it, records the lesson and goes on
-  to the next tutorial problem, and after the last one to the Mission screen;
-  for a save that has reached only the Moon, the last one plays the arrival
-  panels first. The arrival plays only from that Next or Skip, so a
+  to the next lesson due, and after the last one to the Mission screen;
+  for a save that has reached only the Moon, the last Module 1 lesson plays
+  the arrival panels first. The arrival plays only from that Next or Skip, so a
   player who leaves before pressing it sees it again only through "Watch the
   story". There is no button to skip the whole tutorial.
-- Home during the tutorial goes to the start screen. Pressing Play again
-  resumes at the first lesson not done, without the story again.
-- The lessons done are the tutorial's progress, so nothing new is saved. A
-  save that has done every lesson never sees it; an older save that has done
-  some gets only the missing ones.
+- Home during the tutorial, on the ready screen or the lesson's own screen,
+  goes to the start screen, and so does the grown-ups page's Home. Pressing
+  Play again resumes at the first lesson due, without the story again.
+- The lessons done and the places reached are the tutorial's progress, so
+  nothing new is saved. A save that has done every lesson never sees it; an
+  older save that has done some gets only the missing ones that are due.
 - Every way into the game goes through the Mission screen, and it shows the
-  tutorial instead while a lesson is still open, so free play waits for the
+  tutorial instead while a lesson is due, so free play waits for the
   tutorial.
 
 In Mine, picking a method always opens the problem dealt, and choosing count up
 keeps the current problem: neither starts a lesson. Break apart there still
-turns down regrouped take-aways until Mars, though the tutorial teaches the
-regrouped lesson before then.
+turns down regrouped take-aways until Mars, where the tutorial teaches the
+regrouped lesson.
 A lesson can be replayed from the Show me how button on the tool: it teaches on
 the lesson's own problem, and its Skip comes back to the problem he was on.
 

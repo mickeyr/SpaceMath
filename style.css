@@ -1328,6 +1328,31 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* The save warning wraps on a phone, so its lines are centred like the rest of the number line's banner. */
 .tool:has(.nl) .banner .notice { text-align: center; text-wrap: balance; }
 
+/* The explorer and his helpers celebrating a solve, over the finished tool. `drawCelebration` in
+   src/ui/celebration-view.js sets its place and size: the largest space over the tool that leaves the banner's lines,
+   Next and the child's work in sight, so it takes no room and moves nothing. It takes no taps. The figures stand in one
+   row of equal slots, each at 80% of its slot on the slot's bottom, so a move stays inside the slot; the clip is a
+   backstop that also keeps the confetti inside the picture. */
+.celebration { position: absolute; display: flex; width: 0; height: 0; overflow: hidden; pointer-events: none; container: celebration / size; }
+.celebrate { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; container: celebrate / size; transform-origin: 50% 100%; }
+.celebrate > svg { width: 80%; height: 80%; }
+/* A figure is drawn at least 40px tall or not at all. A helper is as wide as it is tall, so at 80% of its slot that
+   takes a slot 50px wide and 50px tall. The slots are equal, so every figure hides together. Measured with four
+   helpers and the mine line, with and without the save warning, at 320x568, 568x320, 390x844, 844x390, 768x1024,
+   1024x768, 1024x690, 744x1133, 1133x744, 820x1180, 1180x820, 1024x1366, 1366x1024 and 1280x800: the number line hid
+   the picture at 568x320; break apart and number bonds at 568x320, and at 844x390 for the trees solved without the
+   warning (the free space depends on the tree); the disk table at 320x568 and 568x320. Every other size showed it. */
+@container celebrate (width < 50px) or (height < 50px) { .celebrate > svg { display: none; } }
+/* Confetti is drawn only to burst and fade, so without motion it is never drawn. Each piece rests where it lands. */
+.confetti { display: none; position: absolute; inset: 0; }
+.confetti-piece { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 8px; height: 12px; border-radius: 2px; background: var(--gold); opacity: 0; rotate: var(--turn); }
+.confetti-piece:nth-child(4n + 2) { background: var(--hop); }
+.confetti-piece:nth-child(4n + 3) { background: var(--go); }
+.confetti-piece:nth-child(4n) { background: #b48cff; }
+/* Where the figures hide, so does the confetti: it never bursts with no one celebrating. `celebrationBox` already
+   gives such a picture no room; this keeps the rule should the picture ever be drawn that small. */
+@container celebration (height < 50px) { .celebration .confetti { display: none; } }
+
 @media (max-height: 500px) {
   :root { --key: 46px; }
   .bar { padding: 4px 12px; }
@@ -1893,6 +1918,15 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   /* A taken disk's copy is drawn only to fade out, so without motion it is never drawn. */
   .dk-new { animation: dk-pop 0.5s ease-out; }
   .dk-fade { display: inline; animation: dk-fade 0.6s ease-out forwards; }
+  /* Each figure of a solve's celebration dances once, a little after the one before it, while confetti bursts from
+     under the figures and falls as it fades. All of it is still within 2s. */
+  .celebrate-hop { animation: celebrate-hop 1.6s ease-in-out; }
+  .celebrate-bounce { animation: celebrate-bounce 1.6s ease-in-out 0.1s; }
+  .celebrate-spin { animation: celebrate-spin 1.6s ease-in-out 0.2s; }
+  .celebrate-wobble { animation: celebrate-wobble 1.6s ease-in-out 0.3s; }
+  .celebrate-float { animation: celebrate-float 1.6s ease-in-out 0.4s; }
+  .confetti { display: block; }
+  .confetti-piece { animation: celebrate-confetti 1.7s ease-out 0.1s; }
 
   @keyframes space-twinkle { to { opacity: 0.25; } }
   @keyframes start-float { from { transform: translateY(6px); } to { transform: translateY(-6px); } }
@@ -1912,4 +1946,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   @keyframes story-run { from { transform: translate(-18cqw, 3%); } }
   @keyframes dk-pop { from { transform: scale(0.2); opacity: 0; } }
   @keyframes dk-fade { to { opacity: 0; } }
+  /* No last frame, so each dance ends on the still picture and each piece of confetti where it rests, faded out. A
+     spin is a flip, so it is never wider than the figure. */
+  @keyframes celebrate-hop { 10%, 40%, 70% { transform: scale(1.1, 0.9); } 25%, 55% { transform: translateY(-20%); } 85% { transform: translateY(-10%) rotate(-6deg); } }
+  @keyframes celebrate-bounce { 12%, 37%, 62% { transform: scale(1.15, 0.8); } 25%, 50%, 75% { transform: translateY(-12%) scale(0.92, 1.08); } }
+  @keyframes celebrate-spin { 15%, 60% { transform: translateY(-15%) scaleX(0); } 30% { transform: translateY(-15%) scaleX(-1); } 45% { transform: scale(-1.1, 0.9); } 75% { transform: translateY(-15%); } 90% { transform: scale(1.1, 0.9); } }
+  @keyframes celebrate-wobble { 12%, 62% { transform: rotate(-7deg); } 25%, 75% { transform: translateY(-12%); } 37%, 87% { transform: rotate(7deg); } 50% { transform: scale(1.1, 0.9); } }
+  @keyframes celebrate-float { 25% { transform: translateY(-20%); } 45% { transform: translateY(-14%) rotate(7deg); } 65% { transform: translateY(-20%) rotate(-7deg); } 85% { transform: scale(1.1, 0.9); } }
+  @keyframes celebrate-confetti { 0% { opacity: 1; rotate: 0deg; transform: translate(calc((50 - var(--x)) * 1cqw), calc((100 - var(--y)) * 1cqh)) scale(0.3); } 30% { transform: translateY(-30cqh); } 70% { opacity: 1; } }
 }
