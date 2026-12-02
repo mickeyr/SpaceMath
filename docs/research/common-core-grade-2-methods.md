@@ -61,8 +61,8 @@ What already matches (keep it): columns 100s/10s/1s; both addends drawn for addi
 ### 11. Strategies the game does not cover at all (low priority)
 - Tape diagrams, check subtraction with addition, "explain why" prompts, mental +/-10 and +/-100, adding up to four 2-digit numbers. See Other strategies.
 
-### 12. Which curriculum the school uses is unconfirmed
-- Eureka and IM look different (disks and vertical form vs base-ten diagrams and unit form). I assumed Eureka from the magnifying glass. Photograph one worksheet and a homework page to confirm.
+### 12. Which curriculum the school uses: Eureka Math² (see `eureka-math-squared-grade-2.md`)
+- The school uses Eureka Math² grade 2. `eureka-math-squared-grade-2.md` is the record for it: its Modules 1, 2 and 4 by topic, and how the game's tools compare, each point marked verified or unverified.
 
 ---
 
@@ -335,13 +335,13 @@ Words Eureka avoids: "carry" and "borrow". The Progression explicitly prefers wr
 - Go Math and enVision: could not open the teacher editions or family letters. Only search-result snippets (see Go Math and enVision rows above).
 - Final 2012 Progressions text for NBT: the copy I could read (ISBE-hosted) is the 4/7/2011 draft [PROG]; the University of Arizona archive did not load.
 - CCSS website (thecorestandards.org) blocked automated reads; I used the Common Core PDF instead [CCSS].
-- Eureka Math² (the renumbered edition) lesson wording; only module titles confirmed [EM2].
+- Eureka Math² (the renumbered edition): what is and is not confirmed is recorded in `eureka-math-squared-grade-2.md`.
 - Bridges Grade 2 grade-specific vocabulary and three-digit lesson wording.
 - Whether the "tree with bubbles" is a named method; I found only number bonds of hundreds, tens and ones [EM3].
 - Whether a make-the-next-ten hop is drawn on a number line (versus number bond plus arrow way) in any curriculum.
 - Whether subtraction overshoot-and-return is drawn on a number line in IM or Bridges.
 - Number bonds for subtraction with minuends above 199 or a three-digit subtrahend.
-- Which curriculum the school actually uses.
+- Which curriculum the school actually uses: Eureka Math², recorded in `eureka-math-squared-grade-2.md`.
 
 ---
 

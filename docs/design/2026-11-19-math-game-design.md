@@ -18,7 +18,17 @@ loops) and knows a lot about space.
   answer, so a mistake is caught where it happens.
 - Two modes sharing one world: an arcade mode (problem streaks for rewards)
   and a story mode (solve problems to advance a mission).
-- Three-digit problems with regrouping from day one.
+- Problems follow his school's curriculum, Eureka Math² grade 2: each problem
+  stays within the module and topic he has reached (Module structure, below),
+  apart from an occasional introductory preview of the next module: an easy
+  problem with no regrouping from the start of that module's first topic
+  (Preview, below). So three-digit problems and regrouping come when his
+  class reaches them. This replaces the first design's goal of three-digit
+  problems with regrouping from day one. The owner chose it so the game
+  matches what he does at school: outside a preview, Module 2 never deals a
+  sum over 200, and no topic deals regrouping before the topic that teaches
+  it (#484). The owner allows only introductory bleed-over, so a preview is
+  never the next module's full range.
 - Playable by him after the first build slice.
 
 ## Non-goals
@@ -87,6 +97,9 @@ Pure functions, no DOM, covered by tests (`node --test`, no test framework).
 
   Starting level is selectable. Level rises after a run of correct problems
   and drops after repeated misses (exact thresholds: builder's call).
+
+  These levels are the game today. The plan to replace them with Eureka
+  Math² modules and topics is in Module structure below.
 
 - **Step checker per method.** Given the problem and the steps taken so far,
   says whether the latest step is valid and whether the problem is complete.
@@ -313,7 +326,8 @@ is the one from class.
   "?" stay on the Eureka sheet, because Khan's pages suggest more videos and
   ask the viewer to sign in. The page explains the
   methods; it is not the parent dashboard or progress report listed under
-  Non-goals, and it shows nothing about the player.
+  Non-goals, and it shows nothing about the player apart from the module
+  and topic setting planned in Module structure below.
 - **Link, never copy.** The game links to curriculum pages and never copies,
   quotes or loads their content. The explanations are the game's own words,
   and the page still loads nothing from the network.
@@ -334,6 +348,8 @@ One space world; both modes feed it.
   100/10/1. Story text is hand-written and fixed, about five chapters to
   start; numbers inside are generated per difficulty so replays differ. Each
   stop includes real, accurate space facts.
+  - Which Eureka Math² module each stop teaches, and the problems it deals,
+    is planned in Module structure below.
 - **Hints.** A wrong step shows what went wrong on that step. One worked
   example is available on request. No long tutorials.
 - **Reading.** Short lines on screen, with a speaker button that reads them
@@ -349,6 +365,297 @@ One space world; both modes feed it.
   starts playing for real. **Open: where it is hosted.**
 - The speaker button counts as the tap iPad Safari requires before it will
   speak.
+- How a save from before modules and topics maps onto them, losing nothing,
+  is planned in Module structure below.
+
+## Module structure
+
+This section is the plan for following Eureka Math² grade 2, the curriculum
+the player's school uses. It describes what the game will do, not what it
+does today. Today every problem comes from the five levels under The math
+core (`LEVELS` in `src/problems.js`), which rise and fall with his streak,
+and every lesson is taught in a single ten-lesson tutorial on the trip to
+the Moon (`TUTORIAL` in `src/tutorial.js`). Until the later changes of #484
+build this section, the rest of this document describes the game as it is.
+
+Every fact about Eureka Math² used here comes from
+`docs/research/eureka-math-squared-grade-2.md`, cited by topic: 2B is
+Module 2, Topic B. A rule that rests on a fact marked unverified there is
+marked *provisional* and says what would change it. The module numbers under
+Curriculum links (Module 7 Topic E, Module 1 Topic B, Module 4 Topics C, D
+and F) are the original edition's, *A Story of Units*, not Eureka Math²'s.
+They are left as they are.
+
+Words used below:
+
+- A **topic rule** says which problems a topic deals: the operations, the
+  number ranges, and the regrouping allowed. Regrouping is counted place by
+  place, as `countRegroups` in `src/problems.js` counts it: adding composes a
+  ten or a hundred, taking away decomposes one. A rule that allows some
+  regrouping also deals problems with less or none; "None" means none.
+- The **current topic** is the first topic, in the order of the tables
+  below, that he has not finished.
+
+### Stops
+
+| Place id | Place | Stop |
+|---|---|---|
+| `moon` | Moon | Module 1 |
+| `mars` | Mars | Module 2 |
+| `psyche` | Psyche | Module 4 |
+| `europa` | Europa | Mixed review of Modules 1, 2 and 4 |
+| `titan` | Titan | Mixed review of Modules 1, 2 and 4 |
+| `pluto` | Pluto | Mixed review of Modules 1, 2 and 4 |
+| `proxima-b` | Proxima Centauri b | Mixed review of Modules 1, 2 and 4 |
+| `trappist-1e` | TRAPPIST-1e | Mixed review of Modules 1, 2 and 4 |
+| `andromeda` | The Andromeda planet | Mixed review of Modules 1, 2 and 4 |
+
+- **Mixed review** deals each problem from one topic of Modules 1, 2 and 4
+  (the Moon's one topic, 2A to 2D and 4A to 4E), every topic equally likely,
+  by that topic's rule. Sums are at most 999: 1,000 itself is never dealt,
+  because the disk table has no thousands column and the number line stays
+  between 0 and 999. *(my call, confirmed by the owner)* Differences are never
+  below 0: as today, the first number of a take-away is bigger than the
+  second, so a difference is at least 1.
+- **Modules 3, 5 and 6 get no stop.** Module 3 has no adding or subtracting.
+  Module 5 adds and subtracts only with money and measures, and Module 6
+  practises adding and subtracting fluently in its last topic; both are left
+  to #487 and #488.
+- **Ships and modules.** Travel stays as it is: ships open places, travel is
+  free and goes both ways, and no gate is added. The places open in module
+  order (the Scout reaches Mars, the Hauler Psyche and Europa), but a ship
+  can take him to a stop before he has finished the topics before it. So
+  Mine picks what to deal by comparing the module of the place he is at with
+  the module of his current topic: *(my call, confirmed by the owner)*
+
+  | Where he is | Mine deals |
+  |---|---|
+  | The stop of his current topic's module | The current topic |
+  | The stop of a later module, or a review place, before every topic is finished | The current topic, so nothing comes out of order |
+  | The stop of a module he has finished | Review of that module: each problem from one of its topics, equally likely |
+  | A review place after every topic is finished | Mixed review |
+
+  So a topic is worked only at its own stop or farther out. At an earlier
+  stop he gets review, which never counts toward a topic. A player who
+  finishes the Moon's topic before he has the Scout gets Module 1 review at
+  the Moon until he flies on.
+
+### Topics per stop
+
+Each stop's topics, in order, with the range Eureka Math² uses (from the
+research file) and the rule the game deals by. In the Rule column, *Firm*
+means the rule rests only on verified facts, and *Provisional* that it rests
+on one marked unverified. A topic that teaches only one operation deals the
+other one by an earlier rule, named in the table, so a Mine problem can still
+be either. These rules are *(my call, confirmed by the owner)*.
+
+**Moon (Module 1).** Module 1 is mostly place value. Its only adding or
+subtracting in the sources is 1E's word problem within 100, solved by
+counting on, and it builds on grade 1's ways of adding within 100 (add tens
+then ones, add like units, make the next ten). So the Moon deals one kind of
+problem for all of 1E to 1I, and counts them as one topic, "Module 1".
+
+| Topic | Title | Eureka Math² range | Deals | Regrouping | Rule |
+|---|---|---|---|---|---|
+| 1A–1D | 1B: "Metric Measurement and Concepts About the Ruler"; 1A, 1C, 1D: unverified | Measurement and data | Nothing: out of scope (#485) | — | — |
+| 1E | Unverified | Within 100 | Adding and taking away: both numbers 10–99, sum at most 99 | None | *Provisional* |
+| 1F | Unverified | Three-digit numbers, within 1,000 | As 1E (one Moon topic) | None | *Provisional* |
+| 1G | Unverified | Within 1,000 | As 1E | None | *Provisional* |
+| 1H | Unverified | Within 1,000 | As 1E | None | *Provisional* |
+| 1I | Unverified | Three-digit numbers | As 1E | None | *Provisional* |
+
+The Moon's rule is provisional because the research file leaves unverified
+whether 1E to 1I have adding or subtracting beyond 1E's one lesson, and with
+what regrouping. The Module 1 Teach book showing problems over 100, or
+regrouped by place rather than counted on, would change it.
+
+**Mars (Module 2).** Every Mars topic stays within 200.
+
+| Topic | Title | Eureka Math² range | Deals | Regrouping | Rule |
+|---|---|---|---|---|---|
+| 2A | Unverified | Adding within 100 and 200 | Adding: one number 10–99, the other 10–199, sum at most 199 (with one number under 100, a sum of 200 always composes a hundred). Taking away: the Moon's rule | Composes a ten; never a hundred | *Provisional* |
+| 2B | Unverified | Two- and three-digit addends, within 200 | Adding: one number 10–99, the other 10–199, sum at most 200. Taking away: the Moon's rule | Composes a ten, a hundred, or both | Firm |
+| 2C | Unverified | Subtracting within 100 and 200 | Taking away: both numbers 10–200, the first bigger. Adding: 2B's rule | Decomposes a ten or a hundred; never both | *Provisional* |
+| 2D | "Topics for Decomposing a Ten and a Hundred to Subtract" | Two- and three-digit totals, within 200 | Taking away: as 2C. Adding: 2B's rule | Decomposes a ten, a hundred, or both | Firm |
+
+- 2A is provisional because whether 2A composes a hundred is unverified. A
+  2A problem in the Teach book that composes a hundred would allow it.
+- 2C is provisional because only decomposing a ten is seen in 2C's problems.
+  Lesson 18's take-from-a-hundred problems would show whether a hundred
+  belongs; both are left to 2D, which brings two decompositions in one
+  problem (Lesson 25).
+
+**Psyche (Module 4).** Every Psyche topic stays within 999.
+
+| Topic | Title | Eureka Math² range | Deals | Regrouping | Rule |
+|---|---|---|---|---|---|
+| 4A | Unverified | Multiples of 10 and 100, within 1,000 | Adding and taking away: both numbers multiples of 10 from 10 to 990, sum at most 990, the first bigger when taking away | None | *Provisional* |
+| 4B | Unverified | Adding within 1,000 | Adding: one number 100–999, the other 10–999, sum at most 999. Taking away: 2D's rule | Composes a ten, a hundred, or both | Firm |
+| 4C | "Simplifying Strategies for Subtracting Within 1000" | Within 1,000 | Taking away: first number 100–999, second 10–999 and smaller. Adding: 4B's rule | Decomposes a ten, a hundred, or both | *Provisional* |
+| 4D | Unverified | Three-digit subtracting, within 1,000 | Taking away: as 4C. Adding: 4B's rule | Decomposes a ten, a hundred, or both | *Provisional* |
+| 4E | Unverified | Word problems; the ones seen are within 100 | Adding by 4B's rule or taking away by 4D's rule, equally likely | As those rules | *Provisional* |
+
+- 4A is provisional because whether 4A's tens compose or decompose a hundred
+  (70 + 50) is unverified. The Module 4 book showing it would allow one
+  hundred to be composed or decomposed.
+- 4C is provisional because none of its problems is in the sources. The
+  Module 4 book would show which regroupings they have.
+- 4D is provisional because only one decomposition is seen (Lesson 17). The
+  Module 4 book would show whether two belong.
+- 4E is provisional because its range beyond 100 is unverified. The Module 4
+  book would show it.
+
+No topic deals beyond its module's ceiling, and none needs a regrouping
+before the topic that brings it: composing a ten comes in 2A, a hundred in
+2B, decomposing a ten and a hundred in 2C, both in one problem in 2D.
+
+### Preview
+
+- While Mine is dealing the current topic, every tenth problem it deals in
+  a sitting (the 10th, 20th and so on, counted from when the page loads and
+  not saved) is a preview of the next module instead of a current-topic
+  problem. *(my call, confirmed by the owner)*
+- A preview is introductory: an easy problem from the start of the next
+  module's first topic, with no regrouping, never that module's full range.
+- While the current topic is in Module 1, a preview of Module 2 (2A, adding
+  within 200) is adding with a first number 100–199, a second 10–99, a sum
+  at most 199 and no regrouping (123 + 45).
+- While the current topic is in Module 2, a preview of Module 4 (4A, adding
+  and taking away hundreds and tens in his head) is adding or taking away
+  two hundreds: both numbers 100, 200, 300 or 400, a sum at most 400, the
+  first number bigger when taking away, and no regrouping (200 + 100,
+  400 − 300). Module 4's sums up to 999 wait for Psyche.
+- There is no preview while the current topic is in Module 4, after every
+  topic is finished, or while Mine deals review.
+- A preview never regroups, so it never deals harder material out of order.
+  It never counts toward finishing a topic, and a slip on it counts nothing.
+
+### Levels 1 to 5
+
+- The levels are replaced by the topics. *(my call, confirmed by the owner)*
+  Mine deals by the rules above and Practice by the topic he picks. `LEVELS`
+  and the level's rise and fall go.
+- The play screen shows where the problem came from in place of `Level N ·`:
+  `Module 1 ·` for the Moon's topic, the module and topic for a Mars or
+  Psyche topic (`Module 2, Topic B ·`, `Module 4, Topic A ·`), `Review ·`
+  for review of one module or mixed review, and `Preview ·` for a preview.
+- Practice's Level choice becomes a Topic choice: one button per topic he
+  has reached (each finished topic and the current one), labelled `1`,
+  `2A`, `2B` … `4E`, starting on the current topic. Practice deals by that
+  topic's rule, still drawing until the picked tool can show the problem as
+  `practiceProblem` does today, and never moves a topic.
+- The saved `level` stays in the save as a whole number from 1 to 5, so every
+  save still loads. It is never changed or read any more. `streak` stays and
+  still pays the streak bonus in `recordSolve`; `slips` stays. Neither moves
+  anything else any more.
+
+### Moving to the next topic
+
+- A topic is finished when 10 problems dealt from it have been solved on the
+  first try in Mine. *(my call, confirmed by the owner)* The next problem
+  comes from the next topic.
+- The 10 need not be in a row. A slip adds nothing and takes nothing away.
+  Leaving, closing the game or coming back days later keeps the count, which
+  is saved with the current topic. There is no timer, and nothing he does
+  ever moves him back a topic or lowers the count; only a grown-up's setting
+  (below) can change his topic.
+- Only problems dealt from the current topic count: not review, previews,
+  Practice or tutorial lessons.
+- After 4E every topic is finished, and Mine deals review everywhere.
+
+### Lessons by module
+
+| Lesson | Its problem | Module, topic | Fits the topic's rule |
+|---|---|---|---|
+| `numberline:+` | 34 + 25 | Module 1 | Yes: two-digit, sum 59, no regrouping |
+| `numberline:-` | 68 − 25 | Module 1 | Yes: two-digit, no regrouping |
+| `numberline:countup` | 52 − 47 | Module 2, 2C | Yes: decomposes a ten |
+| `disks:+` | 38 + 27 | Module 2, 2B | Yes: composes a ten |
+| `disks:-` | 32 − 15 | Module 2, 2D | Yes: decomposes a ten |
+| `breakapart:+` | 43 + 25 | Module 1 | Yes: no regrouping |
+| `breakapart:-` | 87 − 23 | Module 1 | Yes: no regrouping |
+| `breakapart:regroup` | 52 − 17 | Module 2, 2D | Yes: decomposes a ten |
+| `bonds:+` | 38 + 25 | Module 2, 2A | Yes: composes a ten, sum 63 |
+| `bonds:-` | 52 − 17 | Module 2, 2C | Yes: decomposes a ten |
+
+- No lesson's problem falls outside its module's range or regrouping.
+- The four Module 1 lessons teach grade 1's ways that Module 1 builds on (add
+  tens then ones, add like units) on problems with no regrouping, so the
+  Moon has lessons of its own. Eureka Math² itself names break apart and the
+  open number line in 2A. *(my call, confirmed by the owner)*
+- `numberline:countup` is placed in 2C, the topic of subtracting strategies,
+  although the research file found no Eureka Math² source for counting up to
+  subtract.
+- Module 4 has no lesson: every lesson's problem is two-digit.
+
+### Old saves
+
+A save with no topic progress, which is every save made before this change,
+starts at Module 2, Topic A when it loads, until a grown-up sets his module
+and topic (below). *(the owner's call)* The player is on Module 2 at school
+now; a grown-up moves him on when his class moves on. Module 1's topic
+counts as finished, and 2A's count is 0.
+
+| Save | Lands in |
+|---|---|
+| A new save | The Moon's topic, count 0. It is not an old save. |
+| A save still inside the ten-lesson tutorial | 2A. Its finished lessons stay finished and are never taught again; it finishes the rest of today's tutorial until the tutorial is split by module. |
+| A save that has finished the tutorial at the Moon only | 2A |
+| A save that has reached Mars | 2A |
+| A save that has reached Psyche | 2A |
+| A save that has reached any place beyond Psyche | 2A |
+
+- Nothing is lost: ore, ships, `at`, `reached`, bases, suits, `wearing`,
+  helpers, `lessons`, `level`, `streak` and `slips` are kept as they are. The
+  start only adds the current topic and its count. The places, ships and ore
+  he has earned stay, wherever his topic starts.
+- A save that has been past Psyche, or worked three-digit levels, may be
+  ahead of 2A. It is not made to redo anything: places and ships stay open,
+  and a grown-up sets the topic his class is on.
+- The loader still drops any id not listed in `src/world.js`, as today.
+
+### Grown-ups setting: his module and topic
+
+The "For grown-ups" page gains one setting, so a grown-up can match the game
+to his class. *(the owner's call)*
+
+- It shows his current module and topic and offers every topic in order:
+  `Module 1`, then 2A to 2D, then 4A to 4E (labels and layout: builder's
+  call). The current one is shown as picked.
+- Picking a topic makes it the current topic with a count of 0. Every topic
+  before it counts as finished, and every topic after it as not finished.
+  Picking a topic before the current one is allowed: it is a grown-up's
+  choice, not a miss, so the rule that nothing moves him back a topic is about
+  his play, not this setting.
+- It changes nothing else: ore, ships, places reached, where he is, bases,
+  suits, helpers and lessons stay as they are.
+- It works for every save, new or old, at any time.
+
+### Calls confirmed by the owner
+
+The owner confirmed calls 1 to 7 as written and decided call 8 (2026-12-02).
+
+1. Mixed review deals sums up to 999, never 1,000. Confirmed.
+2. No travel gate: Mine deals by comparing the place's module with the
+   current topic's module, and a topic is worked only at its own stop or
+   farther out. Confirmed.
+3. The topic rules in the three tables, including the Moon dealing one kind
+   of problem for 1E to 1I, and a one-operation topic dealing the other
+   operation by an earlier rule. Confirmed.
+4. A preview is every tenth problem while Mine deals the current topic in a
+   sitting, and is introductory: from Module 1, adding with sums 100–199;
+   from Module 2, two hundreds with a sum at most 400; never regrouping.
+   Confirmed.
+5. Levels are replaced by topics, with the play-screen labels and the
+   Practice Topic choice listed. Confirmed.
+6. A topic is finished after 10 first-try solves in Mine, not in a row.
+   Confirmed.
+7. `numberline:+`, `numberline:-`, `breakapart:+` and `breakapart:-` belong
+   to Module 1. Confirmed.
+8. Grown-up picks: a setting on the "For grown-ups" page chooses his current
+   module and topic. Old saves start at Module 2, Topic A until a grown-up
+   sets it, and the places, ships and ore he has already earned stay.
+   Decided by the owner.
 
 ## Build order
 

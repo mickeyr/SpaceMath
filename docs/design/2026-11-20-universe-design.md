@@ -198,6 +198,8 @@ He starts on the Moon. Order of opening, nearest first:
 Moon → Mars → Psyche → Europa → Titan → Pluto → Proxima Centauri b →
 TRAPPIST-1e → a planet in the Andromeda galaxy.
 
+Which Eureka Math² module each place teaches, and the problems it deals, is planned in "Module structure" in `2026-11-19-math-game-design.md`.
+
 - **Real places** carry two or three true facts, each short enough for him to
   read, each with the address of the NASA or ESA page it came from recorded
   beside it in the data.
@@ -265,6 +267,8 @@ them as fact.
 Mine offers four methods: number line, disk table, break apart, number bonds.
 Count up stays where it is today, a choice inside the number line when
 subtracting.
+
+Which Eureka Math² module each lesson belongs to is planned in "Module structure" in `2026-11-19-math-game-design.md`.
 
 A lesson is one guided problem. There is one for each method and operation,
 because the steps differ, plus one for count up and one for break apart
@@ -335,6 +339,8 @@ the hop rules stay as they are.
 Still one `localStorage` entry. It gains: ore by kind, ships built, where he
 is, places reached, base modules by place, suits owned and the one worn,
 helpers owned, lessons done.
+
+How this save maps onto Eureka Math² modules and topics, losing nothing, is planned in "Module structure" in `2026-11-19-math-game-design.md`.
 
 The save is still one entry. A separate key, `space-math-story-seen`, records
 only that the opening story was shown, so writing it never touches the save.
