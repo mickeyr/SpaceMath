@@ -328,6 +328,10 @@ is the one from class.
   methods; it is not the parent dashboard or progress report listed under
   Non-goals, and it shows nothing about the player apart from the module
   and topic setting planned in Module structure below.
+  Right under its heading sits one setting, a switch reading "Sound
+  effects: On" or "Sound effects: Off". It turns every sound effect on or
+  off at once and is remembered in the save. It is a setting, not a report:
+  the page still shows nothing about how he is doing.
 - **Link, never copy.** The game links to curriculum pages and never copies,
   quotes or loads their content. The explanations are the game's own words,
   and the page still loads nothing from the network.
@@ -354,6 +358,26 @@ One space world; both modes feed it.
   example is available on request. No long tutorials.
 - **Reading.** Short lines on screen, with a speaker button that reads them
   aloud using the browser's built-in speech.
+- **Sounds.** Effects are made in the browser with the Web Audio API, so the
+  game ships no sound files and loads nothing for them. Today there is one: a
+  short rising jingle, under a second, each time a problem is solved, on
+  every tool and in every mode, the same for a first-try solve and a later
+  one. The rules every effect follows:
+  - Never over read-aloud. An effect due while a line is being read is
+    skipped, not saved for later, and an effect still sounding stops when a
+    line starts being read. Read-aloud is never cut or delayed by an effect.
+  - One quiet volume for every effect, well below full, so effects sit under
+    the reading voice.
+  - Never in the way. Playing an effect returns at once; no button waits for
+    it and no timer holds the game.
+  - Its own setting only. The grown-ups page switch turns effects off; the
+    device's reduced-motion setting does not.
+  - Nothing for screen readers. An effect adds no words, no element and
+    nothing spoken; the solved banner reads the same with sound on or off.
+  - Silent where audio can't play. Audio is created or resumed only from a
+    tap or key press, as iPad Safari requires. Until then, or when audio is
+    missing, locked, suspended or interrupted, the effect is dropped with no
+    error.
 
 ## Saved progress
 
@@ -365,6 +389,9 @@ One space world; both modes feed it.
   starts playing for real. **Open: where it is hosted.**
 - The speaker button counts as the tap iPad Safari requires before it will
   speak.
+- The sound effects setting is kept in the same entry (`sound`), on unless a
+  grown-up turned it off; a save from before it, or one holding anything but
+  off, loads with sound on.
 - How a save from before modules and topics maps onto them, losing nothing,
   is planned in Module structure below.
 
@@ -668,7 +695,7 @@ His reaction to slice 1 steers the rest. Each slice gets its own plan.
 
 ## Left to the builder
 
-- File layout, visual style, colours, sounds.
+- File layout, visual style, colours.
 - Ore amounts, prices, level-change thresholds.
 - Chapter text and which facts to use (must be verifiable).
 - Local dev serving: JS modules do not load from `file://`, so any static

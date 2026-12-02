@@ -42,7 +42,8 @@ keep doing it.
 - Combat, enemies, timers, fuel that runs out, anything that can be lost.
 - Multiplication, division, fractions, word problems.
 - Accounts, profiles, a server, sync between devices.
-- Image, sound or font files. Everything is drawn in SVG and CSS.
+- Image, sound or font files. Everything is drawn in SVG and CSS, and sounds
+  are made in the browser with the Web Audio API.
 
 ## Anti-goals
 
