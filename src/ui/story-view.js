@@ -45,6 +45,9 @@ const ground = (colour, bumps) => svg('story-ground', '0 0 100 20',
 const moonGround = () => ground(GROUND.moon,
   '<ellipse class="story-crater" cx="18" cy="11" rx="7" ry="2.5"/><ellipse class="story-crater" cx="78" cy="14" rx="9" ry="3"/>');
 
+const marsGround = () => ground(GROUND.mars,
+  '<ellipse class="story-crater" cx="34" cy="13" rx="8" ry="2.5"/><ellipse class="story-crater" cx="88" cy="8" rx="6" ry="2"/>');
+
 // The words beside the picture say what it shows, so the explorer's label is dropped, as on the Wardrobe screen.
 function explorer(suitId) {
   const drawing = drawExplorer(suitId);
@@ -146,6 +149,9 @@ export const readyRowMarkup = (step) => '<div class="ready-row"><div class="read
 
 const readyRow = (step) => fromMarkup(readyRowMarkup(step));
 
+// The rocket standing on the ground after landing, with no flame and no gauge beside it.
+const landedRocket = () => fromMarkup(`<div class="ready-row"><div class="ready-rocket ready-grounded">${shipMarkup(false)}</div></div>`);
+
 const readyScene = (step) => [earthSky(), ground(EARTH_GROUND, ''), readyRow(step)];
 
 // Earth seen from space: a blue globe with made-up green land, so it shows no real coast.
@@ -239,6 +245,9 @@ const DRAW = {
   landing: () => [drawSpace(), moonGround(), rocketRow(fromMarkup(gaugeMarkup(0)))],
   radio: (suitId) => [drawSpace(), moonGround(), earthGlobe(), explorer(suitId), radio()],
   orders: () => [drawSpace(), moonGround(), signal(), base(), ore(), drawShip()],
+  touchdown: (suitId) => [drawSpace(), marsGround(), explorer(suitId), landedRocket()],
+  cargo: () => [drawSpace(), marsGround(), landedRocket(), ore()],
+  'new-ways': (suitId) => [drawSpace(), marsGround(), base(), explorer(suitId), signal()],
   found: () => [drawSpace(), signalHere(), drawShip()],
   song: () => [drawSpace(), dreamGround(), helper('zib'), helper('tumble'), helper('puff'), notes()],
   friends: (suitId) => [drawSpace(), dreamGround(), helper('zib'), explorer(suitId), helper('tumble')],

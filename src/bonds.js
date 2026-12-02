@@ -4,11 +4,24 @@ function roundAbove(n) {
   return { unit, round: (Math.floor(n / unit) + 1) * unit };
 }
 
-export function bondRefusal({ a, b, op }) {
-  const n = op === '+' ? a : b;
+// The addend that makes the ten when adding: Eureka Math² makes it with the one closer to its next ten
+// (docs/research/eureka-math-squared-grade-2.md, Number bonds, difference 1). A round addend, a tie or neither
+// fitting leaves it with a, as before, so a round number is never newly broken apart.
+function tenMaker({ a, b }) {
+  if (a % 10 === 0 || b % 10 === 0) return 'a';
+  const gapA = roundAbove(a).round - a;
+  const gapB = roundAbove(b).round - b;
+  if (gapB < gapA && gapB < a) return 'b';
+  if (gapA < b) return 'a';
+  return gapB < a ? 'b' : 'a';
+}
+
+export function bondRefusal(problem) {
+  const { a, b, op } = problem;
+  const n = op === '-' ? b : tenMaker(problem) === 'a' ? a : b;
   const r = roundAbove(n);
   if (!r) return { reason: 'bond-round-hundred', n };
-  if (op === '+') return r.round - a < b ? null : { reason: 'bond-too-small', a, b, round: r.round };
+  if (op === '+') return r.round - n < a + b - n ? null : { reason: 'bond-too-small', a, b, round: r.round };
   return r.round < a ? null : { reason: 'bond-round-too-big', a, b, round: r.round };
 }
 
@@ -20,16 +33,17 @@ export function newBond(problem) {
     throw new RangeError(`${a} ${op} ${b} has no number bond: check fits() first and draw another problem.`);
   }
   if (op === '+') {
-    const { unit, round } = roundAbove(a);
-    const gap = round - a;
-    const rest = b - gap;
+    const [from, whole, split] = tenMaker(problem) === 'a' ? [a, b, 'b'] : [b, a, 'a'];
+    const { unit, round } = roundAbove(from);
+    const gap = round - from;
+    const rest = whole - gap;
     const steps = [
-      { kind: 'gap', want: gap, from: a, unit },
-      { kind: 'rest', want: rest, whole: b, part: gap },
-      { kind: 'eq', want: round, x: a, y: gap, op: '+' },
+      { kind: 'gap', want: gap, from, unit },
+      { kind: 'rest', want: rest, whole, part: gap },
+      { kind: 'eq', want: round, x: from, y: gap, op: '+' },
       { kind: 'eq', want: a + b, x: round, y: rest, op: '+' },
     ];
-    return { problem, steps, filled: [] };
+    return { problem, split, steps, filled: [] };
   }
   const { unit, round } = roundAbove(b);
   const rest = a - round;
@@ -39,7 +53,7 @@ export function newBond(problem) {
     { kind: 'eq', want: round - b, x: round, y: b, op: '-' },
     { kind: 'eq', want: a - b, x: round - b, y: rest, op: '+' },
   ];
-  return { problem, steps, filled: [] };
+  return { problem, split: 'a', steps, filled: [] };
 }
 
 export const isDone = (bond) => bond.filled.length === bond.steps.length;

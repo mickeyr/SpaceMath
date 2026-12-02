@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ENDING, STORY } from '../src/story.js';
+import { BREAKS, ENDING, STORY } from '../src/story.js';
 import {
   STORY_PICTURES, countdownMarkup, drawStoryPanel, gaugeMarkup, readyRowMarkup, roomMarkup,
 } from '../src/ui/story-view.js';
@@ -24,6 +24,10 @@ test('the countdown board shows 3, 2 and 1 in the order they are called, and no 
 
 test('every ending panel has a picture', () => {
   for (const { id } of ENDING) assert.ok(STORY_PICTURES.includes(id), id);
+});
+
+test('every story break panel has a picture', () => {
+  for (const { id } of Object.values(BREAKS).flat()) assert.ok(STORY_PICTURES.includes(id), id);
 });
 
 test('the fuel gauge has four cells, one per lesson on the trip, with exactly as many full as the steps done, and looks different for each', () => {

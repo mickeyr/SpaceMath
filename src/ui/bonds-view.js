@@ -19,7 +19,7 @@ const sign = (op) => (op === '+' ? '+' : '−');
 // treeShape in breakapart-view.js: two parts under the split number, then the two equations' answers.
 export function bondShape(problem, L, filled) {
   const { R } = L;
-  const splitX = problem.op === '+' ? 700 : 300;
+  const splitX = newBond(problem).split === 'a' ? 300 : 700;
   const bubbles = [
     { x: splitX - 110, y: L.PARTS, r: R },
     { x: splitX + 110, y: L.PARTS, r: R },

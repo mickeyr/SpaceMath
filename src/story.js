@@ -31,9 +31,10 @@ export function cutAtReady(panels) {
 
 export const [OPENING, ARRIVAL] = cutAtReady(STORY);
 
-// One job getting the rocket ready on Earth for each lesson taught on the trip (Module 1's), keyed by its lesson in
-// tutorial order, so a save that did lessons out of order still gets the job for the tool it is about to use. None
-// holds a digit, so none can state an answer, and none names a place but the Moon.
+// One job for each lesson, keyed by its lesson in tutorial order, so a save that did lessons out of order still gets
+// the job for the tool it is about to use. Module 1's get the rocket ready on Earth for the trip; each later module's
+// are jobs at its stop, shown while that stop is the farthest place reached. None holds a digit, so none can state an
+// answer, and none names a place but the Moon.
 const ready = (text) => Object.freeze({ text });
 
 export const READY = Object.freeze({
@@ -41,6 +42,22 @@ export const READY = Object.freeze({
   'numberline:-': ready('Some fuel cans rolled back down the trail. Hop back along the number line to get them.'),
   'breakapart:+': ready("Pour fuel into the rocket's tanks. Break the numbers into tens and ones to pour it in."),
   'breakapart:-': ready('One tank is too full. Break the numbers apart to pour some fuel out.'),
+  'numberline:countup': ready('The ship is not full yet. Count up on the number line to see how much more ore fits.'),
+  'disks:+': ready('Pour two piles of ore into one crate. Add them up on the disk table.'),
+  'disks:-': ready('The ship takes some ore from the crate. Use the disk table to see what is left.'),
+  'breakapart:regroup': ready('Unload some ore from the ship. Break the numbers apart to find how much stays.'),
+  'bonds:+': ready('Add more ore to the big pile. Make a ten with number bonds to add it fast.'),
+  'bonds:-': ready('Some ore rolls off the pile. Use number bonds to find how much is still there.'),
+});
+
+// Played on the first landing at a later module's stop, keyed by the module, to say why new ways of solving are
+// needed there. Like the ready lines, none holds a digit or names a real place.
+export const BREAKS = Object.freeze({
+  2: Object.freeze([
+    panel('touchdown', 'You climb out onto new ground. To follow the signal farther, you will need a much bigger ship.'),
+    panel('cargo', 'A bigger ship carries bigger loads of ore, and bigger loads mean bigger numbers.'),
+    panel('new-ways', "So here you will learn new ways to solve big numbers. Let's get to work!"),
+  ]),
 });
 
 // Played on the first arrival at the last place. It names no place, not even the one he stands on, because that name is

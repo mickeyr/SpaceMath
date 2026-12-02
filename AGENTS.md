@@ -118,13 +118,13 @@ The page opens on the start screen, `showStart` in `src/main.js`. Its lines
 come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start
 screen and the Mission screen both show the mission line from `missionLine` in
-`src/story.js`. Story text (the `STORY` and `ENDING` panels, the `READY` lines,
-the mission line, the done mission and story lines and the story moments in
-`src/story.js`) is plain fiction with no "Imagined" badge and is read aloud as
-written.
-`showStory` in `src/main.js` plays both the opening story and the ending, and
-`missionDone` in `src/story.js` decides the done lines and the start screen's
-"Watch the ending" button. A new player's opening is woven into the tutorial:
+`src/story.js`. Story text (the `STORY` and `ENDING` panels, the `BREAKS`
+panels, the `READY` lines, Module 1's and Module 2's, the mission line, the done
+mission and story lines and the story moments in `src/story.js`) is plain
+fiction with no "Imagined" badge and is read aloud as written.
+`showStory` in `src/main.js` plays the opening story, a module's story break
+and the ending, and `missionDone` in `src/story.js` decides the done lines and
+the start screen's "Watch the ending" button. A new player's opening is woven into the tutorial:
 Play shows the three opening scenes (`OPENING`): asleep in bed, the signal
 on the computer, and the run out to the rocket with an empty fuel gauge. Then
 each tutorial problem is a job getting the rocket ready on Earth, and the
@@ -134,17 +134,30 @@ five animated arrival scenes (`ARRIVAL`: `liftoff`, `flight`, `landing`,
 `src/story.js`, which throws at load if `STORY` has no `ready` panel, the arrival as every
 panel after it, so "Watch the story" replays the same words: all nine panels,
 with the `ready` panel (the rocket and a full fuel gauge) standing in for the
-problems. The kid in the opening is drawn with `drawExplorer` in the chosen
-suit, and the bedroom comes from `roomMarkup` in `src/ui/story-view.js`.
+problems, then the break of each stop reached, in travel order
+(`storyReplay` in `src/tutorial.js`). The kid in the opening is drawn with
+`drawExplorer` in the chosen suit, and the bedroom comes from `roomMarkup` in
+`src/ui/story-view.js`.
 `onTrip` in `src/tutorial.js` decides whether a save gets the story: only while
 every place it has reached is the Moon, so only Module 1's lessons are taught on
 the trip. On the trip each tutorial ready screen shows its lesson's `READY` line
-(`src/story.js`, keyed by lesson id, one for each Module 1 lesson) and the fuel
+(`src/story.js`, keyed by lesson id, one for each lesson) and the fuel
 gauge, `drawReady` in `src/ui/story-view.js`, one cell fuller for each Module 1
 lesson done; the gauge's drawing is the pure `gaugeMarkup`, one cell per
 Module 1 lesson (`TRIP_LESSONS` in `src/tutorial.js`) inside a tank whose shape
-matches the `.ready-gauge` `aspect-ratio` in `style.css`. A save that has been
-farther gets a plain line naming the tool and no gauge.
+matches the `.ready-gauge` `aspect-ratio` in `style.css`. A ready screen shows
+its lesson's `READY` line while the farthest place reached is its module's stop,
+so Mars ready screens show Module 2's lines (with no gauge), and otherwise a plain
+line naming the tool; only the trip shows the gauge.
+The first landing on a later module's stop plays its story break, the panels in
+`BREAKS` in `src/story.js` keyed by module number, after the fact card's OK and
+before its first ready screen: `breakOnArrival` in `src/tutorial.js` decides it
+from the progress before the flight, as `endingOnArrival` decides the ending, so
+nothing is saved for it. `checkStory` in `src/tutorial.js` throws at load when a
+lesson has no `READY` line or a module with lessons whose stop is not
+`START_PLACE` has no `BREAKS` entry, so a new module's stop needs its `BREAKS`
+panels, each with a picture in `DRAW` in `src/ui/story-view.js`, and its
+lessons' `READY` lines once it has lessons.
 Every speaker button is named by `speakerLabel` in `src/speech.js`: "Read
 aloud: " plus the first four words its line shows. A caller whose spoken words
 differ from the shown words passes the shown words as `speakerButton`'s second

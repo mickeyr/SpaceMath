@@ -109,7 +109,7 @@ test('every lesson line is short enough to take three lines beside the bar on a 
     const opened = read(lesson.problem, OPENINGS[lesson.tool](lesson));
     for (const step of READERS.get(read)(lesson.problem)) {
       const values = {
-        ...opened, ...lesson.problem, at: 34, pending: 20, toGo: 25, hop: 20, toTake: 10, from: 'ones', to: 'tens',
+        ...opened, ...lesson.problem, at: 34, pending: 20, toGo: 25, hop: 20, toTake: 10, from: opened.from ?? 'ones', to: 'tens',
         place: 'tens',
       };
       const sentence = lesson.lines[step](values);
@@ -962,9 +962,24 @@ for (const [id, problem, answer, closing] of [
   });
 }
 
+test('the adding lines name the number that makes the ten and the number split, whichever side each is on', () => {
+  const problem = { a: 25, b: 38, op: '+' };
+  const all = bonds(problem);
+  assert.deepEqual(all.map((bond) => {
+    const values = bondStep(problem, { bond });
+    return LESSON_DATA[NB].lines[values.step](values);
+  }), [
+    'Tens are easy to add. Count up from 38 to the next ten.',
+    'Split 25. One part makes the ten. Type the other.',
+    'Add the first part to 38 to reach the next ten.',
+    'Adding to a ten is easy. Add the other part.',
+    'You did it! 25 + 38 = 63.',
+  ]);
+});
+
 test('bondStep reads the empty bond and leaves a frozen state alone', () => {
   const adding = deepFreeze({ bond: newBond(nbProblem) });
-  assert.deepEqual(bondStep(nbProblem, adding), { step: 'gap', a: 38, b: 25, answer: 63 });
+  assert.deepEqual(bondStep(nbProblem, adding), { step: 'gap', a: 38, b: 25, answer: 63, from: 38, whole: 25 });
   assert.deepEqual(adding, { bond: newBond(nbProblem) });
   const takingAway = deepFreeze({ bond: newBond(nbTakeProblem) });
   assert.deepEqual(bondStep(nbTakeProblem, takingAway), { step: 'round', a: 52, b: 17, answer: 35 });

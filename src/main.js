@@ -9,7 +9,7 @@ import { nextGoal } from './goal.js';
 import { wardrobeScreen } from './wardrobe.js';
 import { startScreen, UNREADABLE } from './start.js';
 import {
-  ARRIVAL, ENDING, OPENING, STORY, arrivalMoment, endingOnArrival, missionDone, missionLine, nextPanel, storyOnPlay,
+  ARRIVAL, ENDING, OPENING, arrivalMoment, endingOnArrival, missionDone, missionLine, nextPanel, storyOnPlay,
   storySoFar,
 } from './story.js';
 import { helpersScreen } from './helpers.js';
@@ -36,7 +36,7 @@ import { makeSounds } from './sound.js';
 import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
-import { grownUpsHome, nextTutorial, tripArrives, tutorialScreen } from './tutorial.js';
+import { breakOnArrival, grownUpsHome, nextTutorial, storyReplay, tripArrives, tutorialScreen } from './tutorial.js';
 import { CURRICULUM, STANDARDS, curriculumFor, curriculumLinks } from './curriculum.js';
 
 const TOOLS = {
@@ -246,15 +246,15 @@ function pressPlay() {
 }
 
 function watchStory() {
-  showStory(STORY, 'Start', showMission);
+  showStory(storyReplay(progress), 'Start', showMission);
 }
 
 function watchEnding() {
   showStory(ENDING, 'OK', showMission);
 }
 
-// Plays the opening story or the ending. Each panel replaces only the picture and the words, so the buttons stay the
-// same elements and focus stays on Next. Skip and the last panel's button both go to after.
+// Plays the opening story, a module's story break or the ending. Each panel replaces only the picture and the words, so
+// the buttons stay the same elements and focus stays on Next. Skip and the last panel's button both go to after.
 function showStory(panels, lastLabel, after) {
   const story = h('div', 'home story-screen');
   let index = 0;
@@ -659,11 +659,12 @@ function placeStop(place, spot) {
 }
 
 // The flight is saved before it is shown, so leaving mid-flight still lands him there, and leaving during the ending
-// never plays it again.
+// or before the story break never plays it again.
 function flyTo(id) {
   const from = progress.at;
   const moment = arrivalMoment(progress, id);
   const ending = endingOnArrival(progress, id);
+  const storyBreak = breakOnArrival(progress, id);
   const result = fly(progress, id);
   if (!result.ok) {
     showMap();
@@ -671,7 +672,8 @@ function flyTo(id) {
   }
   progress = result.progress;
   notice = save(storage, progress) ? '' : UNSAVED;
-  const card = () => showFactCard(progress.at, moment);
+  const ok = storyBreak === null ? showMission : () => showStory(storyBreak, 'Next', showMission);
+  const card = () => showFactCard(progress.at, moment, ok);
   const land = ending ? () => showStory(ENDING, 'OK', card) : card;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) land();
   else showFlight(from, progress.at, land);
@@ -716,7 +718,7 @@ function showFlight(from, to, land) {
   heading.focus();
 }
 
-function showFactCard(placeId, moment) {
+function showFactCard(placeId, moment, ok) {
   const { name, imagined, ore, facts } = factCard(placeId);
   const card = h('div', 'home');
   const heading = h('h1', '', name);
@@ -745,7 +747,7 @@ function showFactCard(placeId, moment) {
   if (moment !== null) card.append(storyMoment(moment));
   card.append(oreLine, list);
   if (notice) card.append(h('p', 'notice', notice));
-  card.append(button('OK', showMission, 'start'));
+  card.append(button('OK', ok, 'start'));
   show(card, stopSpeaking);
 }
 
