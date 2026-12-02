@@ -778,7 +778,7 @@ function soundSwitch() {
     notice = save(storage, progress) ? '' : UNSAVED;
     if (!progress.sound) sounds?.stop();
     draw();
-  });
+  }, 'sound-switch');
   toggle.setAttribute('role', 'switch');
   toggle.append(state);
   const draw = () => {
