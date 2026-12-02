@@ -47,7 +47,9 @@ loops) and knows a lot about space.
     - A hardware keyboard's digits, Backspace and Enter type into that keypad
       too.
   - Double-tap zoom, pinch zoom, text selection and pull-to-refresh are
-    switched off inside the play area so stray gestures don't interrupt him.
+    switched off inside the play area so stray gestures don't interrupt him,
+    except that pinch zoom is let through while the page is already zoomed
+    in, so he can always pinch back to normal size.
   - Layout works in landscape and portrait. *(My call: landscape is the
     primary layout.)*
   - Every slice is checked on the real iPad before it counts as done.

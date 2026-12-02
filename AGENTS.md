@@ -44,6 +44,12 @@ play-screen button needs nothing of its own; a new play-screen control that
 acts on anything other than `click` or pointer events must be checked against
 it. It hears each lift on the touched element, not the document, because the
 disk table redraws a touched column before its `touchend`.
+`guardPinch` in `src/ui/zoom.js`, installed once in `src/main.js`, cancels
+Safari's pinch gesture on every screen unless the page is already zoomed in
+(`isZoomed`: `visualViewport.scale` above `1 + ZOOM_TOLERANCE`), and while it
+is zoomed sets `zoomed` on the root so `.zoomed .play` in `style.css` lets
+pinch through, so a zoomed child can pinch back to normal size; it re-checks
+on each visual viewport `resize`.
 A tool view whose redraw rebuilds or moves its keypad puts focus back on the
 keypad's `1`, without scrolling, when the keypad held focus; on the disk table,
 focus on the action button stays on the redrawn button, or goes to the keypad

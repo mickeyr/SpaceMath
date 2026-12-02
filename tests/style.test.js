@@ -1306,3 +1306,10 @@ test('a Mission screen with a warning gives up 8px of top and bottom padding onl
     }
   }
 });
+
+test('a zoomed page lets pinch through on the play screen, which otherwise blocks every gesture', () => {
+  const zoomed = topLevelRules(css).filter((r) => r.selector === '.zoomed .play');
+  assert.equal(zoomed.length, 1);
+  assert.ok(zoomed[0].body.split(';').map((d) => d.trim().replace(/\s+/g, ' ')).includes('touch-action: manipulation'));
+  assert.equal(topLevelValue('.play', 'touch-action'), 'none');
+});
