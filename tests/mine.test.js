@@ -5,7 +5,9 @@ import { fits, newBond } from '../src/bonds.js';
 import { generateProblem, countRegroups } from '../src/problems.js';
 import { say } from '../src/messages.js';
 import { FRESH } from '../src/progress.js';
+import { topicLabel } from '../src/topics.js';
 import { PLACES, TOPICS } from '../src/world.js';
+import { PREVIEW_FITS } from './previews.js';
 import { seeded } from './rng.js';
 
 const LEVELS = [1, 2, 3, 4, 5];
@@ -273,3 +275,115 @@ test('the method labels are the Eureka Math² names of the tools', () => {
 
 test('picking an unknown method is a caller bug and throws', () =>
   assert.throws(() => pickMethod('abacus', { a: 47, b: 38, op: '+' }, FRESH), /abacus/));
+
+// Deals one save after another from one generator, threading the count through as showMine does, and keeps the count
+// each deal was given.
+function sittingOf(saves, seed, dealt = 0) {
+  const rng = seeded(seed);
+  return saves.map((save) => {
+    const before = dealt;
+    const deal = dealProblem(save, rng, before);
+    dealt = deal.dealt;
+    return { ...deal, before, save };
+  });
+}
+
+const show = ({ a, b, op }) => `${a} ${op} ${b}`;
+
+test('across a sitting on the current topic, exactly every tenth deal is a preview of the next module', () => {
+  for (const [place, topic, module] of [['moon', '1', 1], ['mars', '2B', 2]]) {
+    const save = { ...FRESH, at: place, topic };
+    const sitting = sittingOf(Array(120).fill(save), 1000 + module);
+    for (const [i, deal] of sitting.entries()) {
+      const n = i + 1;
+      const label = `${place} on ${topic}, deal ${n}: ${show(deal.problem)}`;
+      assert.equal(deal.dealt, n, label);
+      if (n % 10 === 0) {
+        assert.deepEqual([deal.label, deal.topic, deal.review], ['Preview', null, false], label);
+        assert.ok(PREVIEW_FITS[module](deal.problem), label);
+      } else {
+        const ordinary = module === 1 ? 'Module 1' : 'Module 2, Topic B';
+        assert.deepEqual([deal.label, deal.topic, deal.review], [ordinary, topic, false], label);
+        if (module === 1) assert.ok(deal.problem.a <= 99 && deal.problem.b <= 99, label);
+      }
+    }
+    assert.equal(sitting.filter((deal) => deal.label === 'Preview').length, 12, `${place} on ${topic}`);
+  }
+});
+
+test('review deals in a sitting neither advance the count nor become previews, and previews keep to every tenth current one', () => {
+  const current = { ...FRESH, at: 'mars', topic: '2B' };
+  const review = { ...FRESH, at: 'moon', topic: '2B' };
+  const saves = Array.from({ length: 150 }, (_, i) => (i % 3 === 0 ? review : current));
+  let currents = 0;
+  for (const deal of sittingOf(saves, 1100)) {
+    const label = `${deal.save.at}, given ${deal.before}: ${show(deal.problem)}`;
+    if (deal.save === review) {
+      assert.deepEqual([deal.label, deal.topic, deal.review, deal.dealt], ['Review', '1', true, deal.before], label);
+      continue;
+    }
+    currents++;
+    assert.equal(deal.dealt, currents, label);
+    assert.equal(deal.label === 'Preview', currents % 10 === 0, label);
+  }
+  assert.equal(currents, 100);
+});
+
+test('no deal is ever a preview on a Module 4 topic, or at any place once every topic is finished', () => {
+  const module4 = [...['4A', '4B', '4C', '4D', '4E'].map((t) => ['psyche', t]), ['europa', '4C'], ['andromeda', '4E']];
+  for (const [place, topic] of module4) {
+    const sitting = sittingOf(Array(100).fill({ ...FRESH, at: place, topic }), 1200);
+    for (const [i, deal] of sitting.entries()) {
+      assert.deepEqual([deal.label, deal.topic, deal.review, deal.dealt], [topicLabel(topic), topic, false, i + 1],
+        `${place} on ${topic}`);
+    }
+  }
+  for (const place of PLACES) {
+    for (const given of [0, 9, 19]) {
+      for (const deal of sittingOf(Array(30).fill(reviewAt(place)), 1300, given)) {
+        assert.deepEqual([deal.label, deal.review, deal.dealt], ['Review', true, given], `${place} given ${given}`);
+      }
+    }
+  }
+});
+
+test('the current topic\'s module picks the preview, not the place', () => {
+  const cases = [['moon', '1', 1], ['mars', '1', 1], ['psyche', '1', 1], ['europa', '1', 1], ['andromeda', '1', 1],
+    ['mars', '2A', 2], ['psyche', '2D', 2], ['titan', '2B', 2], ['pluto', '2B', 2]];
+  for (const [i, [place, topic, module]] of cases.entries()) {
+    const rng = seeded(1400 + i);
+    for (let n = 0; n < 200; n++) {
+      const deal = dealProblem({ ...FRESH, at: place, topic }, rng, 9);
+      const label = `${place} on ${topic}: ${show(deal.problem)}`;
+      assert.deepEqual([deal.label, deal.topic, deal.review, deal.dealt], ['Preview', null, false, 10], label);
+      assert.ok(PREVIEW_FITS[module](deal.problem), label);
+    }
+  }
+});
+
+test('the count comes back one up for a current-topic deal or a preview, and unchanged for review, at every place', () => {
+  for (const [i, place] of PLACES.entries()) {
+    for (const topic of [...TOPICS, null]) {
+      for (const given of [0, 8, 9, 10, 29, 37]) {
+        const deal = dealProblem({ ...FRESH, at: place, topic }, seeded(1500 + i), given);
+        assert.equal(deal.dealt, deal.review ? given : given + 1, `${place} on ${topic} given ${given}`);
+      }
+    }
+  }
+});
+
+test('every preview can be shown by some method, before and after Mars is reached', () => {
+  const saves = [{ ...FRESH, reached: ['moon'] }, ON_MARS];
+  for (const [place, topic] of [['moon', '1'], ['mars', '2C']]) {
+    const rng = seeded(1600);
+    for (let n = 0; n < 500; n++) {
+      const { problem, label } = dealProblem({ ...FRESH, at: place, topic }, rng, 19);
+      assert.equal(label, 'Preview');
+      for (const progress of saves) {
+        assert.ok(METHODS.some((method) => cantShow(method, problem, progress) === null),
+          `${show(problem)} reached ${progress.reached}`);
+      }
+    }
+  }
+});
+

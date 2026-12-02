@@ -232,16 +232,23 @@ finished module, or everywhere once every topic is finished (`topic` is
 `null`). The place's stop and each topic's rule are
 in `src/topics.js` (`STOPS` and `RULES`, from the design's Module structure),
 so a new place needs its stop there. `STOPS` is the game's one stops table:
-the tutorial's `MODULE_STOPS` and `stopModule` come from it. A Mine problem's play screen shows the
+the tutorial's `MODULE_STOPS` and `stopModule` come from it.
+`dealProblem` also takes and returns the sitting's count of current-topic
+deals, kept in `src/main.js` from page load and never saved; review deals
+leave it alone. Every tenth (`PREVIEW_EVERY` in `src/mine.js`) is an easy
+preview of the next module from `previewProblem` in `src/topics.js`, picked by
+the current topic's module (none from Module 4), with no topic, so a preview
+never counts toward a topic. A Mine problem's play screen shows the
 deal's label, which follows the deal (`Module 1 ·`, `Module 2, Topic B ·`
-from `topicLabel` for the current topic, `Review ·` for review), in place of
+from `topicLabel` for the current topic, `Review ·` for review, `Preview ·`
+for a preview), in place of
 `Level N ·`, in `span.mine-label`, which every Mine
 bar rule in `style.css` names; Practice and lesson play screens keep
 `Level N ·`. The count toward finishing a topic lives in `recordSolve` in
 `src/progress.js`: `TOPIC_SOLVES` (10) first-try solves move him to the next
 topic and reset `topicSolves` to 0. Only a Mine problem dealt from the current
-topic counts, through `play`'s `topic` option: never review, Practice, a
-lesson, or a problem whose Show me how was opened. Which method can show a problem is
+topic counts, through `play`'s `topic` option: never review, a preview,
+Practice, a lesson, or a problem whose Show me how was opened. Which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 The method buttons' names are `METHOD_LABELS` in `src/mine.js`, so a new tool
 adds its label there too. They are the Eureka Math² names (Open number line,

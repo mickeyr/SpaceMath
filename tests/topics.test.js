@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOPICS, nextTopic, stopTopics, topicLabel, topicModule, topicProblem } from '../src/topics.js';
+import { TOPICS, nextTopic, previewProblem, stopTopics, topicLabel, topicModule, topicProblem } from '../src/topics.js';
 import { dealProblem } from '../src/mine.js';
 import { countRegroups, placeRegroups, solve } from '../src/problems.js';
 import { FRESH } from '../src/progress.js';
 import { PLACES, TOPICS as WORLD_TOPICS } from '../src/world.js';
+import { PREVIEW_FITS } from './previews.js';
 import { seeded } from './rng.js';
 
 const DRAWS = 2000;
@@ -208,3 +209,44 @@ test('an unknown place, topic or operation is a caller bug and throws, naming th
     }
   }
 });
+
+function previews(module, seed, count = 4000) {
+  const rng = seeded(seed);
+  return Array.from({ length: count }, () => previewProblem(module, rng));
+}
+
+test('a Module 1 preview is 2A\'s easy adding: 100-199 plus 10-99, a sum at most 199, and no regrouping', () => {
+  const dealt = previews(1, 5000);
+  for (const p of dealt) {
+    assert.equal(p.op, '+', show(p));
+    assert.ok(within(p.a, [100, 199]) && within(p.b, [10, 99]) && solve(p) <= 199, show(p));
+    assert.equal(countRegroups(p), 0, show(p));
+    assert.ok(PREVIEW_FITS[1](p), show(p));
+  }
+  assert.ok(dealt.some((p) => p.a === 100) && dealt.some((p) => solve(p) === 199), 'the range\'s ends never turn up');
+});
+
+test('a Module 2 preview adds or takes away two hundreds, a sum at most 400, the bigger first, never regrouping', () => {
+  const hundreds = [100, 200, 300, 400];
+  const dealt = previews(2, 5001);
+  for (const p of dealt) {
+    assert.ok(hundreds.includes(p.a) && hundreds.includes(p.b), show(p));
+    if (p.op === '+') assert.ok(solve(p) <= 400, show(p));
+    else assert.ok(p.op === '-' && p.a > p.b, show(p));
+    assert.equal(countRegroups(p), 0, show(p));
+    assert.ok(PREVIEW_FITS[2](p), show(p));
+  }
+  const adds = dealt.filter((p) => p.op === '+').length;
+  assert.ok(Math.abs(adds - dealt.length / 2) <= 0.05 * dealt.length, `${adds} of ${dealt.length} add`);
+  // Six of each fit: 100 + 100 up to 300 + 100, and 200 − 100 up to 400 − 300.
+  assert.equal(new Set(dealt.map(show)).size, 12);
+});
+
+test('Module 4 has no preview, and an unknown module is a caller bug that throws, naming the valid ones', () => {
+  assert.equal(previewProblem(4, seeded(1)), null);
+  for (const module of [3, 0, 5, '', null, undefined, '2A']) {
+    assert.throws(() => previewProblem(module, seeded(1)), (e) => e instanceof RangeError
+      && /Unknown module .*: use one of 1, 2, 4\./.test(e.message), `previewProblem(${module})`);
+  }
+});
+

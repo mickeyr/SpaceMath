@@ -1,6 +1,6 @@
 import { generateProblem, countRegroups } from './problems.js';
 import { bondRefusal } from './bonds.js';
-import { stopModule, stopTopics, topicLabel, topicModule, topicProblem } from './topics.js';
+import { previewProblem, stopModule, stopTopics, topicLabel, topicModule, topicProblem } from './topics.js';
 
 const showsEverything = () => null;
 
@@ -43,17 +43,25 @@ export function pickMethod(method, problem, progress) {
   return refusal ? { refusal } : { tool: method, problem, lesson: null };
 }
 
+// Every tenth current-topic problem Mine deals in a sitting is a preview of the next module instead.
+const PREVIEW_EVERY = 10;
+
 // Mine deals by the design's "Where he is / Mine deals" table: his current topic at its own module's stop, a later
 // one or a review place, and review at the stop of a module he has finished, or everywhere once every topic is. Review
 // draws one of the stop's topics, every one equally likely, then either operation. The label says on the play screen
-// where the problem came from.
-export function dealProblem({ at, topic }, rng = Math.random) {
+// where the problem came from. `dealt` counts the current-topic problems dealt this sitting before this one, and comes
+// back counting this one too; review never counts, and is never a preview. A preview has no topic, so it never counts
+// toward finishing one.
+export function dealProblem({ at, topic }, rng = Math.random, dealt = 0) {
   const module = stopModule(at);
   const current = topic !== null && (module === null || module >= topicModule(topic));
+  const count = current ? dealt + 1 : dealt;
+  const preview = current && count % PREVIEW_EVERY === 0 ? previewProblem(topicModule(topic), rng) : null;
+  if (preview) return { problem: preview, topic: null, review: false, label: 'Preview', dealt: count };
   const topics = current ? [topic] : stopTopics(at);
-  const dealt = topics[Math.floor(rng() * topics.length)];
-  const problem = topicProblem(dealt, rng() < 0.5 ? '+' : '-', rng);
-  return { problem, topic: dealt, review: !current, label: current ? topicLabel(topic) : 'Review' };
+  const drawn = topics[Math.floor(rng() * topics.length)];
+  const problem = topicProblem(drawn, rng() < 0.5 ? '+' : '-', rng);
+  return { problem, topic: drawn, review: !current, label: current ? topicLabel(topic) : 'Review', dealt: count };
 }
 
 // The level of the same number size whose take-aways never regroup.

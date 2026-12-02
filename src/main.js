@@ -78,6 +78,8 @@ for (const type of ['pointerdown', 'pointerup', 'keydown']) {
 
 // The ore the helpers have trickled since the page loaded. It is never saved, so each load is a new sitting.
 let sitting = 0;
+// The current-topic problems Mine has dealt since the page loaded, so every tenth is a preview. Never saved.
+let mineDealt = 0;
 let trickle = null;
 // The start screen changes nothing, so the helpers only start paying once he has left it.
 let paying = false;
@@ -398,7 +400,8 @@ function showMission() {
 }
 
 function showMine() {
-  const { problem, topic, review, label } = dealProblem(progress);
+  const { problem, topic, review, label, dealt } = dealProblem(progress, Math.random, mineDealt);
+  mineDealt = dealt;
   const counts = review ? null : topic;
   showMethods(problem, showMission, (picked) => play(picked.tool, picked.problem, showMine, { label, topic: counts }));
 }

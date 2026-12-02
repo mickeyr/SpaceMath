@@ -89,10 +89,8 @@ export function stopTopics(place) {
   return module === null ? TOPICS : MODULE_TOPICS[module];
 }
 
-export function topicProblem(topic, op, rng = Math.random) {
-  if (!Object.hasOwn(RULES, topic)) throw new RangeError(`Unknown topic ${topic}: use one of ${TOPICS.join(', ')}.`);
-  if (op !== '+' && op !== '-') throw new RangeError(`Unknown operation ${op}: use '+' or '-'.`);
-  const { a: aRange, b: bRange, either = false, step = 1, max = 999, regroups } = RULES[topic][op];
+// Draws from one operation's rule until a problem fits it.
+function ruleProblem({ a: aRange, b: bRange, either = false, step = 1, max = 999, regroups }, op, rng) {
   for (;;) {
     let a = step * draw(rng, aRange);
     let b = step * draw(rng, bRange);
@@ -100,4 +98,30 @@ export function topicProblem(topic, op, rng = Math.random) {
     const fits = op === '+' ? a + b <= max : a > b;
     if (fits && regroups(placeRegroups({ a, b, op }))) return { a, b, op };
   }
+}
+
+export function topicProblem(topic, op, rng = Math.random) {
+  if (!Object.hasOwn(RULES, topic)) throw new RangeError(`Unknown topic ${topic}: use one of ${TOPICS.join(', ')}.`);
+  if (op !== '+' && op !== '-') throw new RangeError(`Unknown operation ${op}: use '+' or '-'.`);
+  return ruleProblem(RULES[topic][op], op, rng);
+}
+
+// The design's Preview: an easy problem from the start of the next module, with no regrouping, by the current topic's
+// module. From Module 1, 2A's adding (123 + 45); from Module 2, 4A's adding or taking away two hundreds (200 + 100,
+// 400 − 300); none from Module 4, the last.
+const HUNDREDS = { a: [1, 4], b: [1, 4], step: 100, max: 400, regroups: NONE };
+const PREVIEWS = Object.freeze({
+  1: { '+': { a: [100, 199], b: [10, 99], max: 199, regroups: NONE } },
+  2: { '+': HUNDREDS, '-': HUNDREDS },
+  4: null,
+});
+
+export function previewProblem(module, rng = Math.random) {
+  if (!Object.hasOwn(PREVIEWS, module)) {
+    throw new RangeError(`Unknown module ${module}: use one of ${Object.keys(PREVIEWS).join(', ')}.`);
+  }
+  if (PREVIEWS[module] === null) return null;
+  const ops = Object.keys(PREVIEWS[module]);
+  const op = ops[Math.floor(rng() * ops.length)];
+  return ruleProblem(PREVIEWS[module][op], op, rng);
 }

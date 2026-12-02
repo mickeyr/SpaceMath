@@ -447,7 +447,10 @@ topic, and Mine deals by Stops and Topics per stop below (`src/topics.js`),
 by the place he is at and his current topic, as the "Where he is / Mine
 deals" table says. Moving to the next topic and Old saves are built, and a
 Mine problem's play screen shows where it came from (`Module 1 ·`,
-`Module 2, Topic B ·`, `Review ·`) in place of `Level N ·`. Lessons are
+`Module 2, Topic B ·`, `Review ·`, `Preview ·`) in place of `Level N ·`.
+Preview is built: every tenth current-topic problem Mine deals in a sitting
+is a preview of the next module, labelled `Preview ·`, by the rules in
+`src/topics.js`. Lessons are
 taught by module (`TUTORIAL` in `src/tutorial.js`): the four Module 1
 lessons on the trip to the Moon, and each later module's lessons once he
 first reaches its stop, so Module 2's six wait for Mars. The first landing on
@@ -455,7 +458,7 @@ Mars plays Module 2's story break, a few story panels after the fact card
 saying why bigger numbers need new ways to solve them, and each Module 2
 lesson's ready screen has its own story line, a job there, while Mars is the
 farthest stop he has reached. The rest describes what the game will do, not
-what it does today: Preview, Practice's Topic choice and the end of levels,
+what it does today: Practice's Topic choice and the end of levels,
 and the grown-ups setting. Until those are built,
 Practice still deals from the five levels under The math core (`LEVELS` in
 `src/problems.js`), which rise and fall with his streak, and the rest of this
