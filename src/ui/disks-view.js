@@ -249,7 +249,7 @@ export function mountDiskTable(el, problem, { onSolved, onStep }) {
   const written = document.createElement('div');
   written.className = 'wf';
   written.setAttribute('role', 'group');
-  written.setAttribute('aria-label', 'Written problem');
+  written.setAttribute('aria-label', 'Vertical form');
   const panel = document.createElement('div');
   panel.className = 'dk-panel';
   const keypad = createKeypad({ onSubmit: count });

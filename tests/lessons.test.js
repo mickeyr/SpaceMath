@@ -132,7 +132,7 @@ test('lesson data is frozen all the way down', () => {
 test('on script: 34 + 25 walks first → land +20 → next → land +5 → done', () => {
   let s = start;
   assert.equal(stepOf(s), 'first');
-  assert.equal(lineAt(s), 'Hop the tens of 25 first. Type 20.');
+  assert.equal(lineAt(s), 'Add the tens of 25 first. Type 20.');
   s = { ...s, pending: 20 };
   assert.equal(stepOf(s), 'land');
   assert.equal(lineAt(s), 'Count on 20 from 34. Type where you land.');
@@ -150,7 +150,7 @@ test('off script: turning the hop around at the start says hop right, and turnin
   const flipped = flip(start);
   assert.equal(stepOf(flipped), 'wrong-way');
   assert.equal(lineAt(flipped), 'To add, hop to the right. Tap Hop to turn around.');
-  assert.equal(lineAt(flip(flipped)), 'Hop the tens of 25 first. Type 20.');
+  assert.equal(lineAt(flip(flipped)), 'Add the tens of 25 first. Type 20.');
 });
 
 test('off script: turning the hop around with a size typed says hop right', () => {
@@ -248,7 +248,7 @@ test('seeded random walks: every state has a line, and it is the closing line ex
 test('take away: 68 − 25 walks first → land −20 → next → land −5 → done', () => {
   let s = backStart;
   assert.equal(backStepOf(s), 'first');
-  assert.equal(backLineAt(s), 'Hop the tens of 25 first. Type 20.');
+  assert.equal(backLineAt(s), 'Take away the tens first. Type 20.');
   s = { ...s, pending: 20 };
   assert.equal(backStepOf(s), 'land');
   assert.equal(backLineAt(s), 'Count back 20 from 68. Type where you land.');
@@ -267,7 +267,7 @@ test('take away off script: turning the hop around at the start says hop left, a
   const flipped = flip(backStart);
   assert.equal(backStepOf(flipped), 'wrong-way');
   assert.equal(backLineAt(flipped), 'To take away, hop to the left. Tap Hop to turn around.');
-  assert.equal(backLineAt(flip(flipped)), 'Hop the tens of 25 first. Type 20.');
+  assert.equal(backLineAt(flip(flipped)), 'Take away the tens first. Type 20.');
 });
 
 test('take away off script: turning the hop around with a size typed says hop left', () => {
@@ -373,7 +373,7 @@ test('count-up lesson data is frozen all the way down', () => {
 test('count up on script: 52 − 47 walks first → land +3 → next → land +2 → total → done', () => {
   let s = upStart;
   assert.equal(upStep(s), 'first');
-  assert.equal(upLine(s), 'Hop up to the next ten first. Type 3.');
+  assert.equal(upLine(s), 'Hop to make the next ten. Type 3.');
   s = { ...s, pending: 3 };
   assert.equal(upStep(s), 'land');
   assert.equal(upLine(s), 'Count on 3 from 47. Type where you land.');
@@ -395,7 +395,7 @@ test('count up off script: turning the hop around at the start says hop right, a
   const flipped = flip(upStart);
   assert.equal(upStep(flipped), 'wrong-way');
   assert.equal(upLine(flipped), UP_WRONG_WAY);
-  assert.equal(upLine(flip(flipped)), 'Hop up to the next ten first. Type 3.');
+  assert.equal(upLine(flip(flipped)), 'Hop to make the next ten. Type 3.');
 });
 
 test('count up off script: turning the hop around with a size typed says hop right', () => {
@@ -1014,11 +1014,11 @@ const DISKS = 'disks:+';
 const sum = LESSON_DATA[DISKS].problem;
 const diskLine = (table, counting = false) => lessonLine(DISKS, { table, counting });
 const diskStepOf = (table, counting = false) => diskStep(sum, { table, counting }).step;
-const DISK_BUILD_A = 'Make 38 on top. Then tap Built it.';
-const DISK_BUILD_B = 'Make 27 under it. Then tap Built it.';
-const DISK_BUNDLE = 'Circle 10 ones. Drag them to the tens.';
+const DISK_BUILD_A = 'Show 38 on top. Then tap Built it.';
+const DISK_BUILD_B = 'Show 27 under it. Then tap Built it.';
+const DISK_BUNDLE = 'Bundle 10 ones: circle, drag to tens.';
 const DISK_COUNT = 'Now count the disks. Tap Count it.';
-const DISK_TYPE = 'Type how many in all, then tap ✓.';
+const DISK_TYPE = 'Type the total, then tap ✓.';
 const DISK_DONE = 'You did it! 38 + 27 = 65.';
 
 function took(result) {
@@ -1185,8 +1185,8 @@ const TAKE = 'disks:-';
 const diff = LESSON_DATA[TAKE].problem;
 const takeLine = (table, counting = false) => lessonLine(TAKE, { table, counting });
 const takeStepOf = (table, counting = false) => diskStep(diff, { table, counting }).step;
-const TAKE_BUILD = 'Make 32. Then tap Built it.';
-const TAKE_BREAK = 'Drag a disk from the tens to the ones.';
+const TAKE_BUILD = 'Show 32. Then tap Built it.';
+const TAKE_BREAK = 'Unbundle a ten: drag it to the ones.';
 const takeAway = (n, place) => `Take away ${n} from the ${place}. Tap a disk.`;
 const TAKE_COUNT = 'Now count what is left. Tap Count it.';
 const TAKE_TYPE = 'Type how many are left, then tap ✓.';
@@ -1259,6 +1259,10 @@ test('disk table take away lesson off script: once the ten is broken, a second b
   }
   assert.equal(unbundle(t, 1, 0).reason, 'not-needed');
   assert.equal(takeLine(t), TAKE_COUNT);
+});
+
+test('the take away lesson\'s unbundle line names a hundred when the break is from the hundreds', () => {
+  assert.equal(LESSON_DATA[TAKE].lines.unbundle({ from: 'hundreds', to: 'tens' }), 'Unbundle a hundred: drag it to the tens.');
 });
 
 test('diskStep for taking away names the break and the take with the places and what is left to take', () => {

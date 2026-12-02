@@ -120,7 +120,7 @@ export function diskControls(table) {
   if (table.problem.op === '+') return [1, 0].map((col) => ({ move: 'bundle', col, label: `Bundle ten ${placeKind(col)} disks` }));
   return [2, 1, 0].flatMap((col) => {
     const take = { move: 'take', col, label: `Take away a ${placeKind(col)} disk` };
-    return col === 0 ? [take] : [take, { move: 'unbundle', col, label: `Unbundle a ${placeKind(col)} disk` }];
+    return col === 0 ? [take] : [take, { move: 'unbundle', col, label: `Unbundle a ${placeWord(col, 1)}` }];
   });
 }
 
@@ -149,10 +149,10 @@ export function countsLine(table) {
 // The line beside the table. `counting` is whether the Count it button is pressed.
 export function promptLine(table, counting) {
   const { problem } = table;
-  if (table.phase === 'build-a') return `Build ${problem.a}.`;
-  if (table.phase === 'build-b') return `Now build ${problem.b} under it.`;
+  if (table.phase === 'build-a') return `Show ${problem.a}.`;
+  if (table.phase === 'build-b') return `Now show ${problem.b} under it.`;
   if (table.phase === 'done') return 'You got it!';
-  if (counting) return problem.op === '+' ? 'How many in all?' : 'How many are left?';
+  if (counting) return problem.op === '+' ? 'Find the total.' : 'How many are left?';
   if (problem.op === '-') return countBlocker(table) ? `Take away ${problem.b}. Tap a disk to take it.` : 'Now tap Count it.';
   return table.cols.some((n) => n >= 10) ? 'Bundle 10: circle them and drag them left. Then count.' : 'Count the disks.';
 }

@@ -185,8 +185,9 @@ not fit taking away.
   the chart keeps its room. The message says why, and the keypad opens by
   itself once the chart is ready.
 - By keyboard or switch, each column has buttons for the same moves: add and
-  remove while building, bundle ten in addition, take away and unbundle one in
-  subtraction. They show only while one of them has focus, and each press is
+  remove while building, bundle ten in addition, take away and
+  unbundle a ten (or a hundred) in subtraction.
+  They show only while one of them has focus, and each press is
   one move in the column he chose. Where a column fits two side by side they
   show over their columns; otherwise only the focused column's buttons show,
   beside the chart, with that column outlined, so they never cover a disk.
@@ -284,7 +285,8 @@ A whole with two parts beneath it, used to reach a round number.
 
 ### Place value disks: written form alongside — *from curriculum research; details my call*
 
-- The problem is shown stacked vertically beside the disks.
+- The problem is shown in vertical form beside the disks, which a screen
+  reader names "Vertical form".
 - It mirrors what he does with the disks: bundling writes a small `1` below
   the next column ("new groups below"); unbundling crosses out the digit he
   took from and writes the renamed numbers above.

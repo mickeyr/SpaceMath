@@ -27,7 +27,7 @@ export const LESSON_DATA = deepFreeze({
     module: 1,
     problem: { a: 34, b: 25, op: '+' },
     lines: {
-      first: ({ b, hop }) => `Hop the tens of ${b} first. Type ${hop}.`,
+      first: ({ b, hop }) => `Add the tens of ${b} first. Type ${hop}.`,
       land: ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
       'land-back': ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
       next: ({ hop }) => `Now hop ${hop}.`,
@@ -41,7 +41,7 @@ export const LESSON_DATA = deepFreeze({
     module: 1,
     problem: { a: 68, b: 25, op: '-' },
     lines: {
-      first: ({ b, hop }) => `Hop the tens of ${b} first. Type ${hop}.`,
+      first: ({ hop }) => `Take away the tens first. Type ${hop}.`,
       land: ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
       'land-back': ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
       next: ({ hop }) => `Now hop ${hop}.`,
@@ -56,7 +56,7 @@ export const LESSON_DATA = deepFreeze({
     mode: 'count-up',
     problem: { a: 52, b: 47, op: '-' },
     lines: {
-      first: ({ hop }) => `Hop up to the next ten first. Type ${hop}.`,
+      first: ({ hop }) => `Hop to make the next ten. Type ${hop}.`,
       land: ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
       'land-back': ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
       next: ({ hop }) => `Now hop ${hop}.`,
@@ -71,11 +71,11 @@ export const LESSON_DATA = deepFreeze({
     module: 2,
     problem: { a: 38, b: 27, op: '+' },
     lines: {
-      'build-a': ({ a }) => `Make ${a} on top. Then tap Built it.`,
-      'build-b': ({ b }) => `Make ${b} under it. Then tap Built it.`,
-      bundle: ({ from, to }) => `Circle 10 ${from}. Drag them to the ${to}.`,
+      'build-a': ({ a }) => `Show ${a} on top. Then tap Built it.`,
+      'build-b': ({ b }) => `Show ${b} under it. Then tap Built it.`,
+      bundle: ({ from, to }) => `Bundle 10 ${from}: circle, drag to ${to}.`,
       count: () => 'Now count the disks. Tap Count it.',
-      type: () => 'Type how many in all, then tap ✓.',
+      type: () => 'Type the total, then tap ✓.',
       done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
     },
   },
@@ -84,8 +84,8 @@ export const LESSON_DATA = deepFreeze({
     module: 2,
     problem: { a: 32, b: 15, op: '-' },
     lines: {
-      'build-a': ({ a }) => `Make ${a}. Then tap Built it.`,
-      unbundle: ({ from, to }) => `Drag a disk from the ${from} to the ${to}.`,
+      'build-a': ({ a }) => `Show ${a}. Then tap Built it.`,
+      unbundle: ({ from, to }) => `Unbundle a ${from.slice(0, -1)}: drag it to the ${to}.`,
       take: ({ from, toTake }) => `Take away ${toTake} from the ${from}. Tap a disk.`,
       count: () => 'Now count what is left. Tap Count it.',
       type: () => 'Type how many are left, then tap ✓.',

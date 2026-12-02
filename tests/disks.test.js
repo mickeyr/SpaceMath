@@ -176,14 +176,14 @@ test('promptLine keeps the addition lines, with and without a column of 10 or mo
   assert.equal(promptLine(t15, false), 'Bundle 10: circle them and drag them left. Then count.');
   assert.equal(promptLine(bundleColumn(t15, 0).table, false), 'Count the disks.');
   assert.equal(promptLine(add(21, 13), false), 'Count the disks.');
-  assert.equal(promptLine(t15, true), 'How many in all?');
+  assert.equal(promptLine(t15, true), 'Find the total.');
 });
 
 test('promptLine names the number to build in each build phase and says You got it! once done', () => {
-  assert.equal(promptLine(newTable({ a: 52, b: 38, op: '-' }), false), 'Build 52.');
+  assert.equal(promptLine(newTable({ a: 52, b: 38, op: '-' }), false), 'Show 52.');
   const addTable = newTable({ a: 47, b: 38, op: '+' });
-  assert.equal(promptLine(addTable, false), 'Build 47.');
-  assert.equal(promptLine(build(addTable, 47), false), 'Now build 38 under it.');
+  assert.equal(promptLine(addTable, false), 'Show 47.');
+  assert.equal(promptLine(build(addTable, 47), false), 'Now show 38 under it.');
   assert.equal(promptLine(submitTotal(allTaken52(), 14).table, false), 'You got it!');
   assert.equal(promptLine(submitTotal(bundleColumn(t15, 0).table, 85).table, true), 'You got it!');
 });
@@ -430,9 +430,9 @@ test('diskControls offers bundle ten for the tens and ones in addition', () => {
 test('diskControls offers take away for each column and unbundle for the hundreds and tens in subtraction', () => {
   assert.deepEqual(diskControls(sub(52, 38)), [
     { move: 'take', col: 2, label: 'Take away a hundreds disk' },
-    { move: 'unbundle', col: 2, label: 'Unbundle a hundreds disk' },
+    { move: 'unbundle', col: 2, label: 'Unbundle a hundred' },
     { move: 'take', col: 1, label: 'Take away a tens disk' },
-    { move: 'unbundle', col: 1, label: 'Unbundle a tens disk' },
+    { move: 'unbundle', col: 1, label: 'Unbundle a ten' },
     { move: 'take', col: 0, label: 'Take away a ones disk' },
   ]);
 });
