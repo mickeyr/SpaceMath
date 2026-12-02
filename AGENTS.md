@@ -228,7 +228,7 @@ lessons' own wrong-way and past steps and words, and gives both the button's
 ring (`nl-nudge`) and, outside a lesson (the view's `hintWay` option), the
 message line's words.
 Mine deals through `dealProblem(progress)` by the place the player is at,
-`progress.at`, and his current topic, `progress.topic`, never by the level, as
+`progress.at`, and his current topic, `progress.topic`, as
 the design's "Where he is / Mine deals" table says: the current topic at its
 own module's stop, a later one or a review place, and review at the stop of a
 finished module, or everywhere once every topic is finished (`topic` is
@@ -244,10 +244,18 @@ the current topic's module (none from Module 4), with no topic, so a preview
 never counts toward a topic. A Mine problem's play screen shows the
 deal's label, which follows the deal (`Module 1 ·`, `Module 2, Topic B ·`
 from `topicLabel` for the current topic, `Review ·` for review, `Preview ·`
-for a preview), in place of
-`Level N ·`, in `span.mine-label`, which every Mine
-bar rule in `style.css` names; Practice and lesson play screens keep
-`Level N ·`. The count toward finishing a topic lives in `recordSolve` in
+for a preview), before the ore, in `span.mine-label`, which every Mine bar
+rule in `style.css` names; a Practice problem's shows `topicLabel` of the
+picked topic there too, and a lesson's shows the ore part alone. Practice's
+Topic choice offers `reachedTopics(progress.topic)` (`src/topics.js`),
+starting on the last, and deals through `practiceProblem` in `src/mine.js`,
+which draws from the picked topic until the picked tool can show the problem;
+the pick is kept for the page load and never changes the save. A choice row
+of six or more buttons, the Topic row, has its own
+`.choice-row:has(> :nth-child(6))` rules in `style.css`: one row from 584px
+wide, two rows of five below that, with the Practice screen tightened so
+Start stays wherever five levels left it on screen. The saved `level` is no
+longer read or changed. The count toward finishing a topic lives in `recordSolve` in
 `src/progress.js`: `TOPIC_SOLVES` (10) first-try solves move him to the next
 topic and reset `topicSolves` to 0. Only a Mine problem dealt from the current
 topic counts, through `play`'s `topic` option: never review, a preview,

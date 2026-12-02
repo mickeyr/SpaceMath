@@ -106,6 +106,23 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* The tool names are long enough that, kept on one line, they took a row more than the shorter names did and pushed
    Start off a 360x640 screen. Two fit on a row, each wrapping between its words onto balanced lines where it must. */
 .choice-row button { max-width: calc(50% - 5px); text-wrap: balance; }
+/* Up to ten topics took a row or two more than the five levels did and pushed Start off screens it used to fit, 360x640
+   among them. From 584px wide they share one row, as tall as the levels' row, 64px wide where there is room and down
+   to 48px, room for the widest label, "4C", at 37.9px; the group takes the screen's width, or its buttons' full width
+   would set it. Narrower, they take two rows of five 44px buttons, 40px taller than the levels' 56px row, so while
+   that row has six or more the screen's gaps, the headings' top margins and Start give the 40px back. */
+@media (min-width: 584px) {
+  .choice:has(> .choice-row > :nth-child(6)) { align-self: stretch; }
+  .choice-row:has(> :nth-child(6)) { flex-wrap: nowrap; gap: 8px; }
+  .choice-row:has(> :nth-child(6)) button { flex: 0 1 64px; min-width: 48px; padding: 0 4px; }
+}
+@media (max-width: 583px) {
+  .choice-row:has(> :nth-child(6)) { max-width: 352px; margin-inline: auto; gap: 8px; }
+  .choice-row:has(> :nth-child(6)) button { flex: 0 0 calc((100% - 32px) / 5); min-width: 44px; max-width: 64px; min-height: 44px; padding: 0; }
+  .home:has(.choice-row > :nth-child(6)) { gap: 8px; }
+  .home:has(.choice-row > :nth-child(6)) .choice h2 { margin-top: 0; }
+  .home:has(.choice-row > :nth-child(6)) .start { min-height: 56px; }
+}
 
 .start { min-height: 64px; padding: 0 40px; font-size: 30px; background: var(--go); color: var(--sky); }
 
@@ -727,9 +744,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* A button's 44px minimum takes the place of a flex item's own, so a narrow bar squeezed Home until its word ran out of
    the pill. Home now keeps its word, and beside the link it gives up its padding instead, so it is no wider than the
    bar squeezed it before and the problem and the stats keep their room. Only the narrowest bars need the 4px: with the
-   longest stats, "Level 5 · Methane 9999", each 2px of width past 359px leaves room for 1px more on each side. So Home
-   gets 12px, as on the lesson row's pills, from 383px wide, and its usual 18px from 395px, the narrowest widths where
-   the stats still clear the link. */
+   longest stats these widths were measured with, "Level 5 · Methane 9999", wider than a lesson's stats now (the ore part
+   alone), each 2px of width past 359px leaves room for 1px more on each side. So Home gets 12px, as on the lesson row's
+   pills, from 383px wide, and its usual 18px from 395px, where those stats still cleared the link. */
 @media (max-width: 500px) and (min-height: 501px) {
   .bar .home-button { flex-shrink: 0; }
   .bar:has(.how) .home-button { padding: 0 4px; }
@@ -744,7 +761,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 /* Outside a lesson the stats took the width they needed and the problem wrapped into what was left, so the ore paid on
    landing could push the problem onto a second or third line: the bar grew from 60px to 88px or 124px and moved the
    drawing below it mid-problem. On an upright phone from 320px to 500px wide and 501px tall or more, the problem now
-   keeps its one line and the stats wrap instead, only between "Level N ·" and the ore. Two 16px lines, 20px apart,
+   keeps its one line and the stats wrap instead, only between the label and the ore. Two 16px lines, 20px apart,
    take 40px of Home's 44px, so the bar is as tall whatever the stats say, and each line's letters stay inside it. */
 @media (min-width: 320px) and (max-width: 500px) and (min-height: 501px) {
   .bar:not(:has(.how)) .problem { white-space: nowrap; }
@@ -756,8 +773,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
    405px wide the bar narrows its gaps and side padding to 8px and Home gives up its padding, as beside the lesson link,
    and the problem shrinks with the width to fit. 205.2px is what the rest of the bar then takes: 16px of side padding,
    two 8px gaps, a 62.4px Home and the 110.8px stats part. The font is never under 22px at 320px wide and reaches its
-   full 30px at 362px. The widths were measured in Chromium in SF Pro Rounded, the page's first font. A Mine problem's
-   stats show its label in place of "Level N ·", wider than any ore part, so its bar has its own spacing below. */
+   full 30px at 362px. The widths were measured in Chromium in SF Pro Rounded, the page's first font. A Mine or Practice
+   problem's stats show its label before the ore, wider than any ore part, so its bar has its own spacing below. */
 @media (min-width: 320px) and (max-width: 405px) and (min-height: 501px) {
   .bar:not(:has(.how)) { gap: 8px; padding-left: 8px; padding-right: 8px; }
   .bar:not(:has(.how)) .home-button { padding: 0 4px; }
@@ -814,8 +831,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; }
 .problem { flex: 1; margin: 0; text-align: center; font-size: 40px; font-weight: 800; }
 .stats { margin: 0; font-size: 20px; color: var(--gold); text-align: right; }
-/* Where a Mine problem was dealt from, "Module 4, Topic C ·" at its widest, is wider than "Level 5 ·" and every ore
-   part, so it sits a step under the stats' size: 16px beside 20px stats, and 14px, the smallest text the game uses,
+/* Where a Mine or Practice problem was dealt from, "Module 4, Topic C ·" at its widest, is wider than every ore part,
+   so it sits a step under the stats' size: 16px beside 20px stats, and 14px, the smallest text the game uses,
    beside 16px stats, where it is 111.5px, within a pixel of the widest ore part, "Methane 99999". */
 .mine-label { font-size: max(14px, 0.8em); }
 .home-button { font-size: 20px; }
@@ -1444,11 +1461,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .play > .lesson .speaker:focus-visible { outline-offset: 1px; }
 }
 
-/* On its side at 568×320, beside the widest stats (Level 5 · Methane 9999) and the speaker, the top line at its usual
-   spacing left the lesson line 44px, so a line took up to fourteen lines and pushed the keypad off the bottom. Its gaps
-   and edges shrink to 6px, which still keeps every focus ring clear of the next button and on screen, and Home and Skip
-   keep 4px either side of their words, and no less, so a word never spills past its button; each stays at least 44px.
-   That gives the line 142px, where every lesson line takes at most three with the widest stats; tests/lessons.test.js
+/* On its side at 568×320, beside the widest stats it was measured with (Level 5 · Methane 9999; a lesson's stats are
+   now the ore part alone, narrower still) and the speaker, the top line at its usual spacing left the lesson line 44px,
+   so a line took up to fourteen lines and pushed the keypad off the bottom. Its gaps and edges shrink to 6px, which
+   still keeps every focus ring clear of the next button and on screen, and Home and Skip keep 4px either side of their
+   words, and no less, so a word never spills past its button; each stays at least 44px. That gives the line at least
+   142px, where every lesson line takes at most three with the widest stats; tests/lessons.test.js
    keeps the lines short enough. From 667px wide the usual spacing already leaves the line 142px, so wider sideways
    phones keep it. Upright the row sits under the bar, so this stays on its side. The problem's 4px ring at its usual
    3px offset would reach 7px, across the gaps into Home and the stats, so here it sits 1px off its words: it reaches
@@ -1525,8 +1543,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 @media (max-width: 500px) {
-  /* Smaller choice buttons pair the four tools and keep the five levels on one row, so Start stays on screen. The 8px
-     sides leave a paired button room for "Break apart" on one line and "number line" on one of two at 320px wide. */
+  /* Smaller choice buttons pair the four tools and keep up to five topics on one row from 360px wide, so Start stays
+     on screen; six or more topics take two rows of five by the topic-row rules near the top. The 8px sides leave a
+     paired button room for "Break apart" on one line and "number line" on one of two at 320px wide. */
   .choice-row button { min-width: 56px; min-height: 56px; padding: 0 8px; font-size: 22px; }
   .problem { font-size: 30px; }
   .stats { font-size: 16px; }

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { digits, generateProblem } from '../src/problems.js';
+import { digits } from '../src/problems.js';
+import { TOPICS, topicProblem } from '../src/topics.js';
 import { writtenForm } from '../src/written.js';
 import { seeded } from './rng.js';
 import {
@@ -353,14 +354,14 @@ test('successful moves return a new table without mutating the old', () => {
   assert.deepEqual(t15, before);
 });
 
-// Every order of moves the rules allow, for a seeded sample across all levels: none dead-ends, and every finished
+// Every order of moves the rules allow, for a seeded sample across all topics: none dead-ends, and every finished
 // written form is honest column by column (renamed or original digit, minus the bottom digit, is the answer digit).
 // Moves only ever add unbundles or take-aways, so the state graph has no cycles: with no dead ends every path finishes.
 // No cap is needed: the full search visits at most about 1,500 states per problem.
 test('every allowed order of unbundles and take-aways reaches an honest written answer', () => {
   const rng = seeded(2026);
   for (let k = 0; k < 300; k++) {
-    const problem = generateProblem(1 + (k % 5), '-', rng);
+    const problem = topicProblem(TOPICS[k % TOPICS.length], '-', rng);
     const answer = digits(problem.a - problem.b);
     const seen = new Set();
     const visit = (t) => {

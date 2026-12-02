@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bondRefusal, fits, newBond, tryFill, isDone } from '../src/bonds.js';
-import { generateProblem } from '../src/problems.js';
+import { TOPICS, topicProblem } from '../src/topics.js';
 import { seeded } from './rng.js';
 
 const wants = (problem) => newBond(problem).steps.map((s) => s.want);
@@ -266,13 +266,13 @@ test('taking away fits exactly when b is close to its next ten or hundred and th
   }
 });
 
-test('every level and operation has plenty of problems that fit', () => {
+test('every topic and operation has plenty of problems that fit', () => {
   for (const op of ['+', '-']) {
-    for (let level = 1; level <= 5; level++) {
-      const rng = seeded(level * 7 + (op === '+' ? 1 : 2));
+    for (const [t, topic] of TOPICS.entries()) {
+      const rng = seeded(t * 7 + (op === '+' ? 1 : 2));
       let count = 0;
-      for (let i = 0; i < 400; i++) if (fits(generateProblem(level, op, rng))) count++;
-      assert.ok(count >= 20, `level ${level} ${op}: only ${count} of 400 fit`);
+      for (let i = 0; i < 400; i++) if (fits(topicProblem(topic, op, rng))) count++;
+      assert.ok(count >= 20, `topic ${topic} ${op}: only ${count} of 400 fit`);
     }
   }
 });

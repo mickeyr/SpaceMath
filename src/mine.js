@@ -1,4 +1,4 @@
-import { generateProblem, countRegroups } from './problems.js';
+import { countRegroups } from './problems.js';
 import { bondRefusal } from './bonds.js';
 import { previewProblem, stopModule, stopTopics, topicLabel, topicModule, topicProblem } from './topics.js';
 
@@ -64,17 +64,13 @@ export function dealProblem({ at, topic }, rng = Math.random, dealt = 0) {
   return { problem, topic: drawn, review: !current, label: current ? topicLabel(topic) : 'Review', dealt: count };
 }
 
-// The level of the same number size whose take-aways never regroup.
-const PLAIN_LEVEL = { 1: 1, 2: 1, 3: 3, 4: 3, 5: 3 };
-
-// Practice picks the tool first, so draw until it can show the problem; tests/bonds.test.js shows that never takes long.
-// Break apart taking away before Mars draws from the plain level instead, since every take-away at levels 2, 4 and 5
-// regroups. An unknown level is left for generateProblem to refuse.
-export function practiceProblem(level, op, method, progress, rng = Math.random) {
-  const from = method === 'breakapart' && op === '-' && !splitsRegrouping(progress) ? PLAIN_LEVEL[level] ?? level : level;
+// Practice picks the tool first, so draw from the topic until the tool can show the problem; every topic's take-aways
+// may need no regrouping, so even break apart before Mars finds one quickly (tests/mine.test.js). An unknown topic is
+// left for topicProblem to refuse.
+export function practiceProblem(topic, op, method, progress, rng = Math.random) {
   for (let i = 0; i < 500; i++) {
-    const problem = generateProblem(from, op, rng);
+    const problem = topicProblem(topic, op, rng);
     if (cantShow(method, problem, progress) === null) return problem;
   }
-  throw new Error(`${method} found no problem it can show in 500 tries at level ${level} for ${op}: every level should have plenty.`);
+  throw new Error(`${method} found no problem it can show in 500 tries in topic ${topic} for ${op}: every topic should have plenty.`);
 }

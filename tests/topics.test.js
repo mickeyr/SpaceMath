@@ -1,47 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOPICS, nextTopic, previewProblem, stopTopics, topicLabel, topicModule, topicProblem } from '../src/topics.js';
+import { TOPICS, nextTopic, previewProblem, reachedTopics, stopTopics, topicLabel, topicModule, topicProblem } from '../src/topics.js';
 import { dealProblem } from '../src/mine.js';
 import { countRegroups, placeRegroups, solve } from '../src/problems.js';
 import { FRESH } from '../src/progress.js';
 import { PLACES, TOPICS as WORLD_TOPICS } from '../src/world.js';
 import { PREVIEW_FITS } from './previews.js';
 import { seeded } from './rng.js';
+import { RULES, within } from './topic-rules.js';
 
 const DRAWS = 2000;
 const REVIEW_PLACES = ['europa', 'titan', 'pluto', 'proxima-b', 'trappist-1e', 'andromeda'];
-const within = (n, [lo, hi]) => n >= lo && n <= hi;
 const show = ({ a, b, op }) => `${a} ${op} ${b}`;
 
 function draws(topic, op, seed) {
   const rng = seeded(seed);
   return Array.from({ length: DRAWS }, () => topicProblem(topic, op, rng));
 }
-
-// Adding with one number in each range, either way round.
-const oneEach = ({ a, b }, small, big) => (within(a, small) && within(b, big)) || (within(a, big) && within(b, small));
-
-// Each topic's rule as the design's "Topics per stop" tables give it, checked against a problem.
-const MOON_ADD = (p) => within(p.a, [10, 99]) && within(p.b, [10, 99]) && solve(p) <= 99 && countRegroups(p) === 0;
-const MOON_TAKE = (p) => within(p.a, [10, 99]) && within(p.b, [10, 99]) && countRegroups(p) === 0;
-const MARS_ADD = (p) => oneEach(p, [10, 99], [10, 199]) && solve(p) <= 200;
-const MARS_TAKE = (p) => within(p.a, [10, 200]) && within(p.b, [10, 200]);
-const PSYCHE_ADD = (p) => oneEach(p, [100, 999], [10, 999]) && solve(p) <= 999;
-const PSYCHE_TAKE = (p) => within(p.a, [100, 999]) && within(p.b, [10, 999]);
-const TENS = (p) => p.a % 10 === 0 && p.b % 10 === 0 && within(p.a, [10, 990]) && within(p.b, [10, 990])
-  && (p.op === '-' || solve(p) <= 990) && countRegroups(p) === 0;
-const RULES = {
-  1: { '+': MOON_ADD, '-': MOON_TAKE },
-  '2A': { '+': (p) => oneEach(p, [10, 99], [10, 199]) && solve(p) <= 199 && placeRegroups(p)[1] === 0, '-': MOON_TAKE },
-  '2B': { '+': MARS_ADD, '-': MOON_TAKE },
-  '2C': { '+': MARS_ADD, '-': (p) => MARS_TAKE(p) && countRegroups(p) <= 1 },
-  '2D': { '+': MARS_ADD, '-': MARS_TAKE },
-  '4A': { '+': TENS, '-': TENS },
-  '4B': { '+': PSYCHE_ADD, '-': MARS_TAKE },
-  '4C': { '+': PSYCHE_ADD, '-': PSYCHE_TAKE },
-  '4D': { '+': PSYCHE_ADD, '-': PSYCHE_TAKE },
-  '4E': { '+': PSYCHE_ADD, '-': PSYCHE_TAKE },
-};
 
 test('the ten topics are the design\'s, in its order, the one list in src/world.js', () => {
   assert.deepEqual(TOPICS, ['1', '2A', '2B', '2C', '2D', '4A', '4B', '4C', '4D', '4E']);
@@ -143,6 +118,18 @@ test('each topic\'s module, the topic after it, and its label: the module, with 
   assert.equal(topicLabel('1'), 'Module 1');
   for (const letter of 'ABCD') assert.equal(topicLabel(`2${letter}`), `Module 2, Topic ${letter}`);
   for (const letter of 'ABCDE') assert.equal(topicLabel(`4${letter}`), `Module 4, Topic ${letter}`);
+});
+
+test('the topics he has reached run in order up to his current one, and are all ten once every topic is finished', () => {
+  assert.deepEqual(reachedTopics('1'), ['1']);
+  // An old save starts on 2A with nothing finished in it, and still reaches Module 1.
+  assert.deepEqual(reachedTopics('2A'), ['1', '2A']);
+  assert.deepEqual(reachedTopics('4A'), ['1', '2A', '2B', '2C', '2D', '4A']);
+  assert.deepEqual(reachedTopics(null), ['1', '2A', '2B', '2C', '2D', '4A', '4B', '4C', '4D', '4E']);
+  for (const topic of ['3A', 1, '', undefined, '2a']) {
+    assert.throws(() => reachedTopics(topic), (e) => e instanceof RangeError
+      && /Unknown topic .*: use one of 1, 2A, 2B, 2C, 2D, 4A, 4B, 4C, 4D, 4E/.test(e.message), String(topic));
+  }
 });
 
 // Each row of the design's "Where he is / Mine deals" table: who is where, on which topic, and the topics it may deal.

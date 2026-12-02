@@ -50,6 +50,13 @@ export function nextTopic(topic) {
   return TOPICS[TOPICS.indexOf(topic) + 1] ?? null;
 }
 
+// The topics he has reached, in order, up to his current one, or every topic once all are finished (null).
+export function reachedTopics(topic) {
+  if (topic === null) return TOPICS;
+  checkTopic(topic);
+  return TOPICS.slice(0, TOPICS.indexOf(topic) + 1);
+}
+
 // How the play screen names a problem dealt from the topic: Module 1 has one topic, so its letter is left out.
 export function topicLabel(topic) {
   const module = topicModule(topic);

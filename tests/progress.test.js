@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   FRESH, MINE_BONUS, SMALLEST_SOLVE, TOPIC_SOLVES, TRICKLE_EVERY_MS, TRICKLE_LIMIT, helperBonus, mineBonus, payTrickle,
-  recordSolve, setLevel, setSound,
+  recordSolve, setSound,
 } from '../src/progress.js';
 import { HELPERS, HELPER_DATA, PLACE_DATA } from '../src/world.js';
 
@@ -26,11 +26,6 @@ test('first-try solve earns 12 and starts a streak', () =>
   assert.deepEqual(recordSolve(FRESH, good),
     { progress: { ...FRESH, ore: { iron: 12, ice: 0, methane: 0 }, streak: 1 }, earned: 12, fromMine: 0, fromHelpers: 0 }));
 
-test('third first-try in a row levels up', () => {
-  assert.equal(repeat(FRESH, 2, good).level, 1);
-  assert.equal(repeat(FRESH, 3, good).level, 2);
-});
-
 test('streak bonus caps at 10', () => {
   const r = recordSolve({ ...FRESH, streak: 7 }, good);
   assert.equal(r.earned, 20);
@@ -46,15 +41,21 @@ test('slip earns 10 and breaks the streak', () => {
 test('a first-try solve clears earlier slips', () =>
   assert.equal(recordSolve({ ...FRESH, slips: 1 }, good).progress.slips, 0));
 
-test('two slips in a row level down, never below 1', () => {
-  const down = repeat({ ...FRESH, level: 3 }, 2, slip);
-  assert.equal(down.level, 2);
-  assert.equal(down.slips, 0);
-  assert.equal(repeat(FRESH, 2, slip).level, 1);
+// Levels are retired: the save keeps the number it had, and no run of solves or slips moves it.
+test('runs of first tries and of slips leave the saved level as it was, and still count the streak and slips', () => {
+  for (const level of [1, 3, 5]) {
+    const start = { ...FRESH, level };
+    for (const n of [3, 4, 6, 7]) {
+      const run = repeat(start, n, good);
+      assert.deepEqual([run.level, run.streak, run.slips], [level, n, 0], `${n} first tries from level ${level}`);
+    }
+    assert.deepEqual([repeat(start, 1, slip).level, repeat(start, 1, slip).slips], [level, 1], `a slip from level ${level}`);
+    for (const n of [2, 3, 4]) {
+      const run = repeat({ ...start, streak: 4 }, n, slip);
+      assert.deepEqual([run.level, run.streak, run.slips], [level, 0, n % 2], `${n} slips from level ${level}`);
+    }
+  }
 });
-
-test('level never passes 5', () =>
-  assert.equal(repeat({ ...FRESH, level: 5 }, 3, good).level, 5));
 
 const counted = (topic) => ({ firstTry: true, topic });
 const topicOf = ({ topic, topicSolves }) => ({ topic, topicSolves });
@@ -107,9 +108,6 @@ test('ore, streak, slips and level come out the same whatever topic is passed', 
     }
   }
 });
-
-test('setLevel resets streak and slips', () =>
-  assert.deepEqual(setLevel({ ...built, streak: 2, slips: 1 }, 4), { ...built, level: 4, streak: 0, slips: 0 }));
 
 test('setSound changes only the sound setting and leaves FRESH as it was', () => {
   const { sound, ...rest } = setSound(FRESH, false);

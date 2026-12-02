@@ -1,4 +1,4 @@
-import { recordSolve, setLevel, setSound, payTrickle, TRICKLE_EVERY_MS } from './progress.js';
+import { recordSolve, setSound, payTrickle, TRICKLE_EVERY_MS } from './progress.js';
 import { load, loadStorySeen, save, saveStorySeen } from './store.js';
 import {
   placeName, oreHeld, oreHere, shipyard, buildShip, finishBases, buildModule, spaceMap, factCard, fly, buySuit, wearSuit,
@@ -35,6 +35,7 @@ import {
 } from './ui/speaker-view.js';
 import { makeSounds, sceneSound } from './sound.js';
 import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
+import { reachedTopics, topicLabel } from './topics.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
 import { breakOnArrival, grownUpsHome, nextTutorial, storyReplay, tripArrives, tutorialScreen } from './tutorial.js';
@@ -63,6 +64,9 @@ let progress = loaded.progress;
 let notice = loaded.status === 'recovered' ? UNREADABLE : '';
 let op = '+';
 let tool = Object.keys(TOOLS)[0];
+// Practice's topic, kept for the page load once picked; until then Practice offers his current topic.
+let practiceTopic = null;
+const pickedTopic = () => practiceTopic ?? reachedTopics(progress.topic).at(-1);
 
 const app = document.getElementById('app');
 const announcer = document.getElementById('announcer');
@@ -876,9 +880,7 @@ function showPractice() {
   practice.append(
     choice('Add or take away?', Object.entries(OPS), (v) => v === op, (v) => { op = v; }),
     choice('Tool', Object.entries(TOOLS).map(([k, t]) => [k, t.label]), (v) => v === tool, (v) => { tool = v; }),
-    choice('Level', [1, 2, 3, 4, 5].map((n) => [n, String(n)]), (v) => v === progress.level, (v) => {
-      if (v !== progress.level) progress = setLevel(progress, v);
-    }),
+    choice('Topic', reachedTopics(progress.topic).map((t) => [t, t]), (v) => v === pickedTopic(), (v) => { practiceTopic = v; }),
     button('Start', () => {
       notice = save(storage, progress) ? '' : UNSAVED;
       practise();
@@ -888,13 +890,14 @@ function showPractice() {
 }
 
 function practise() {
-  play(tool, practiceProblem(progress.level, op, tool, progress), practise);
+  const picked = pickedTopic();
+  play(tool, practiceProblem(picked, op, tool, progress), practise, { label: topicLabel(picked) });
 }
 
 // Mine, Practice and the tutorial share this screen; each says what the banner's Next does and where Home goes. A
 // lesson teaches on its own problem. Show me how sets the problem aside for it, and Skip comes back to that problem in
-// the lesson's mode; a tutorial lesson's Skip goes to skipTo instead, so it never opens a different problem. A Mine
-// problem's label, where it was dealt from, shows in place of the level everywhere but in its Show me how lesson. Its
+// the lesson's mode; a tutorial lesson's Skip goes to skipTo instead, so it never opens a different problem. A Mine or
+// Practice problem's label, where it was dealt from, shows before the ore everywhere but in a lesson. A Mine problem's
 // topic, set only for a problem dealt from his current topic, counts a first-try solve toward finishing that topic;
 // Show me how and its Skip leave it out, so a problem he was shown how to do never counts.
 function play(toolId, problem, next, {
@@ -969,8 +972,8 @@ function play(toolId, problem, next, {
   function showStats() {
     const here = oreHere(progress);
     // Two parts, so a bar short of room breaks the line between them and never between an ore and its amount.
-    const where = label === null || lesson ? h('span', '', `Level ${progress.level} ·`) : h('span', 'mine-label', `${label} ·`);
-    stats.replaceChildren(where, ' ', h('span', '', `${here.name} ${here.amount}`));
+    const where = lesson ? [] : [h('span', 'mine-label', `${label} ·`), ' '];
+    stats.replaceChildren(...where, h('span', '', `${here.name} ${here.amount}`));
   }
 
   function solved({ firstTry }) {

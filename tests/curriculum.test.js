@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CURRICULUM, STANDARDS, curriculumFor, curriculumLinks } from '../src/curriculum.js';
-import { generateProblem } from '../src/problems.js';
+import { TOPICS, topicProblem } from '../src/topics.js';
 import { seeded } from './rng.js';
 
 const TOOLS = ['numberline', 'disks', 'breakapart', 'bonds'];
@@ -121,14 +121,14 @@ test('curriculumFor picks the entry for the tool and problem on screen', () => {
   }
 });
 
-test('every tool has an entry for every level and operation', () => {
+test('every tool has an entry for every topic and operation', () => {
   for (const tool of TOOLS) {
-    for (const level of [1, 2, 3, 4, 5]) {
+    for (const [t, topic] of TOPICS.entries()) {
       for (const op of ['+', '-']) {
-        const rng = seeded(level * 13 + (op === '+' ? 5 : 6));
+        const rng = seeded(t * 13 + (op === '+' ? 5 : 6));
         for (let i = 0; i < 50; i++) {
-          const p = generateProblem(level, op, rng);
-          assert.equal(curriculumFor(tool, p).tool, tool, `${tool} level ${level}: ${p.a} ${p.op} ${p.b}`);
+          const p = topicProblem(topic, op, rng);
+          assert.equal(curriculumFor(tool, p).tool, tool, `${tool} topic ${topic}: ${p.a} ${p.op} ${p.b}`);
         }
       }
     }

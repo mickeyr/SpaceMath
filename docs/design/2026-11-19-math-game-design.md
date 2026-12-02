@@ -83,25 +83,12 @@ that door open.
 
 Pure functions, no DOM, covered by tests (`node --test`, no test framework).
 
-- **Problem generator.** Input: difficulty level and operation. Output: two
-  operands and the operation. Sums never exceed 999; differences never go
-  below 0.
-
-  | Level | Problems |
-  |---|---|
-  | 1 | 2-digit, no regrouping |
-  | 2 | 2-digit, with regrouping |
-  | 3 | 3-digit, no regrouping |
-  | 4 | 3-digit, one regroup |
-  | 5 | 3-digit, two regroups |
-
-  Starting level is selectable. Level rises after a run of correct problems
-  and drops after repeated misses (exact thresholds: builder's call).
-
-  These levels now drive only Practice and the `Level N ·` shown on
-  Practice and lesson play screens; Mine deals by the place's module and
-  topics. The plan to replace them with Eureka Math² modules and topics is
-  in Module structure below.
+- **Problem generator.** Input: a topic and an operation. Output: two
+  operands and the operation, drawn by that topic's rule: the numbers'
+  ranges, the largest sum and which regroups it allows, as Topics per stop
+  under Module structure gives them (`topicProblem` in `src/topics.js`).
+  Sums never exceed 999; differences never go below 1. Mine picks the topic
+  by where he is and his current topic; Practice uses the topic he picks.
 
 - **Step checker per method.** Given the problem and the steps taken so far,
   says whether the latest step is valid and whether the problem is complete.
@@ -230,8 +217,8 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
   Mars has been reached too.
 - Before then break apart turns a take-away that needs regrouping down with
   "Break apart can't split this one yet. Try another way.", so he picks
-  another tool. In Practice it draws take-aways of the same size that need
-  no regrouping instead, and the level stays as it is.
+  another tool. In Practice it draws again from the picked topic until the
+  take-away needs no regrouping.
 - If he enters the plain part (`70` in `73 − 47`) on a problem that needs
   the regrouped one, the game says he can't take `7` from `3` and to move one over, without
   giving the numbers. *(My call.)*
@@ -319,7 +306,7 @@ is the one from class.
   tens and ones. `2.NBT.B.7`: add and take away numbers up to 1000 using
   hundreds, tens and ones, making and breaking apart tens and hundreds. The
   open number line, place value disks and both number bond entries list both,
-  because the game uses them at every level. Break apart is split by size.
+  because the game uses them in every topic. Break apart is split by size.
 - **Which page each tool links.** The open number line links the Eureka sheet
   for Module 7, Topic E and IM Unit 4, in either mode.
   Break apart links Module 1,
@@ -430,7 +417,9 @@ One space world; both modes feed it.
 
 ## Saved progress
 
-- One `localStorage` entry: ore, owned items, current level, story position.
+- One `localStorage` entry: ore, owned items, story position. It also keeps a
+  `level` from 1 to 5, from before topics, so every save still loads;
+  nothing reads it any more.
 - If the saved data is missing or unreadable, start fresh and tell him so
   rather than failing silently.
 - Saved progress belongs to the web address the game is served from. Changing
@@ -456,10 +445,13 @@ topic, and Mine deals by Stops and Topics per stop below (`src/topics.js`),
 by the place he is at and his current topic, as the "Where he is / Mine
 deals" table says. Moving to the next topic and Old saves are built, and a
 Mine problem's play screen shows where it came from (`Module 1 ·`,
-`Module 2, Topic B ·`, `Review ·`, `Preview ·`) in place of `Level N ·`.
+`Module 2, Topic B ·`, `Review ·`, `Preview ·`).
 Preview is built: every tenth current-topic problem Mine deals in a sitting
 is a preview of the next module, labelled `Preview ·`, by the rules in
-`src/topics.js`. Lessons are
+`src/topics.js`. Practice's Topic choice is built: it offers each topic he
+has reached and deals by the one he picks, its play screen showing that
+topic's label, and the levels are gone, so a lesson's play screen shows only
+his ore. Lessons are
 taught by module (`TUTORIAL` in `src/tutorial.js`): the four Module 1
 lessons on the trip to the Moon, and each later module's lessons once he
 first reaches its stop, so Module 2's six wait for Mars. The first landing on
@@ -467,10 +459,7 @@ Mars plays Module 2's story break, a few story panels after the fact card
 saying why bigger numbers need new ways to solve them, and each Module 2
 lesson's ready screen has its own story line, a job there, while Mars is the
 farthest stop he has reached. The rest describes what the game will do, not
-what it does today: Practice's Topic choice and the end of levels,
-and the grown-ups setting. Until those are built,
-Practice still deals from the five levels under The math core (`LEVELS` in
-`src/problems.js`), which rise and fall with his streak, and the rest of this
+what it does today: the grown-ups setting. Outside this section, this
 document describes the game as it is.
 
 Every fact about Eureka Math² used here comes from
@@ -765,7 +754,7 @@ His reaction to slice 1 steers the rest. Each slice gets its own plan.
 ## Left to the builder
 
 - File layout, visual style, colours.
-- Ore amounts, prices, level-change thresholds.
+- Ore amounts, prices.
 - Chapter text and which facts to use (must be verifiable).
 - Local dev serving: JS modules do not load from `file://`, so any static
   server is needed (for example `python -m http.server`).

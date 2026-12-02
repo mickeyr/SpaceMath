@@ -32,6 +32,13 @@ test('a version 1 save upgrades with nothing lost, at Module 2, Topic A', () =>
     status: 'loaded',
   }));
 
+// Nothing reads the level any more, but the save keeps it so an older build can still load the same save.
+test('a version 1 save and a version 2 save keep their level as saved', () => {
+  assert.equal(load(fake('{"version":1,"ore":87,"level":4,"streak":2,"slips":1}')).progress.level, 4);
+  const v2 = load(stored({ ...FRESH, level: 4, topic: '2C', topicSolves: 3 }));
+  assert.deepEqual([v2.status, v2.progress.level], ['loaded', 4]);
+});
+
 test('round trip of a version 2 save with every field set', () => {
   const storage = fake();
   const progress = {

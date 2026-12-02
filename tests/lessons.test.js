@@ -13,7 +13,8 @@ import {
 } from '../src/disks.js';
 import { LESSONS } from '../src/world.js';
 import { cantShow } from '../src/mine.js';
-import { generateProblem, solve } from '../src/problems.js';
+import { solve } from '../src/problems.js';
+import { TOPICS, topicProblem } from '../src/topics.js';
 import { FRESH } from '../src/progress.js';
 import { KEY, load, save } from '../src/store.js';
 import { seeded } from './rng.js';
@@ -98,9 +99,10 @@ test('every lesson id is listed, its tool has a reader, its problem can be shown
   }
 });
 
-// On a 568×320 phone held sideways, beside the widest stats (Level 5 · Methane 9999) and the speaker, the lesson line is
-// 142px wide (style.css). The longest line measured there to take three lines, "Tens are easy to add. Count up from 38
-// to the next ten.", has 55 characters; a line much longer takes a fourth and runs into the tool below.
+// On a 568×320 phone held sideways, beside the speaker and the widest stats style.css measured it with (Level 5 · Methane
+// 9999; a lesson's stats are now the ore part alone, narrower still), the lesson line is at least 142px wide. The
+// longest line measured there to take three lines, "Tens are easy to add. Count up from 38 to the next ten.", has 55
+// characters; a line much longer takes a fourth and runs into the tool below.
 const LONGEST_LINE = 55;
 
 test('every lesson line is short enough to take three lines beside the bar on a short phone held sideways', () => {
@@ -599,7 +601,7 @@ test('over 250 seeded problems, no hint gives the answer or a hop size: a count 
   const rng = seeded(482);
   const said = new Set();
   for (let i = 0; i < 250; i++) {
-    const p = generateProblem(1 + (i % 5), i % 2 === 0 ? '+' : '-', rng);
+    const p = topicProblem(TOPICS[i % TOPICS.length], i % 2 === 0 ? '+' : '-', rng);
     const lines = [['direct', newLine(p)], ...(p.op === '-' ? [['count-up', newLine(p, 'count-up')]] : [])];
     for (const [mode, begin] of lines) {
       const target = mode === 'count-up' ? p.a : solve(p);

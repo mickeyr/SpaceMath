@@ -2,23 +2,23 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { METHOD_LABELS, cantShow, dealProblem, pickMethod, practiceProblem } from '../src/mine.js';
 import { fits, newBond } from '../src/bonds.js';
-import { generateProblem, countRegroups } from '../src/problems.js';
+import { countRegroups } from '../src/problems.js';
 import { say } from '../src/messages.js';
 import { FRESH } from '../src/progress.js';
-import { topicLabel } from '../src/topics.js';
+import { topicLabel, topicProblem } from '../src/topics.js';
 import { PLACES, TOPICS } from '../src/world.js';
 import { PREVIEW_FITS } from './previews.js';
 import { seeded } from './rng.js';
+import { RULES } from './topic-rules.js';
 
-const LEVELS = [1, 2, 3, 4, 5];
 const METHODS = ['numberline', 'disks', 'breakapart', 'bonds'];
 const ON_MARS = Object.freeze({ ...FRESH, at: 'mars', reached: Object.freeze(['moon', 'mars']) });
 const BACK_ON_MOON = Object.freeze({ ...ON_MARS, at: 'moon' });
 const NOT_YET = "Break apart can't split this one yet. Try another way.";
 
-function problems(level, op, count = 300) {
-  const rng = seeded(level * 11 + (op === '+' ? 3 : 4));
-  return Array.from({ length: count }, () => generateProblem(level, op, rng));
+function problems(topic, op, count = 300) {
+  const rng = seeded(TOPICS.indexOf(topic) * 11 + (op === '+' ? 3 : 4));
+  return Array.from({ length: count }, () => topicProblem(topic, op, rng));
 }
 
 const MODULE_TOPICS = { 1: ['1'], 2: ['2A', '2B', '2C', '2D'], 4: ['4A', '4B', '4C', '4D', '4E'] };
@@ -81,7 +81,7 @@ test('the same seed deals the same problems, and the save\'s level plays no part
       assert.deepEqual(deals(save, 42, 200), deals(save, 42, 200), `${place} on ${topic}`);
     }
   }
-  for (const level of LEVELS) {
+  for (const level of [1, 2, 3, 4, 5]) {
     for (const topic of ['4C', null]) {
       const save = { ...FRESH, at: 'psyche', topic };
       assert.deepEqual(deals({ ...save, level }, 43, 200), deals(save, 43, 200), `level ${level} on ${topic}`);
@@ -95,10 +95,10 @@ test('an unknown place is a caller bug and throws, naming it', () =>
 test('number bonds refuses exactly the problems it cannot show, and says why, the same before and after Mars', () => {
   let refused = 0;
   for (const op of ['+', '-']) {
-    for (const level of LEVELS) {
-      for (const p of problems(level, op)) {
+    for (const topic of TOPICS) {
+      for (const p of problems(topic, op)) {
         const refusal = cantShow('bonds', p, FRESH);
-        const label = `level ${level}: ${p.a} ${p.op} ${p.b}`;
+        const label = `topic ${topic}: ${p.a} ${p.op} ${p.b}`;
         assert.equal(refusal === null, fits(p), label);
         assert.deepEqual(cantShow('bonds', p, ON_MARS), refusal, label);
         if (refusal === null) assert.doesNotThrow(() => newBond(p), label);
@@ -111,8 +111,8 @@ test('number bonds refuses exactly the problems it cannot show, and says why, th
 
 test('number line and disk table show every problem, before and after Mars', () => {
   for (const op of ['+', '-']) {
-    for (const level of LEVELS) {
-      for (const p of problems(level, op)) {
+    for (const topic of TOPICS) {
+      for (const p of problems(topic, op)) {
         for (const method of ['numberline', 'disks']) {
           for (const progress of [FRESH, ON_MARS]) assert.equal(cantShow(method, p, progress), null, `${method} ${p.a} ${p.op} ${p.b}`);
         }
@@ -121,13 +121,13 @@ test('number line and disk table show every problem, before and after Mars', () 
   }
 });
 
-test('break apart before Mars refuses exactly the take-aways that regroup, at every level, and says it cannot split them yet', () => {
+test('break apart before Mars refuses exactly the take-aways that regroup, in every topic, and says it cannot split them yet', () => {
   let refused = 0;
   let shown = 0;
-  for (const level of LEVELS) {
-    for (const p of problems(level, '-')) {
+  for (const topic of TOPICS) {
+    for (const p of problems(topic, '-')) {
       const refusal = cantShow('breakapart', p, FRESH);
-      const label = `level ${level}: ${p.a} − ${p.b}`;
+      const label = `topic ${topic}: ${p.a} − ${p.b}`;
       if (countRegroups(p) > 0) {
         assert.deepEqual(refusal, { reason: 'breakapart-not-yet' }, label);
         assert.equal(say(refusal), NOT_YET, label);
@@ -143,8 +143,8 @@ test('break apart before Mars refuses exactly the take-aways that regroup, at ev
 
 test('break apart refuses nothing once Mars is reached, and still refuses nothing after flying back to the Moon', () => {
   for (const op of ['+', '-']) {
-    for (const level of LEVELS) {
-      for (const p of problems(level, op)) {
+    for (const topic of TOPICS) {
+      for (const p of problems(topic, op)) {
         assert.equal(cantShow('breakapart', p, ON_MARS), null, `on Mars: ${p.a} ${p.op} ${p.b}`);
         assert.equal(cantShow('breakapart', p, BACK_ON_MOON), null, `back on the Moon: ${p.a} ${p.op} ${p.b}`);
       }
@@ -153,23 +153,25 @@ test('break apart refuses nothing once Mars is reached, and still refuses nothin
 });
 
 test('break apart never gates adding, even adding that regroups before Mars', () => {
-  for (const level of LEVELS) {
-    for (const p of problems(level, '+')) assert.equal(cantShow('breakapart', p, FRESH), null, `level ${level}: ${p.a} + ${p.b}`);
+  for (const topic of TOPICS) {
+    for (const p of problems(topic, '+')) assert.equal(cantShow('breakapart', p, FRESH), null, `topic ${topic}: ${p.a} + ${p.b}`);
   }
   assert.ok(countRegroups({ a: 47, b: 38, op: '+' }) > 0);
   assert.equal(cantShow('breakapart', { a: 47, b: 38, op: '+' }, FRESH), null);
 });
 
-test('practiceProblem at every level, op and method, before and after Mars, draws only problems the method can show', () => {
+test('practiceProblem in every topic, op and method, before and after Mars, draws only the topic\'s problems the method can show', () => {
   for (const progress of [FRESH, ON_MARS]) {
-    for (const level of LEVELS) {
+    for (const [t, topic] of TOPICS.entries()) {
       for (const op of ['+', '-']) {
         for (const method of METHODS) {
-          const rng = seeded(level * 101 + METHODS.indexOf(method) * 7 + (op === '+' ? 1 : 2) + progress.reached.length * 1000);
+          const rng = seeded(t * 101 + METHODS.indexOf(method) * 7 + (op === '+' ? 1 : 2) + progress.reached.length * 1000);
           for (let i = 0; i < 50; i++) {
-            const p = practiceProblem(level, op, method, progress, rng);
-            const label = `${method} level ${level} ${progress.reached.join('+')}: ${p.a} ${p.op} ${p.b}`;
+            const p = practiceProblem(topic, op, method, progress, rng);
+            const label = `${method} topic ${topic} ${progress.reached.join('+')}: ${p.a} ${p.op} ${p.b}`;
             assert.equal(p.op, op, label);
+            assert.ok(RULES[topic][op](p), `${label} breaks the topic's rule`);
+            if (op === '-') assert.ok(p.a > p.b, label);
             assert.equal(cantShow(method, p, progress), null, label);
           }
         }
@@ -178,46 +180,38 @@ test('practiceProblem at every level, op and method, before and after Mars, draw
   }
 });
 
-test('practiceProblem for break apart taking away before Mars draws plain take-aways of the same size as the level', () => {
-  for (const level of LEVELS) {
-    const rng = seeded(500 + level);
+test('practiceProblem for break apart taking away before Mars never draws a take-away that regroups, in any topic', () => {
+  for (const [t, topic] of TOPICS.entries()) {
+    const rng = seeded(500 + t);
     for (let i = 0; i < 100; i++) {
-      const p = practiceProblem(level, '-', 'breakapart', FRESH, rng);
-      const label = `level ${level}: ${p.a} − ${p.b}`;
-      assert.equal(countRegroups(p), 0, label);
-      if (level <= 2) assert.ok(p.a < 100, `${label} should be two-digit`);
-      else assert.ok(p.a >= 100, `${label} should be three-digit`);
+      const p = practiceProblem(topic, '-', 'breakapart', FRESH, rng);
+      assert.equal(countRegroups(p), 0, `topic ${topic}: ${p.a} − ${p.b}`);
     }
   }
 });
 
-test('practiceProblem for break apart taking away after Mars draws at the level, so levels 2, 4 and 5 regroup', () => {
+test('practiceProblem for break apart taking away after Mars, even back on the Moon, draws take-aways that regroup', () => {
   for (const progress of [ON_MARS, BACK_ON_MOON]) {
-    for (const level of [2, 4, 5]) {
-      const rng = seeded(600 + level);
-      for (let i = 0; i < 100; i++) {
-        const p = practiceProblem(level, '-', 'breakapart', progress, rng);
-        assert.ok(countRegroups(p) > 0, `level ${level}: ${p.a} − ${p.b}`);
-      }
-    }
+    const rng = seeded(600);
+    const drawn = Array.from({ length: 100 }, () => practiceProblem('2D', '-', 'breakapart', progress, rng));
+    assert.ok(drawn.some((p) => countRegroups(p) > 0), progress.at);
   }
 });
 
-test('practiceProblem before Mars still draws at the level for break apart adding and for other tools taking away', () => {
+test('practiceProblem before Mars still draws regrouping for break apart adding and for other tools taking away', () => {
   const rng = seeded(700);
-  for (let i = 0; i < 100; i++) {
-    const adding = practiceProblem(2, '+', 'breakapart', FRESH, rng);
-    assert.ok(countRegroups(adding) > 0, `${adding.a} + ${adding.b}`);
-    const takingAway = practiceProblem(2, '-', 'numberline', FRESH, rng);
-    assert.ok(countRegroups(takingAway) > 0, `${takingAway.a} − ${takingAway.b}`);
-  }
+  const adding = Array.from({ length: 100 }, () => practiceProblem('2B', '+', 'breakapart', FRESH, rng));
+  assert.ok(adding.some((p) => countRegroups(p) > 0), 'break apart adding');
+  const takingAway = Array.from({ length: 100 }, () => practiceProblem('2D', '-', 'numberline', FRESH, rng));
+  assert.ok(takingAway.some((p) => countRegroups(p) > 0), 'number line taking away');
 });
 
-test('practiceProblem leaves the progress and its level alone', () => {
+test('practiceProblem leaves the progress alone, and an unknown topic throws', () => {
   const progress = { ...FRESH, level: 4, reached: ['moon'] };
   const before = structuredClone(progress);
-  practiceProblem(4, '-', 'breakapart', progress, seeded(800));
+  practiceProblem('2D', '-', 'breakapart', progress, seeded(800));
   assert.deepEqual(progress, before);
+  assert.throws(() => practiceProblem(4, '+', 'disks', FRESH), /Unknown topic 4.*1, 2A, 2B/);
 });
 
 test('an unknown method is a caller bug and throws', () =>

@@ -740,8 +740,8 @@ test('a Mine problem\'s bar keeps the problem on one line from 501px wide and ta
   assert.equal(mineLabelPx(20), 16);
 });
 
-// Practice and lesson bars show "Level N ·" and no label, so no rule written for a Mine problem's bar reaches them.
-test('every rule for a Mine problem\'s bar names its label, so Practice and lesson bars keep their layout', () => {
+// A lesson's bar shows the ore part alone and no label, so no rule written for a Mine problem's bar reaches it.
+test('every rule for a Mine problem\'s bar names its label, so lesson bars keep their layout', () => {
   const mine = mediaRules(css).filter(({ selector }) => selector.includes('.mine-label'));
   assert.ok(mine.length > 0);
   for (const { selector } of mine) {
@@ -1488,4 +1488,36 @@ test('a zoomed page lets pinch through on the play screen, which otherwise block
   assert.equal(zoomed.length, 1);
   assert.ok(zoomed[0].body.split(';').map((d) => d.trim().replace(/\s+/g, ' ')).includes('touch-action: manipulation'));
   assert.equal(topLevelValue('.play', 'touch-action'), 'none');
+});
+
+// Practice's Topic row holds up to ten buttons where the Level row held five. Measured in Chromium, these rules keep
+// Start on screen at every size where the five levels left it on screen; this pins the arithmetic they rest on.
+test('ten topic buttons take one row from 584px wide and two rows of five below, giving back the height the second row takes', () => {
+  const ROW = '.choice-row:has(> :nth-child(6))';
+  const BUTTON = `${ROW} button`;
+  const PRACTICE = '.home:has(.choice-row > :nth-child(6))';
+  const reach = ringWidth() + pxValue(topLevelValue(HOME_RING, 'outline-offset'));
+  const sides = 2 * pxValue(topLevelValue('.home', 'padding'));
+  for (const [width, height] of [[584, 700], [768, 1024], [1024, 768], [1366, 1024]]) {
+    const at = `${width}x${height}`;
+    assert.equal(lastValue(ROW, 'flex-wrap', width, height), 'nowrap', at);
+    const gap = pxValue(lastValue(ROW, 'gap', width, height));
+    assert.ok(gap > reach, `a ${reach}px ring crosses the ${gap}px gap at ${at}`);
+    assert.ok(10 * pxValue(lastValue(BUTTON, 'min-width', width, height)) + 9 * gap + sides <= width, `ten don't fit at ${at}`);
+  }
+  for (const [width, height] of [[320, 568], [360, 640], [500, 900], [568, 320], [583, 700]]) {
+    const at = `${width}x${height}`;
+    const gap = pxValue(lastValue(ROW, 'gap', width, height));
+    assert.ok(gap > reach, `a ${reach}px ring crosses the ${gap}px gap at ${at}`);
+    const widest = pxValue(lastValue(BUTTON, 'max-width', width, height));
+    assert.equal(pxValue(lastValue(ROW, 'max-width', width, height)), 5 * widest + 4 * gap, `five to a row at ${at}`);
+    assert.ok(5 * pxValue(lastValue(BUTTON, 'min-width', width, height)) + 4 * gap + sides <= 320, `five don't fit 320px at ${at}`);
+    const twoRows = 2 * pxValue(lastValue(BUTTON, 'min-height', width, height)) + gap;
+    const levelsRow = pxValue(lastValue('.choice-row button', 'min-height', width, height));
+    const homeGaps = 5 * (pxValue(lastValue('.home', 'gap', width, height)) - pxValue(lastValue(PRACTICE, 'gap', width, height)));
+    const headings = 3 * pxValue(lastValue('.choice h2', 'margin', width, height).split(' ')[0]);
+    assert.equal(lastValue(`${PRACTICE} .choice h2`, 'margin-top', width, height), '0', at);
+    const start = pxValue(lastValue('.start', 'min-height', width, height)) - pxValue(lastValue(`${PRACTICE} .start`, 'min-height', width, height));
+    assert.ok(homeGaps + headings + start >= twoRows - levelsRow, `the two rows take ${twoRows - levelsRow}px more at ${at}`);
+  }
 });
