@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   LESSON_DATA, STEP_READERS, lessonFor, numberLineStep, countUpStep, diskStep, breakApartStep, bondStep, lessonLine,
-  finishLesson,
+  finishLesson, wayHint,
 } from '../src/lessons.js';
 import { TUTORIAL, nextTutorial } from '../src/tutorial.js';
 import { newLine, tryHop, submitTotal, isHopSize, isDone, isLanded } from '../src/numberline.js';
@@ -13,6 +13,7 @@ import {
 } from '../src/disks.js';
 import { LESSONS } from '../src/world.js';
 import { cantShow } from '../src/mine.js';
+import { generateProblem, solve } from '../src/problems.js';
 import { FRESH } from '../src/progress.js';
 import { KEY, load, save } from '../src/store.js';
 import { seeded } from './rng.js';
@@ -145,16 +146,16 @@ test('on script: 34 + 25 walks first → land +20 → next → land +5 → done'
   assert.equal(lineAt(s), 'You did it! 34 + 25 = 59.');
 });
 
-test('off script: flip at the start says hop right, and flipping back gives the first line again', () => {
+test('off script: turning the hop around at the start says hop right, and turning it back gives the first line again', () => {
   const flipped = flip(start);
   assert.equal(stepOf(flipped), 'wrong-way');
-  assert.equal(lineAt(flipped), 'To add, hop to the right. Tap Flip.');
+  assert.equal(lineAt(flipped), 'To add, hop to the right. Tap Hop to turn around.');
   assert.equal(lineAt(flip(flipped)), 'Hop the tens of 25 first. Type 20.');
 });
 
-test('off script: flip with a size typed says hop right', () => {
-  assert.equal(lineAt({ ...start, dir: -1, pending: 20 }), 'To add, hop to the right. Tap Flip.');
-  assert.equal(lineAt(flip({ ...start, pending: 20 })), 'To add, hop to the right. Tap Flip.');
+test('off script: turning the hop around with a size typed says hop right', () => {
+  assert.equal(lineAt({ ...start, dir: -1, pending: 20 }), 'To add, hop to the right. Tap Hop to turn around.');
+  assert.equal(lineAt(flip({ ...start, pending: 20 })), 'To add, hop to the right. Tap Hop to turn around.');
 });
 
 test('off script: a smaller hop first asks for the rest of the tens', () => {
@@ -167,10 +168,10 @@ test('off script: the ones first asks for the tens', () => {
   assert.equal(lineAt(hop(start, 5, 39)), 'Now hop 20.');
 });
 
-test('off script: a hop past the answer, then Flip, then a typed 5 counts back', () => {
+test('off script: a hop past the answer, then Hop, then a typed 5 counts back', () => {
   let s = hop(start, 30, 64);
   assert.equal(stepOf(s), 'past');
-  assert.equal(lineAt(s), 'You hopped too far. Tap Flip to hop back.');
+  assert.equal(lineAt(s), 'You hopped too far. Tap Hop to hop back.');
   s = flip(s);
   assert.equal(stepOf(s), 'next');
   assert.equal(lineAt(s), 'Now hop 5.');
@@ -184,7 +185,7 @@ test('off script: a hop past the answer, then Flip, then a typed 5 counts back',
 test('off script: a hop left from the start says hop right', () => {
   const s = hop(flip(start), 10, 24);
   assert.equal(stepOf(s), 'wrong-way');
-  assert.equal(lineAt(s), 'To add, hop to the right. Tap Flip.');
+  assert.equal(lineAt(s), 'To add, hop to the right. Tap Hop to turn around.');
 });
 
 test('numberLineStep gives the largest one-place part of what is left to go', () => {
@@ -204,7 +205,8 @@ test('numberLineStep reads a count back line by the direction of take away', () 
   assert.equal(numberLineStep(p, { line: past, dir: 1, pending: 3 }).step, 'land-back');
 });
 
-function randomWalks(id, begin, closing) {
+// visit sees every state the walk reaches, as the lesson would.
+function randomWalks(id, begin, closing, visit = () => {}) {
   const places = [1, 10, 100];
   const p = LESSON_DATA[id].problem;
   for (const seed of [1, 2, 3, 4, 5, 6]) {
@@ -213,7 +215,9 @@ function randomWalks(id, begin, closing) {
     let s = begin;
     let seen = 0;
     for (let i = 0; i < 400; i++) {
-      const sentence = lessonLine(id, deepFreeze({ line: structuredClone(s.line), dir: s.dir, pending: s.pending }));
+      const state = deepFreeze({ line: structuredClone(s.line), dir: s.dir, pending: s.pending });
+      const sentence = lessonLine(id, state);
+      visit(state);
       assert.ok(sentence.length > 0);
       assert.equal(sentence === closing, isDone(s.line), `${id} seed ${seed} step ${i} at ${s.line.at}: ${sentence}`);
       if (isDone(s.line)) {
@@ -259,16 +263,16 @@ test('take away: 68 − 25 walks first → land −20 → next → land −5 →
   assert.equal(backLineAt(s), 'You did it! 68 − 25 = 43.');
 });
 
-test('take away off script: flip at the start says hop left, and flipping back gives the first line again', () => {
+test('take away off script: turning the hop around at the start says hop left, and turning it back gives the first line again', () => {
   const flipped = flip(backStart);
   assert.equal(backStepOf(flipped), 'wrong-way');
-  assert.equal(backLineAt(flipped), 'To take away, hop to the left. Tap Flip.');
+  assert.equal(backLineAt(flipped), 'To take away, hop to the left. Tap Hop to turn around.');
   assert.equal(backLineAt(flip(flipped)), 'Hop the tens of 25 first. Type 20.');
 });
 
-test('take away off script: flip with a size typed says hop left', () => {
-  assert.equal(backLineAt({ ...backStart, dir: 1, pending: 20 }), 'To take away, hop to the left. Tap Flip.');
-  assert.equal(backLineAt(flip({ ...backStart, pending: 20 })), 'To take away, hop to the left. Tap Flip.');
+test('take away off script: turning the hop around with a size typed says hop left', () => {
+  assert.equal(backLineAt({ ...backStart, dir: 1, pending: 20 }), 'To take away, hop to the left. Tap Hop to turn around.');
+  assert.equal(backLineAt(flip({ ...backStart, pending: 20 })), 'To take away, hop to the left. Tap Hop to turn around.');
 });
 
 test('take away off script: a smaller hop first asks for the rest of the tens', () => {
@@ -281,10 +285,10 @@ test('take away off script: the ones first asks for the tens', () => {
   assert.equal(backLineAt(hop(backStart, 5, 63)), 'Now hop 20.');
 });
 
-test('take away off script: a hop past the answer, then Flip, then a typed 5 counts on', () => {
+test('take away off script: a hop past the answer, then Hop, then a typed 5 counts on', () => {
   let s = hop(backStart, 30, 38);
   assert.equal(backStepOf(s), 'past');
-  assert.equal(backLineAt(s), 'You hopped too far. Tap Flip to hop back.');
+  assert.equal(backLineAt(s), 'You hopped too far. Tap Hop to hop back.');
   s = flip(s);
   assert.equal(backStepOf(s), 'next');
   assert.equal(backLineAt(s), 'Now hop 5.');
@@ -298,7 +302,7 @@ test('take away off script: a hop past the answer, then Flip, then a typed 5 cou
 test('take away off script: a hop right from the start says hop left', () => {
   const s = hop(flip(backStart), 10, 78);
   assert.equal(backStepOf(s), 'wrong-way');
-  assert.equal(backLineAt(s), 'To take away, hop to the left. Tap Flip.');
+  assert.equal(backLineAt(s), 'To take away, hop to the left. Tap Hop to turn around.');
 });
 
 test('take away seeded random walks: every state has a line, and it is the closing line exactly when the line is done', () => {
@@ -352,7 +356,7 @@ const upLine = (state) => lessonLine(UP, state);
 const upStep = (state) => countUpStep(up, state).step;
 const UP_TOTAL = 'You got to 52! Add up your hops. How far did you go?';
 const UP_DONE = 'You did it! 52 − 47 = 5.';
-const UP_WRONG_WAY = 'To count up, hop to the right. Tap Flip.';
+const UP_WRONG_WAY = 'To count up, hop to the right. Tap Hop to turn around.';
 
 function total(state, n) {
   const r = submitTotal(state.line, n);
@@ -387,14 +391,14 @@ test('count up on script: 52 − 47 walks first → land +3 → next → land +2
   assert.equal(upLine(s), UP_DONE);
 });
 
-test('count up off script: flip at the start says hop right, and flipping back gives the first line again', () => {
+test('count up off script: turning the hop around at the start says hop right, and turning it back gives the first line again', () => {
   const flipped = flip(upStart);
   assert.equal(upStep(flipped), 'wrong-way');
   assert.equal(upLine(flipped), UP_WRONG_WAY);
   assert.equal(upLine(flip(flipped)), 'Hop up to the next ten first. Type 3.');
 });
 
-test('count up off script: flip with a size typed says hop right', () => {
+test('count up off script: turning the hop around with a size typed says hop right', () => {
   assert.equal(upLine({ ...upStart, dir: -1, pending: 3 }), UP_WRONG_WAY);
   assert.equal(upLine(flip({ ...upStart, pending: 3 })), UP_WRONG_WAY);
 });
@@ -417,10 +421,10 @@ test('count up off script: a hop of 5 first lands on 52 and asks how far in all'
   assert.equal(upLine(s), UP_TOTAL);
 });
 
-test('count up past the target: hop past 52, Flip, count back 5, then add up the hops', () => {
+test('count up past the target: hop past 52, Hop, count back 5, then add up the hops', () => {
   let s = hop(upStart, 10, 57);
   assert.equal(upStep(s), 'past');
-  assert.equal(upLine(s), 'You hopped past 52. Tap Flip to hop back.');
+  assert.equal(upLine(s), 'You hopped past 52. Tap Hop to hop back.');
   s = flip(s);
   assert.equal(upStep(s), 'next');
   assert.equal(upLine(s), 'Now hop 5.');
@@ -450,7 +454,7 @@ test('countUpStep throws on a direct line', () => {
   assert.throws(() => countUpStep(up, { line: newLine(up), dir: -1, pending: null }), /52 - 47.*direct/);
 });
 
-test('seeded random walks on count up: the total line shows exactly when landed, the closing line exactly when done', () => {
+function upWalks(visit = () => {}) {
   const places = [1, 10, 100];
   for (const seed of [1, 2, 3, 4, 5, 6]) {
     const rng = seeded(seed);
@@ -458,7 +462,9 @@ test('seeded random walks on count up: the total line shows exactly when landed,
     let s = upStart;
     let seen = 0;
     for (let i = 0; i < 400; i++) {
-      const sentence = upLine(deepFreeze({ line: structuredClone(s.line), dir: s.dir, pending: s.pending }));
+      const state = deepFreeze({ line: structuredClone(s.line), dir: s.dir, pending: s.pending });
+      const sentence = upLine(state);
+      visit(state);
       assert.ok(sentence.length > 0);
       const where = `seed ${seed} step ${i} at ${s.line.at}: ${sentence}`;
       assert.equal(sentence === UP_TOTAL, isLanded(s.line) && !isDone(s.line), where);
@@ -486,6 +492,133 @@ test('seeded random walks on count up: the total line shows exactly when landed,
     }
     assert.ok(seen > 0, `seed ${seed} finished at least once`);
   }
+}
+
+test('seeded random walks on count up: the total line shows exactly when landed, the closing line exactly when done', () => {
+  upWalks();
+});
+
+const ADD_WRONG_WAY = 'To add, hop to the right. Tap Hop to turn around.';
+const TAKE_WRONG_WAY = 'To take away, hop to the left. Tap Hop to turn around.';
+const TOO_FAR = 'You hopped too far. Tap Hop to hop back.';
+
+test('no line of the three number line lessons, filled with its own problem, names an arrow', () => {
+  for (const id of [ID, BACK, UP]) {
+    const lesson = LESSON_DATA[id];
+    const read = lesson.mode === 'count-up' ? countUpStep : numberLineStep;
+    const opened = read(lesson.problem, OPENINGS.numberline(lesson));
+    for (const [step, line] of Object.entries(lesson.lines)) {
+      const sentence = line({ ...opened, step, pending: 20, hop: 20 });
+      assert.doesNotMatch(sentence, /[←→⇄]/, `${id} ${step}: "${sentence}"`);
+    }
+  }
+});
+
+test('wayHint on 47 + 38 gives the adding wrong-way line before any hop, and the past line once a hop passes 85', () => {
+  const p = { a: 47, b: 38, op: '+' };
+  const line = newLine(p);
+  assert.equal(wayHint(p, { line, dir: -1, pending: null }), ADD_WRONG_WAY);
+  assert.equal(wayHint(p, { line, dir: 1, pending: null }), null);
+  const past = tryHop(line, 40, 87).line;
+  assert.equal(wayHint(p, { line: past, dir: 1, pending: null }), TOO_FAR);
+  assert.equal(wayHint(p, { line: past, dir: -1, pending: null }), null);
+});
+
+test('wayHint on 73 − 47 counting back gives the taking away wrong-way line before any hop, and the past line once a hop passes 26', () => {
+  const p = { a: 73, b: 47, op: '-' };
+  const line = newLine(p);
+  assert.equal(wayHint(p, { line, dir: 1, pending: null }), TAKE_WRONG_WAY);
+  assert.equal(wayHint(p, { line, dir: -1, pending: null }), null);
+  const past = tryHop(line, -50, 23).line;
+  assert.equal(wayHint(p, { line: past, dir: -1, pending: null }), TOO_FAR);
+  assert.equal(wayHint(p, { line: past, dir: 1, pending: null }), null);
+});
+
+test('wayHint on 73 − 47 counting up gives the count-up wrong-way line at the start, and names 73 once a hop passes it', () => {
+  const p = { a: 73, b: 47, op: '-' };
+  const line = newLine(p, 'count-up');
+  assert.equal(wayHint(p, { line, dir: -1, pending: null }), UP_WRONG_WAY);
+  assert.equal(wayHint(p, { line, dir: 1, pending: null }), null);
+  const past = tryHop(line, 30, 77).line;
+  assert.equal(wayHint(p, { line: past, dir: 1, pending: null }), 'You hopped past 73. Tap Hop to hop back.');
+  assert.equal(wayHint(p, { line: past, dir: -1, pending: null }), null);
+});
+
+test('wayHint still gives the line while a hop size is pending in the wrong direction', () => {
+  const adding = { a: 47, b: 38, op: '+' };
+  assert.equal(wayHint(adding, { line: newLine(adding), dir: -1, pending: 20 }), ADD_WRONG_WAY);
+  const takingAway = { a: 73, b: 47, op: '-' };
+  assert.equal(wayHint(takingAway, { line: newLine(takingAway), dir: 1, pending: 40 }), TAKE_WRONG_WAY);
+  assert.equal(wayHint(takingAway, { line: newLine(takingAway, 'count-up'), dir: -1, pending: 3 }), UP_WRONG_WAY);
+});
+
+test('wayHint gives nothing on a done line, or on a count-up line asking for the total, whichever way the hop points', () => {
+  const adding = { a: 47, b: 38, op: '+' };
+  const done = tryHop(tryHop(newLine(adding), 30, 77).line, 8, 85).line;
+  assert.ok(isDone(done));
+  const takingAway = { a: 73, b: 47, op: '-' };
+  let landed = newLine(takingAway, 'count-up');
+  for (const [size, to] of [[3, 50], [20, 70], [3, 73]]) landed = tryHop(landed, size, to).line;
+  assert.ok(isLanded(landed) && !isDone(landed));
+  for (const dir of [1, -1]) {
+    assert.equal(wayHint(adding, { line: done, dir, pending: null }), null, `done, dir ${dir}`);
+    assert.equal(wayHint(takingAway, { line: landed, dir, pending: null }), null, `asking for the total, dir ${dir}`);
+  }
+});
+
+test('wayHint gives each number line lesson\'s own line exactly when its step is wrong-way or past, over the seeded walks', () => {
+  const seen = new Set();
+  const agrees = (id, read) => (state) => {
+    const { problem: p } = LESSON_DATA[id];
+    const { step } = read(p, state);
+    const pointsAway = step === 'wrong-way' || step === 'past';
+    if (pointsAway) seen.add(`${id} ${step}`);
+    assert.equal(wayHint(p, state), pointsAway ? lessonLine(id, state) : null, `${id} ${step} at ${state.line.at}`);
+  };
+  randomWalks(ID, start, 'You did it! 34 + 25 = 59.', agrees(ID, numberLineStep));
+  randomWalks(BACK, backStart, 'You did it! 68 − 25 = 43.', agrees(BACK, numberLineStep));
+  upWalks(agrees(UP, countUpStep));
+  for (const id of [ID, BACK, UP]) {
+    for (const step of ['wrong-way', 'past']) assert.ok(seen.has(`${id} ${step}`), `the walks never reached ${id} ${step}`);
+  }
+});
+
+// The smallest hop that lands past the target, so the line reaches the past step, or null where every such hop leaves
+// the line.
+function hopPast(line, target) {
+  const dir = Math.sign(target - line.at);
+  const sizes = [1, 10, 100].flatMap((place) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => n * place)).sort((x, y) => x - y);
+  for (const size of sizes.filter((n) => n > Math.abs(target - line.at))) {
+    const r = tryHop(line, dir * size, line.at + dir * size);
+    if (r.ok) return r.line;
+  }
+  return null;
+}
+
+test('over 250 seeded problems, no hint gives the answer or a hop size: a count back or count on hint holds no digit, and a count-up hint names only a', () => {
+  const rng = seeded(482);
+  const said = new Set();
+  for (let i = 0; i < 250; i++) {
+    const p = generateProblem(1 + (i % 5), i % 2 === 0 ? '+' : '-', rng);
+    const lines = [['direct', newLine(p)], ...(p.op === '-' ? [['count-up', newLine(p, 'count-up')]] : [])];
+    for (const [mode, begin] of lines) {
+      const target = mode === 'count-up' ? p.a : solve(p);
+      for (const line of [begin, hopPast(begin, target)].filter(Boolean)) {
+        for (const dir of [1, -1]) {
+          for (const pending of [null, 1, 20]) {
+            const hint = wayHint(p, { line, dir, pending });
+            if (hint === null) continue;
+            said.add(hint);
+            const where = `${p.a} ${p.op} ${p.b} ${mode} at ${line.at}, dir ${dir}: "${hint}"`;
+            if (mode === 'direct') assert.doesNotMatch(hint, /\d/, where);
+            else assert.deepEqual(hint.match(/\d+/g) ?? [], hint.includes('past') ? [String(p.a)] : [], where);
+          }
+        }
+      }
+    }
+  }
+  assert.ok([...said].some((hint) => hint.startsWith('You hopped past')), 'no count-up past hint was checked');
+  for (const hint of [ADD_WRONG_WAY, TAKE_WRONG_WAY, UP_WRONG_WAY, TOO_FAR]) assert.ok(said.has(hint), `"${hint}" was never checked`);
 });
 
 test('finishing the count-up lesson survives a save', () => {

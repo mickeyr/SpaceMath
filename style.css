@@ -787,25 +787,25 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   gap: 8px;
   padding: 0 12px 12px;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto auto auto;
-  grid-template-areas: "line" "msg" "hops" "pad";
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-areas: "line" "msg" "pad";
 }
 
 .nl:has(.nl-modes) {
-  grid-template-rows: minmax(0, 1fr) auto auto auto auto;
-  grid-template-areas: "line" "modes" "msg" "hops" "pad";
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "line" "modes" "msg" "pad";
 }
 
 @media (orientation: landscape) {
   .nl {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: minmax(0, 1fr) auto auto;
-    grid-template-areas: "line pad" "msg pad" "hops pad";
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "line pad" "msg pad";
   }
 
   .nl:has(.nl-modes) {
-    grid-template-rows: minmax(0, 1fr) auto auto auto;
-    grid-template-areas: "line pad" "modes pad" "msg pad" "hops pad";
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    grid-template-areas: "line pad" "modes pad" "msg pad";
   }
 }
 
@@ -821,6 +821,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .nl-hop { fill: none; stroke: var(--hop); stroke-width: 6; stroke-linecap: round; }
 .nl-hop-label { fill: var(--hop); font-size: 32px; font-weight: 800; text-anchor: middle; }
 .nl-pending { fill: none; stroke: var(--gold); stroke-width: 5; stroke-dasharray: 12 10; }
+.nl-pending-head { fill: var(--gold); }
+.nl-way { fill: none; stroke: var(--gold); stroke-width: 6; stroke-linecap: round; }
+.nl-way-head { fill: var(--gold); }
 .nl-pending-label { fill: var(--gold); font-size: 32px; font-weight: 800; text-anchor: middle; }
 .nl-ship circle { fill: var(--gold); }
 .nl-ship path { fill: var(--warn); }
@@ -837,10 +840,30 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .nl-modes button { flex: 1; max-width: 300px; min-height: 56px; font-size: 22px; padding: 4px 10px; }
 
 .nl-hops { grid-area: hops; display: flex; justify-content: center; gap: 10px; }
-.nl-hops button { flex: 1; max-width: 140px; min-height: 64px; font-size: 28px; padding: 0 8px; }
+/* It stretches to the display's height in their shared row, and is never shorter than 44px. */
+.nl-hops button { flex: 1; max-width: 140px; min-height: 44px; font-size: 28px; padding: 0 8px; }
+/* Ringed in the message's colour while the hop goes the wrong way, inside its edge so nothing moves, and apart from the
+   gold focus ring outside it. */
+.nl-hops button.nl-nudge { box-shadow: inset 0 0 0 4px var(--warn); }
 
-.nl-pad { grid-area: pad; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.nl-prompt { margin: 0; font-size: 20px; text-align: center; max-width: calc(3 * var(--key) + 20px); }
+/* The hop button sits left of the display, in its row, so it is beside the number the child is choosing, with the
+   prompt above them and the keys below. The pad is only as wide as the keys, centred under the line. With the keypad's
+   box gone its dimming moves to the display and keys. */
+.nl-pad {
+  grid-area: pad;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "prompt prompt" "hops display" "keys keys";
+  align-content: start;
+  justify-self: center;
+}
+.nl .keypad { display: contents; }
+.nl .keypad[inert] > * { opacity: 0.35; }
+.nl .keypad-display { grid-area: display; align-self: center; }
+.nl .keypad-keys { grid-area: keys; }
+/* The prompt adds nothing to the pad's width, so the pad, and the keys in it, keep one width whatever the prompt says. */
+.nl-prompt { grid-area: prompt; contain: inline-size; margin: 0; font-size: 20px; text-align: center; max-width: calc(3 * var(--key) + 20px); }
 /* The prompt wraps onto a second line after the first hop, so two lines stay reserved and the keypad and the rows above it
    don't move. At 1.15 two lines of the 16px prompt fit in the height the wrapped prompt already took. Upright phones up to
    500px wide and sideways screens 360px tall and under have their own rules. On its side from 361px tall the pad column
@@ -853,6 +876,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 @media (orientation: landscape) and (min-height: 361px) and (max-height: 500px) {
   .nl .nl-pad { min-width: calc(3 * var(--key) + 20px); }
+  /* The longest advice about the hop's way takes two lines beside the pad, so two stay reserved. */
+  .nl .message { min-height: 2.6em; }
 }
 
 .keypad { display: flex; flex-direction: column; gap: 8px; }
@@ -1311,7 +1336,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   /* The drawn speaker stays small so the message line keeps its height, and this invisible layer around it still gives
      a finger the 44px the design asks for. */
   .message-line .speaker::before { content: ""; position: absolute; inset: -4px; }
-  .nl-hops button { min-height: 48px; font-size: 22px; }
+  .nl-hops button { font-size: 22px; }
   .nl-modes button { min-height: 44px; font-size: 18px; }
   .keypad-display { height: 40px; line-height: 40px; font-size: 30px; }
   .keypad-keys { gap: 6px; }
@@ -1429,10 +1454,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
      a finger the 44px the design asks for. */
   .nl .message-line .speaker::before { content: ""; position: absolute; inset: -2px; }
   .nl-modes button { min-height: 44px; font-size: 16px; line-height: 1.15; padding: 2px 8px; }
-  .nl-hops button { min-height: 48px; font-size: 22px; }
-  .nl-pad { gap: 4px; }
+  .nl-hops button { font-size: 22px; }
+  .nl-pad { gap: 6px; }
   .nl-prompt { font-size: 18px; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
-  .nl .keypad { gap: 6px; }
   .nl .keypad-display { height: 44px; line-height: 44px; font-size: 32px; }
   .nl .keypad-keys { gap: 6px; }
   .nl .key { font-size: 26px; }
@@ -1458,10 +1482,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   .nl:has(.nl-modes) .message-line .speaker { width: 40px; height: 40px; min-width: 0; min-height: 0; border-radius: 12px; position: relative; }
   .nl:has(.nl-modes) .message-line .speaker::before { content: ""; position: absolute; inset: -2px; }
   .nl:has(.nl-modes) .nl-modes button { min-height: 44px; font-size: 16px; line-height: 1.15; padding: 2px 8px; }
-  .nl:has(.nl-modes) .nl-hops button { min-height: 48px; font-size: 22px; }
-  .nl:has(.nl-modes) .nl-pad { gap: 4px; }
+  .nl:has(.nl-modes) .nl-hops button { font-size: 22px; }
+  .nl:has(.nl-modes) .nl-pad { gap: 6px; }
   .nl:has(.nl-modes) .nl-prompt { font-size: 18px; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
-  .nl:has(.nl-modes) .keypad { gap: 6px; }
   .nl:has(.nl-modes) .keypad-display { height: 44px; line-height: 44px; font-size: 32px; }
   .nl:has(.nl-modes) .keypad-keys { gap: 6px; }
   .nl:has(.nl-modes) .key { font-size: 26px; }
@@ -1552,7 +1575,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* With the problem on two lines, or with a lesson's row above the tool, four rows of keys leave the number line too little
    height, and none at all when taking away adds the Count back / Count up row. The keys go into two rows of six as in
-   break-apart, so the line gets it back. With the keypad's box gone its dimming moves to the display and keys.
+   break-apart, so the line gets it back. The prompt sits above the Hop button and the display, which share a row at
+   the right, over the last keys: at 320px wide the prompt beside them took three lines.
    On a phone narrower than 390px the keys shrink with the width so six still fit, and they stay at least 44px down to
    320px. From 733px tall four rows of keys leave the line its full height even with the problem on two lines, so the
    keys go back to four rows there. An upright phone from 450px to 500px tall gets the two rows too. An upright window
@@ -1564,9 +1588,7 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
   (orientation: portrait) and (min-width: 701px) and (max-width: 800px) and (max-height: 959px),
   (orientation: portrait) and (min-width: 801px) and (max-width: 833px) and (max-height: 967px) {
   .nl { --key: min(56px, calc((100vw - 54px) / 6)); }
-  .nl .nl-pad { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "prompt display" "keys keys"; }
-  .nl .keypad:not([hidden]) { display: contents; }
-  .nl .keypad[inert] > * { opacity: 0.35; }
+  .nl .nl-pad { gap: 6px; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "prompt prompt prompt" ". hops display" "keys keys keys"; justify-self: stretch; }
   .nl .nl-prompt { grid-area: prompt; max-width: none; }
   .nl .keypad-display { grid-area: display; width: calc(2 * var(--key)); }
   .nl .keypad-keys { grid-area: keys; grid-template-columns: repeat(6, var(--key)); justify-content: center; }
@@ -1609,13 +1631,15 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 /* In these ranges Count back and Count up share the message's line, so taking away keeps the line about as tall as
-   adding; a message only follows a wrong entry, never a mode tap, so the two buttons step aside while one shows and
-   keep their height, which leaves the keys where they are. The empty message line lets taps through to them rather
-   than the buttons being raised above it, which would paint them over the solved banner.
-   In these ranges Flip shares the prompt's row too, in adding, taking away and the lessons, so the line keeps its full
-   height when the problem takes two lines and the drawing never gets shorter as the window grows past 500px. Flip stays
-   44px, no taller than the prompt's two lines, so that row and the keys under it don't move. From 568px tall the
-   default rows already give the line its full height at every width from 320px to 500px, so there this stops at 567px.
+   adding; a message only follows a wrong entry or a hop pointing the wrong way, never a mode tap, so the two buttons
+   step aside while one shows and keep their height, which leaves the keys where they are. The empty message line lets
+   taps through to them rather than the buttons being raised above it, which would paint them over the solved banner.
+   In these ranges the Hop button shares the prompt's and the display's row, left of the prompt, in adding, taking away
+   and the lessons, so the line keeps its full height when the problem takes two lines and the drawing never gets
+   shorter as the window grows past 500px. It stays 44px tall, as tall as the display and no taller than the prompt's
+   two lines, so that row and the keys under it don't move. With 4px at its sides it is within 0.3px of the width of
+   the direction button before it, so the prompt keeps its width. From 568px tall the default rows already give the
+   line its full height at every width from 320px to 500px, so there this stops at 567px.
    An upright window from 501px to 833px wide gets this as far as it gets the two rows of keys, to the same heights. */
 @media (orientation: portrait) and (min-height: 450px) and (max-height: 500px), (max-width: 500px) and (min-height: 501px) and (max-height: 567px),
   (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 911px),
@@ -1631,11 +1655,12 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
     grid-template-areas: "line line line" "msg msg msg" "hops prompt display" "keys keys keys";
   }
   .nl .nl-pad { display: contents; }
-  .nl-hops button { min-height: 44px; }
+  .nl-hops { align-self: center; }
+  .nl-hops button { padding: 0 4px; }
 }
 
-/* On an upright window from 501px to 833px wide, Flip, the prompt and the display take only the keys' width, centred on
-   them, so Flip starts over the first key and the display ends over ✓. Across the full width the typed answer showed up
+/* On an upright window from 501px to 833px wide, the Hop button, the prompt and the display take only the keys' width,
+   centred on them, so the Hop button starts over the first key and the display ends over ✓. Across the full width the typed answer showed up
    to about 110px right of ✓, at 833x900. The line, the message and Count back / Count up keep the full width. */
 @media (orientation: portrait) and (min-width: 501px) and (max-width: 600px) and (max-height: 911px),
   (orientation: portrait) and (min-width: 601px) and (max-width: 700px) and (max-height: 935px),
@@ -1754,8 +1779,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 
 /* On its side 360px tall and under, the number line's prompt, display and four rows of keys beside the line pushed ✓ off
    the bottom, and the keys dropped when the prompt wrapped or the lesson line grew. So the keys go to the bottom right,
-   beside the line, and the prompt and display move into Flip's row, which keeps the keys put whatever the prompt or the
-   top line holds. With the keypad's box gone its dimming moves to the display and keys. */
+   beside the line, and the prompt and display move into the Hop button's row, which keeps the keys put whatever the
+   prompt or the top line holds. The button keeps 4px at its sides, as in the prompt-row layouts, and is 44px tall, so
+   the message line takes the 4px it gives back: the longest advice about the hop's way takes two lines at 16px there. */
 @media (orientation: landscape) and (max-height: 360px) {
   .nl {
     padding-bottom: 8px;
@@ -1767,8 +1793,10 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
     grid-template-rows: minmax(0, 1fr) auto auto auto;
     grid-template-areas: "line line line keys" "modes modes modes keys" "msg msg msg keys" "hops prompt display keys";
   }
-  .nl .nl-pad, .nl .keypad { display: contents; }
-  .nl .keypad[inert] > * { opacity: 0.35; }
+  .nl .nl-pad { display: contents; }
+  .nl-hops { align-self: center; }
+  .nl-hops button { padding: 0 4px; }
+  .nl .message { font-size: 16px; line-height: 1.25; min-height: 2.5em; }
   .nl .nl-prompt { grid-area: prompt; max-width: none; align-self: center; }
   .nl .keypad-display { grid-area: display; width: calc(2 * var(--key)); align-self: center; }
   .nl .keypad-keys { grid-area: keys; align-self: end; }

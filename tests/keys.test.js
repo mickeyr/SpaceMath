@@ -57,6 +57,15 @@ test("Enter on the keypad's own digit or delete key checks the answer", () => {
   assert.equal(keypadKey({ key: 'Enter', ctrlKey: true }, { tagName: 'BUTTON' }, true, true), null);
 });
 
+test('Enter on a control that shares the keypad\'s Enter, such as the Hop button, checks the answer, but not a held Enter or Space', () => {
+  const hop = { tagName: 'BUTTON' };
+  assert.equal(keypadKey({ key: 'Enter' }, hop, true, false, true), 'enter');
+  assert.equal(keypadKey({ key: 'Enter', repeat: true }, hop, true, false, true), null);
+  assert.equal(keypadKey({ key: ' ' }, hop, true, false, true), null);
+  assert.equal(keypadKey({ key: 'Enter', metaKey: true }, hop, true, false, true), null);
+  assert.equal(keypadKey({ key: 'Enter' }, hop, false, false, true), null);
+});
+
 test('a digit and Backspace still act while a button has focus', () => {
   const button = { tagName: 'BUTTON' };
   assert.equal(keypadKey({ key: '5' }, button, true), '5');

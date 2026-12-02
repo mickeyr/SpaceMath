@@ -28,8 +28,8 @@ export const LESSON_DATA = deepFreeze({
       land: ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
       'land-back': ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
       next: ({ hop }) => `Now hop ${hop}.`,
-      'wrong-way': () => 'To add, hop to the right. Tap Flip.',
-      past: () => 'You hopped too far. Tap Flip to hop back.',
+      'wrong-way': () => 'To add, hop to the right. Tap Hop to turn around.',
+      past: () => 'You hopped too far. Tap Hop to hop back.',
       done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
     },
   },
@@ -41,8 +41,8 @@ export const LESSON_DATA = deepFreeze({
       land: ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
       'land-back': ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
       next: ({ hop }) => `Now hop ${hop}.`,
-      'wrong-way': () => 'To take away, hop to the left. Tap Flip.',
-      past: () => 'You hopped too far. Tap Flip to hop back.',
+      'wrong-way': () => 'To take away, hop to the left. Tap Hop to turn around.',
+      past: () => 'You hopped too far. Tap Hop to hop back.',
       done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
     },
   },
@@ -55,8 +55,8 @@ export const LESSON_DATA = deepFreeze({
       land: ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
       'land-back': ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
       next: ({ hop }) => `Now hop ${hop}.`,
-      'wrong-way': () => 'To count up, hop to the right. Tap Flip.',
-      past: ({ a }) => `You hopped past ${a}. Tap Flip to hop back.`,
+      'wrong-way': () => 'To count up, hop to the right. Tap Hop to turn around.',
+      past: ({ a }) => `You hopped past ${a}. Tap Hop to hop back.`,
       total: ({ a }) => `You got to ${a}! Add up your hops. How far did you go?`,
       done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
     },
@@ -293,6 +293,15 @@ export function lessonLine(id, state) {
     throw new Error(`Lesson "${id}" has no line for step "${values.step}": add one to its lines in LESSON_DATA.`);
   }
   return lesson.lines[values.step](values);
+}
+
+// The number line points at its direction button with the lessons' own rule and words, in any problem, so the advice
+// outside a lesson never differs from what the lesson says.
+export function wayHint(problem, { line, dir, pending }) {
+  const countingUp = line.mode === 'count-up';
+  const values = (countingUp ? countUpStep : numberLineStep)(problem, { line, dir, pending });
+  if (values.step !== 'wrong-way' && values.step !== 'past') return null;
+  return LESSON_DATA[countingUp ? 'numberline:countup' : `numberline:${problem.op}`].lines[values.step](values);
 }
 
 export function finishLesson(progress, id) {

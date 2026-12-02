@@ -111,7 +111,13 @@ Modes do not know which tool is in use.
   from the smaller number is a later option.)*
 - Big jumps are the norm: `87 − 23` is `−20` then `−3`.
 - He may jump past the answer and come back: `73 − 47` is `−50` then `+3`.
-  A Flip button switches hop direction at any time, in either operation.
+  A Hop button beside the typed number shows the next hop's direction with
+  an arrow (`Hop →` or `← Hop`) and switches it at any time, in either
+  operation. A gold arrow on the line rises from where he is and curves the
+  way the next hop goes, so a tap visibly turns it around. When the direction
+  points away from the answer, or he has hopped past it, the Hop button is
+  ringed and, outside a lesson, the message line says why. It is advice, never
+  a refusal: every hop is still allowed.
   Hops must stay between 0 and 999.
 - Line rescales to fit the problem.
 

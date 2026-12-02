@@ -914,9 +914,10 @@ function play(toolId, problem, next, { lesson = null, mode = 'direct', home = sh
   }
 
   showStats();
-  // A lesson teaches one method, so the number line may not switch to another during it.
+  // A lesson teaches one method, so the number line may not switch to another during it, and the lesson row already
+  // says when the hop goes the wrong way, so the number line's message line doesn't say it again.
   unmount = TOOLS[toolId].mount(area, shown, {
-    onSolved: solved, onStep, mode: startMode, onMode, canChooseMode: lesson === null,
+    onSolved: solved, onStep, mode: startMode, onMode, canChooseMode: lesson === null, hintWay: lesson === null,
   });
 }
 

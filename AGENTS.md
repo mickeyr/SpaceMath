@@ -60,9 +60,12 @@ A hardware keyboard's digit keys, Backspace and Enter act on the one usable
 keypad on the page (no `hidden` or `inert` attribute on itself or an ancestor),
 through `keypadKey` in `src/keys.js` and the single page-wide listener in
 `src/ui/keypad.js`. Enter on the keypad's own digit or ⌫ key checks the answer
-like ✓ (Space still presses that key); on any other focused button or link Enter
-is left to it. No key acts with Ctrl, Alt or Command held or with focus in a
-text field.
+like ✓ (Space still presses that key). A control given `shareEnter` from
+`src/ui/keypad.js`, such as the number line's Hop button, keeps focus while the
+child types, so Enter on it checks a typed number like ✓ and, with nothing
+typed, presses it; its held Enter presses it once. On any other focused button
+or link Enter is left to it. No key acts with Ctrl, Alt or Command held or with
+focus in a text field.
 The disk table's keyboard and switch controls come from `diskControls` and
 `moveDisk` in `src/disks.js`; they are hidden until one has focus. Where a
 column fits two side by side they then show over their columns; otherwise only
@@ -166,6 +169,16 @@ and is pinned by `tests/breakapart-view.test.js` and `tests/bonds-view.test.js`.
 The labels above the number line's hops are placed by `hopLabels` in
 `src/ui/numberline-view.js`, which moves a colliding label up, or sideways over
 its own arc, and its boxes assume the 32px `.nl-hop-label` font.
+The number line's direction button takes its face, name and spoken words from
+`hopWay` in `src/ui/numberline-view.js`. It sits in `.nl-pad`, in the typed
+number display's row, left of the display, in every layout. It is made once,
+so a press keeps focus on it, and each press is announced through
+`#announcer`. It shares the keypad's Enter (`shareEnter`): with a number typed
+Enter checks it, and a held Enter turns the hop around once. The gold arrow on the line comes from `wayArrow`, and the head
+on a pending hop from `arrowHead`. `wayHint` in `src/lessons.js` reads the
+lessons' own wrong-way and past steps and words, and gives both the button's
+ring (`nl-nudge`) and, outside a lesson (the view's `hintWay` option), the
+message line's words.
 Mine deals through `dealProblem`, and which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 The method buttons' names are `METHOD_LABELS` in `src/mine.js`, so a new tool

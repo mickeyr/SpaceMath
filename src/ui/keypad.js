@@ -18,12 +18,14 @@ function onKeydown(event) {
   const keypad = [...document.querySelectorAll('.keypad')].find((k) => k.closest('[hidden], [inert]') === null);
   const active = document.activeElement;
   const onKey = Boolean(keypad?.contains(active) && active.matches('.key-digit, .key-back'));
-  const pressed = keypadKey(event, active, Boolean(keypad), onKey);
+  const shares = Boolean(active?.matches?.('[data-keypad-enter]'));
+  const pressed = keypadKey(event, active, Boolean(keypad), onKey, shares);
   if (pressed === null) return;
   const { typeDigit, deleteLast, enter } = actions.get(keypad);
   if (pressed === 'back') deleteLast();
   else if (pressed === 'enter') {
-    // On a focused key an unused Enter is still prevented, or the key would take it as a press.
+    // On a focused key an unused Enter is still prevented, or the key would take it as a press. On a control that shares
+    // Enter, an unused Enter is left to the control, so with nothing typed it presses it.
     if (!enter() && !onKey) return;
   } else typeDigit(pressed);
   event.preventDefault();
@@ -32,6 +34,16 @@ function onKeydown(event) {
 // Enter clicks a button on every key-down, and ✓ hands focus to 1, so a held Enter's repeats would type 1s.
 export function heldEnter(event) {
   return event.key === 'Enter' && event.repeat === true;
+}
+
+// For a control beside the keypad that keeps focus while the child types, such as the number line's Hop button. Enter on
+// it checks a typed number as ✓ would, and with nothing typed is left to the control. A held Enter's repeats are
+// cancelled, as the control would take each one as a press.
+export function shareEnter(control) {
+  control.setAttribute('data-keypad-enter', '');
+  control.addEventListener('keydown', (event) => {
+    if (heldEnter(event)) event.preventDefault();
+  });
 }
 
 export function createKeypad({ onSubmit, maxDigits = 3 }) {

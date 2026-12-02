@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sizePrompt, lineScale, hopLabels } from '../src/ui/numberline-view.js';
+import { sizePrompt, lineScale, hopLabels, hopWay, arrowHead, wayArrow } from '../src/ui/numberline-view.js';
 
 for (const [dir, sign] of [[1, '+'], [-1, '−']]) {
   test(`the size prompt for dir ${dir} joins ${sign} to "hop" with a no-break space`, () => {
@@ -150,11 +150,127 @@ for (const size of [1, 10]) {
 }
 
 for (const size of [400, 100]) {
-  test(`flipping back over a hop of ${size} keeps the two labels apart`, () => {
+  test(`turning back over a hop of ${size} keeps the two labels apart`, () => {
     const arcs = run(703, [703 - size, `−${size}`], [703, `+${size}`]);
     const boxes = hopLabels(arcs, x);
     assertNoOverlaps(boxes);
     assertOverOwnArcs(arcs, boxes);
     assertMovedLabelsClearOfArcs(arcs, boxes);
+  });
+}
+
+test('hopWay words each direction, with the arrow on the side it points to and only in the face', () => {
+  assert.deepEqual(hopWay(1), { face: 'Hop →', name: 'Hop right. Tap to hop left.', said: 'Next hop goes right.' });
+  assert.deepEqual(hopWay(-1), { face: '← Hop', name: 'Hop left. Tap to hop right.', said: 'Next hop goes left.' });
+  const chars = (text) => [...text.replace(/[←→]/, '')].sort().join('');
+  assert.equal(chars(hopWay(1).face), chars(hopWay(-1).face));
+  for (const dir of [1, -1]) {
+    const { face, name, said } = hopWay(dir);
+    assert.equal(face.match(/ /g).length, 1, 'one no-break space between the word and the arrow');
+    assert.ok(!face.includes(' '), 'no breaking space in the face');
+    assert.match(face, dir > 0 ? /^Hop →$/ : /^← Hop$/);
+    for (const words of [name, said]) assert.doesNotMatch(words, /[←→⇄]/);
+  }
+});
+
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+const unit = ([fx, fy], [tx, ty]) => {
+  const length = Math.hypot(tx - fx, ty - fy);
+  return [(tx - fx) / length, (ty - fy) / length];
+};
+
+// The head's tip is the given point, its axis runs from the middle of its back edge to the tip along control → tip, and
+// it is at least 28 units long.
+function assertHeadAlong(head, control, tip) {
+  assert.equal(head.length, 3);
+  assert.deepEqual(head[0], tip);
+  const back = [(head[1][0] + head[2][0]) / 2, (head[1][1] + head[2][1]) / 2];
+  const [ux, uy] = unit(control, tip);
+  const [ax, ay] = unit(back, tip);
+  assert.ok(near(ux, ax) && near(uy, ay), `the head points along ${[ax, ay]}, not ${[ux, uy]}`);
+  assert.ok(Math.hypot(tip[0] - back[0], tip[1] - back[1]) >= 28, 'the head is under 28 units long');
+}
+
+test('arrowHead puts its tip on the given point and points along control → tip', () => {
+  assertHeadAlong(arrowHead([0, 0], [100, 0]), [0, 0], [100, 0]);
+  assertHeadAlong(arrowHead([300, 50], [250, 200]), [300, 50], [250, 200]);
+  // A pending hop's head, as drawing() makes it: from its control point at the arc's middle to its landing on the axis.
+  for (const [from, to] of [[266, 466], [703, 503]]) {
+    const x1 = x(from);
+    const x2 = x(to);
+    const control = [(x1 + x2) / 2, BASE - 2 * Math.min(110, 24 + Math.abs(x2 - x1) * 0.6)];
+    const head = arrowHead(control, [x2, BASE]);
+    assertHeadAlong(head, control, [x2, BASE]);
+    assert.equal(Math.sign(x2 - (head[1][0] + head[2][0]) / 2), Math.sign(to - from), `the head of ${from} → ${to} points back`);
+  }
+});
+
+// The curve and the filled head, sampled densely, so a box any of them crosses holds at least one sample.
+function arrowSamples({ from, control, to, head }) {
+  const points = [];
+  for (let k = 0; k <= 400; k++) {
+    const t = k / 400;
+    points.push([0, 1].map((i) => (1 - t) ** 2 * from[i] + 2 * (1 - t) * t * control[i] + t ** 2 * to[i]));
+  }
+  const [a, b, c] = head;
+  for (let i = 0; i <= 40; i++) {
+    for (let j = 0; i + j <= 40; j++) points.push([0, 1].map((n) => a[n] + (i / 40) * (b[n] - a[n]) + (j / 40) * (c[n] - a[n])));
+  }
+  return points;
+}
+
+const inBox = (box, gap = 0) => ([px, py]) => px > box.left - gap && px < box.right + gap && py > box.top - gap && py < box.bottom + gap;
+// The current number is drawn at 40px under the line, at BASE + 52.
+const nowBox = (at) => {
+  const half = (String(at).length * 0.7 * 40) / 2;
+  return { left: x(at) - half, right: x(at) + half, top: BASE + 52 - 30, bottom: BASE + 52 };
+};
+
+function assertWayArrow(arrow, at, dir) {
+  const { from, control, to } = arrow;
+  assert.ok(Math.abs(from[0] - x(at)) <= 20, `starts ${from[0] - x(at)} across from the ship`);
+  assert.ok(from[1] >= BASE - 50 && from[1] <= BASE - 34, `starts at ${from[1]}`);
+  assert.equal(Math.sign(to[0] - from[0]), dir);
+  assert.ok(control[1] < from[1], 'the curve rises');
+  assertHeadAlong(arrow.head, control, to);
+  const samples = arrowSamples(arrow);
+  assert.ok(samples.every(([px, py]) => px >= 0 && px <= 1000 && py >= 0 && py <= 240), 'part of the arrow leaves the drawing');
+  assert.ok(!samples.some(inBox(nowBox(at), 3)), 'the arrow comes within 3 units of the current number');
+}
+
+test('wayArrow adding at the start rises from the ship and curves right at least 100 units', () => {
+  const arrow = wayArrow(x, 266, 1, { goal: null, label: null });
+  assertWayArrow(arrow, 266, 1);
+  assert.ok(arrow.to[0] - arrow.from[0] >= 100);
+});
+
+test('wayArrow turned left at the left end of the line is shortened, never flipped, and stays in the drawing', () => {
+  const arrow = wayArrow(x, 266, -1, { goal: null, label: null });
+  assertWayArrow(arrow, 266, -1);
+  assert.ok(Math.min(...arrowSamples(arrow).map(([px]) => px)) >= 0);
+});
+
+test('wayArrow taking away turned right at the right end of the line is shortened, never flipped, and stays in the drawing', () => {
+  const arrow = wayArrow(x, 703, 1, { goal: null, label: null });
+  assertWayArrow(arrow, 703, 1);
+  assert.ok(Math.max(...arrowSamples(arrow).map(([px]) => px)) <= 1000);
+});
+
+test('wayArrow counting up with the goal close by in its direction stays 3 units clear of the goal ring', () => {
+  for (const [at, goal] of [[700, 703], [702, 703], [690, 703], [266, 269]]) {
+    const arrow = wayArrow(x, at, 1, { goal, label: null });
+    assertWayArrow(arrow, at, 1);
+    const ring = { left: x(goal) - 25, right: x(goal) + 25, top: BASE - 25, bottom: BASE + 25 };
+    assert.ok(!arrowSamples(arrow).some(inBox(ring, 3)), `at ${at} the arrow comes within 3 units of the ring around ${goal}`);
+  }
+});
+
+for (const [size, text] of [[400, '−400'], [1, '−1']]) {
+  test(`wayArrow turning back after 703 ${text} stays clear of that hop's label`, () => {
+    const at = 703 - size;
+    const [label] = hopLabels(run(703, [at, text]), x);
+    const arrow = wayArrow(x, at, 1, { goal: null, label });
+    assertWayArrow(arrow, at, 1);
+    assert.ok(!arrowSamples(arrow).some(inBox(label)), `the arrow crosses the label at ${JSON.stringify(label)}`);
   });
 }

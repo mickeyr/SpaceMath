@@ -734,7 +734,7 @@ function lastValue(selector, property, width, height) {
   return value;
 }
 
-test('Flip shares the prompt\'s row on an upright phone 450-567px tall, so the line never gets shorter as the window grows past 500px', () => {
+test('the Hop button shares the prompt\'s row on an upright phone 450-567px tall, so the line never gets shorter as the window grows past 500px', () => {
   const rows = '"line line line" "msg msg msg" "hops prompt display" "keys keys keys"';
   for (const [width, height] of [[320, 450], [390, 500], [320, 501], [390, 501], [500, 501], [344, 534], [430, 567], [500, 567]]) {
     for (const selector of ['.nl', '.nl:has(.nl-modes)']) {
@@ -749,7 +749,37 @@ test('Flip shares the prompt\'s row on an upright phone 450-567px tall, so the l
     }
   }
   const placements = mediaRules(css).filter(({ body }) => body.replace(/\s+/g, ' ').includes(`grid-template-areas: ${rows}`));
-  assert.equal(placements.length, 1, `${placements.length} rules place Flip in the prompt's row`);
+  assert.equal(placements.length, 1, `${placements.length} rules place the Hop button in the prompt's row`);
+});
+
+// The rows of a grid-template-areas value, each as its list of area names.
+const areaRows = (areas) => [...(areas ?? '').matchAll(/"([^"]*)"/g)].map(([, row]) => row.trim().split(/\s+/));
+
+// The grid that places the number line's display: the pad's own, or .nl's where the pad is display: contents. The pad's
+// rules either name it inside .nl or stand alone, and the one inside .nl wins wherever it gives a value.
+function displayGrid(tool, width, height) {
+  const pad = (property) => lastValue('.nl .nl-pad', property, width, height) ?? lastValue('.nl-pad', property, width, height);
+  return pad('display') === 'contents' ? lastValue(tool, 'grid-template-areas', width, height) : pad('grid-template-areas');
+}
+
+test('the Hop button sits in the display\'s row, left of it, in every number line layout, and .nl keeps no row of its own for it', () => {
+  for (const [width, height] of [[390, 844], [768, 1024], [390, 760], [390, 640], [320, 568], [320, 480], [390, 540], [600, 900],
+    [568, 320], [640, 360], [568, 361], [844, 390], [800, 520], [1024, 768], [1280, 800], [820, 1180], [1180, 820], [390, 470],
+    [430, 567], [700, 935], [833, 967], [834, 968], [740, 360], [667, 375], [1280, 557]]) {
+    for (const tool of ['.nl', '.nl:has(.nl-modes)']) {
+      const at = `${tool} at ${width}x${height}`;
+      const rows = areaRows(displayGrid(tool, width, height));
+      const row = rows.find((names) => names.includes('display'));
+      assert.ok(row, `no row holds the display ${at}`);
+      assert.ok(row.includes('hops'), `the display's row ${row.join(' ')} has no hops ${at}`);
+      assert.ok(row.lastIndexOf('hops') < row.indexOf('display'), `hops is not left of the display ${at}`);
+      const pad = lastValue('.nl .nl-pad', 'display', width, height) ?? lastValue('.nl-pad', 'display', width, height);
+      if (pad !== 'contents') {
+        const own = areaRows(lastValue(tool, 'grid-template-areas', width, height)).flat();
+        assert.ok(!own.includes('hops'), `${tool} keeps a hops row beside the pad's grid ${at}`);
+      }
+    }
+  }
 });
 
 test('on its side up to 600px wide the disk table keeps its full height beside the open keypad, with the keys in two rows of six beside it', () => {
@@ -1252,7 +1282,7 @@ test('on an upright window over 600px wide and up to 655px tall break apart and 
   }
 });
 
-test('an upright window 501-833px wide gets the short-phone number line, with Flip in the prompt\'s row and two rows of six keys, up to each width step\'s bound', () => {
+test('an upright window 501-833px wide gets the short-phone number line, with the Hop button in the prompt\'s row and two rows of six keys, up to each width step\'s bound', () => {
   const rows = '"line line line" "msg msg msg" "hops prompt display" "keys keys keys"';
   const compact = (width, height) => ['.nl', '.nl:has(.nl-modes)']
     .every((selector) => lastValue(selector, 'grid-template-areas', width, height) === rows)
@@ -1271,7 +1301,7 @@ test('an upright window 501-833px wide gets the short-phone number line, with Fl
   }
 });
 
-test('on an upright window 501-833px wide Flip, the prompt and the display take only the keys\' width, centred on them, up to each width step\'s bound', () => {
+test('on an upright window 501-833px wide the Hop button, the prompt and the display take only the keys\' width, centred on them, up to each width step\'s bound', () => {
   // Half of what .nl's content (the window less its 12px sides) leaves beside six keys and their five 6px gaps.
   const margin = 'calc((100vw - 24px - (6 * var(--key) + 30px)) / 2)';
   for (const [width, height] of [[501, 700], [501, 911], [600, 750], [600, 911], [601, 800], [601, 935], [700, 800], [700, 935],
