@@ -20,10 +20,10 @@ const METHODS = {
 
 // The name on each method's button: a new tool adds its label here.
 export const METHOD_LABELS = Object.freeze({
-  numberline: 'Number line',
-  disks: 'Disk table',
+  numberline: 'Open number line',
+  disks: 'Place value disks',
   breakapart: 'Break apart',
-  bonds: 'Number bonds',
+  bonds: 'Number bond',
 });
 
 const checkMethod = (method) => {

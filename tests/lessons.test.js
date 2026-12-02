@@ -916,6 +916,13 @@ for (const [id, expected] of [[NB, { a: 38, b: 25, op: '+' }], [NB_TAKE, { a: 52
   });
 }
 
+test('Show me how replays the taking away lesson for a take from a ten and a take from a hundred alike', () => {
+  for (const [a, b] of [[52, 17], [145, 94], [145, 98], [143, 60], [145, 89]]) {
+    assert.equal(lessonFor('bonds', { a, b, op: '-' }), NB_TAKE, `${a} − ${b}`);
+  }
+  assert.deepEqual(LESSON_DATA[NB_TAKE].problem, { a: 52, b: 17, op: '-' });
+});
+
 test('number bonds on script: 38 + 25 fills 2, 23, 40, 63 with one line at each count', () => {
   const all = bonds(nbProblem);
   assert.deepEqual(all.at(-1).filled, [2, 23, 40, 63]);

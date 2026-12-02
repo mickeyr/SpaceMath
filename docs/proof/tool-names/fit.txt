@@ -1,0 +1,322 @@
+Tool names: do the screens that name a tool still fit?
+
+Measured in headless Chromium (Playwright, SF Pro Rounded installed) at each viewport, on origin/main 61c7a59
+("before": "Number line", "Disk table", "Break apart", "Number bonds") and on this branch ("after": "Open number line",
+"Place value disks", "Break apart", "Number bond"). Each row is a fresh page with a save set in localStorage.
+Screens:
+  mine                 Mine's method screen ("How will you solve it?"), reached Start > Play > Mine.
+  practice             Practice, reached Start > Play > Practice.
+  ready nl:-           the tutorial ready screen for numberline:- (story line), a save on the Moon with numberline:+ done.
+  ready countup story  the ready screen for numberline:countup with its story line, a save whose farthest place is Mars.
+  ready countup plain  the same lesson with the plain count-up line, a save that has reached Psyche.
+  mine refusal         Mine on the Moon at level 3 with Math.random seeded so before and after deal the same problem,
+                       then the fourth method button (Number bonds / Number bond) pressed: "50 rounds up to 100, and
+                       62 is not bigger. Try another way."
+  grown-ups            the grown-ups page, every card heading and every link.
+Columns:
+  rows       how many rows the four tool buttons take (mine and practice only).
+  font       the smallest font size among the labels checked: the tool buttons; the ready line; the refusal line;
+             the card headings and link texts.
+  split      YES when any word of those labels takes more than one line box (a break inside a word, hyphens included).
+  spill      YES when any label's text reaches outside its button (or card), or a button is wider than the window.
+  <44px      how many choice, speaker and Start buttons are under 44px wide or tall.
+  on-screen  every button checked lies inside the window with no scrolling: the four method buttons (mine, mine
+             refusal), Start (practice), the speaker button and Start (ready screens); n/a on the grown-ups page,
+             which is a long page that scrolls.
+  sideways   YES when the page or the screen's own scroller can scroll sideways.
+  lines      how many lines each label takes, in order (tool buttons: open number line, disks, break apart, bonds).
+
+Result: no after row breaks a word, has a label under 14px, spills, has a target under 44px, scrolls sideways, or has
+a button off screen where its before row had it on screen. Practice's Start is off screen before and after at 320x450,
+320x568 and on the five sideways phones (568x320 to 844x390); everywhere else it is on screen in both. The tool row
+now takes 2 rows where it took 3 at 320px wide, and 2 where it took 1 at 844x390 and 820x1180 (Mine's buttons stay on
+screen at both, and so does Start at 820x1180; it is off screen at 844x390 before and after).
+The grown-ups before rows at 320-390px wide show a split: the headings "Break apart (two-digit)" and "(three-digit)"
+broke after "two-" and "three-". Balanced, they now break before the bracket, and "Open number line" takes two lines
+at 320px ("Open" / "number line").
+
+== Requirement 9 sizes ==
+size      screen               side    rows   font  split  spill  <44px  on-screen  sideways  lines per label
+320x450   mine                 before    3   22px  no     no         0  yes        no        1,1,1,1
+320x450   mine                 after     2   22px  no     no         0  yes        no        2,2,1,2
+320x450   practice             before    3   22px  no     no         0  NO         no        1,1,1,1
+320x450   practice             after     2   22px  no     no         0  NO         no        2,2,1,2
+320x450   ready nl:-           before    -   20px  no     no         0  yes        no        4
+320x450   ready nl:-           after     -   20px  no     no         0  yes        no        4
+320x450   ready countup story  before    -   20px  no     no         0  yes        no        4
+320x450   ready countup story  after     -   20px  no     no         0  yes        no        4
+320x450   ready countup plain  before    -   20px  no     no         0  yes        no        2
+320x450   ready countup plain  after     -   20px  no     no         0  yes        no        3
+320x450   mine refusal         before    -   20px  no     no         0  yes        no        3
+320x450   mine refusal         after     -   20px  no     no         0  yes        no        3
+320x450   grown-ups            before    -   18px  YES    no         0  n/a        no        1,2,2,1,2,2,2,1,2,2,2,1,1,2,2,1,2,2,1,2,2
+320x450   grown-ups            after     -   18px  no     no         0  n/a        no        2,2,2,1,2,2,2,1,2,2,2,1,1,2,2,1,2,2,1,2,2
+320x568   mine                 before    3   22px  no     no         0  yes        no        1,1,1,1
+320x568   mine                 after     2   22px  no     no         0  yes        no        2,2,1,2
+320x568   practice             before    3   22px  no     no         0  NO         no        1,1,1,1
+320x568   practice             after     2   22px  no     no         0  NO         no        2,2,1,2
+320x568   ready nl:-           before    -   20px  no     no         0  yes        no        4
+320x568   ready nl:-           after     -   20px  no     no         0  yes        no        4
+320x568   ready countup story  before    -   20px  no     no         0  yes        no        4
+320x568   ready countup story  after     -   20px  no     no         0  yes        no        4
+320x568   ready countup plain  before    -   20px  no     no         0  yes        no        2
+320x568   ready countup plain  after     -   20px  no     no         0  yes        no        3
+320x568   mine refusal         before    -   20px  no     no         0  yes        no        3
+320x568   mine refusal         after     -   20px  no     no         0  yes        no        3
+320x568   grown-ups            before    -   18px  YES    no         0  n/a        no        1,2,2,1,2,2,2,1,2,2,2,1,1,2,2,1,2,2,1,2,2
+320x568   grown-ups            after     -   18px  no     no         0  n/a        no        2,2,2,1,2,2,2,1,2,2,2,1,1,2,2,1,2,2,1,2,2
+360x640   mine                 before    2   22px  no     no         0  yes        no        1,1,1,1
+360x640   mine                 after     2   22px  no     no         0  yes        no        2,2,1,1
+360x640   practice             before    2   22px  no     no         0  yes        no        1,1,1,1
+360x640   practice             after     2   22px  no     no         0  yes        no        2,2,1,1
+360x640   ready nl:-           before    -   20px  no     no         0  yes        no        4
+360x640   ready nl:-           after     -   20px  no     no         0  yes        no        4
+360x640   ready countup story  before    -   20px  no     no         0  yes        no        3
+360x640   ready countup story  after     -   20px  no     no         0  yes        no        3
+360x640   ready countup plain  before    -   20px  no     no         0  yes        no        2
+360x640   ready countup plain  after     -   20px  no     no         0  yes        no        2
+360x640   mine refusal         before    -   20px  no     no         0  yes        no        2
+360x640   mine refusal         after     -   20px  no     no         0  yes        no        2
+360x640   grown-ups            before    -   18px  YES    no         0  n/a        no        1,2,2,1,2,2,2,1,2,2,2,1,1,2,2,1,2,2,1,2,2
+360x640   grown-ups            after     -   18px  no     no         0  n/a        no        1,2,2,1,2,2,2,1,2,2,2,1,1,2,2,1,2,2,1,2,2
+375x667   mine                 before    2   22px  no     no         0  yes        no        1,1,1,1
+375x667   mine                 after     2   22px  no     no         0  yes        no        2,2,1,1
+375x667   practice             before    2   22px  no     no         0  yes        no        1,1,1,1
+375x667   practice             after     2   22px  no     no         0  yes        no        2,2,1,1
+375x667   ready nl:-           before    -   20px  no     no         0  yes        no        3
+375x667   ready nl:-           after     -   20px  no     no         0  yes        no        3
+375x667   ready countup story  before    -   20px  no     no         0  yes        no        3
+375x667   ready countup story  after     -   20px  no     no         0  yes        no        3
+375x667   ready countup plain  before    -   20px  no     no         0  yes        no        2
+375x667   ready countup plain  after     -   20px  no     no         0  yes        no        2
+375x667   mine refusal         before    -   20px  no     no         0  yes        no        2
+375x667   mine refusal         after     -   20px  no     no         0  yes        no        2
+375x667   grown-ups            before    -   18px  YES    no         0  n/a        no        1,1,2,1,2,1,2,1,2,1,2,1,1,1,2,1,2,1,1,2,1
+375x667   grown-ups            after     -   18px  no     no         0  n/a        no        1,1,2,1,2,1,2,1,2,1,2,1,1,1,2,1,1,1,1,2,1
+390x844   mine                 before    2   22px  no     no         0  yes        no        1,1,1,1
+390x844   mine                 after     2   22px  no     no         0  yes        no        2,2,1,1
+390x844   practice             before    2   22px  no     no         0  yes        no        1,1,1,1
+390x844   practice             after     2   22px  no     no         0  yes        no        2,2,1,1
+390x844   ready nl:-           before    -   20px  no     no         0  yes        no        3
+390x844   ready nl:-           after     -   20px  no     no         0  yes        no        3
+390x844   ready countup story  before    -   20px  no     no         0  yes        no        3
+390x844   ready countup story  after     -   20px  no     no         0  yes        no        3
+390x844   ready countup plain  before    -   20px  no     no         0  yes        no        2
+390x844   ready countup plain  after     -   20px  no     no         0  yes        no        2
+390x844   mine refusal         before    -   20px  no     no         0  yes        no        2
+390x844   mine refusal         after     -   20px  no     no         0  yes        no        2
+390x844   grown-ups            before    -   18px  YES    no         0  n/a        no        1,1,1,1,2,1,1,1,2,1,1,1,1,1,1,1,2,1,1,2,1
+390x844   grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,2,1,1,1,2,1,1,1,1,1,1,1,1,1,1,2,1
+430x932   mine                 before    2   22px  no     no         0  yes        no        1,1,1,1
+430x932   mine                 after     2   22px  no     no         0  yes        no        1,1,1,1
+430x932   practice             before    2   22px  no     no         0  yes        no        1,1,1,1
+430x932   practice             after     2   22px  no     no         0  yes        no        1,1,1,1
+430x932   ready nl:-           before    -   20px  no     no         0  yes        no        3
+430x932   ready nl:-           after     -   20px  no     no         0  yes        no        3
+430x932   ready countup story  before    -   20px  no     no         0  yes        no        3
+430x932   ready countup story  after     -   20px  no     no         0  yes        no        3
+430x932   ready countup plain  before    -   20px  no     no         0  yes        no        2
+430x932   ready countup plain  after     -   20px  no     no         0  yes        no        2
+430x932   mine refusal         before    -   20px  no     no         0  yes        no        2
+430x932   mine refusal         after     -   20px  no     no         0  yes        no        2
+430x932   grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1
+430x932   grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1
+500x1000  mine                 before    2   22px  no     no         0  yes        no        1,1,1,1
+500x1000  mine                 after     2   22px  no     no         0  yes        no        1,1,1,1
+500x1000  practice             before    2   22px  no     no         0  yes        no        1,1,1,1
+500x1000  practice             after     2   22px  no     no         0  yes        no        1,1,1,1
+500x1000  ready nl:-           before    -   20px  no     no         0  yes        no        2
+500x1000  ready nl:-           after     -   20px  no     no         0  yes        no        2
+500x1000  ready countup story  before    -   20px  no     no         0  yes        no        2
+500x1000  ready countup story  after     -   20px  no     no         0  yes        no        2
+500x1000  ready countup plain  before    -   20px  no     no         0  yes        no        2
+500x1000  ready countup plain  after     -   20px  no     no         0  yes        no        2
+500x1000  mine refusal         before    -   20px  no     no         0  yes        no        2
+500x1000  mine refusal         after     -   20px  no     no         0  yes        no        2
+500x1000  grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+500x1000  grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+501x900   mine                 before    2   28px  no     no         0  yes        no        1,1,1,1
+501x900   mine                 after     2   28px  no     no         0  yes        no        2,2,1,1
+501x900   practice             before    2   28px  no     no         0  yes        no        1,1,1,1
+501x900   practice             after     2   28px  no     no         0  yes        no        2,2,1,1
+501x900   ready nl:-           before    -   24px  no     no         0  yes        no        3
+501x900   ready nl:-           after     -   24px  no     no         0  yes        no        3
+501x900   ready countup story  before    -   24px  no     no         0  yes        no        3
+501x900   ready countup story  after     -   24px  no     no         0  yes        no        3
+501x900   ready countup plain  before    -   24px  no     no         0  yes        no        2
+501x900   ready countup plain  after     -   24px  no     no         0  yes        no        2
+501x900   mine refusal         before    -   20px  no     no         0  yes        no        2
+501x900   mine refusal         after     -   20px  no     no         0  yes        no        2
+501x900   grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+501x900   grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+568x320   mine                 before    2   28px  no     no         0  yes        no        1,1,1,1
+568x320   mine                 after     2   28px  no     no         0  yes        no        1,1,1,1
+568x320   practice             before    2   28px  no     no         0  NO         no        1,1,1,1
+568x320   practice             after     2   28px  no     no         0  NO         no        1,1,1,1
+568x320   ready nl:-           before    -   20px  no     no         0  yes        no        2
+568x320   ready nl:-           after     -   20px  no     no         0  yes        no        2
+568x320   ready countup story  before    -   20px  no     no         0  yes        no        2
+568x320   ready countup story  after     -   20px  no     no         0  yes        no        2
+568x320   ready countup plain  before    -   20px  no     no         0  yes        no        1
+568x320   ready countup plain  after     -   20px  no     no         0  yes        no        1
+568x320   mine refusal         before    -   20px  no     no         0  yes        no        1
+568x320   mine refusal         after     -   20px  no     no         0  yes        no        1
+568x320   grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+568x320   grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+640x360   mine                 before    2   28px  no     no         0  yes        no        1,1,1,1
+640x360   mine                 after     2   28px  no     no         0  yes        no        1,1,1,1
+640x360   practice             before    2   28px  no     no         0  NO         no        1,1,1,1
+640x360   practice             after     2   28px  no     no         0  NO         no        1,1,1,1
+640x360   ready nl:-           before    -   20px  no     no         0  yes        no        2
+640x360   ready nl:-           after     -   20px  no     no         0  yes        no        2
+640x360   ready countup story  before    -   20px  no     no         0  yes        no        2
+640x360   ready countup story  after     -   20px  no     no         0  yes        no        2
+640x360   ready countup plain  before    -   20px  no     no         0  yes        no        1
+640x360   ready countup plain  after     -   20px  no     no         0  yes        no        1
+640x360   mine refusal         before    -   20px  no     no         0  yes        no        1
+640x360   mine refusal         after     -   20px  no     no         0  yes        no        1
+640x360   grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+640x360   grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+667x375   mine                 before    2   28px  no     no         0  yes        no        1,1,1,1
+667x375   mine                 after     2   28px  no     no         0  yes        no        1,1,1,1
+667x375   practice             before    2   28px  no     no         0  NO         no        1,1,1,1
+667x375   practice             after     2   28px  no     no         0  NO         no        1,1,1,1
+667x375   ready nl:-           before    -   20px  no     no         0  yes        no        2
+667x375   ready nl:-           after     -   20px  no     no         0  yes        no        2
+667x375   ready countup story  before    -   20px  no     no         0  yes        no        2
+667x375   ready countup story  after     -   20px  no     no         0  yes        no        2
+667x375   ready countup plain  before    -   20px  no     no         0  yes        no        1
+667x375   ready countup plain  after     -   20px  no     no         0  yes        no        1
+667x375   mine refusal         before    -   20px  no     no         0  yes        no        1
+667x375   mine refusal         after     -   20px  no     no         0  yes        no        1
+667x375   grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+667x375   grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+740x360   mine                 before    2   28px  no     no         0  yes        no        1,1,1,1
+740x360   mine                 after     2   28px  no     no         0  yes        no        1,1,1,1
+740x360   practice             before    2   28px  no     no         0  NO         no        1,1,1,1
+740x360   practice             after     2   28px  no     no         0  NO         no        1,1,1,1
+740x360   ready nl:-           before    -   20px  no     no         0  yes        no        2
+740x360   ready nl:-           after     -   20px  no     no         0  yes        no        2
+740x360   ready countup story  before    -   20px  no     no         0  yes        no        2
+740x360   ready countup story  after     -   20px  no     no         0  yes        no        2
+740x360   ready countup plain  before    -   20px  no     no         0  yes        no        1
+740x360   ready countup plain  after     -   20px  no     no         0  yes        no        1
+740x360   mine refusal         before    -   20px  no     no         0  yes        no        1
+740x360   mine refusal         after     -   20px  no     no         0  yes        no        1
+740x360   grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+740x360   grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+844x390   mine                 before    1   28px  no     no         0  yes        no        1,1,1,1
+844x390   mine                 after     2   28px  no     no         0  yes        no        1,1,1,1
+844x390   practice             before    1   28px  no     no         0  NO         no        1,1,1,1
+844x390   practice             after     2   28px  no     no         0  NO         no        1,1,1,1
+844x390   ready nl:-           before    -   20px  no     no         0  yes        no        2
+844x390   ready nl:-           after     -   20px  no     no         0  yes        no        2
+844x390   ready countup story  before    -   20px  no     no         0  yes        no        2
+844x390   ready countup story  after     -   20px  no     no         0  yes        no        2
+844x390   ready countup plain  before    -   20px  no     no         0  yes        no        1
+844x390   ready countup plain  after     -   20px  no     no         0  yes        no        1
+844x390   mine refusal         before    -   20px  no     no         0  yes        no        1
+844x390   mine refusal         after     -   20px  no     no         0  yes        no        1
+844x390   grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+844x390   grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+768x1024  mine                 before    2   28px  no     no         0  yes        no        1,1,1,1
+768x1024  mine                 after     2   28px  no     no         0  yes        no        1,1,1,1
+768x1024  practice             before    2   28px  no     no         0  yes        no        1,1,1,1
+768x1024  practice             after     2   28px  no     no         0  yes        no        1,1,1,1
+768x1024  ready nl:-           before    -   24px  no     no         0  yes        no        2
+768x1024  ready nl:-           after     -   24px  no     no         0  yes        no        2
+768x1024  ready countup story  before    -   24px  no     no         0  yes        no        2
+768x1024  ready countup story  after     -   24px  no     no         0  yes        no        2
+768x1024  ready countup plain  before    -   24px  no     no         0  yes        no        1
+768x1024  ready countup plain  after     -   24px  no     no         0  yes        no        1
+768x1024  mine refusal         before    -   20px  no     no         0  yes        no        1
+768x1024  mine refusal         after     -   20px  no     no         0  yes        no        1
+768x1024  grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+768x1024  grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+1024x768  mine                 before    1   28px  no     no         0  yes        no        1,1,1,1
+1024x768  mine                 after     1   28px  no     no         0  yes        no        1,1,1,1
+1024x768  practice             before    1   28px  no     no         0  yes        no        1,1,1,1
+1024x768  practice             after     1   28px  no     no         0  yes        no        1,1,1,1
+1024x768  ready nl:-           before    -   24px  no     no         0  yes        no        2
+1024x768  ready nl:-           after     -   24px  no     no         0  yes        no        2
+1024x768  ready countup story  before    -   24px  no     no         0  yes        no        2
+1024x768  ready countup story  after     -   24px  no     no         0  yes        no        2
+1024x768  ready countup plain  before    -   24px  no     no         0  yes        no        1
+1024x768  ready countup plain  after     -   24px  no     no         0  yes        no        1
+1024x768  mine refusal         before    -   20px  no     no         0  yes        no        1
+1024x768  mine refusal         after     -   20px  no     no         0  yes        no        1
+1024x768  grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+1024x768  grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+
+== More iPad sizes (iPad 10th gen 810x1080, iPad Air 820x1180 and 1180x820, iPad Pro 12.9" 1024x1366 and 1366x1024) ==
+size      screen               side    rows   font  split  spill  <44px  on-screen  sideways  lines per label
+810x1080  mine                 before    2   28px  no     no         0  yes        no        1,1,1,1
+810x1080  mine                 after     2   28px  no     no         0  yes        no        1,1,1,1
+810x1080  practice             before    2   28px  no     no         0  yes        no        1,1,1,1
+810x1080  practice             after     2   28px  no     no         0  yes        no        1,1,1,1
+810x1080  ready nl:-           before    -   24px  no     no         0  yes        no        2
+810x1080  ready nl:-           after     -   24px  no     no         0  yes        no        2
+810x1080  ready countup story  before    -   24px  no     no         0  yes        no        2
+810x1080  ready countup story  after     -   24px  no     no         0  yes        no        2
+810x1080  ready countup plain  before    -   24px  no     no         0  yes        no        1
+810x1080  ready countup plain  after     -   24px  no     no         0  yes        no        1
+810x1080  mine refusal         before    -   20px  no     no         0  yes        no        1
+810x1080  mine refusal         after     -   20px  no     no         0  yes        no        1
+810x1080  grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+810x1080  grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+820x1180  mine                 before    1   28px  no     no         0  yes        no        1,1,1,1
+820x1180  mine                 after     2   28px  no     no         0  yes        no        1,1,1,1
+820x1180  practice             before    1   28px  no     no         0  yes        no        1,1,1,1
+820x1180  practice             after     2   28px  no     no         0  yes        no        1,1,1,1
+820x1180  ready nl:-           before    -   24px  no     no         0  yes        no        2
+820x1180  ready nl:-           after     -   24px  no     no         0  yes        no        2
+820x1180  ready countup story  before    -   24px  no     no         0  yes        no        2
+820x1180  ready countup story  after     -   24px  no     no         0  yes        no        2
+820x1180  ready countup plain  before    -   24px  no     no         0  yes        no        1
+820x1180  ready countup plain  after     -   24px  no     no         0  yes        no        1
+820x1180  mine refusal         before    -   20px  no     no         0  yes        no        1
+820x1180  mine refusal         after     -   20px  no     no         0  yes        no        1
+820x1180  grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+820x1180  grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+1180x820  mine                 before    1   28px  no     no         0  yes        no        1,1,1,1
+1180x820  mine                 after     1   28px  no     no         0  yes        no        1,1,1,1
+1180x820  practice             before    1   28px  no     no         0  yes        no        1,1,1,1
+1180x820  practice             after     1   28px  no     no         0  yes        no        1,1,1,1
+1180x820  ready nl:-           before    -   24px  no     no         0  yes        no        2
+1180x820  ready nl:-           after     -   24px  no     no         0  yes        no        2
+1180x820  ready countup story  before    -   24px  no     no         0  yes        no        2
+1180x820  ready countup story  after     -   24px  no     no         0  yes        no        2
+1180x820  ready countup plain  before    -   24px  no     no         0  yes        no        1
+1180x820  ready countup plain  after     -   24px  no     no         0  yes        no        1
+1180x820  mine refusal         before    -   20px  no     no         0  yes        no        1
+1180x820  mine refusal         after     -   20px  no     no         0  yes        no        1
+1180x820  grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+1180x820  grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+1024x1366 mine                 before    1   28px  no     no         0  yes        no        1,1,1,1
+1024x1366 mine                 after     1   28px  no     no         0  yes        no        1,1,1,1
+1024x1366 practice             before    1   28px  no     no         0  yes        no        1,1,1,1
+1024x1366 practice             after     1   28px  no     no         0  yes        no        1,1,1,1
+1024x1366 ready nl:-           before    -   24px  no     no         0  yes        no        2
+1024x1366 ready nl:-           after     -   24px  no     no         0  yes        no        2
+1024x1366 ready countup story  before    -   24px  no     no         0  yes        no        2
+1024x1366 ready countup story  after     -   24px  no     no         0  yes        no        2
+1024x1366 ready countup plain  before    -   24px  no     no         0  yes        no        1
+1024x1366 ready countup plain  after     -   24px  no     no         0  yes        no        1
+1024x1366 mine refusal         before    -   20px  no     no         0  yes        no        1
+1024x1366 mine refusal         after     -   20px  no     no         0  yes        no        1
+1024x1366 grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+1024x1366 grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+1366x1024 mine                 before    1   28px  no     no         0  yes        no        1,1,1,1
+1366x1024 mine                 after     1   28px  no     no         0  yes        no        1,1,1,1
+1366x1024 practice             before    1   28px  no     no         0  yes        no        1,1,1,1
+1366x1024 practice             after     1   28px  no     no         0  yes        no        1,1,1,1
+1366x1024 ready nl:-           before    -   24px  no     no         0  yes        no        2
+1366x1024 ready nl:-           after     -   24px  no     no         0  yes        no        2
+1366x1024 ready countup story  before    -   24px  no     no         0  yes        no        2
+1366x1024 ready countup story  after     -   24px  no     no         0  yes        no        2
+1366x1024 ready countup plain  before    -   24px  no     no         0  yes        no        1
+1366x1024 ready countup plain  after     -   24px  no     no         0  yes        no        1
+1366x1024 mine refusal         before    -   20px  no     no         0  yes        no        1
+1366x1024 mine refusal         after     -   20px  no     no         0  yes        no        1
+1366x1024 grown-ups            before    -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+1366x1024 grown-ups            after     -   18px  no     no         0  n/a        no        1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1

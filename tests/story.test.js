@@ -154,28 +154,28 @@ test('next walks the opening and the arrival in turn and then ends', () => {
 test('there is one ready line for each lesson, keyed in tutorial order, each with exactly its words', () => {
   assert.deepEqual(Object.keys(READY), TUTORIAL);
   assert.deepEqual(Object.values(READY).map(({ text }) => text), [
-    'Your rocket needs fuel. Hop along the number line to find the fuel cans.',
-    'Some fuel cans rolled back down the trail. Hop back along the number line to get them.',
+    'Your rocket needs fuel. Hop along the open number line to find the fuel cans.',
+    'Some fuel cans rolled down the trail. Hop back on the open number line to get them.',
     "Pour fuel into the rocket's tanks. Break the numbers into tens and ones to pour it in.",
     'One tank is too full. Break the numbers apart to pour some fuel out.',
-    'The ship is not full yet. Count up on the number line to see how much more ore fits.',
-    'Pour two piles of ore into one crate. Add them up on the disk table.',
-    'The ship takes some ore from the crate. Use the disk table to see what is left.',
+    'The ship is not full. Count up on the open number line to see how much more ore fits.',
+    'Pour two piles of ore into one crate. Add them up with place value disks.',
+    'The ship takes some ore from the crate. Use place value disks to see what is left.',
     'Unload some ore from the ship. Break the numbers apart to find how much stays.',
-    'Add more ore to the big pile. Make a ten with number bonds to add it fast.',
-    'Some ore rolls off the pile. Use number bonds to find how much is still there.',
+    'Add more ore to the big pile. Make a ten with a number bond to add it fast.',
+    'Some ore rolls off the pile. Use a number bond to find how much is still there.',
   ]);
   assert.ok(Object.isFrozen(READY));
 });
 
 // The tool's words are the plain lines', so a player who reads only the story line still knows which tool opens.
 const TOOL_WORDS = {
-  'numberline:countup': [/number line/i, /count up/i],
-  'disks:+': [/disk table/i],
-  'disks:-': [/disk table/i],
+  'numberline:countup': [/open number line/i, /count up/i],
+  'disks:+': [/place value disks/i],
+  'disks:-': [/place value disks/i],
   'breakapart:regroup': [/break.*apart/i],
-  'bonds:+': [/number bonds/i],
-  'bonds:-': [/number bonds/i],
+  'bonds:+': [/number bond\b/i],
+  'bonds:-': [/number bond\b/i],
 };
 
 // The ready screen sizes its words for Module 1's lines, so no later line is longer than the longest of them.

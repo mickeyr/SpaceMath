@@ -217,7 +217,7 @@ test('stop() reports false to a speaking function line', () => {
 });
 
 test('speakerLabel names a button after the first four words of its line', () => {
-  assert.equal(speakerLabel('Tap Number line to solve this one.'), 'Read aloud: Tap Number line to');
+  assert.equal(speakerLabel('Tap Open number line to solve this one.'), 'Read aloud: Tap Open number line');
   assert.equal(speakerLabel('Liftoff!'), 'Read aloud: Liftoff!');
   assert.equal(speakerLabel('Now hop 10.'), 'Read aloud: Now hop 10.');
   assert.equal(speakerLabel('One two three four'), 'Read aloud: One two three four');

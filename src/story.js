@@ -38,16 +38,16 @@ export const [OPENING, ARRIVAL] = cutAtReady(STORY);
 const ready = (text) => Object.freeze({ text });
 
 export const READY = Object.freeze({
-  'numberline:+': ready('Your rocket needs fuel. Hop along the number line to find the fuel cans.'),
-  'numberline:-': ready('Some fuel cans rolled back down the trail. Hop back along the number line to get them.'),
+  'numberline:+': ready('Your rocket needs fuel. Hop along the open number line to find the fuel cans.'),
+  'numberline:-': ready('Some fuel cans rolled down the trail. Hop back on the open number line to get them.'),
   'breakapart:+': ready("Pour fuel into the rocket's tanks. Break the numbers into tens and ones to pour it in."),
   'breakapart:-': ready('One tank is too full. Break the numbers apart to pour some fuel out.'),
-  'numberline:countup': ready('The ship is not full yet. Count up on the number line to see how much more ore fits.'),
-  'disks:+': ready('Pour two piles of ore into one crate. Add them up on the disk table.'),
-  'disks:-': ready('The ship takes some ore from the crate. Use the disk table to see what is left.'),
+  'numberline:countup': ready('The ship is not full. Count up on the open number line to see how much more ore fits.'),
+  'disks:+': ready('Pour two piles of ore into one crate. Add them up with place value disks.'),
+  'disks:-': ready('The ship takes some ore from the crate. Use place value disks to see what is left.'),
   'breakapart:regroup': ready('Unload some ore from the ship. Break the numbers apart to find how much stays.'),
-  'bonds:+': ready('Add more ore to the big pile. Make a ten with number bonds to add it fast.'),
-  'bonds:-': ready('Some ore rolls off the pile. Use number bonds to find how much is still there.'),
+  'bonds:+': ready('Add more ore to the big pile. Make a ten with a number bond to add it fast.'),
+  'bonds:-': ready('Some ore rolls off the pile. Use a number bond to find how much is still there.'),
 });
 
 // Played on the first landing at a later module's stop, keyed by the module, to say why new ways of solving are

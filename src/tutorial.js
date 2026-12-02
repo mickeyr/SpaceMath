@@ -81,12 +81,12 @@ export function readyLabel(step) {
 // Away from a lesson's own stop its story line no longer fits, so the line only names the tool, and a new tool adds its
 // line here. The lesson hides the Count back / Count up choice, so the count-up line says which way he goes instead.
 const PLAIN = {
-  numberline: 'Solve this one on the number line.',
-  disks: 'Solve this one with the disk table.',
+  numberline: 'Solve this one on the open number line.',
+  disks: 'Solve this one with place value disks.',
   breakapart: 'Solve this one by breaking the numbers apart.',
-  bonds: 'Solve this one with number bonds.',
+  bonds: 'Solve this one with a number bond.',
 };
-const COUNT_UP = 'Count up on the number line to solve this one.';
+const COUNT_UP = 'Count up on the open number line to solve this one.';
 
 // The farthest along the travel order, not the last one reached, as in storySoFar.
 const farthest = ({ reached }) => PLACES.findLast((id) => reached.includes(id));

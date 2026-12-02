@@ -5,7 +5,7 @@ import { overlapping, crowdedBranches } from './geometry.js';
 
 const p = (a, op, b) => ({ a, b, op });
 const ADDS = [p(499, '+', 499), p(985, '+', 14)];
-const TAKES = [p(999, '-', 888), p(999, '-', 891)];
+const TAKES = [p(999, '-', 888), p(999, '-', 891), p(145, '-', 94)];
 // The second number is closer to its next ten, so it makes the ten and the first number is split.
 const SPLIT_FIRST = [p(25, '+', 38), p(412, '+', 189)];
 

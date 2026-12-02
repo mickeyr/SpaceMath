@@ -21,16 +21,16 @@ const MODULE_2 = ['numberline:countup', 'disks:+', 'disks:-', 'breakapart:regrou
 const ORDER = [...MODULE_1, ...MODULE_2];
 
 const PLAIN = {
-  'numberline:+': 'Solve this one on the number line.',
-  'numberline:-': 'Solve this one on the number line.',
-  'numberline:countup': 'Count up on the number line to solve this one.',
-  'disks:+': 'Solve this one with the disk table.',
-  'disks:-': 'Solve this one with the disk table.',
+  'numberline:+': 'Solve this one on the open number line.',
+  'numberline:-': 'Solve this one on the open number line.',
+  'numberline:countup': 'Count up on the open number line to solve this one.',
+  'disks:+': 'Solve this one with place value disks.',
+  'disks:-': 'Solve this one with place value disks.',
   'breakapart:+': 'Solve this one by breaking the numbers apart.',
   'breakapart:-': 'Solve this one by breaking the numbers apart.',
   'breakapart:regroup': 'Solve this one by breaking the numbers apart.',
-  'bonds:+': 'Solve this one with number bonds.',
-  'bonds:-': 'Solve this one with number bonds.',
+  'bonds:+': 'Solve this one with a number bond.',
+  'bonds:-': 'Solve this one with a number bond.',
 };
 
 const done = (ids, reached = ['moon']) => ids.reduce(finishLesson, { ...FRESH, reached });
@@ -101,7 +101,7 @@ test('first reaching Mars teaches the six Module 2 lessons in order with their s
     home: 'start',
     arrives: false,
   })));
-  assert.equal(screens[0].text, 'The ship is not full yet. Count up on the number line to see how much more ore fits.');
+  assert.equal(screens[0].text, 'The ship is not full. Count up on the open number line to see how much more ore fits.');
   assert.equal(nextTutorial(end), null);
   assert.equal(grownUpsHome(end), 'mission');
 });
