@@ -41,6 +41,11 @@ export const EFFECTS = {
     { at: 0.37, length: 0.05, freq: 2000, wave: 'square' },
     { at: 0.45, length: 0.04, freq: 1500, wave: 'square' },
   ],
+  // A, then the E above it held: a bright two-note bell, "ding-ding!", for something new got.
+  unlocked: [
+    { at: 0, length: 0.15, freq: 880, wave: 'sine' },
+    { at: 0.15, length: 0.6, freq: 1318.51, wave: 'sine' },
+  ],
 };
 
 // The story scenes that sound, each by the effect of its own name. Every other scene, story break and ending panel is

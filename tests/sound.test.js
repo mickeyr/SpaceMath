@@ -336,7 +336,7 @@ test('an effect that is not in EFFECTS throws, naming it and where to add it', (
 });
 
 test('every effect is quiet, short and made of well-formed notes, and the solve jingle rises', () => {
-  assert.deepEqual(Object.keys(EFFECTS).sort(), ['landing', 'liftoff', 'radio', 'signal', 'solved']);
+  assert.deepEqual(Object.keys(EFFECTS).sort(), ['landing', 'liftoff', 'radio', 'signal', 'solved', 'unlocked']);
   assert.ok(VOLUME > 0 && VOLUME <= 0.25);
   for (const [name, notes] of Object.entries(EFFECTS)) {
     assert.ok(notes.length > 0, name);
@@ -352,7 +352,7 @@ test('every effect is quiet, short and made of well-formed notes, and the solve 
   assert.deepEqual(pitches, [...pitches].sort((a, b) => a - b));
 });
 
-for (const name of ['signal', 'liftoff', 'landing', 'radio']) {
+for (const name of ['signal', 'liftoff', 'landing', 'radio', 'unlocked']) {
   test(`'${name}' starts one oscillator per note with its wave, pitch and start, sliding each note with a to`, () => {
     const audio = fakeAudio();
     const sounds = soundsOn(audio);
@@ -410,6 +410,16 @@ test('the radio is a crackle of three or more blips, each no longer than 0.1 s',
   assert.ok(EFFECTS.radio.every((note) => note.length <= 0.1));
 });
 
+test('the unlocked chime is two held sine notes, the second higher and after the first, on no wave of solved', () => {
+  const [first, second] = EFFECTS.unlocked;
+  assert.equal(EFFECTS.unlocked.length, 2);
+  assert.ok(EFFECTS.unlocked.every((note) => note.wave === 'sine' && !('to' in note)));
+  assert.ok(second.freq > first.freq);
+  assert.ok(second.at >= first.at + first.length);
+  const solvedWaves = new Set(EFFECTS.solved.map((note) => note.wave));
+  assert.ok(EFFECTS.unlocked.every((note) => !solvedWaves.has(note.wave)));
+});
+
 test('sceneSound gives the effect of each sounding story scene and null for every other panel', () => {
   for (const id of ['signal', 'liftoff', 'landing', 'radio']) {
     assert.equal(sceneSound(id), id);
@@ -421,5 +431,6 @@ test('sceneSound gives the effect of each sounding story scene and null for ever
   const panels = [STORY, ENDING, ...Object.values(BREAKS)].flat();
   assert.ok(panels.some((panel) => panel.id === 'touchdown'), 'the story break touchdown is checked');
   for (const { id } of panels) if (!sounding.includes(id)) assert.equal(sceneSound(id), null, id);
+  assert.equal(sceneSound('unlocked'), null, 'the unlocked chime is no story scene');
   assert.equal(sceneSound('nope'), null);
 });

@@ -488,6 +488,7 @@ function shipBlock({ id, name, built, canBuild, needs, bases, cost }) {
         notice = save(storage, progress) ? '' : UNSAVED;
       }
       showShipyard();
+      if (result.ok) sounds?.play('unlocked');
       backToBlock(`.ship[data-ship="${id}"]`);
     }, 'start'));
   } else {
@@ -541,6 +542,7 @@ function buildHere() {
     notice = save(storage, progress) ? '' : UNSAVED;
   }
   showBase();
+  if (result.ok) sounds?.play('unlocked');
   const picked = app.querySelector('.base-slot[aria-pressed="true"]');
   picked.scrollIntoView({ block: 'nearest' });
   picked.focus({ preventScroll: true });
@@ -575,6 +577,7 @@ function suitBlock({ id, name, note, button: action, label, enabled, lines, shor
         notice = save(storage, progress) ? '' : UNSAVED;
       }
       showWardrobe();
+      if (action === 'Buy' && result.ok) sounds?.play('unlocked');
       backToBlock(`.suit[data-suit="${id}"]`);
     }, 'start');
     b.setAttribute('aria-label', label);
@@ -622,6 +625,7 @@ function helperBlock({ id, name, does, note, button: action, label, enabled, lin
         notice = save(storage, progress) ? '' : UNSAVED;
       }
       showHelpers();
+      if (result.ok) sounds?.play('unlocked');
       backToBlock(`.helper[data-helper="${id}"]`);
     }, 'start');
     b.setAttribute('aria-label', label);
