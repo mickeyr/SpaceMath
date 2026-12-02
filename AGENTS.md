@@ -235,9 +235,18 @@ scheme (http or https), host name and port. Pick the address before the player
 starts and never change it afterwards. Changing any part of it starts the
 player over with empty progress.
 
-The image holds only `index.html`, `style.css` and `src/`, served by a pinned
-stock nginx image (`Dockerfile`). The page itself loads nothing from the
-network.
+The image holds only `index.html`, `style.css`, `src/` and `nginx.conf`, served
+by a pinned stock nginx image (`Dockerfile`). The page itself loads nothing
+from the network. The build stamps a hash of the game's files into the image's
+copy of `index.html`, so the page loads `./<hash>/style.css` and
+`./<hash>/src/main.js`; `nginx.conf` serves those versioned paths with a
+one-year immutable lifetime, and the page and the unversioned paths with
+`Cache-Control: no-cache`, so a device picks up a new deploy on its next load.
+`nginx.conf` listens on port 80 over both IPv4 and IPv6, as the stock config
+did. The build then serves the page once and fails if the stamp, those headers
+or either listener is wrong. The page address, and so saved progress, does not change. Local
+development (`python3 -m http.server`) is untouched: it serves the files as
+checked in. `tests/image.test.js` pins what the stamp relies on.
 
 Every push to `main`, merged PRs included, runs `.gitea/workflows/build.yml`
 on Gitea: the tests, then a build of `git.mroberts.dev/spacemath/spacemath`
