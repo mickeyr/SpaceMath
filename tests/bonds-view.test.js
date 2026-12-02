@@ -6,6 +6,8 @@ import { overlapping, crowdedBranches } from './geometry.js';
 const p = (a, op, b) => ({ a, b, op });
 const ADDS = [p(499, '+', 499), p(985, '+', 14)];
 const TAKES = [p(999, '-', 888), p(999, '-', 891)];
+// The second number is closer to its next ten, so it makes the ten and the first number is split.
+const SPLIT_FIRST = [p(25, '+', 38), p(412, '+', 189)];
 
 // Today's wide drawing, read off its svg: the two parts, then the two equations' answers.
 const WIDE_ADD = {
@@ -39,7 +41,7 @@ const WIDE_SUMS = [
 
 const label = ({ a, op, b }) => `${a} ${op} ${b}`;
 
-for (const [problems, shape] of [[ADDS, WIDE_ADD], [TAKES, WIDE_TAKE]]) {
+for (const [problems, shape] of [[ADDS, WIDE_ADD], [TAKES, WIDE_TAKE], [SPLIT_FIRST, WIDE_TAKE]]) {
   for (const problem of problems) {
     test(`the wide bond for ${label(problem)} sits where today's drawing puts it, empty and solved`, () => {
       assert.deepEqual(bondShape(problem, WIDE, 0), { ...shape, sums: [] });
@@ -55,7 +57,7 @@ for (const problem of [ADDS[0], TAKES[0]]) {
   });
 }
 
-for (const problem of [...ADDS, ...TAKES]) {
+for (const problem of [...ADDS, ...TAKES, ...SPLIT_FIRST]) {
   test(`the compact bond for ${label(problem)} keeps its bubbles apart at every step`, () => {
     for (let n = 0; n <= 4; n++) {
       assert.deepEqual(overlapping(bondShape(problem, COMPACT, n).bubbles), [], `with ${n} filled in`);

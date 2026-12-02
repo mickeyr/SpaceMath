@@ -136,9 +136,9 @@ export const LESSON_DATA = deepFreeze({
     module: 2,
     problem: { a: 38, b: 25, op: '+' },
     lines: {
-      gap: ({ a }) => `Tens are easy to add. Count up from ${a} to the next ten.`,
-      rest: ({ b }) => `Split ${b}. One part makes the ten. Type the other.`,
-      'make-ten': ({ a }) => `Add the first part to ${a} to reach the next ten.`,
+      gap: ({ from }) => `Tens are easy to add. Count up from ${from} to the next ten.`,
+      rest: ({ whole }) => `Split ${whole}. One part makes the ten. Type the other.`,
+      'make-ten': ({ from }) => `Add the first part to ${from} to reach the next ten.`,
       'add-rest': () => 'Adding to a ten is easy. Add the other part.',
       done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
     },
@@ -282,12 +282,15 @@ export function breakApartStep(problem, { tree }) {
 // Both equation steps share the bond's 'eq' kind but teach different things, so the step is named by its position.
 const BOND_STEPS = { '+': ['gap', 'rest', 'make-ten', 'add-rest'], '-': ['round', 'rest', 'take-from-ten', 'add-rest'] };
 
+// When adding, either addend may make the ten, so the lines read which one does (from) and which is split (whole).
 export function bondStep(problem, { bond }) {
+  const [gap, rest] = bond.steps;
   return {
     step: isBondDone(bond) ? 'done' : BOND_STEPS[problem.op][bond.filled.length],
     a: problem.a,
     b: problem.b,
     answer: solve(problem),
+    ...(problem.op === '+' && { from: gap.from, whole: rest.whole }),
   };
 }
 

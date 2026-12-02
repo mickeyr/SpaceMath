@@ -246,10 +246,16 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
 
 A whole with two parts beneath it, used to reach a round number.
 
-- Addition, "make the next ten": `47 + 38`. He says how far `47` is from the
-  next ten (`3`), splits `38` into `3` and `35`, then `47 + 3 = 50`, then
-  `50 + 35 = 85`. When the first number is already a round ten, he makes the
-  next hundred instead (`290 + 137` → `10` and `127`).
+- Addition, "make the next ten": the addend closer to its next ten makes it
+  and the other is broken apart. In `25 + 38` he says how far `38` is from the
+  next ten (`2`), splits `25` into `2` and `23`, then `38 + 2 = 40`, then
+  `40 + 23 = 63`. When both are as close (`46 + 36`), or either number is a
+  round ten, the first number makes it; when the first number is a round ten,
+  he makes the next hundred instead (`290 + 137` → `10` and `127`). The
+  drawing keeps the written order and hangs the parts under the number split.
+  Eureka Math² makes the ten with the closer addend
+  (`docs/research/eureka-math-squared-grade-2.md`, Number bonds, difference 1,
+  2A lesson 5).
 - Subtraction, "take from the ten": `73 − 47`. He names the ten just above
   `47` (`50`), splits `73` into `50` and `23`, then `50 − 47 = 3`, then
   `3 + 23 = 26`. When the second number is a round ten, he takes from the
