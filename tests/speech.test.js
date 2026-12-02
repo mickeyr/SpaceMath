@@ -13,46 +13,7 @@ import {
 } from '../src/disks.js';
 import { newTree, tryFill as tryTreeFill, isDone as isTreeDone } from '../src/breakapart.js';
 import { newBond, tryFill as tryBondFill, isDone as isBondDone } from '../src/bonds.js';
-
-class FakeUtterance {
-  constructor(text) {
-    this.text = text;
-    this.onend = null;
-    this.onerror = null;
-  }
-
-  fire(kind) {
-    this[`on${kind}`]?.({ type: kind });
-  }
-}
-
-// A stand-in for the browser's speech that records what the speaker asks of it. cancelFires picks how cancel() treats
-// the utterance it cuts off: 'nothing' fires no event, 'end' fires its end at once, as some browsers do.
-function fakeEnv({ cancelFires = 'nothing' } = {}) {
-  const calls = [];
-  const made = [];
-  let current = null;
-  const speechSynthesis = {
-    speak(utterance) {
-      calls.push(['speak', utterance.text]);
-      current = utterance;
-    },
-    cancel() {
-      calls.push(['cancel']);
-      const cut = current;
-      current = null;
-      if (cut && cancelFires === 'end') cut.fire('end');
-    },
-  };
-  class SpeechSynthesisUtterance extends FakeUtterance {
-    constructor(text) {
-      super(text);
-      made.push(this);
-    }
-  }
-  const spoken = () => calls.filter(([c]) => c === 'speak');
-  return { env: { speechSynthesis, SpeechSynthesisUtterance }, calls, made, spoken };
-}
+import { fakeEnv } from './fake-speech.js';
 
 function recorder() {
   const seen = [];
@@ -151,6 +112,37 @@ test('stop() cancels and reports false to the speaking line', () => {
   speaker.stop();
   assert.deepEqual(calls.at(-1), ['cancel']);
   assert.deepEqual(a.seen, [true, false]);
+});
+
+test('isSpeaking is true only from the tap that starts a line until its end, its error or stop()', () => {
+  const { env, made } = fakeEnv();
+  const speaker = makeSpeaker(env);
+  const tap = speaker.line('One', () => {});
+  assert.equal(speaker.isSpeaking(), false);
+  for (const ending of [() => made.at(-1).fire('end'), () => made.at(-1).fire('error'), () => speaker.stop()]) {
+    tap();
+    assert.equal(speaker.isSpeaking(), true);
+    ending();
+    assert.equal(speaker.isSpeaking(), false);
+  }
+});
+
+test('an onStart listener is told once per line started, before it is spoken, and not when a tap only stops it', () => {
+  const { env, calls } = fakeEnv();
+  const speaker = makeSpeaker(env);
+  const heard = [];
+  speaker.onStart(() => heard.push(calls.length));
+  const tapA = speaker.line('One', () => {});
+  const tapB = speaker.line('Two', () => {});
+  tapA();
+  assert.deepEqual(calls, [['cancel'], ['speak', 'One']]);
+  assert.deepEqual(heard, [1], 'heard after the cancel and before the speak');
+  tapB();
+  assert.deepEqual(calls.slice(2), [['cancel'], ['speak', 'Two']]);
+  assert.deepEqual(heard, [1, 3]);
+  tapB();
+  assert.deepEqual(calls.at(-1), ['cancel']);
+  assert.deepEqual(heard, [1, 3], 'stopping a line starts nothing');
 });
 
 test('stop() with nothing speaking does not throw and reports nothing', () => {
