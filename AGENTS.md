@@ -46,7 +46,7 @@ is `aria-hidden`, with no `p` or id, so it adds nothing to Next's
 `aria-describedby`, and it takes no taps. It plays over the finished tool and
 takes no room: `drawCelebration` places and sizes it, again whenever the tool
 or its drawings change size, in the largest space `celebrationBox` finds clear
-of the banner's lines, Next and the child's work (on the number line its
+of the banner's lines, Next and the child's work (on the open number line its
 numbers and hop sizes; under the other tools every drawing, the written
 problem and every word in the tool). Its motion lives in the reduced-motion
 block in `style.css`, where the confetti is drawn only to burst and fade, and
@@ -56,8 +56,8 @@ cancels a quick second single-finger tap on `.play` so iPad Safari can't
 double-tap zoom, and presses the tapped button or link itself, so a new
 play-screen button needs nothing of its own; a new play-screen control that
 acts on anything other than `click` or pointer events must be checked against
-it. It hears each lift on the touched element, not the document, because the
-disk table redraws a touched column before its `touchend`.
+it. It hears each lift on the touched element, not the document, because
+Place value disks redraws a touched column before its `touchend`.
 `guardPinch` in `src/ui/zoom.js`, installed once in `src/main.js`, cancels
 Safari's pinch gesture on every screen unless the page is already zoomed in
 (`isZoomed`: `visualViewport.scale` above `1 + ZOOM_TOLERANCE`), and while it
@@ -65,9 +65,9 @@ is zoomed sets `zoomed` on the root so `.zoomed .play` in `style.css` lets
 pinch through, so a zoomed child can pinch back to normal size; it re-checks
 on each visual viewport `resize`.
 A tool view whose redraw rebuilds or moves its keypad puts focus back on the
-keypad's `1`, without scrolling, when the keypad held focus; on the disk table,
-focus on the action button stays on the redrawn button, or goes to the keypad
-when "Count it" opens it. Each keypad cancels the repeats of a held Enter
+keypad's `1`, without scrolling, when the keypad held focus; on Place value
+disks, focus on the action button stays on the redrawn button, or goes to the
+keypad when "Count it" opens it. Each keypad cancels the repeats of a held Enter
 (`heldEnter` in `src/ui/keypad.js`), so holding Enter on ✓ submits once and
 types nothing into the next answer, while a fresh press of Enter still acts.
 A hardware keyboard's digit keys, Backspace and Enter act on the one usable
@@ -75,22 +75,22 @@ keypad on the page (no `hidden` or `inert` attribute on itself or an ancestor),
 through `keypadKey` in `src/keys.js` and the single page-wide listener in
 `src/ui/keypad.js`. Enter on the keypad's own digit or ⌫ key checks the answer
 like ✓ (Space still presses that key). A control given `shareEnter` from
-`src/ui/keypad.js`, such as the number line's Hop button, keeps focus while the
-child types, so Enter on it checks a typed number like ✓ and, with nothing
+`src/ui/keypad.js`, such as the open number line's Hop button, keeps focus while
+the child types, so Enter on it checks a typed number like ✓ and, with nothing
 typed, presses it; its held Enter presses it once. On any other focused button
 or link Enter is left to it. No key acts with Ctrl, Alt or Command held or with
 focus in a text field.
-The disk table's keyboard and switch controls come from `diskControls` and
+Place value disks' keyboard and switch controls come from `diskControls` and
 `moveDisk` in `src/disks.js`; they are hidden until one has focus. Where a
 column fits two side by side they then show over their columns; otherwise only
-the focused column's controls show, beside the table, with that column
+the focused column's controls show, beside the chart, with that column
 outlined in gold (`fit` in `src/ui/disks-view.js`); in the layout with the
-written problem beside the table they stand at the top of the table's box,
+written problem beside the chart they stand at the top of the chart's box,
 over the free space above the written problem, where `besidePlace` finds
 room; on a sideways window 600px wide or less with the keypad open, where
 the strip would draw the column headings under 14px, the focused stack
-stands at the top of the table's box over the written problem instead
-(`overWritten`). The table has two
+stands at the top of the chart's box over the written problem instead
+(`overWritten`). The chart has two
 drawings, `TALL` (ten-frames two across) and `WIDE` (five across): `fit`
 takes `WIDE` only on upright phones 320–500px wide and 450–600px tall (the
 view's `short` query) where `drawingFor` finds it draws larger disks, and
@@ -200,7 +200,7 @@ The Wardrobe screen's words and state come from `wardrobeScreen` in
 The Helpers screen's words and state come from `helpersScreen` in
 `src/helpers.js`, and its drawings from `drawHelper` in
 `src/ui/helper-view.js`, where a new helper needs a look.
-Break apart (`src/ui/breakapart-view.js`) and number bonds
+Break apart (`src/ui/breakapart-view.js`) and number bond
 (`src/ui/bonds-view.js`) draw their tree twice, a wide and a compact layout,
 and `style.css` shows the compact one wherever the wide one's text measured
 under 14px: on sideways windows 647px wide or less or 421px tall or less, on
@@ -211,11 +211,11 @@ to 857px tall, and on upright windows over 600px wide up to 908px tall.
 Each tree's geometry is the pure `treeShape` (break apart) or
 `bondShape` (bonds), which takes a problem, a layout and the number filled in
 and is pinned by `tests/breakapart-view.test.js` and `tests/bonds-view.test.js`.
-The labels above the number line's hops are placed by `hopLabels` in
+The labels above the open number line's hops are placed by `hopLabels` in
 `src/ui/numberline-view.js`, which moves a colliding label up, or sideways over
 its own arc, and its boxes assume the 32px `.nl-hop-label` font.
-The number line's direction button takes its face, name and spoken words from
-`hopWay` in `src/ui/numberline-view.js`. It sits in `.nl-pad`, in the typed
+The open number line's direction button takes its face, name and spoken words
+from `hopWay` in `src/ui/numberline-view.js`. It sits in `.nl-pad`, in the typed
 number display's row, left of the display, in every layout. It is made once,
 so a press keeps focus on it, and each press is announced through
 `#announcer`. It shares the keypad's Enter (`shareEnter`): with a number typed
@@ -235,9 +235,11 @@ bar rule in `style.css` names; Practice and lesson play screens keep
 `Level N ·`. Which method can show a problem is
 decided by `cantShow` in `src/mine.js`, so a new tool adds its entry there.
 The method buttons' names are `METHOD_LABELS` in `src/mine.js`, so a new tool
-adds its label there too. What tapping a method in Mine opens is `pickMethod`
-in `src/mine.js`: always the dealt problem (or a `cantShow` refusal), never a
-lesson.
+adds its label there too. They are the Eureka Math² names (Open number line,
+Place value disks, Break apart, Number bond), from the "Tool:" rows of
+`docs/research/eureka-math-squared-grade-2.md`. What tapping a method in Mine
+opens is `pickMethod` in `src/mine.js`: always the dealt problem (or a
+`cantShow` refusal), never a lesson.
 
 Lessons live in `src/lessons.js`. A new lesson is one `LESSON_DATA` entry (its
 id must be in `LESSONS` in `src/world.js`) plus its wording, one line per step,
@@ -246,7 +248,7 @@ The entry names its curriculum module (`module`), the only place a lesson's
 module is said.
 A new tool adds its step reader to `STEP_READERS` and calls `onStep` from its
 view. `play()` in `src/main.js` shows the instruction line, Skip and Show me
-how. During a lesson the number line hides its Count back / Count up choice
+how. During a lesson the open number line hides its Count back / Count up choice
 (`canChooseMode`), because a lesson teaches one method.
 Every lesson is taught in the tutorial once it is due: not done, and its
 module's stop reached. `MODULE_STOPS`, from the one stops table `STOPS` in
@@ -337,7 +339,7 @@ so the deploy step only connects.
 `node --test "tests/*.test.js"`. There is no lint, typecheck or build. The
 factory's own tests are `mise run test:factory` (see Software factory).
 
-A lesson entry may name a number line `mode`: the count-up lesson, `numberline:countup`, is read by `countUpStep`, and the tutorial opens it in count-up mode with the mode choice hidden. Choosing count up in a Mine problem (the view's `onMode`) only changes which lesson Show me how offers.
+A lesson entry may name an open number line `mode`: the count-up lesson, `numberline:countup`, is read by `countUpStep`, and the tutorial opens it in count-up mode with the mode choice hidden. Choosing count up in a Mine problem (the view's `onMode`) only changes which lesson Show me how offers.
 
 ## Software factory
 

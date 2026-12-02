@@ -103,6 +103,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .choice h2 { margin: 4px 0 8px; font-size: 20px; color: var(--muted); font-weight: 600; }
 .choice-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .choice-row button { min-width: 64px; min-height: 64px; font-size: 28px; }
+/* The tool names are long enough that, kept on one line, they took a row more than the shorter names did and pushed
+   Start off a 360x640 screen. Two fit on a row, each wrapping between its words onto balanced lines where it must. */
+.choice-row button { max-width: calc(50% - 5px); text-wrap: balance; }
 
 .start { min-height: 64px; padding: 0 40px; font-size: 30px; background: var(--go); color: var(--sky); }
 
@@ -673,7 +676,8 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 .method { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: min(100%, 560px); padding: 16px 24px; border-radius: 18px; background: var(--panel); text-align: left; }
-.method h2 { margin: 0; font-size: 30px; color: var(--gold); }
+/* "Open number line" wraps in a card on a 320px screen, so its two lines are balanced. */
+.method h2 { margin: 0; font-size: 30px; color: var(--gold); text-wrap: balance; }
 .method p { margin: 0; font-size: 20px; line-height: 1.35; }
 .method-standard strong { color: var(--hop); }
 
@@ -1518,8 +1522,9 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 }
 
 @media (max-width: 500px) {
-  /* Smaller choice buttons pair the four tools and keep the five levels on one row, so Start stays on screen. */
-  .choice-row button { min-width: 56px; min-height: 56px; padding: 0 12px; font-size: 22px; }
+  /* Smaller choice buttons pair the four tools and keep the five levels on one row, so Start stays on screen. The 8px
+     sides leave a paired button room for "Break apart" on one line and "number line" on one of two at 320px wide. */
+  .choice-row button { min-width: 56px; min-height: 56px; padding: 0 8px; font-size: 22px; }
   .problem { font-size: 30px; }
   .stats { font-size: 16px; }
   .message { font-size: 18px; }

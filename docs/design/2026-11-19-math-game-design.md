@@ -112,7 +112,14 @@ Pure functions, no DOM, covered by tests (`node --test`, no test framework).
 Each tool is a screen component that takes a problem and reports "solved".
 Modes do not know which tool is in use.
 
-### Number line (slice 1)
+The on-screen names, Open number line, Place value disks, Break apart and
+Number bond, come from the "Tool:" rows of
+`docs/research/eureka-math-squared-grade-2.md` (The game's tools beside Eureka
+Math²). Break apart keeps the opening words of Eureka Math²'s "break apart and
+add like units", because the whole phrase is too long for a button and does
+not fit taking away.
+
+### Open number line (slice 1)
 
 - Line starts at the first number. He adds hops with `+100`, `+10`, `+1` or a
   custom amount, and types where each hop lands.
@@ -145,10 +152,10 @@ Modes do not know which tool is in use.
  [ +100 ] [ +10 ] [ +1 ] [ custom hop ]
 ```
 
-### Disk table (slice 1)
+### Place value disks (slice 1)
 
-- Columns for 100s, 10s, 1s. Tap a column to drop a disk; tap a disk to
-  remove it.
+- A place value chart with columns for 100s, 10s, 1s. Tap a column to drop
+  a disk; tap a disk to remove it.
 - Addition: he builds the first number, then the second. The game confirms
   each is built right. Then he regroups the way he does on paper: when a
   column holds 10 or more, he draws a circle around ten disks with his finger,
@@ -167,7 +174,7 @@ Modes do not know which tool is in use.
     or drag up, because in taking away every disk in a column is the same.
     Once he has taken away all he needs and the keypad is open, a press in
     the blank space beside the drawing does nothing. *(My call.)*
-  - Once he has taken away every disk he needs, the line beside the table
+  - Once he has taken away every disk he needs, the line beside the chart
     says "Now tap Count it." instead of what to take away. A keyboard or
     switch press that takes the last disk says so after the counts.
 - Where the disks are drawn too small for a bold "100" at 14px to fit inside
@@ -175,14 +182,14 @@ Modes do not know which tool is in use.
   still tell its value. *(Agreed.)*
 - On an upright phone 450–600px tall, Count it leaves the keypad closed while
   a column still holds 10 or more, or while taking away is not finished, so
-  the table keeps its room. The message says why, and the keypad opens by
-  itself once the table is ready.
+  the chart keeps its room. The message says why, and the keypad opens by
+  itself once the chart is ready.
 - By keyboard or switch, each column has buttons for the same moves: add and
   remove while building, bundle ten in addition, take away and unbundle one in
   subtraction. They show only while one of them has focus, and each press is
   one move in the column he chose. Where a column fits two side by side they
   show over their columns; otherwise only the focused column's buttons show,
-  beside the table, with that column outlined, so they never cover a disk.
+  beside the chart, with that column outlined, so they never cover a disk.
 
 ```
  100s │   10s      │    1s
@@ -234,7 +241,7 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
   is drawn with bigger numbers and bubbles, and a three-place tree writes each place sum on two lines, broken
   after the sign (`300 +` over `200 =`), so the bubble still fits beside it.
 
-### Number line: count up to subtract — *from curriculum research; details my call*
+### Open number line: count up to subtract — *from curriculum research; details my call*
 
 - Subtraction offers two ways before the first hop: count back from the first
   number (as above) or count up from the second. On an upright phone 450–567px
@@ -244,7 +251,7 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
   hops `+3`, `+20`, `+3`, typing each landing, then is asked how far he hopped
   in all and types `26`. The hops stay labelled so he can add them.
 
-### Number bonds — *from curriculum research; details my call, unconfirmed against a worksheet*
+### Number bond — *from curriculum research; details my call, unconfirmed against a worksheet*
 
 A whole with two parts beneath it, used to reach a round number.
 
@@ -267,7 +274,7 @@ A whole with two parts beneath it, used to reach a round number.
   problem is drawn.
 - Every bubble and each equation result is typed and checked in order.
 
-### Disk table: written form alongside — *from curriculum research; details my call*
+### Place value disks: written form alongside — *from curriculum research; details my call*
 
 - The problem is shown stacked vertically beside the disks.
 - It mirrors what he does with the disks: bundling writes a small `1` below
@@ -281,9 +288,10 @@ Each method points to the school page that teaches it, so a parent can see
 the same idea in the curriculum's words and a child can see the game's method
 is the one from class.
 
-- **One list.** `src/curriculum.js` holds one entry per method: number line;
-  break apart, two-digit; break apart, three-digit; disk table; number bonds,
-  adding; number bonds, taking away. Each entry has a name, its standards, a
+- **One list.** `src/curriculum.js` holds one entry per method: open number
+  line; break apart, two-digit; break apart, three-digit; place value disks;
+  number bond, adding; number bond, taking away.
+  Each entry has a name, its standards, a
   short explanation in the game's own words with one worked example, one
   Eureka Math link, and an Illustrative Mathematics link only where that page
   shows the same method. Eureka Math (Great Minds, *A Story of Units*), the
@@ -295,27 +303,28 @@ is the one from class.
   that lists the tip sheets is not linked, because it asks for a form first.
   Each entry also has a Khan Academy video link (Khan Academy's 2nd grade
   course, linked only) where Khan has a video of the same method. Number
-  bonds, taking away, has none, because Khan has no take-from-a-ten video and
+  bond, taking away, has none, because Khan has no take-from-a-ten video and
   its nearest ones subtract down to ten or count, which is a different method.
 - **Two standards.** `2.NBT.B.5`: add and take away numbers up to 100 using
   tens and ones. `2.NBT.B.7`: add and take away numbers up to 1000 using
   hundreds, tens and ones, making and breaking apart tens and hundreds. The
-  number line, disk table and both number bonds entries list both, because
-  the game uses them at every level. Break apart is split by size.
-- **Which page each tool links.** The number line links the Eureka sheet for
-  Module 7, Topic E and IM Unit 4, in either mode. Break apart links Module 1,
+  open number line, place value disks and both number bond entries list both,
+  because the game uses them at every level. Break apart is split by size.
+- **Which page each tool links.** The open number line links the Eureka sheet
+  for Module 7, Topic E and IM Unit 4, in either mode.
+  Break apart links Module 1,
   Topic B and IM Unit 2 when both numbers are below 100, and Module 4, Topic F
-  and IM Unit 7 when either has three digits. The disk table links Module 4,
+  and IM Unit 7 when either has three digits. Place value disks link Module 4,
   Topic C and IM Unit 2; the IM page and the Khan video use blocks rather
   than disks, and the explanation says blocks show the same tens and ones.
-  Number bonds links
+  Number bond links
   Module 4, Topic D when adding and Module 1, Topic B when taking away, and no
-  IM page, because IM never uses number bonds. The choice is made from the
+  IM page, because IM never draws a number bond. The choice is made from the
   problem on screen.
 - **On the play screen.** Outside a lesson, a "How does this work?" link sits
-  in the row with "Show me how", and stays there when the number line switches
-  mode. During a lesson it is a small "?" in the top bar beside the stats,
-  because the lesson row has no room for it without moving the tool. On
+  in the row with "Show me how", and stays there when the open number line
+  switches mode. During a lesson it is a small "?" in the top bar beside the
+  stats, because the lesson row has no room for it without moving the tool. On
   screens 500px tall or less it is hidden for the lesson and comes back once
   the lesson is skipped or finished. There the bar and the lesson row mostly
   share the top line and a link there pushed the keypad's bottom row off
@@ -356,10 +365,10 @@ One space world; both modes feed it.
 - **Story — mission across the solar system.** He is the ship's captain. Each
   stop (Moon, Mars, asteroid belt, …) is a short chapter. Problems are part of
   the plot ("Tank holds 347 fuel, we mined 285 more"). Each chapter leans on
-  one tool: number line as flight path, disk table as cargo bay with crates of
-  100/10/1. Story text is hand-written and fixed, about five chapters to
-  start; numbers inside are generated per difficulty so replays differ. Each
-  stop includes real, accurate space facts.
+  one tool: open number line as flight path, place value disks as cargo bay
+  with crates of 100/10/1. Story text is hand-written and fixed, about five
+  chapters to start; numbers inside are generated per difficulty so replays
+  differ. Each stop includes real, accurate space facts.
   - Which Eureka Math² module each stop teaches, and the problems it deals,
     is planned in Module structure below.
 - **Hints.** A wrong step shows what went wrong on that step. One worked
@@ -470,10 +479,10 @@ Words used below:
 - **Mixed review** deals each problem from one topic of Modules 1, 2 and 4
   (the Moon's one topic, 2A to 2D and 4A to 4E), every topic equally likely,
   by that topic's rule. Sums are at most 999: 1,000 itself is never dealt,
-  because the disk table has no thousands column and the number line stays
-  between 0 and 999. *(my call, confirmed by the owner)* Differences are never
-  below 0: as today, the first number of a take-away is bigger than the
-  second, so a difference is at least 1.
+  because the place value chart has no thousands column and the open number
+  line stays between 0 and 999. *(my call, confirmed by the owner)*
+  Differences are never below 0: as today, the first number of a take-away is
+  bigger than the second, so a difference is at least 1.
 - **Modules 3, 5 and 6 get no stop.** Module 3 has no adding or subtracting.
   Module 5 adds and subtracts only with money and measures, and Module 6
   practises adding and subtracting fluently in its last topic; both are left
@@ -716,10 +725,10 @@ The owner confirmed calls 1 to 7 as written and decided call 8 (2026-12-02).
 
 ## Build order
 
-1. Number line + disk table, arcade mode, ore counter.
+1. Open number line + place value disks, arcade mode, ore counter.
 2. Shop for spending ore.
 3. Story mode, chapters 1–2.
-4. Break apart + number bonds, remaining chapters.
+4. Break apart + number bond, remaining chapters.
 
 His reaction to slice 1 steers the rest. Each slice gets its own plan.
 

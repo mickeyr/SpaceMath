@@ -8,12 +8,12 @@ const TOOLS = ['numberline', 'disks', 'breakapart', 'bonds'];
 
 test('six entries, in order, for the four tools', () => {
   assert.deepEqual(CURRICULUM.map(({ tool, name }) => [tool, name]), [
-    ['numberline', 'Number line'],
+    ['numberline', 'Open number line'],
     ['breakapart', 'Break apart (two-digit)'],
     ['breakapart', 'Break apart (three-digit)'],
-    ['disks', 'Disk table'],
-    ['bonds', 'Number bonds: adding'],
-    ['bonds', 'Number bonds: taking away'],
+    ['disks', 'Place value disks'],
+    ['bonds', 'Number bond: adding'],
+    ['bonds', 'Number bond: taking away'],
   ]);
 });
 
@@ -160,9 +160,9 @@ test('every card link\'s name says which method it is for and that it opens a ne
     }
   }
   assert.deepEqual(curriculumLinks(CURRICULUM[0]).map(({ label }) => label), [
-    'Number line: Eureka Math tip sheet (PDF) (opens in a new tab)',
-    'Number line: Illustrative Mathematics page (opens in a new tab)',
-    'Number line: Khan Academy video (opens in a new tab)',
+    'Open number line: Eureka Math tip sheet (PDF) (opens in a new tab)',
+    'Open number line: Illustrative Mathematics page (opens in a new tab)',
+    'Open number line: Khan Academy video (opens in a new tab)',
   ]);
 });
 

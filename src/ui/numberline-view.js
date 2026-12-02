@@ -271,7 +271,7 @@ export function mountNumberLine(el, problem, { onSolved, onStep, mode = 'direct'
 
     const wrap = document.createElement('div');
     wrap.className = 'nl-line';
-    wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Number line at ${line.at}${asking ? `. ${hopWay(dir).said}` : ''}">${parts.join('')}</svg>`;
+    wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Open number line at ${line.at}${asking ? `. ${hopWay(dir).said}` : ''}">${parts.join('')}</svg>`;
     return wrap;
   };
 

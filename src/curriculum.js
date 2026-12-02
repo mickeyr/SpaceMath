@@ -45,7 +45,7 @@ export const STANDARDS = deepFreeze({
 export const CURRICULUM = deepFreeze([
   {
     tool: 'numberline',
-    name: 'Number line',
+    name: 'Open number line',
     standards: ['2.NBT.B.5', '2.NBT.B.7'],
     explanation: 'Start at the first number and hop. Hop the tens first, then the ones. 34 + 25: hop 20 to 54, then 5 to 59. '
       + 'To take away, hop back to the left. Or count up: from 47, hop 3 to 50, then 2 to 52. You hopped 5, so 52 − 47 = 5.',
@@ -75,7 +75,7 @@ export const CURRICULUM = deepFreeze([
   },
   {
     tool: 'disks',
-    name: 'Disk table',
+    name: 'Place value disks',
     standards: ['2.NBT.B.5', '2.NBT.B.7'],
     explanation: 'Each disk is worth 1, 10 or 100. Ten 1s make one 10, so circle ten disks and move them up a column. '
       + 'To take away from a column that is short, break one disk from the next column into ten. '
@@ -87,7 +87,7 @@ export const CURRICULUM = deepFreeze([
   },
   {
     tool: 'bonds',
-    name: 'Number bonds: adding',
+    name: 'Number bond: adding',
     standards: ['2.NBT.B.5', '2.NBT.B.7'],
     explanation: 'Make the next ten, because adding to a ten is easy. 38 + 25: 38 needs 2 more to make 40. '
       + 'Split 25 into 2 and 23. 38 + 2 = 40, then 40 + 23 = 63.',
@@ -97,7 +97,7 @@ export const CURRICULUM = deepFreeze([
   },
   {
     tool: 'bonds',
-    name: 'Number bonds: taking away',
+    name: 'Number bond: taking away',
     standards: ['2.NBT.B.5', '2.NBT.B.7'],
     explanation: 'Take from a ten, because taking from a ten is easy. 52 − 17: the ten just after 17 is 20. '
       + 'Split 52 into 20 and 32. 20 − 17 = 3, then 3 + 32 = 35.',
