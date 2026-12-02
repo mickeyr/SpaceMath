@@ -411,15 +411,21 @@ One space world; both modes feed it.
 - The sound effects setting is kept in the same entry (`sound`), on unless a
   grown-up turned it off; a save from before it, or one holding anything but
   off, loads with sound on.
-- How a save from before modules and topics maps onto them, losing nothing,
-  is planned in Module structure below.
+- His current topic is kept in the same entry (`topic`: `1`, `2A` … `4E`, or
+  `null` once every topic is finished), with how many of its Mine problems he
+  has solved on the first try (`topicSolves`, 0 to 9). A new save starts on
+  `1`. A save from before topics, or with a damaged topic, loads at 2A with a
+  count of 0, losing nothing else, as built (Old saves, in Module structure
+  below).
 
 ## Module structure
 
 This section is the plan for following Eureka Math² grade 2, the curriculum
-the player's school uses. Part of it is built. Mine deals by Stops and Topics
-per stop below (`src/topics.js`), by the place he is at alone, and a Mine
-problem's play screen shows where it came from (`Module 1 ·`,
+the player's school uses. Part of it is built. The save keeps his current
+topic, and Mine deals by Stops and Topics per stop below (`src/topics.js`),
+by the place he is at and his current topic, as the "Where he is / Mine
+deals" table says. Moving to the next topic and Old saves are built, and a
+Mine problem's play screen shows where it came from (`Module 1 ·`,
 `Module 2, Topic B ·`, `Review ·`) in place of `Level N ·`. Lessons are
 taught by module (`TUTORIAL` in `src/tutorial.js`): the four Module 1
 lessons on the trip to the Moon, and each later module's lessons once he
@@ -428,9 +434,8 @@ Mars plays Module 2's story break, a few story panels after the fact card
 saying why bigger numbers need new ways to solve them, and each Module 2
 lesson's ready screen has its own story line, a job there, while Mars is the
 farthest stop he has reached. The rest describes what the game will do, not
-what it does today: a saved current topic and the "Where he is / Mine deals"
-table, Preview, Practice's Topic choice and the end of levels, Moving to the
-next topic, Old saves, and the grown-ups setting. Until those are built,
+what it does today: Preview, Practice's Topic choice and the end of levels,
+and the grown-ups setting. Until those are built,
 Practice still deals from the five levels under The math core (`LEVELS` in
 `src/problems.js`), which rise and fall with his streak, and the rest of this
 document describes the game as it is.
@@ -617,7 +622,8 @@ before the topic that brings it: composing a ten comes in 2A, a hundred in
   ever moves him back a topic or lowers the count; only a grown-up's setting
   (below) can change his topic.
 - Only problems dealt from the current topic count: not review, previews,
-  Practice or tutorial lessons.
+  Practice or tutorial lessons. A Mine problem whose Show me how he opened
+  does not count either, since he was shown how to do it.
 - After 4E every topic is finished, and Mine deals review everywhere.
 
 ### Lessons by module
