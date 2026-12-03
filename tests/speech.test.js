@@ -315,7 +315,7 @@ const TOOLS = {
     open: ({ problem }) => ({ tree: newTree(problem) }),
     moves: ({ tree }) => (isTreeDone(tree) ? [] : KEYPAD.map((n) => after(tryTreeFill(tree, n), (r) => ({ tree: r.tree })))),
     reasons: ({ regroups }) => ['wrong-part', 'wrong-place', 'wrong-combine',
-      ...(regroups ? ['needs-regroup', 'needs-give'] : [])],
+      ...(regroups ? ['needs-regroup', 'needs-give', 'wrong-units'] : [])],
   },
   bonds: {
     open: ({ problem }) => ({ bond: newBond(problem) }),

@@ -264,6 +264,23 @@ test('the compact tree\'s numbers, sums and top line are 50 units, and the wide 
   assert.ok(topLevelRules(css).some((r) => r.selector === '.ba-compact' && /display:\s*none/.test(r.body)));
 });
 
+test('a part in units draws its count at the bubble numbers\' size and its word at least as big as the tree\'s sums', () => {
+  const sizes = (selector) => topLevelRules(css).filter((r) => r.selector === selector)
+    .map((r) => /font-size:\s*([^;]+?)\s*(?:;|$)/.exec(r.body)?.[1]).filter(Boolean);
+  const px = (selector) => {
+    const [size, ...more] = sizes(selector);
+    assert.equal(more.length, 0, `${selector} sets its size once`);
+    return Number(/^(\d+)px$/.exec(size)[1]);
+  };
+  // The count is the bubble's own text; only the word, .ba-unit, has a size of its own.
+  const view = readFileSync(new URL('../src/ui/breakapart-view.js', import.meta.url), 'utf8');
+  assert.match(view, /<text><tspan x="\$\{lines\[0\]\.x\}" y="\$\{lines\[0\]\.y\}">\$\{n\}<\/tspan>/);
+  assert.ok(px('.ba-bubble text') >= 34, 'the wide count');
+  assert.ok(px('.ba-bubble .ba-unit') >= 32, 'the wide word');
+  assert.ok(px('.ba-compact .ba-bubble text') >= 50, 'the compact count');
+  assert.ok(px('.ba-compact .ba-bubble .ba-unit') >= 50, 'the compact word');
+});
+
 // Measured in headless Chromium with 499 + 499, 999 − 888, 985 − 196, Mine and the lessons: on an upright window 501-600px
 // wide the compact tree's text is under 14px up to 735px tall with four rows of keys. With two rows it is still under 14px
 // in a lesson up to 514px tall and once solved up to 578px tall, so those get the narrower phones' lesson and solved rows.

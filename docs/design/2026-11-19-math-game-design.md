@@ -245,23 +245,28 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
   splits into `80` and `7`, `20` and `3`, then `80 − 20 = 60`, `7 − 3 = 4`,
   `60 + 4 = 64`. Its lesson teaches that split only.
 - Taking away with regrouping unbundles a ten (or a hundred) in the first number so every place can be
-  subtracted: `52 − 17` unbundles a ten so `52` is `40` and `12`, then `40 − 10 = 30`,
-  `12 − 7 = 5`, `30 + 5 = 35`. Its lesson on `52 − 17` is a Module 2 lesson,
+  subtracted, and renames the first number in units, as Eureka Math² does: `52 − 17` renames 52 as 4 tens and 12
+  ones, typed as `4` then `12`, with each bubble showing its count over its unit ("4" over "tens"). The sums
+  still use the values, `40 − 10 = 30`, `12 − 7 = 5`, `30 + 5 = 35`. Every place of the first number is renamed,
+  one that keeps its digit too (3 hundreds in `352 − 117`), and once the whole rename is in, the tree's label
+  for a screen reader says it: "52 renamed as 4 tens and 12 ones". Its lesson on `52 − 17` is a Module 2 lesson,
   taught in the tutorial on first reaching Mars, and in Mine it unlocks once
   Mars has been reached too.
 - Before then break apart turns a take-away that needs regrouping down with
   "Break apart can't split this one yet. Try another way.", so he picks
   another tool. In Practice it draws again from the picked topic until the
   take-away needs no regrouping.
-- If he enters the plain part (`70` in `73 − 47`) on a problem that needs
+- If he enters the plain digit (`7`, the tens of `73 − 47`) on a problem that needs
   the regrouped one, the game says he can't take `7` from `3` and to unbundle one from a bigger place, without
-  giving the numbers. *(My call.)*
+  giving the numbers. *(My call.)* Any other wrong count, the value `60` too, gets "Not quite. Unbundle 73. How
+  many tens?"
 - On a sideways phone or small sideways tablet where the wide tree's numbers would be under 14px (up to 647px wide
   or 421px tall, or, from 501px tall, up to 725px wide or 540px tall), on an upright phone narrower than 462px, and on
   a wider upright phone or tablet whose tree is too short for them (462-500px wide up to 588px tall or 601-838px tall,
   501-600px wide up to 857px tall, and wider up to 908px tall), the tree
   is drawn with bigger numbers and bubbles, and a three-place tree writes each place sum on two lines, broken
-  after the sign (`300 +` over `200 =`), so the bubble still fits beside it.
+  after the sign (`300 +` over `200 =`), so the bubble still fits beside it. The unit bubbles keep their count
+  and word at that same bigger size, as wide as "9 hundreds" needs.
 
 ### Open number line: count up to subtract — *from curriculum research; details my call*
 

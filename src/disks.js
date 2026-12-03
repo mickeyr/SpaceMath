@@ -8,7 +8,7 @@ const withCol = (cols, col, delta) => cols.map((n, i) => (i === col ? n + delta 
 export const PLACES = ['1s', '10s', '100s'];
 // What a screen reader says for each column, indexed like PLACES: singular, plural.
 const PLACE_WORDS = [['one', 'ones'], ['ten', 'tens'], ['hundred', 'hundreds']];
-const placeWord = (col, n) => PLACE_WORDS[col][n === 1 ? 0 : 1];
+export const placeWord = (col, n) => PLACE_WORDS[col][n === 1 ? 0 : 1];
 const placeKind = (col) => PLACE_WORDS[col][1];
 const leftToTake = (table) => digits(table.problem.b).map((d, i) => d - table.taken[i]);
 // Where a place with too few gets more: the lowest place above it whose unbundle the rules accept.

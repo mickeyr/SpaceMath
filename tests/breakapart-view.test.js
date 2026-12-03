@@ -1,11 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { treeShape, WIDE, COMPACT } from '../src/ui/breakapart-view.js';
-import { overlapping, crowdedBranches } from './geometry.js';
+import { newTree } from '../src/breakapart.js';
+import { overlapping, crowdedBranches, holds } from './geometry.js';
 
 const p = (a, op, b) => ({ a, b, op });
 const THREE_PLACES = [p(499, '+', 499), p(999, '-', 888), p(985, '+', 14), p(999, '-', 891)];
-const TWO_PLACES = [p(99, '+', 99), p(91, '-', 19)];
+const TWO_PLACES = [p(99, '+', 99)];
+// Take-aways that regroup, whose first number's parts are counted in units.
+const IN_UNITS = [p(52, '-', 17), p(91, '-', 19), p(985, '-', 196), p(302, '-', 157), p(512, '-', 123), p(105, '-', 16),
+  p(200, '-', 199)];
 
 // Today's wide drawing, read off its svg: a's parts, b's parts, the place results, then the total.
 const WIDE_THREE = {
@@ -133,4 +137,71 @@ for (const problem of [...THREE_PLACES, ...TWO_PLACES]) {
       assert.deepEqual(crowdedBranches(treeShape(problem, COMPACT, n), 8), [], `with ${n} filled in`);
     }
   });
+}
+
+// Each place's widest count and word, measured in Chromium at bold 800: "19" is 39.6 wide at 34 units and 58.2 at 50;
+// "ones", "tens" and "hundreds" are 74.1, 67.2 and 145.5 wide at 32 units and 115.8, 105.1 and 227.3 at 50. Their ink
+// reaches 14.9 above the line's middle and 11.1 below at 34 units, 13.5 and 10.5 at 32, and 22.1 and 15.9 at 50. The
+// allowances are about 10% bigger so that other platforms' fonts fit too.
+const UNIT_TEXT = {
+  [WIDE.name]: {
+    count: { w: 44, above: 16.5, below: 12.3 },
+    word: { w: [82, 74, 161], above: 15, below: 11.6 },
+  },
+  [COMPACT.name]: {
+    count: { w: 64, above: 24.4, below: 17.5 },
+    word: { w: [128, 116, 250], above: 24.4, below: 17.5 },
+  },
+};
+const box = ({ x, y }, w, { above, below }) => ({ x, y: y + (below - above) / 2, w, h: above + below });
+const unitParts = (problem, L, n) => treeShape(problem, L, n).bubbles.slice(0, stepsOf(problem)).filter((b) => b.w);
+// Today's tree with the same number of places and no units, whose b's parts, place results, total, their branches and
+// sums the units must leave where they are.
+const SAME_PLACES = { 2: p(58, '-', 17), 3: p(999, '-', 888) };
+
+for (const L of [WIDE, COMPACT]) {
+  for (const problem of IN_UNITS) {
+    const at = (n) => treeShape(problem, L, n);
+    const every = (check) => {
+      for (let n = 0; n <= stepsOf(problem); n++) check(at(n), n);
+    };
+
+    test(`the ${L.name} tree for ${label(problem)} draws a's parts as boxes in units that keep apart at every step`, () => {
+      assert.ok(unitParts(problem, L, 0).length >= 2);
+      every((shape, n) => assert.deepEqual(overlapping(shape.bubbles), [], `with ${n} filled in`));
+    });
+
+    test(`the ${L.name} tree for ${label(problem)} keeps every branch 8 units off the boxes and bubbles it doesn't join`, () => {
+      every((shape, n) => assert.deepEqual(crowdedBranches(shape, 8), [], `with ${n} filled in`));
+    });
+
+    test(`the ${L.name} tree for ${label(problem)} keeps every box and bubble and its outline inside the drawing`, () => {
+      every(({ bubbles }, n) => bubbles.forEach(({ x, y, r, w = 2 * r, h = 2 * r }, i) => {
+        const edges = [x - w / 2 - OUTLINE, y - h / 2 - OUTLINE, x + w / 2 + OUTLINE, y + h / 2 + OUTLINE];
+        assert.ok(edges[0] >= 0 && edges[1] >= 0 && edges[2] <= L.W && edges[3] <= L.H, `bubble ${i} at ${edges} with ${n} filled in`);
+      }));
+    });
+
+    test(`the ${L.name} tree for ${label(problem)} fits each box's widest count and word inside it, the same box at every step`, () => {
+      const { steps } = newTree(problem);
+      const text = UNIT_TEXT[L.name];
+      unitParts(problem, L, 0).forEach((part, i) => {
+        const [count, word] = part.lines;
+        assert.ok(holds(part, box(count, text.count.w, text.count)), `the count of part ${i}`);
+        assert.ok(holds(part, box(word, text.word.w[steps[i].place], text.word)), `the word of part ${i}`);
+      });
+      every((shape, n) => assert.deepEqual(unitParts(problem, L, n), unitParts(problem, L, 0), `with ${n} filled in`));
+    });
+
+    test(`the ${L.name} tree for ${label(problem)} leaves b's parts, the place results and the total where they are`, () => {
+      const k = unitParts(problem, L, 0).length;
+      const today = SAME_PLACES[k];
+      every((shape, n) => {
+        const before = treeShape(today, L, n);
+        assert.deepEqual(shape.bubbles.slice(k), before.bubbles.slice(k), `with ${n} filled in`);
+        assert.deepEqual(shape.branches.slice(k), before.branches.slice(k), `with ${n} filled in`);
+        assert.deepEqual(shape.sums, before.sums, `with ${n} filled in`);
+      });
+    });
+  }
 }

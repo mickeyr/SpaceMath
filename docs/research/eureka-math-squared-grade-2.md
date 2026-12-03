@@ -480,16 +480,17 @@ Differences:
 | Tool: `Break apart` | `src/mine.js` (`METHOD_LABELS`) | "break apart and add like units" | Verified [ER2, 2A L2] |
 | Grown-ups names: `Break apart (two-digit)`, `Break apart (three-digit)` | `src/curriculum.js` | As above | Verified [ER2, 2A L2] |
 | Prompt: `What is the ${place} part of ${problem.a}?` | `src/ui/breakapart-view.js` | "expanded form", "unit form", "like units" | Verified [ER2, 2A L2] |
-| Prompt: `Split ${problem.a} so you can take away ${problem.b}.` | `src/ui/breakapart-view.js` | "rename", "unbundle a ten" | Verified [ER3, 2D L20] |
+| Prompt: `Unbundle ${problem.a} to take away ${problem.b}. How many ${place}?` | `src/ui/breakapart-view.js` | "rename", "unbundle a ten", unit form (52 as 4 tens and 12 ones) | Verified [ER3, 2D L20] |
 | Done: `All done!` | `src/ui/breakapart-view.js` | None found | Unverified (looked for in [ER1] [ER2] [ER3]) |
 | Lesson step: `Split ${a} into tens and ones. Type the ${place} part.` | `src/lessons.js` | "break apart", "decompose" | Verified [ER2, 2A L2, L5] |
 | Lesson step: `Add the ${place} together.` | `src/lessons.js` | "add like units" | Verified [ER2, 2A L2] |
 | Lesson step: `Take away the ${place}.` | `src/lessons.js` | None found for subtracting by place in a break-apart drawing | Unverified (looked for in [ER1] [ER2] [ER3]) |
-| Lesson step: `${a} has too few ones. Move a ten. Type the ${place} part.` | `src/lessons.js` | "unbundle a ten", "rename" | Verified [ER3, 2D L20] |
-| Lesson step: `Add that ten to the ones. Type the ${place} part.` | `src/lessons.js` | "rename" (52 as 4 tens and 12 ones) | Verified [ER3, 2D L20] |
+| Lesson step: `${a} has too few ones. Unbundle a ten. How many ${place}?` | `src/lessons.js` | "unbundle a ten", "rename" | Verified [ER3, 2D L20] |
+| Lesson step: `Rename ${a} as ${renamed} and how many ${place}?` | `src/lessons.js` | "rename" (52 as 4 tens and 12 ones) | Verified [ER3, 2D L20] |
 | Lesson step: `Now add the parts together.` | `src/lessons.js` | None found for adding the parts back together | Unverified (looked for in [ER1] [ER2] [ER3]) |
 | Refusal: `You can't take away ${take} from ${have}. Unbundle one from a bigger place.` | `src/messages.js` | "unbundle"; Eureka Math² asks whether a place can be subtracted without renaming | Verified [ER2, 2D L25] [ER3, 2D L20] |
 | Refusal: `A place to the right needs more. Unbundle one from here.` | `src/messages.js` | "unbundle" | Verified [ER3, 2D L20] |
+| Refusal: `Not quite. Unbundle ${whole}. How many ${place}?` | `src/messages.js` | "unbundle", unit form (how many tens, how many ones) | Verified [ER3, 2D L20] |
 | Refusal: `Break apart can't split this one yet. Try another way.` | `src/messages.js` | None | Not applicable |
 
 Differences:
@@ -503,8 +504,10 @@ Differences:
    subtracting this way was found; its subtracting strategies are take from a
    ten or hundred, compensation, counting back by a benchmark, and
    unbundling a ten. Unverified (looked for in [ER1] [ER2] [ER3]).
-3. **Values or units.** The game's regrouped split types values (52 as 40 and
-   12). Eureka Math² says units (52 as 4 tens and 12 ones). Verified [ER3,
+3. **Values or units.** Like Eureka Math², the game now renames in units
+   when a take-away regroups: he types 52 as 4 tens and 12 ones, as 4 then
+   12, and each bubble shows its count and its unit. The second number's
+   parts, the place sums and the total still use values. Verified [ER3,
    2D L20].
 4. **"Move a ten".** The game's lesson says `Move a ten`; Eureka Math² says
    unbundle a ten and rename. Verified [ER3, 2D L20].

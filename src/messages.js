@@ -23,6 +23,7 @@ const SENTENCES = {
   'not-needed': () => 'That column already has enough. Take away first.',
   'not-enough': ({ col, need, from }) => `Not enough ${COLUMNS[col]} to take ${need}. Unbundle a ${ROUND_NAMES[10 ** from]}.`,
   'wrong-part': ({ whole, place }) => `Not quite. What is the ${COLUMNS[place]} part of ${whole}?`,
+  'wrong-units': ({ whole, place }) => `Not quite. Unbundle ${whole}. How many ${COLUMNS[place]}?`,
   'needs-regroup': ({ have, take }) => `You can't take away ${take} from ${have}. Unbundle one from a bigger place.`,
   'needs-give': () => 'A place to the right needs more. Unbundle one from here.',
   'wrong-place': ({ x, y, op }) => `Check ${x} ${op === '+' ? '+' : '−'} ${y} again.`,

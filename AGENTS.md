@@ -225,6 +225,11 @@ to 857px tall, and on upright windows over 600px wide up to 908px tall.
 Each tree's geometry is the pure `treeShape` (break apart) or
 `bondShape` (bonds), which takes a problem, a layout and the number filled in
 and is pinned by `tests/breakapart-view.test.js` and `tests/bonds-view.test.js`.
+In a take-away that regroups, `newTree` in `src/breakapart.js` marks the first
+number's parts as `units` steps that want a count (4 and 12 for 52 − 17),
+drawn as boxes holding the count over its word, and `unitForm` says them as
+words ("4 tens and 12 ones") with `placeWord` from `src/disks.js`, so there is
+no other list of place words.
 The labels above the open number line's hops are placed by `hopLabels` in
 `src/ui/numberline-view.js`, which moves a colliding label up, or sideways over
 its own arc, and its boxes assume the 32px `.nl-hop-label` font.

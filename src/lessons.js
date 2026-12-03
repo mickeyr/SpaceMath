@@ -1,7 +1,7 @@
 import { solve, digits, countRegroups } from './problems.js';
 import { isDone, isLanded } from './numberline.js';
 import { unbundle, takeDisk } from './disks.js';
-import { isDone as isTreeDone } from './breakapart.js';
+import { isDone as isTreeDone, unitForm } from './breakapart.js';
 import { isDone as isBondDone } from './bonds.js';
 import { COLUMNS } from './messages.js';
 import { LESSONS } from './world.js';
@@ -157,8 +157,8 @@ export const LESSON_DATA = deepFreeze({
     regroups: true,
     problem: { a: 52, b: 17, op: '-' },
     lines: {
-      'split-a-lend': ({ a, place }) => `${a} has too few ones. Unbundle a ten. ${place[0].toUpperCase()}${place.slice(1)} part?`,
-      'split-a-short': ({ place }) => `Add that ten to the ones. Type the ${place} part.`,
+      'split-a-lend': ({ a, place }) => `${a} has too few ones. Unbundle a ten. How many ${place}?`,
+      'split-a-short': ({ a, renamed, place }) => `Rename ${a} as ${renamed} and how many ${place}?`,
       'split-b': ({ b, place }) => `Now break apart ${b}. Type the ${place} part.`,
       place: ({ place }) => `Take away the ${place}.`,
       total: () => 'Now add the parts together.',
@@ -328,7 +328,7 @@ export function diskStep(problem, { table, counting }) {
 // When taking away borrows, a place that lends a ten wants less than its digit, and the place that gets it wants more.
 export function breakApartStep(problem, { tree }) {
   const step = isTreeDone(tree) ? null : tree.steps[tree.filled.length];
-  const plain = step && step.kind === 'split-a' ? digits(problem.a)[step.place] * 10 ** step.place : null;
+  const plain = step && step.kind === 'split-a' ? digits(problem.a)[step.place] * (step.units ? 1 : 10 ** step.place) : null;
   const kind = !step ? 'done'
     : plain === null || step.want === plain ? step.kind
       : step.want < plain ? 'split-a-lend'
@@ -339,6 +339,7 @@ export function breakApartStep(problem, { tree }) {
     b: problem.b,
     answer: solve(problem),
     place: step && step.kind !== 'total' ? COLUMNS[step.place] : null,
+    renamed: unitForm(tree),
   };
 }
 

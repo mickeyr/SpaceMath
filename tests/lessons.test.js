@@ -874,8 +874,8 @@ const BA_TAKE_STEPS = ['split-a', 'split-a', 'split-b', 'split-b', 'place', 'pla
 const BA_REGROUP = 'breakapart:regroup';
 const baRegroupProblem = LESSON_DATA[BA_REGROUP].problem;
 const BA_REGROUP_LINES = [
-  '52 has too few ones. Unbundle a ten. Tens part?',
-  'Add that ten to the ones. Type the ones part.',
+  '52 has too few ones. Unbundle a ten. How many tens?',
+  'Rename 52 as 4 tens and how many ones?',
   'Now break apart 17. Type the tens part.',
   'Now break apart 17. Type the ones part.',
   'Take away the tens.',
@@ -938,7 +938,9 @@ test('break apart lines never give the number to type, and only the closing line
 
 test('breakApartStep reads the empty tree and leaves a frozen state alone', () => {
   const state = deepFreeze({ tree: newTree(baProblem) });
-  assert.deepEqual(breakApartStep(baProblem, state), { step: 'split-a', a: 43, b: 25, answer: 68, place: 'tens' });
+  assert.deepEqual(breakApartStep(baProblem, state), {
+    step: 'split-a', a: 43, b: 25, answer: 68, place: 'tens', renamed: null,
+  });
   assert.deepEqual(state, { tree: newTree(baProblem) });
 });
 
@@ -982,9 +984,9 @@ test('break apart regrouped taking away lesson data is frozen all the way down',
   assert.equal(LESSON_DATA[BA_REGROUP].regroups, true);
 });
 
-test('break apart regrouped take away on script: 52 − 17 splits 52 into 40 and 12, with one line at each count', () => {
+test('break apart regrouped take away on script: 52 − 17 renames 52 as 4 tens and 12 ones, with one line at each count', () => {
   const trees = baTrees(baRegroupProblem);
-  assert.deepEqual(trees.at(-1).filled, [40, 12, 10, 7, 30, 5, 35]);
+  assert.deepEqual(trees.at(-1).filled, [4, 12, 10, 7, 30, 5, 35]);
   assert.equal(trees.length, 8);
   trees.forEach((tree, i) => {
     assert.equal(breakApartStep(baRegroupProblem, { tree }).step, BA_REGROUP_STEPS[i], `after ${i} fills`);
@@ -1002,16 +1004,28 @@ test('break apart regrouped take away: a wrong entry at every step leaves the li
   }
 });
 
-test('break apart regrouped take away: the plain parts 50 and 2 are refused, and the line stays on that split', () => {
+test('break apart regrouped take away: the plain digits 5 and 2 are refused, and the line stays on that split', () => {
   const [empty, afterTens] = baTrees(baRegroupProblem);
-  const fifty = tryFill(empty, 50);
-  assert.equal(fifty.ok, false);
-  assert.equal(fifty.reason, 'needs-give');
+  const five = tryFill(empty, 5);
+  assert.equal(five.ok, false);
+  assert.equal(five.reason, 'needs-give');
   assert.equal(lessonLine(BA_REGROUP, { tree: empty }), BA_REGROUP_LINES[0]);
   const two = tryFill(afterTens, 2);
   assert.equal(two.ok, false);
   assert.equal(two.reason, 'needs-regroup');
   assert.equal(lessonLine(BA_REGROUP, { tree: afterTens }), BA_REGROUP_LINES[1]);
+});
+
+test('break apart regrouped take away: the old value 40 is refused as not how many tens', () => {
+  const [empty] = baTrees(baRegroupProblem);
+  assert.deepEqual(tryFill(empty, 40), { ok: false, reason: 'wrong-units', whole: 52, place: 1 });
+  assert.equal(lessonLine(BA_REGROUP, { tree: empty }), BA_REGROUP_LINES[0]);
+});
+
+test('break apart regrouped take away\'s unbundling lines fit beside the bar on a short phone held sideways', () => {
+  for (const sentence of BA_REGROUP_LINES.slice(0, 2)) {
+    assert.ok(sentence.length <= LONGEST_LINE, `"${sentence}" has ${sentence.length} characters`);
+  }
 });
 
 test('break apart regrouped take away lines never give the number to type, and only the closing line holds the answer', () => {
@@ -1028,9 +1042,13 @@ test('break apart regrouped take away lines never give the number to type, and o
 test('breakApartStep names the lending and short places when taking away borrows, and plain split-a when it does not', () => {
   const state = deepFreeze({ tree: newTree(baRegroupProblem) });
   assert.deepEqual(breakApartStep(baRegroupProblem, state), {
-    step: 'split-a-lend', a: 52, b: 17, answer: 35, place: 'tens',
+    step: 'split-a-lend', a: 52, b: 17, answer: 35, place: 'tens', renamed: null,
   });
   assert.deepEqual(state, { tree: newTree(baRegroupProblem) });
+  const tens = tryFill(state.tree, 4).tree;
+  assert.deepEqual(breakApartStep(baRegroupProblem, { tree: tens }), {
+    step: 'split-a-short', a: 52, b: 17, answer: 35, place: 'ones', renamed: '4 tens',
+  });
   const noBorrow = { a: 46, b: 31, op: '-' };
   assert.equal(breakApartStep(noBorrow, { tree: newTree(noBorrow) }).step, 'split-a');
 });

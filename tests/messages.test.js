@@ -6,7 +6,7 @@ const REASONS = [
   'bad-size', 'mixed-places', 'off-line', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
   'mixed-columns', 'not-ten', 'fewer-than-ten', 'wrong-column', 'took-enough', 'nothing-to-take', 'regroup-first', 'take-first', 'wrong-total', 'needed-here', 'not-needed',
   'not-enough',
-  'wrong-part', 'needs-regroup', 'needs-give', 'wrong-place', 'wrong-combine', 'wrong-hop-total',
+  'wrong-part', 'wrong-units', 'needs-regroup', 'needs-give', 'wrong-place', 'wrong-combine', 'wrong-hop-total',
   'wrong-gap', 'wrong-round', 'wrong-rest', 'bond-round-hundred', 'bond-too-small', 'bond-round-too-big', 'bond-not-close',
   'breakapart-not-yet',
 ];
@@ -51,6 +51,8 @@ test('fixed sentences', () => {
 test('break apart sentences', () => {
   assert.equal(say({ ok: false, reason: 'wrong-part', whole: 87, place: 1 }), 'Not quite. What is the tens part of 87?');
   assert.equal(say({ ok: false, reason: 'wrong-part', whole: 347, place: 2 }), 'Not quite. What is the hundreds part of 347?');
+  assert.equal(say({ ok: false, reason: 'wrong-units', whole: 52, place: 1 }), 'Not quite. Unbundle 52. How many tens?');
+  assert.equal(say({ ok: false, reason: 'wrong-units', whole: 985, place: 2 }), 'Not quite. Unbundle 985. How many hundreds?');
   assert.equal(say({ ok: false, reason: 'needs-regroup', have: 3, take: 7 }),
     "You can't take away 7 from 3. Unbundle one from a bigger place.");
   assert.equal(say({ ok: false, reason: 'needs-give' }), 'A place to the right needs more. Unbundle one from here.');

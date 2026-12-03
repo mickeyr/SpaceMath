@@ -1263,13 +1263,15 @@ button[aria-pressed="true"]:disabled { opacity: 1; }
 .ba-whole { fill: var(--text); font-size: 56px; }
 .ba-branch { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
 .ba-tree .ba-eq { fill: var(--text); font-size: 32px; text-anchor: end; }
-.ba-bubble circle { fill: var(--sky); stroke: var(--muted); stroke-width: 4; }
+.ba-bubble :is(circle, rect) { fill: var(--sky); stroke: var(--muted); stroke-width: 4; }
 .ba-bubble text { fill: var(--gold); font-size: 34px; }
-.ba-filled circle { fill: var(--panel); stroke: var(--hop); }
-.ba-empty circle { stroke-dasharray: 10 8; opacity: 0.6; }
-.ba-now circle { fill: rgba(255, 204, 51, 0.2); stroke: var(--gold); stroke-width: 8; }
+.ba-bubble .ba-unit { font-size: 32px; }
+.ba-filled :is(circle, rect) { fill: var(--panel); stroke: var(--hop); }
+.ba-empty :is(circle, rect) { stroke-dasharray: 10 8; opacity: 0.6; }
+.ba-now :is(circle, rect) { fill: rgba(255, 204, 51, 0.2); stroke: var(--gold); stroke-width: 8; }
 .ba-compact { display: none; }
 .ba-compact .ba-bubble text { font-size: 50px; }
+.ba-compact .ba-bubble .ba-unit { font-size: 50px; }
 .ba-compact .ba-eq { font-size: 50px; }
 .ba-compact .ba-whole { font-size: 50px; }
 
