@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CURRICULUM, STANDARDS, curriculumFor, curriculumLinks } from '../src/curriculum.js';
+import { CURRICULUM, SHEET_NOTE, STANDARDS, curriculumFor, curriculumLinks } from '../src/curriculum.js';
 import { TOPICS, topicProblem } from '../src/topics.js';
 import { seeded } from './rng.js';
 
@@ -37,6 +37,52 @@ test('every written sum in an explanation is right', () => {
     }
   }
   assert.ok(sums >= 10, `only ${sums} sums found`);
+});
+
+test('every entry names the Eureka Math² module and topics that teach its method', () => {
+  assert.deepEqual(CURRICULUM.map(({ taught }) => taught), [
+    'Eureka Math² teaches it in Module 2, “Addition and Subtraction within 200”, Topics A (adding) and C (taking away).',
+    'Eureka Math² teaches it in Module 2, “Addition and Subtraction within 200”, Topic A (adding).',
+    'Eureka Math² teaches it in Module 2, “Addition and Subtraction within 200”, Topic A (adding).',
+    'Eureka Math² teaches it in Module 2, “Addition and Subtraction within 200”, Topics B (adding) and D (taking away), '
+      + 'and in Module 4, “Addition and Subtraction within 1000”, Topics B (adding) and D (taking away).',
+    'Eureka Math² teaches it in Module 2, “Addition and Subtraction within 200”, Topic A, '
+      + 'and in Module 4, “Addition and Subtraction within 1000”, Topic B.',
+    'Eureka Math² teaches it in Module 2, “Addition and Subtraction within 200”, Topic C, '
+      + 'and in Module 4, “Addition and Subtraction within 1000”, Topic C, “Simplifying Strategies for Subtracting Within 1000”.',
+  ]);
+});
+
+test('the only topic title named is 4C\'s, the one the research file verified', () => {
+  const titles = new Set(CURRICULUM.flatMap(({ taught }) => [...taught.matchAll(/“([^”]+)”/g)].map(([, title]) => title)));
+  assert.deepEqual([...titles], [
+    'Addition and Subtraction within 200',
+    'Addition and Subtraction within 1000',
+    'Simplifying Strategies for Subtracting Within 1000',
+  ]);
+  for (const { name, taught } of CURRICULUM) {
+    if (name !== 'Number bond: taking away') assert.ok(!taught.includes('Simplifying'), name);
+  }
+});
+
+test('every card says the tip sheet is from the original edition', () => {
+  assert.equal(SHEET_NOTE, 'The tip sheet is from the original Eureka Math, so the module number printed on it is not the Eureka Math² one.');
+});
+
+test('every explanation uses the Eureka Math² words for its method and never says split', () => {
+  const words = [
+    ['open number line', 'hop', 'benchmark number'],
+    ['break apart', 'like units'],
+    ['break apart', 'like units'],
+    ['place value chart', 'bundle', 'unbundle'],
+    ['make the next ten', 'benchmark number', 'decompose'],
+    ['take from a ten', 'benchmark number', 'decompose'],
+  ];
+  assert.equal(CURRICULUM.length, words.length);
+  CURRICULUM.forEach(({ name, explanation }, i) => {
+    for (const word of words[i]) assert.ok(explanation.toLowerCase().includes(word), `${name}: ${word}`);
+    assert.ok(!/\bsplit\b/i.test(explanation), name);
+  });
 });
 
 test('every entry links the Eureka Math tip sheet for its method', () => {
@@ -143,7 +189,7 @@ test('curriculumLinks lists each card\'s links in page order and skips the missi
   assert.deepEqual(CURRICULUM.map((entry) => curriculumLinks(entry).length), [3, 3, 3, 3, 2, 1]);
   for (const entry of CURRICULUM) {
     const expected = [
-      [entry.eureka, 'Eureka Math tip sheet (PDF)'],
+      [entry.eureka, 'Original Eureka Math tip sheet (PDF)'],
       [entry.im, 'Illustrative Mathematics page'],
       [entry.khan, 'Khan Academy video'],
     ].filter(([href]) => href !== null);
@@ -160,7 +206,7 @@ test('every card link\'s name says which method it is for and that it opens a ne
     }
   }
   assert.deepEqual(curriculumLinks(CURRICULUM[0]).map(({ label }) => label), [
-    'Open number line: Eureka Math tip sheet (PDF) (opens in a new tab)',
+    'Open number line: Original Eureka Math tip sheet (PDF) (opens in a new tab)',
     'Open number line: Illustrative Mathematics page (opens in a new tab)',
     'Open number line: Khan Academy video (opens in a new tab)',
   ]);

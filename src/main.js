@@ -39,7 +39,7 @@ import { reachedTopics, topicLabel } from './topics.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
 import { breakOnArrival, grownUpsHome, nextTutorial, storyReplay, tripArrives, tutorialScreen } from './tutorial.js';
-import { CURRICULUM, STANDARDS, curriculumFor, curriculumLinks } from './curriculum.js';
+import { CURRICULUM, SHEET_NOTE, STANDARDS, curriculumFor, curriculumLinks } from './curriculum.js';
 
 const TOOLS = {
   numberline: { label: METHOD_LABELS.numberline, mount: mountNumberLine },
@@ -854,7 +854,7 @@ const NEW_TAB_MARK = '<svg class="new-tab" viewBox="0 0 24 24" aria-hidden="true
   + '<path d="M13 4h7v7M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 
 function methodBlock(entry) {
-  const { name, standards, explanation } = entry;
+  const { name, standards, explanation, taught } = entry;
   const block = h('section', 'method');
   block.append(h('h2', '', name));
   for (const code of standards) {
@@ -862,7 +862,7 @@ function methodBlock(entry) {
     line.append(h('strong', '', code), ` ${STANDARDS[code]}`);
     block.append(line);
   }
-  block.append(h('p', '', explanation));
+  block.append(h('p', '', explanation), h('p', '', `${taught} ${SHEET_NOTE}`));
   for (const { href, text, label } of curriculumLinks(entry)) {
     const link = outLink(href, text);
     link.setAttribute('aria-label', label);

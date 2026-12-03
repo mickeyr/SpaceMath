@@ -289,11 +289,20 @@ is the one from class.
   line; break apart, two-digit; break apart, three-digit; place value disks;
   number bond, adding; number bond, taking away.
   Each entry has a name, its standards, a
-  short explanation in the game's own words with one worked example, one
+  short explanation in the game's own words with one worked example, a line
+  naming the Eureka Math² module and topics that teach its method, one
   Eureka Math link, and an Illustrative Mathematics link only where that page
-  shows the same method. Eureka Math (Great Minds, *A Story of Units*), the
-  source of the game's methods, is the main source: its grade 2 parent tip
-  sheets (PDF, © 2016 Great Minds, linked only). The grade 2 family materials
+  shows the same method. The explanation uses Eureka Math²'s terms (hop,
+  benchmark number, break apart, like units, place value chart, bundle,
+  unbundle, make the next ten, decompose, take from a ten). The school's
+  edition is Eureka Math² (Great Minds, 2021 and later), and the module and
+  topic line comes from `docs/research/eureka-math-squared-grade-2.md`. Only a
+  topic title that file marks verified is shown, which today is only 4C's,
+  "Simplifying Strategies for Subtracting Within 1000"; each module title is
+  written once, as a constant citing that file. The Eureka Math link is a
+  grade 2 parent tip sheet from the original edition (Great Minds, *A Story
+  of Units*), the source of the game's methods (PDF, © 2016 Great Minds,
+  linked only). The grade 2 family materials
   of Illustrative Mathematics K–5 (first edition, CC BY 4.0), units 2, 4 and
   7, are the supplement. Each address is written once, as a constant with a
   comment naming its source and its copyright or license. The Great Minds page
@@ -307,7 +316,9 @@ is the one from class.
   hundreds, tens and ones, making and breaking apart tens and hundreds. The
   open number line, place value disks and both number bond entries list both,
   because the game uses them in every topic. Break apart is split by size.
-- **Which page each tool links.** The open number line links the Eureka sheet
+- **Which page each tool links.** The module and topic numbers here are the
+  original edition's, printed on its tip sheets, not Eureka Math²'s. The open
+  number line links the Eureka sheet
   for Module 7, Topic E and IM Unit 4, in either mode.
   Break apart links Module 1,
   Topic B and IM Unit 2 when both numbers are below 100, and Module 4, Topic F
@@ -330,9 +341,16 @@ is the one from class.
   Math tip sheet in a new tab and leaves the game as it was.
 - **A page for grown-ups.** "For grown-ups", a smaller button below Practice
   on the home screen, opens "How each method works": the six entries in
-  order, each with its standards and explanation, then its links: the Eureka
-  Math tip sheet first, the Illustrative Mathematics page where there is one,
+  order, each with its standards and explanation, then one paragraph naming
+  where Eureka Math² teaches the method ("Eureka Math² teaches it in Module 2,
+  …"), ending with the edition note: "The tip sheet is from the original
+  Eureka Math, so the module number printed on it is not the Eureka Math²
+  one." Then its links: the tip sheet first, in the words "Original Eureka
+  Math tip sheet (PDF)", the Illustrative Mathematics page where there is one,
   then the Khan Academy video where there is one, each named by its source.
+  The note sits in its own paragraph rather than in the link's words, so the
+  link stays short on a narrow screen, and a screen reader reads it just
+  before the link.
   Each link opens in a new tab, its spoken name ends with "(opens in a new
   tab)", and it shows a small new-tab marker, an arrow leaving a box, after
   its words.
@@ -353,8 +371,10 @@ is the one from class.
   "Sound effects, switch, on" or "off", and both switches change the one
   saved setting.
 - **Link, never copy.** The game links to curriculum pages and never copies,
-  quotes or loads their content. The explanations are the game's own words,
-  and the page still loads nothing from the network.
+  quotes or loads their content. The explanations are the game's own
+  sentences, using Eureka Math²'s terms, and the page still loads nothing
+  from the network. No Eureka Math² page is linked, because no public
+  Eureka Math² page covers a method.
 
 ## Modes and world
 

@@ -30,7 +30,12 @@ also sets an 8px `scroll-margin`, so Tab scrolls a focused button or link far
 enough to show its whole ring, and a new `.home` button or link gets that room
 without a rule of its own. The card links' words and names come from `curriculumLinks` in
 `src/curriculum.js`, and each name ends with the new-tab cue, "(opens in a new
-tab)", and each link shows the new-tab marker.
+tab)", and each link shows the new-tab marker. Before the links, each card's
+Eureka Math² module and topic line is its entry's `taught` in
+`src/curriculum.js`, taken from `docs/research/eureka-math-squared-grade-2.md`,
+followed in the same paragraph by `SHEET_NOTE`. The first link is the original
+Eureka Math edition's tip sheet and says so in its words, "Original Eureka Math
+tip sheet (PDF)".
 On the play screen, `solved` in `play` focuses the solved banner's Next,
 without scrolling, because the tool's keypad goes inert or hidden as the
 problem is solved; Next ignores a held key's repeats, so they never skip the
