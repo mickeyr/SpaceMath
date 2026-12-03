@@ -42,6 +42,8 @@ export const READY = Object.freeze({
   'numberline:-': ready('Some fuel cans rolled down the trail. Hop back on the open number line to get them.'),
   'breakapart:+': ready("Pour fuel into the rocket's tanks. Break the numbers into tens and ones to pour it in."),
   'breakapart:-': ready('One tank is too full. Break the numbers apart to pour some fuel out.'),
+  'numberline:benchmark+': ready('Load more ore onto the ship. On the open number line, hop past and then hop back.'),
+  'numberline:benchmark-': ready('Some ore falls off the ship. On the open number line, hop past it, then come back.'),
   'numberline:countup': ready('The ship is not full. Count up on the open number line to see how much more ore fits.'),
   'disks:+': ready('Pour two piles of ore into one crate. Add them up with place value disks.'),
   'disks:-': ready('The ship takes some ore from the crate. Use place value disks to see what is left.'),

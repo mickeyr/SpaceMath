@@ -128,6 +128,27 @@ not fit taking away.
   ringed and, outside a lesson, the message line says why. It is advice, never
   a refusal: every hop is still allowed.
   Hops must stay between 0 and 999.
+- The benchmark path: when the number added or taken away is close to a round
+  number, hop past to the round number, then hop back a little: `57 + 39` is
+  `+40` then `−1`, and `145 − 9` is `−10` then `+1`. Close means 1 to 3 below
+  the next ten, which is the round number, hopped as its hundreds and then its
+  tens (`57 + 139` is `+100`, `+40`, `−1`), or 90 to 99 in its last two
+  digits, where the round number is the next hundred, in one hop. The round
+  number's hop must stay on the line (`benchmarkPath` in `src/lessons.js`,
+  the "close" limits of issue #526). Eureka Math² teaches adding on the open
+  number line this way, and counts back by a benchmark number too
+  (`docs/research/eureka-math-squared-grade-2.md`, Number line, differences 1
+  and 6). Show me how offers the benchmark lesson for a problem that suits
+  the path and the by-place lesson otherwise.
+- Show me how, on any tool, offers only a lesson of a module whose stop he
+  has reached, as the tutorial does, so he never meets a later module's
+  lesson early (#484). Before Mars, a problem that suits the benchmark path
+  gets the by-place lesson, and a tool or mode with no Module 1 lesson (count
+  up, the disks, the number bond) offers no Show me how.
+- Free play still accepts any correct path, as before. Once he has hopped past
+  the answer, the hint says so and how to get back: "You went past the
+  answer. Tap Hop to hop back." It names no number, so it never gives a hop
+  size or the answer.
 - Line rescales to fit the problem.
 
 ```
@@ -475,7 +496,7 @@ topic's label, and the levels are gone, so a lesson's play screen shows only
 his ore. Lessons are
 taught by module (`TUTORIAL` in `src/tutorial.js`): the four Module 1
 lessons on the trip to the Moon, and each later module's lessons once he
-first reaches its stop, so Module 2's six wait for Mars. The first landing on
+first reaches its stop, so Module 2's eight wait for Mars. The first landing on
 Mars plays Module 2's story break, a few story panels after the fact card
 saying why bigger numbers need new ways to solve them, and each Module 2
 lesson's ready screen has its own story line, a job there, while Mars is the
@@ -675,6 +696,8 @@ before the topic that brings it: composing a ten comes in 2A, a hundred in
 |---|---|---|---|
 | `numberline:+` | 34 + 25 | Module 1 | Yes: two-digit, sum 59, no regrouping |
 | `numberline:-` | 68 − 25 | Module 1 | Yes: two-digit, no regrouping |
+| `numberline:benchmark+` | 57 + 39 | Module 2, 2A | Yes: composes a ten, sum 96 |
+| `numberline:benchmark-` | 145 − 19 | Module 2, 2C | Yes: decomposes a ten |
 | `numberline:countup` | 52 − 47 | Module 2, 2C | Yes: decomposes a ten |
 | `disks:+` | 38 + 27 | Module 2, 2B | Yes: composes a ten |
 | `disks:-` | 32 − 15 | Module 2, 2D | Yes: decomposes a ten |
@@ -692,7 +715,7 @@ before the topic that brings it: composing a ten comes in 2A, a hundred in
 - `numberline:countup` is placed in 2C, the topic of subtracting strategies,
   although the research file found no Eureka Math² source for counting up to
   subtract.
-- Module 4 has no lesson: every lesson's problem is two-digit.
+- Module 4 has no lesson: every lesson's problem is within 200.
 
 ### Old saves
 

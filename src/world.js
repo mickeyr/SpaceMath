@@ -8,7 +8,7 @@ export const MODULES = Object.freeze(['pad', 'dome', 'mine']);
 export const SUITS = Object.freeze(['starter', 'rocket', 'comet']);
 export const HELPERS = Object.freeze(['zib', 'tumble', 'puff', 'glim']);
 export const LESSONS = Object.freeze([
-  'numberline:+', 'numberline:-', 'numberline:countup',
+  'numberline:+', 'numberline:-', 'numberline:benchmark+', 'numberline:benchmark-', 'numberline:countup',
   'disks:+', 'disks:-', 'breakapart:+', 'breakapart:-', 'breakapart:regroup', 'bonds:+', 'bonds:-',
 ]);
 // The design's Eureka Math² topics, in its order: each module's number, then the topic's letter after Module 1.

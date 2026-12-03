@@ -14,15 +14,20 @@ import { load, save } from '../src/store.js';
 // "Lessons by module" in docs/design/2026-11-19-math-game-design.md.
 const MODULE_OF = {
   'numberline:+': 1, 'numberline:-': 1, 'breakapart:+': 1, 'breakapart:-': 1,
-  'numberline:countup': 2, 'disks:+': 2, 'disks:-': 2, 'breakapart:regroup': 2, 'bonds:+': 2, 'bonds:-': 2,
+  'numberline:benchmark+': 2, 'numberline:benchmark-': 2, 'numberline:countup': 2, 'disks:+': 2, 'disks:-': 2, 'breakapart:regroup': 2, 'bonds:+': 2, 'bonds:-': 2,
 };
 const MODULE_1 = ['numberline:+', 'numberline:-', 'breakapart:+', 'breakapart:-'];
-const MODULE_2 = ['numberline:countup', 'disks:+', 'disks:-', 'breakapart:regroup', 'bonds:+', 'bonds:-'];
+const MODULE_2 = [
+  'numberline:benchmark+', 'numberline:benchmark-', 'numberline:countup', 'disks:+', 'disks:-', 'breakapart:regroup',
+  'bonds:+', 'bonds:-',
+];
 const ORDER = [...MODULE_1, ...MODULE_2];
 
 const PLAIN = {
   'numberline:+': 'Solve this one on the open number line.',
   'numberline:-': 'Solve this one on the open number line.',
+  'numberline:benchmark+': 'Solve this one on the open number line.',
+  'numberline:benchmark-': 'Solve this one on the open number line.',
   'numberline:countup': 'Count up on the open number line to solve this one.',
   'disks:+': 'Solve this one with place value disks.',
   'disks:-': 'Solve this one with place value disks.',
@@ -87,10 +92,10 @@ test('a new save learns the four Module 1 lessons on the trip, lands after the f
   assert.equal(nextTutorial(end), null);
   assert.equal(grownUpsHome(end), 'mission');
   assert.equal(onTrip(end), false);
-  assert.equal(ORDER.filter((id) => !end.lessons.includes(id)).length, 6);
+  assert.equal(ORDER.filter((id) => !end.lessons.includes(id)).length, 8);
 });
 
-test('first reaching Mars teaches the six Module 2 lessons in order with their story lines, no step and no landing', () => {
+test('first reaching Mars teaches the eight Module 2 lessons in order with their story lines, no step and no landing', () => {
   const { screens, end } = walk(atMars(MODULE_1));
   assert.deepEqual(screens, MODULE_2.map((lesson) => ({
     lesson,
@@ -101,7 +106,7 @@ test('first reaching Mars teaches the six Module 2 lessons in order with their s
     home: 'start',
     arrives: false,
   })));
-  assert.equal(screens[0].text, 'The ship is not full. Count up on the open number line to see how much more ore fits.');
+  assert.equal(screens[0].text, 'Load more ore onto the ship. On the open number line, hop past and then hop back.');
   assert.equal(nextTutorial(end), null);
   assert.equal(grownUpsHome(end), 'mission');
 });
@@ -121,7 +126,9 @@ test('a Moon save part-way through the old tutorial finishes only its Module 1 l
   assert.equal(nextTutorial(four), null);
   assert.equal(grownUpsHome(four), 'mission');
   const { screens } = walk({ ...four, reached: ['moon', 'mars'] });
-  assert.deepEqual(screens.map(({ lesson }) => lesson), ['disks:-', 'breakapart:regroup', 'bonds:+', 'bonds:-']);
+  assert.deepEqual(screens.map(({ lesson }) => lesson), [
+    'numberline:benchmark+', 'numberline:benchmark-', 'disks:-', 'breakapart:regroup', 'bonds:+', 'bonds:-',
+  ]);
 });
 
 test('a Moon save with every Module 1 lesson done and some of Module 2 has no lesson due and is not on the trip', () => {
@@ -167,8 +174,18 @@ test('a save that has reached Psyche or beyond, with or without Mars, gets its d
 
 test('a save that has reached Psyche without Mars counts Mars as reached, so Module 2 lessons are due', () => {
   const p = done(MODULE_1, ['moon', 'psyche']);
-  assert.equal(nextTutorial(p), 'numberline:countup');
+  assert.equal(nextTutorial(p), 'numberline:benchmark+');
   assert.deepEqual(walk(p).screens.map(({ lesson }) => lesson), MODULE_2);
+});
+
+test('a Mars save that finished every lesson before the benchmark ones gets the two benchmark lessons, then nothing', () => {
+  const benchmark = ['numberline:benchmark+', 'numberline:benchmark-'];
+  const old = atMars(ORDER.filter((id) => !benchmark.includes(id)));
+  assert.equal(nextTutorial(old), 'numberline:benchmark+');
+  const { screens, end } = walk(old);
+  assert.deepEqual(screens.map(({ lesson }) => lesson), benchmark);
+  assert.equal(nextTutorial(end), null);
+  assert.equal(nextTutorial(atMars(MODULE_1)), 'numberline:benchmark+');
 });
 
 test('the next lesson due is the same after the save is written and read back', () => {
@@ -176,7 +193,7 @@ test('the next lesson due is the same after the save is written and read back', 
     [[], ['moon'], 'numberline:+'],
     [['numberline:+', 'numberline:countup'], ['moon'], 'numberline:-'],
     [MODULE_1, ['moon'], null],
-    [MODULE_1, ['moon', 'mars'], 'numberline:countup'],
+    [MODULE_1, ['moon', 'mars'], 'numberline:benchmark+'],
     [['numberline:+', 'disks:+'], ['moon', 'mars', 'psyche'], 'numberline:-'],
     [ORDER, ['moon', 'mars'], null],
   ]) {

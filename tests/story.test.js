@@ -158,6 +158,8 @@ test('there is one ready line for each lesson, keyed in tutorial order, each wit
     'Some fuel cans rolled down the trail. Hop back on the open number line to get them.',
     "Pour fuel into the rocket's tanks. Break the numbers into tens and ones to pour it in.",
     'One tank is too full. Break the numbers apart to pour some fuel out.',
+    'Load more ore onto the ship. On the open number line, hop past and then hop back.',
+    'Some ore falls off the ship. On the open number line, hop past it, then come back.',
     'The ship is not full. Count up on the open number line to see how much more ore fits.',
     'Pour two piles of ore into one crate. Add them up with place value disks.',
     'The ship takes some ore from the crate. Use place value disks to see what is left.',
@@ -170,6 +172,8 @@ test('there is one ready line for each lesson, keyed in tutorial order, each wit
 
 // The tool's words are the plain lines', so a player who reads only the story line still knows which tool opens.
 const TOOL_WORDS = {
+  'numberline:benchmark+': [/open number line/i],
+  'numberline:benchmark-': [/open number line/i],
   'numberline:countup': [/open number line/i, /count up/i],
   'disks:+': [/place value disks/i],
   'disks:-': [/place value disks/i],

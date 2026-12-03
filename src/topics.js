@@ -1,5 +1,5 @@
 import { draw, placeRegroups } from './problems.js';
-import { TOPICS } from './world.js';
+import { PLACES, TOPICS } from './world.js';
 
 export { TOPICS };
 
@@ -81,6 +81,9 @@ const STOPS = Object.freeze({
 export const MODULE_STOPS = Object.freeze(Object.fromEntries(
   Object.entries(STOPS).filter(([, module]) => module !== null).map(([place, module]) => [module, place]),
 ));
+
+// A place counts as reached once it or any place after it is, since a save can only get farther along.
+export const hasReached = ({ reached }, place) => reached.some((id) => PLACES.indexOf(id) >= PLACES.indexOf(place));
 
 // The module whose stop a place is, or null for a review place.
 export function stopModule(place) {

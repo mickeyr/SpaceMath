@@ -5,6 +5,7 @@ import { isDone as isTreeDone } from './breakapart.js';
 import { isDone as isBondDone } from './bonds.js';
 import { COLUMNS } from './messages.js';
 import { LESSONS } from './world.js';
+import { MODULE_STOPS, hasReached } from './topics.js';
 
 const deepFreeze = (value) => {
   if (typeof value === 'object' && value !== null) {
@@ -19,12 +20,14 @@ const deepFreeze = (value) => {
 // teaches a lesson once its module's stop is reached.
 // An entry may name the number line mode it is taught in; one without a mode is 'direct'.
 // An entry may say with `regroups` whether it teaches problems that regroup; one that says nothing teaches any problem
-// of its operation.
+// of its operation. A direct number line entry says the same with `benchmark`: whether it teaches problems that
+// benchmarkPath suits.
 // The lines suggest a hop size but never the landing or the answer, so he still does every step himself.
 export const LESSON_DATA = deepFreeze({
   'numberline:+': {
     tool: 'numberline',
     module: 1,
+    benchmark: false,
     problem: { a: 34, b: 25, op: '+' },
     lines: {
       first: ({ b, hop }) => `Add the tens of ${b} first. Type ${hop}.`,
@@ -32,13 +35,14 @@ export const LESSON_DATA = deepFreeze({
       'land-back': ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
       next: ({ hop }) => `Now hop ${hop}.`,
       'wrong-way': () => 'To add, hop to the right. Tap Hop to turn around.',
-      past: () => 'You hopped too far. Tap Hop to hop back.',
+      past: () => 'You went past the answer. Tap Hop to hop back.',
       done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
     },
   },
   'numberline:-': {
     tool: 'numberline',
     module: 1,
+    benchmark: false,
     problem: { a: 68, b: 25, op: '-' },
     lines: {
       first: ({ hop }) => `Take away the tens first. Type ${hop}.`,
@@ -46,7 +50,37 @@ export const LESSON_DATA = deepFreeze({
       'land-back': ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
       next: ({ hop }) => `Now hop ${hop}.`,
       'wrong-way': () => 'To take away, hop to the left. Tap Hop to turn around.',
-      past: () => 'You hopped too far. Tap Hop to hop back.',
+      past: () => 'You went past the answer. Tap Hop to hop back.',
+      done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
+    },
+  },
+  'numberline:benchmark+': {
+    tool: 'numberline',
+    module: 2,
+    benchmark: true,
+    problem: { a: 57, b: 39, op: '+' },
+    lines: {
+      first: ({ b, hop }) => `${b} is close to ${hop}. Add ${hop} first. Type ${hop}.`,
+      land: ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
+      'land-back': ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
+      next: ({ hop }) => `Now hop ${hop}.`,
+      'wrong-way': () => 'To add, hop to the right. Tap Hop to turn around.',
+      past: ({ hop }) => `Good, you went past! Now tap Hop and hop ${hop}.`,
+      done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
+    },
+  },
+  'numberline:benchmark-': {
+    tool: 'numberline',
+    module: 2,
+    benchmark: true,
+    problem: { a: 145, b: 19, op: '-' },
+    lines: {
+      first: ({ b, hop }) => `${b} is close to ${hop}. Take away ${hop} first. Type ${hop}.`,
+      land: ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
+      'land-back': ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
+      next: ({ hop }) => `Now hop ${hop}.`,
+      'wrong-way': () => 'To take away, hop to the left. Tap Hop to turn around.',
+      past: ({ hop }) => `Good, you went past! Now tap Hop and hop ${hop}.`,
       done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
     },
   },
@@ -157,11 +191,17 @@ export const LESSON_DATA = deepFreeze({
   },
 });
 
-export function lessonFor(toolId, problem, mode = 'direct') {
+// Show me how offers only a lesson of a module whose stop he has reached, as the tutorial does, so he never meets a
+// later module's lesson early (issue #484). Before the benchmark lessons' stop, a problem the path suits gets the
+// by-place lesson.
+export function lessonFor(toolId, problem, progress, mode = 'direct') {
   const regroups = countRegroups(problem) > 0;
-  const found = Object.entries(LESSON_DATA)
-    .find(([, lesson]) => lesson.tool === toolId && lesson.problem.op === problem.op && (lesson.mode ?? 'direct') === mode
-      && (lesson.regroups ?? regroups) === regroups);
+  const suits = benchmarkPath(problem) !== null;
+  const offered = Object.entries(LESSON_DATA)
+    .filter(([, lesson]) => lesson.tool === toolId && lesson.problem.op === problem.op && (lesson.mode ?? 'direct') === mode
+      && (lesson.regroups ?? regroups) === regroups && hasReached(progress, MODULE_STOPS[lesson.module]));
+  const found = offered.find(([, lesson]) => (lesson.benchmark ?? suits) === suits)
+    ?? offered.find(([, lesson]) => lesson.benchmark === false);
   return found ? found[0] : null;
 }
 
@@ -172,6 +212,28 @@ const biggestPart = (n) => {
   return Math.floor(n / place) * place;
 };
 
+// The hop past a round number close to b, then the small hop back: 57 + 39 is +40, −1, and 57 + 139 is +100, +40, −1.
+// b is close when it is 1 to 3 below the next ten, or 90 to 99 in its last two digits: takeFrom's limits in bonds.js
+// (issue #526) less its other round tens, which need no hop back. null when b is not close, or the round number's hop
+// leaves the line.
+export function benchmarkPath({ a, b, op }) {
+  const round = b % 100 >= 90 ? (Math.floor(b / 100) + 1) * 100
+    : b % 10 >= 7 ? (Math.floor(b / 10) + 1) * 10
+      : null;
+  if (round === null || (op === '+' ? a + round > 999 : a - round < 0)) return null;
+  const hundreds = Math.floor(round / 100) * 100;
+  const forward = b % 100 >= 90 ? [round] : [hundreds, round - hundreds].filter((n) => n !== 0);
+  const sign = op === '+' ? 1 : -1;
+  return Object.freeze([...forward, -(round - b)].map((n) => sign * n));
+}
+
+// While his hops so far are the start of the benchmark path, the hint is the path's next hop.
+const pathHop = (problem, hops) => {
+  const path = benchmarkPath(problem);
+  if (path === null || hops.length >= path.length || hops.some(({ from, to }, i) => to - from !== path[i])) return null;
+  return Math.abs(path[hops.length]);
+};
+
 export function numberLineStep(problem, { line, dir, pending }) {
   if (line.mode === 'count-up') {
     throw new RangeError(`numberLineStep reads count on and count back lines only, but ${problem.a} ${problem.op} ${problem.b} is on a count-up line.`);
@@ -179,7 +241,8 @@ export function numberLineStep(problem, { line, dir, pending }) {
   const answer = solve(problem);
   const opDir = problem.op === '+' ? 1 : -1;
   const toGo = Math.abs(answer - line.at);
-  const values = { a: problem.a, b: problem.b, answer, at: line.at, pending, toGo, hop: biggestPart(toGo) };
+  const hop = pathHop(problem, line.hops) ?? biggestPart(toGo);
+  const values = { a: problem.a, b: problem.b, answer, at: line.at, pending, toGo, hop };
   const away = Math.sign(answer - line.at) !== dir;
   const step = isDone(line) ? 'done'
     : away && (line.at - answer) * opDir > 0 ? 'past'
@@ -311,7 +374,8 @@ export function lessonLine(id, state) {
 }
 
 // The number line points at its direction button with the lessons' own rule and words, in any problem, so the advice
-// outside a lesson never differs from what the lesson says.
+// outside a lesson never differs from what the lesson says. It reads the by-place lessons' words, whose wrong-way and
+// past lines name no number, so a free-play hint never gives a hop size or the answer.
 export function wayHint(problem, { line, dir, pending }) {
   const countingUp = line.mode === 'count-up';
   const values = (countingUp ? countUpStep : numberLineStep)(problem, { line, dir, pending });

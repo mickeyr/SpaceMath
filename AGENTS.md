@@ -231,7 +231,9 @@ Enter checks it, and a held Enter turns the hop around once. The gold arrow on t
 on a pending hop from `arrowHead`. `wayHint` in `src/lessons.js` reads the
 lessons' own wrong-way and past steps and words, and gives both the button's
 ring (`nl-nudge`) and, outside a lesson (the view's `hintWay` option), the
-message line's words.
+message line's words. It reads the by-place lessons' words (`numberline:+`,
+`numberline:-`, or `numberline:countup` counting up), so a free-play hint names
+no number.
 Mine deals through `dealProblem(progress)` by the place the player is at,
 `progress.at`, and his current topic, `progress.topic`, as
 the design's "Where he is / Mine deals" table says: the current topic at its
@@ -298,8 +300,16 @@ problem through `play`, with no method to choose. Home during the tutorial
 goes to the start screen, and so does the grown-ups page's Home while a
 lesson is due (`grownUpsHome` in `src/tutorial.js`).
 Show me how replays a lesson chosen by tool, operation, mode and, where the
-entry says so with `regroups`, whether the problem regroups (`lessonFor` in
-`src/lessons.js`).
+entry says so with `regroups`, whether the problem regroups, and with
+`benchmark`, whether `benchmarkPath` suits it (`lessonFor` in
+`src/lessons.js`). It offers only a lesson of a module whose stop the save has
+reached (`hasReached` in `src/topics.js`, which the tutorial uses too), so
+before Mars a problem the path suits gets the by-place lesson, and a tool or
+mode with no Module 1 lesson offers no Show me how. The two benchmark lessons, `numberline:benchmark+` and
+`numberline:benchmark-`, teach the hop past a round number and the small hop
+back on problems `benchmarkPath` suits, while `numberline:+` and
+`numberline:-` teach by place; `numberLineStep` suggests the path's next hop
+while the hops so far follow it.
 
 The game's design is `docs/design/2026-11-19-math-game-design.md`: who it is
 for, its goals and anti-goals, and how each tool and mode should behave. Read

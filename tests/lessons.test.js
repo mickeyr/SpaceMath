@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   LESSON_DATA, STEP_READERS, lessonFor, numberLineStep, countUpStep, diskStep, breakApartStep, bondStep, lessonLine,
-  finishLesson, wayHint,
+  finishLesson, wayHint, benchmarkPath,
 } from '../src/lessons.js';
 import { TUTORIAL, nextTutorial } from '../src/tutorial.js';
 import { newLine, tryHop, submitTotal, isHopSize, isDone, isLanded } from '../src/numberline.js';
@@ -120,6 +120,16 @@ test('every lesson line is short enough to take three lines beside the bar on a 
   }
 });
 
+test('every number line lesson line still fits with three-digit numbers in it', () => {
+  for (const [id, lesson] of Object.entries(LESSON_DATA)) {
+    if (lesson.tool !== 'numberline') continue;
+    for (const [step, line] of Object.entries(lesson.lines)) {
+      const sentence = line({ ...lesson.problem, answer: solve(lesson.problem), at: 145, pending: 100, hop: 100, toGo: 100 });
+      assert.ok(sentence.length <= LONGEST_LINE, `${id} ${step}: "${sentence}" has ${sentence.length} characters`);
+    }
+  }
+});
+
 test('before Mars break apart can show the plain taking away lesson but not the regrouped one', () => {
   assert.equal(cantShow('breakapart', LESSON_DATA['breakapart:-'].problem, FRESH), null);
   assert.deepEqual(cantShow('breakapart', LESSON_DATA['breakapart:regroup'].problem, FRESH), { reason: 'breakapart-not-yet' });
@@ -173,7 +183,7 @@ test('off script: the ones first asks for the tens', () => {
 test('off script: a hop past the answer, then Hop, then a typed 5 counts back', () => {
   let s = hop(start, 30, 64);
   assert.equal(stepOf(s), 'past');
-  assert.equal(lineAt(s), 'You hopped too far. Tap Hop to hop back.');
+  assert.equal(lineAt(s), 'You went past the answer. Tap Hop to hop back.');
   s = flip(s);
   assert.equal(stepOf(s), 'next');
   assert.equal(lineAt(s), 'Now hop 5.');
@@ -290,7 +300,7 @@ test('take away off script: the ones first asks for the tens', () => {
 test('take away off script: a hop past the answer, then Hop, then a typed 5 counts on', () => {
   let s = hop(backStart, 30, 38);
   assert.equal(backStepOf(s), 'past');
-  assert.equal(backLineAt(s), 'You hopped too far. Tap Hop to hop back.');
+  assert.equal(backLineAt(s), 'You went past the answer. Tap Hop to hop back.');
   s = flip(s);
   assert.equal(backStepOf(s), 'next');
   assert.equal(backLineAt(s), 'Now hop 5.');
@@ -321,17 +331,17 @@ test('lessonFor finds the number line adding and taking away lessons, by mode th
   const adding = { a: 34, b: 25, op: '+' };
   const takingAway = { a: 68, b: 25, op: '-' };
   const regrouping = { a: 52, b: 17, op: '-' };
-  assert.equal(lessonFor('numberline', adding), 'numberline:+');
-  assert.equal(lessonFor('numberline', takingAway), 'numberline:-');
-  assert.equal(lessonFor('numberline', regrouping), 'numberline:-');
-  assert.equal(lessonFor('disks', adding), 'disks:+');
-  assert.equal(lessonFor('disks', takingAway), 'disks:-');
-  assert.equal(lessonFor('disks', regrouping), 'disks:-');
-  assert.equal(lessonFor('numberline', regrouping, 'count-up'), 'numberline:countup');
-  assert.equal(lessonFor('numberline', takingAway, 'count-up'), 'numberline:countup');
-  assert.equal(lessonFor('numberline', adding, 'count-up'), null);
-  assert.notEqual(lessonFor('numberline', regrouping), 'numberline:countup');
-  assert.notEqual(lessonFor('numberline', regrouping, 'direct'), 'numberline:countup');
+  assert.equal(lessonFor('numberline', adding, ON_MARS), 'numberline:+');
+  assert.equal(lessonFor('numberline', takingAway, ON_MARS), 'numberline:-');
+  assert.equal(lessonFor('numberline', regrouping, ON_MARS), 'numberline:benchmark-');
+  assert.equal(lessonFor('disks', adding, ON_MARS), 'disks:+');
+  assert.equal(lessonFor('disks', takingAway, ON_MARS), 'disks:-');
+  assert.equal(lessonFor('disks', regrouping, ON_MARS), 'disks:-');
+  assert.equal(lessonFor('numberline', regrouping, ON_MARS, 'count-up'), 'numberline:countup');
+  assert.equal(lessonFor('numberline', takingAway, ON_MARS, 'count-up'), 'numberline:countup');
+  assert.equal(lessonFor('numberline', adding, ON_MARS, 'count-up'), null);
+  assert.notEqual(lessonFor('numberline', regrouping, ON_MARS), 'numberline:countup');
+  assert.notEqual(lessonFor('numberline', regrouping, ON_MARS, 'direct'), 'numberline:countup');
 });
 
 test('finishLesson adds once, leaves its input alone, refuses unknown ids, and survives a save', () => {
@@ -349,6 +359,207 @@ test('finishLesson adds once, leaves its input alone, refuses unknown ids, and s
 
   assert.ok(save(storage, finishLesson(FRESH, 'numberline:-')));
   assert.deepEqual(load(storage).progress.lessons, ['numberline:-']);
+});
+
+const BENCH = 'numberline:benchmark+';
+const bench = LESSON_DATA[BENCH].problem;
+const benchStart = { line: newLine(bench), dir: 1, pending: null };
+const benchLine = (state) => lessonLine(BENCH, state);
+const benchStep = (state) => numberLineStep(bench, state).step;
+
+const BENCH_BACK = 'numberline:benchmark-';
+const benchBack = LESSON_DATA[BENCH_BACK].problem;
+const benchBackStart = { line: newLine(benchBack), dir: -1, pending: null };
+const benchBackLine = (state) => lessonLine(BENCH_BACK, state);
+const benchBackStep = (state) => numberLineStep(benchBack, state).step;
+
+test('benchmarkPath hops to the round number past b, then back', () => {
+  assert.deepEqual(benchmarkPath({ a: 57, b: 39, op: '+' }), [40, -1]);
+  assert.deepEqual(benchmarkPath({ a: 145, b: 19, op: '-' }), [-20, 1]);
+  assert.deepEqual(benchmarkPath({ a: 57, b: 139, op: '+' }), [100, 40, -1]);
+  assert.deepEqual(benchmarkPath({ a: 57, b: 98, op: '+' }), [100, -2]);
+  assert.deepEqual(benchmarkPath({ a: 145, b: 9, op: '-' }), [-10, 1]);
+  assert.ok(Object.isFrozen(benchmarkPath({ a: 57, b: 39, op: '+' })));
+});
+
+test('benchmarkPath is null where b is not close to a round number, or the round number is off the line', () => {
+  for (const p of [
+    { a: 34, b: 25, op: '+' }, { a: 68, b: 25, op: '-' }, { a: 47, b: 40, op: '+' },
+    { a: 37, b: 37, op: '-' }, { a: 950, b: 49, op: '+' },
+  ]) {
+    assert.equal(benchmarkPath(p), null, `${p.a} ${p.op} ${p.b}`);
+  }
+});
+
+// Seeded topic problems that benchmarkPath suits, with their paths.
+function benchmarkProblems(seed, count) {
+  const rng = seeded(seed);
+  const found = [];
+  for (let i = 0; found.length < count; i++) {
+    const p = topicProblem(TOPICS[i % TOPICS.length], i % 2 === 0 ? '+' : '-', rng);
+    const path = benchmarkPath(p);
+    if (path !== null) found.push({ p, path });
+  }
+  return found;
+}
+
+test('over 400 seeded topic problems, every benchmark path hop is one place and the path ends on the answer', () => {
+  const rng = seeded(527);
+  let suited = 0;
+  for (let i = 0; i < 400; i++) {
+    const p = topicProblem(TOPICS[i % TOPICS.length], i % 2 === 0 ? '+' : '-', rng);
+    const path = benchmarkPath(p);
+    if (path === null) continue;
+    suited++;
+    let line = newLine(p);
+    for (const step of path) {
+      assert.ok(isHopSize(Math.abs(step)), `${p.a} ${p.op} ${p.b}: ${step}`);
+      const r = tryHop(line, step, line.at + step);
+      assert.ok(r.ok, `${p.a} ${p.op} ${p.b}: ${step} from ${line.at}`);
+      line = r.line;
+    }
+    assert.ok(isDone(line), `${p.a} ${p.op} ${p.b} ends at ${line.at}`);
+  }
+  assert.ok(suited >= 50, `only ${suited} problems suited the path`);
+});
+
+test('benchmark on script: 57 + 39 walks first → land +40 → past → flip → next → land-back −1 → done', () => {
+  let s = benchStart;
+  assert.equal(benchStep(s), 'first');
+  assert.equal(benchLine(s), '39 is close to 40. Add 40 first. Type 40.');
+  s = { ...s, pending: 40 };
+  assert.equal(benchStep(s), 'land');
+  assert.equal(benchLine(s), 'Count on 40 from 57. Type where you land.');
+  s = hop(s, 40, 97);
+  assert.equal(benchStep(s), 'past');
+  assert.equal(benchLine(s), 'Good, you went past! Now tap Hop and hop 1.');
+  s = flip(s);
+  assert.equal(benchStep(s), 'next');
+  assert.equal(benchLine(s), 'Now hop 1.');
+  s = { ...s, pending: 1 };
+  assert.equal(benchStep(s), 'land-back');
+  assert.equal(benchLine(s), 'Count back 1 from 97. Type where you land.');
+  s = hop(s, 1, 96);
+  assert.equal(benchStep(s), 'done');
+  assert.equal(benchLine(s), 'You did it! 57 + 39 = 96.');
+});
+
+test('benchmark on script: 145 − 19 walks first → land −20 → past → flip → next → land-back +1 → done', () => {
+  let s = benchBackStart;
+  assert.equal(benchBackStep(s), 'first');
+  assert.equal(benchBackLine(s), '19 is close to 20. Take away 20 first. Type 20.');
+  s = { ...s, pending: 20 };
+  assert.equal(benchBackStep(s), 'land');
+  assert.equal(benchBackLine(s), 'Count back 20 from 145. Type where you land.');
+  s = hop(s, 20, 125);
+  assert.equal(benchBackStep(s), 'past');
+  assert.equal(benchBackLine(s), 'Good, you went past! Now tap Hop and hop 1.');
+  s = flip(s);
+  assert.equal(benchBackStep(s), 'next');
+  assert.equal(benchBackLine(s), 'Now hop 1.');
+  s = { ...s, pending: 1 };
+  assert.equal(benchBackStep(s), 'land-back');
+  assert.equal(benchBackLine(s), 'Count on 1 from 125. Type where you land.');
+  s = hop(s, 1, 126);
+  assert.equal(benchBackStep(s), 'done');
+  assert.equal(benchBackLine(s), 'You did it! 145 − 19 = 126.');
+});
+
+test('benchmark off script: a hop by place first is still taken, and the next line asks for the rest by place', () => {
+  const s = hop(benchStart, 30, 87);
+  assert.equal(benchStep(s), 'next');
+  assert.equal(benchLine(s), 'Now hop 9.');
+  const back = hop(benchBackStart, 10, 135);
+  assert.equal(benchBackStep(back), 'next');
+  assert.equal(benchBackLine(back), 'Now hop 9.');
+});
+
+test('benchmark off script: turning the hop around at the start gives each lesson\'s wrong-way line', () => {
+  assert.equal(benchLine(flip(benchStart)), 'To add, hop to the right. Tap Hop to turn around.');
+  assert.equal(benchBackLine(flip(benchBackStart)), 'To take away, hop to the left. Tap Hop to turn around.');
+});
+
+test('benchmark seeded random walks: every state has a line, and it is the closing line exactly when the line is done', () => {
+  randomWalks(BENCH, benchStart, 'You did it! 57 + 39 = 96.');
+  randomWalks(BENCH_BACK, benchBackStart, 'You did it! 145 − 19 = 126.');
+});
+
+test('numberLineStep follows the benchmark path on 57 + 139, and the biggest part once a hop leaves it', () => {
+  const p = { a: 57, b: 139, op: '+' };
+  let s = { line: newLine(p), dir: 1, pending: null };
+  assert.equal(numberLineStep(p, s).hop, 100);
+  s = hop(s, 100, 157);
+  assert.equal(numberLineStep(p, s).hop, 40);
+  s = hop(s, 40, 197);
+  assert.deepEqual([numberLineStep(p, s).step, numberLineStep(p, s).hop], ['past', 1]);
+  s = hop(flip(s), 1, 196);
+  assert.equal(numberLineStep(p, s).step, 'done');
+
+  const off = hop({ line: newLine(p), dir: 1, pending: null }, 100, 157);
+  const left = hop(off, 30, 187);
+  assert.equal(numberLineStep(p, left).hop, 9);
+  const first = hop({ line: newLine(p), dir: 1, pending: null }, 10, 67);
+  assert.equal(numberLineStep(p, first).hop, 100);
+  assert.equal(numberLineStep(p, hop(first, 100, 167)).hop, 20);
+});
+
+test('lessonFor gives the benchmark lessons to problems the path suits, and the by-place lessons to the rest', () => {
+  assert.equal(lessonFor('numberline', { a: 57, b: 39, op: '+' }, ON_MARS), BENCH);
+  assert.equal(lessonFor('numberline', { a: 47, b: 38, op: '+' }, ON_MARS), BENCH);
+  assert.equal(lessonFor('numberline', { a: 52, b: 17, op: '-' }, ON_MARS), BENCH_BACK);
+  assert.equal(lessonFor('numberline', { a: 145, b: 19, op: '-' }, ON_MARS), BENCH_BACK);
+  assert.equal(lessonFor('numberline', { a: 34, b: 25, op: '+' }, ON_MARS), 'numberline:+');
+  assert.equal(lessonFor('numberline', { a: 68, b: 25, op: '-' }, ON_MARS), 'numberline:-');
+  assert.equal(lessonFor('numberline', { a: 52, b: 17, op: '-' }, ON_MARS, 'count-up'), 'numberline:countup');
+  assert.equal(lessonFor('numberline', { a: 145, b: 19, op: '-' }, ON_MARS, 'count-up'), 'numberline:countup');
+});
+
+test('before Mars Show me how offers only Module 1 lessons: a problem the path suits gets the by-place lesson', () => {
+  assert.equal(lessonFor('numberline', { a: 21, b: 38, op: '+' }, FRESH), 'numberline:+');
+  assert.equal(lessonFor('numberline', { a: 68, b: 27, op: '-' }, FRESH), 'numberline:-');
+  assert.equal(lessonFor('numberline', { a: 78, b: 37, op: '-' }, FRESH), 'numberline:-');
+  assert.equal(lessonFor('numberline', { a: 34, b: 25, op: '+' }, FRESH), 'numberline:+');
+  assert.equal(lessonFor('numberline', { a: 78, b: 37, op: '-' }, FRESH, 'count-up'), null);
+  assert.equal(lessonFor('disks', { a: 34, b: 25, op: '+' }, FRESH), null);
+  assert.equal(lessonFor('bonds', { a: 78, b: 37, op: '-' }, FRESH), null);
+  assert.equal(lessonFor('breakapart', { a: 31, b: 46, op: '+' }, FRESH), 'breakapart:+');
+  const pastMars = { ...FRESH, reached: ['moon', 'psyche'] };
+  assert.equal(lessonFor('numberline', { a: 21, b: 38, op: '+' }, pastMars), BENCH);
+
+  const rng = seeded(484);
+  for (let i = 0; i < 100; i++) {
+    const p = topicProblem('1', i % 2 === 0 ? '+' : '-', rng);
+    const id = lessonFor('numberline', p, FRESH);
+    assert.equal(LESSON_DATA[id].module, 1, `${p.a} ${p.op} ${p.b}: ${id}`);
+  }
+});
+
+test('over seeded problems the path suits, following the path never gives the wrong-way hint', () => {
+  for (const { p, path } of benchmarkProblems(526, 200)) {
+    let line = newLine(p);
+    for (const [i, step] of path.entries()) {
+      const where = `${p.a} ${p.op} ${p.b} at ${line.at}`;
+      assert.equal(wayHint(p, { line, dir: Math.sign(step), pending: null }), null, where);
+      if (i === path.length - 1) {
+        assert.equal(
+          wayHint(p, { line, dir: Math.sign(path[0]), pending: null }), 'You went past the answer. Tap Hop to hop back.', where,
+        );
+      }
+      line = tryHop(line, step, line.at + step).line;
+    }
+    assert.ok(isDone(line));
+  }
+});
+
+test('finishing either benchmark lesson survives a save', () => {
+  const map = new Map();
+  const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
+  for (const id of [BENCH, BENCH_BACK]) {
+    assert.ok(save(storage, finishLesson(FRESH, id)));
+    assert.deepEqual(load(storage).progress.lessons, [id]);
+  }
+  assert.ok(save(storage, [BENCH, BENCH_BACK].reduce(finishLesson, FRESH)));
+  assert.deepEqual(load(storage).progress.lessons, [BENCH, BENCH_BACK]);
 });
 
 const UP = 'numberline:countup';
@@ -502,10 +713,10 @@ test('seeded random walks on count up: the total line shows exactly when landed,
 
 const ADD_WRONG_WAY = 'To add, hop to the right. Tap Hop to turn around.';
 const TAKE_WRONG_WAY = 'To take away, hop to the left. Tap Hop to turn around.';
-const TOO_FAR = 'You hopped too far. Tap Hop to hop back.';
+const TOO_FAR = 'You went past the answer. Tap Hop to hop back.';
 
-test('no line of the three number line lessons, filled with its own problem, names an arrow', () => {
-  for (const id of [ID, BACK, UP]) {
+test('no line of the five number line lessons, filled with its own problem, names an arrow', () => {
+  for (const id of [ID, BACK, BENCH, BENCH_BACK, UP]) {
     const lesson = LESSON_DATA[id];
     const read = lesson.mode === 'count-up' ? countUpStep : numberLineStep;
     const opened = read(lesson.problem, OPENINGS.numberline(lesson));
@@ -732,12 +943,12 @@ test('breakApartStep reads the empty tree and leaves a frozen state alone', () =
 });
 
 test('lessonFor finds the break apart adding lesson, the plain taking away lesson, and the regrouped one by whether the problem regroups', () => {
-  assert.equal(lessonFor('breakapart', { a: 31, b: 46, op: '+' }), BA);
-  assert.equal(lessonFor('breakapart', { a: 47, b: 38, op: '+' }), BA);
-  assert.equal(lessonFor('breakapart', { a: 46, b: 31, op: '-' }), BA_TAKE);
-  assert.equal(lessonFor('breakapart', { a: 73, b: 47, op: '-' }), BA_REGROUP);
-  assert.equal(lessonFor('breakapart', baTakeProblem), BA_TAKE);
-  assert.equal(lessonFor('breakapart', baRegroupProblem), BA_REGROUP);
+  assert.equal(lessonFor('breakapart', { a: 31, b: 46, op: '+' }, ON_MARS), BA);
+  assert.equal(lessonFor('breakapart', { a: 47, b: 38, op: '+' }, ON_MARS), BA);
+  assert.equal(lessonFor('breakapart', { a: 46, b: 31, op: '-' }, ON_MARS), BA_TAKE);
+  assert.equal(lessonFor('breakapart', { a: 73, b: 47, op: '-' }, ON_MARS), BA_REGROUP);
+  assert.equal(lessonFor('breakapart', baTakeProblem, ON_MARS), BA_TAKE);
+  assert.equal(lessonFor('breakapart', baRegroupProblem, ON_MARS), BA_REGROUP);
 });
 
 test('a save at Mars that holds the lessons up to the plain taking away one goes on to the regrouped one, not the plain one again', () => {
@@ -920,7 +1131,7 @@ for (const [id, expected] of [[NB, { a: 38, b: 25, op: '+' }], [NB_TAKE, { a: 52
 
 test('Show me how replays the taking away lesson for a take from a ten and a take from a hundred alike', () => {
   for (const [a, b] of [[52, 17], [145, 94], [145, 98], [143, 60], [145, 89]]) {
-    assert.equal(lessonFor('bonds', { a, b, op: '-' }), NB_TAKE, `${a} − ${b}`);
+    assert.equal(lessonFor('bonds', { a, b, op: '-' }, ON_MARS), NB_TAKE, `${a} − ${b}`);
   }
   assert.deepEqual(LESSON_DATA[NB_TAKE].problem, { a: 52, b: 17, op: '-' });
 });
@@ -1007,9 +1218,9 @@ test('bondStep reads the empty bond and leaves a frozen state alone', () => {
 });
 
 test('lessonFor finds the number bonds adding and taking away lessons', () => {
-  assert.equal(lessonFor('bonds', { a: 47, b: 38, op: '+' }), NB);
-  assert.equal(lessonFor('bonds', { a: 73, b: 47, op: '-' }), NB_TAKE);
-  assert.equal(lessonFor('bonds', { a: 78, b: 25, op: '-' }), NB_TAKE);
+  assert.equal(lessonFor('bonds', { a: 47, b: 38, op: '+' }, ON_MARS), NB);
+  assert.equal(lessonFor('bonds', { a: 73, b: 47, op: '-' }, ON_MARS), NB_TAKE);
+  assert.equal(lessonFor('bonds', { a: 78, b: 25, op: '-' }, ON_MARS), NB_TAKE);
 });
 
 test('finishing each number bonds lesson survives a save', () => {

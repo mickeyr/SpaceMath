@@ -954,7 +954,7 @@ function play(toolId, problem, next, {
     const row = h('div', 'lesson');
     const how = outLink(eureka, 'How does this work?');
     const offer = (current) => {
-      const offered = lessonFor(toolId, problem, current);
+      const offered = lessonFor(toolId, problem, progress, current);
       const replay = offered === null ? [] : [button('Show me how', () => play(toolId, problem, next, { lesson: offered, home, label }))];
       row.replaceChildren(...replay, how);
     };

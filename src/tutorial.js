@@ -1,13 +1,14 @@
 import { LESSON_DATA } from './lessons.js';
 import { BREAKS, READY, STORY } from './story.js';
-import { MODULE_STOPS, stopModule } from './topics.js';
+import { MODULE_STOPS, hasReached, stopModule } from './topics.js';
 import { PLACES, START_PLACE } from './world.js';
 
 // Every lesson, taught one problem each, the earlier module's first and simplest first within each method. A new lesson
 // takes its place here within its module as well as in LESSON_DATA.
 export const TUTORIAL = Object.freeze([
   'numberline:+', 'numberline:-', 'breakapart:+', 'breakapart:-',
-  'numberline:countup', 'disks:+', 'disks:-', 'breakapart:regroup', 'bonds:+', 'bonds:-',
+  'numberline:benchmark+', 'numberline:benchmark-', 'numberline:countup', 'disks:+', 'disks:-', 'breakapart:regroup',
+  'bonds:+', 'bonds:-',
 ]);
 
 for (const [id, { module }] of Object.entries(LESSON_DATA)) {
@@ -33,9 +34,6 @@ checkStory(LESSON_DATA, READY, BREAKS);
 
 // The lessons taught on the trip to the Moon, one cell of the fuel gauge each.
 export const TRIP_LESSONS = Object.freeze(TUTORIAL.filter((id) => LESSON_DATA[id].module === 1));
-
-// A place counts as reached once it or any place after it is, since a save can only get farther along.
-const hasReached = ({ reached }, place) => reached.some((id) => PLACES.indexOf(id) >= PLACES.indexOf(place));
 
 // Given the progress from before the flight, like endingOnArrival, so the break plays only on the first landing at its
 // module's stop and nothing is saved for it.
