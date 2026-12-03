@@ -399,7 +399,7 @@ is the one from class.
   ask the viewer to sign in. The page explains the
   methods; it is not the parent dashboard or progress report listed under
   Non-goals, and it shows nothing about the player apart from the module
-  and topic setting planned in Module structure below.
+  and topic setting in Module structure below.
   Right under its heading sits one setting, a switch reading "Sound
   effects: On" or "Sound effects: Off". It turns every sound effect on or
   off at once and is remembered in the save. It is a setting, not a report:
@@ -433,7 +433,7 @@ One space world; both modes feed it.
   chapters to start; numbers inside are generated per difficulty so replays
   differ. Each stop includes real, accurate space facts.
   - Which Eureka Math² module each stop teaches, and the problems it deals,
-    is planned in Module structure below.
+    is set out in Module structure below.
 - **Hints.** A wrong step shows what went wrong on that step. One worked
   example is available on request. No long tutorials.
 - **Reading.** Short lines on screen, with a speaker button that reads them
@@ -518,9 +518,7 @@ first reaches its stop, so Module 2's eight wait for Mars. The first landing on
 Mars plays Module 2's story break, a few story panels after the fact card
 saying why bigger numbers need new ways to solve them, and each Module 2
 lesson's ready screen has its own story line, a job there, while Mars is the
-farthest stop he has reached. The rest describes what the game will do, not
-what it does today: the grown-ups setting. Outside this section, this
-document describes the game as it is.
+farthest stop he has reached. The grown-ups setting is built.
 
 Every fact about Eureka Math² used here comes from
 `docs/research/eureka-math-squared-grade-2.md`, cited by topic: 2B is
@@ -763,20 +761,31 @@ counts as finished, and 2A's count is 0.
 
 ### Grown-ups setting: his module and topic
 
-The "For grown-ups" page gains one setting, so a grown-up can match the game
-to his class. *(the owner's call)*
+The "For grown-ups" page has one more setting, so a grown-up can match the
+game to his class. *(the owner's call)*
 
-- It shows his current module and topic and offers every topic in order:
-  `Module 1`, then 2A to 2D, then 4A to 4E (labels and layout: builder's
-  call). The current one is shown as picked.
-- Picking a topic makes it the current topic with a count of 0. Every topic
-  before it counts as finished, and every topic after it as not finished.
-  Picking a topic before the current one is allowed: it is a grown-up's
-  choice, not a miss, so the rule that nothing moves him back a topic is about
-  his play, not this setting.
+- It sits right under the sound switch, before the method entries, headed
+  "Module and topic". A line under the heading names his current topic in
+  words, "Now: Module 1" or "Now: Module 2, Topic A", or reads "Every topic
+  is finished" once he has finished them all. Under it is one button per
+  topic, in order, labelled as Practice's Topic choice is: `1`, `2A` … `2D`,
+  `4A` … `4E`. The current topic's button is shown as pressed; none is once
+  every topic is finished. The buttons take the Topic choice's layout: one
+  row from 584px wide, two rows of five 44px buttons below that.
+- Picking a topic makes it the current topic with a count of 0, saved at
+  once, and the page redraws with the new line and pressed button while
+  focus stays on the button picked. Picking the current topic also starts its
+  count again at 0. Every topic before the picked one counts as finished, and
+  every topic after it as not finished. Picking a topic before the current
+  one is allowed: it is a grown-up's choice, not a miss, so the rule that
+  nothing moves him back a topic is about his play, not this setting.
 - It changes nothing else: ore, ships, places reached, where he is, bases,
   suits, helpers and lessons stay as they are.
 - It works for every save, new or old, at any time.
+- Practice keeps the topic he picked there while he has still reached it.
+  Once a grown-up moves him back past it, Practice offers his current topic
+  instead, so its Topic choice always shows one reached topic pressed and
+  deals only from a reached topic.
 
 ### Calls confirmed by the owner
 

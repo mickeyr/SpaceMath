@@ -1,4 +1,4 @@
-import { recordSolve, setSound, payTrickle, TRICKLE_EVERY_MS } from './progress.js';
+import { recordSolve, setSound, setTopic, payTrickle, TRICKLE_EVERY_MS } from './progress.js';
 import { load, loadStorySeen, save, saveStorySeen } from './store.js';
 import {
   placeName, oreHeld, oreHere, shipyard, buildShip, finishBases, buildModule, spaceMap, factCard, fly, buySuit, wearSuit,
@@ -35,7 +35,7 @@ import {
 } from './ui/speaker-view.js';
 import { makeSounds, sceneSound } from './sound.js';
 import { METHOD_LABELS, dealProblem, pickMethod, practiceProblem } from './mine.js';
-import { reachedTopics, topicLabel } from './topics.js';
+import { TOPICS, practicePick, reachedTopics, topicLabel, topicSettingLine } from './topics.js';
 import { say } from './messages.js';
 import { LESSON_DATA, lessonFor, lessonLine, finishLesson } from './lessons.js';
 import { breakOnArrival, grownUpsHome, nextTutorial, storyReplay, tripArrives, tutorialScreen } from './tutorial.js';
@@ -64,9 +64,10 @@ let progress = loaded.progress;
 let notice = loaded.status === 'recovered' ? UNREADABLE : '';
 let op = '+';
 let tool = Object.keys(TOOLS)[0];
-// Practice's topic, kept for the page load once picked; until then Practice offers his current topic.
+// Practice's topic, kept for the page load once picked while he has reached it; otherwise Practice offers his current
+// topic.
 let practiceTopic = null;
-const pickedTopic = () => practiceTopic ?? reachedTopics(progress.topic).at(-1);
+const pickedTopic = () => practicePick(practiceTopic, progress.topic);
 
 const app = document.getElementById('app');
 const announcer = document.getElementById('announcer');
@@ -187,7 +188,8 @@ function outLink(href, label) {
   return a;
 }
 
-function choice(title, options, isOn, pick) {
+// redraw is the screen the row sits on, drawn again after a press so every row shows the new state.
+function choice(title, options, isOn, pick, redraw) {
   const group = h('section', 'choice');
   group.append(h('h2', '', title));
   const row = h('div', 'choice-row');
@@ -196,7 +198,7 @@ function choice(title, options, isOn, pick) {
     const b = button(label, () => {
       const at = [...app.querySelectorAll('.choice-row button')].indexOf(b);
       pick(value);
-      showPractice();
+      redraw();
       app.querySelectorAll('.choice-row button')[at].focus();
     });
     b.setAttribute('aria-pressed', String(isOn(value)));
@@ -793,15 +795,25 @@ function storyMoment({ text }) {
   return section;
 }
 
-// Explains the methods only; the design rules out a progress report, so nothing about the player is shown here.
+// Explains the methods and holds the settings, his current module and topic among them. The design rules out a progress
+// report, so nothing about how he is doing is shown here.
 function showGrownUps() {
   const page = h('div', 'home');
   const home = () => (grownUpsHome(progress) === 'start' ? showStart() : showMission());
   page.append(button('Home', home, 'home-button'), h('h1', '', 'How each method works'));
   if (notice) page.append(h('p', 'notice', notice));
-  page.append(soundSwitch());
+  page.append(soundSwitch(), topicSetting());
   for (const entry of CURRICULUM) page.append(methodBlock(entry));
   show(page);
+}
+
+function topicSetting() {
+  const setting = choice('Module and topic', TOPICS.map((t) => [t, t]), (v) => v === progress.topic, (v) => {
+    progress = setTopic(progress, v);
+    notice = save(storage, progress) ? '' : UNSAVED;
+  }, showGrownUps);
+  setting.querySelector('h2').after(h('p', '', topicSettingLine(progress.topic)));
+  return setting;
 }
 
 // Both sound switches flip the one saved setting here, so they always agree.
@@ -878,9 +890,12 @@ function showPractice() {
   practice.append(button('Home', showMission, 'home-button'), h('h1', '', 'Space Math'));
   if (notice) practice.append(h('p', 'notice', notice));
   practice.append(
-    choice('Add or take away?', Object.entries(OPS), (v) => v === op, (v) => { op = v; }),
-    choice('Tool', Object.entries(TOOLS).map(([k, t]) => [k, t.label]), (v) => v === tool, (v) => { tool = v; }),
-    choice('Topic', reachedTopics(progress.topic).map((t) => [t, t]), (v) => v === pickedTopic(), (v) => { practiceTopic = v; }),
+    choice('Add or take away?', Object.entries(OPS), (v) => v === op, (v) => { op = v; }, showPractice),
+    choice('Tool', Object.entries(TOOLS).map(([k, t]) => [k, t.label]), (v) => v === tool, (v) => { tool = v; },
+      showPractice),
+    choice('Topic', reachedTopics(progress.topic).map((t) => [t, t]), (v) => v === pickedTopic(), (v) => {
+      practiceTopic = v;
+    }, showPractice),
     button('Start', () => {
       notice = save(storage, progress) ? '' : UNSAVED;
       practise();

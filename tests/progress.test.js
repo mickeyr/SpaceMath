@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   FRESH, MINE_BONUS, SMALLEST_SOLVE, TOPIC_SOLVES, TRICKLE_EVERY_MS, TRICKLE_LIMIT, helperBonus, mineBonus, payTrickle,
-  recordSolve, setSound,
+  recordSolve, setSound, setTopic,
 } from '../src/progress.js';
-import { HELPERS, HELPER_DATA, PLACE_DATA } from '../src/world.js';
+import { HELPERS, HELPER_DATA, PLACE_DATA, TOPICS } from '../src/world.js';
 
 const good = { firstTry: true };
 const slip = { firstTry: false };
@@ -115,6 +115,56 @@ test('setSound changes only the sound setting and leaves FRESH as it was', () =>
   const { sound: _, ...fresh } = FRESH;
   assert.deepEqual(rest, fresh);
   assert.equal(FRESH.sound, true);
+});
+
+// Every field away from its fresh value, so a pick that touched any of them would show.
+const farAlong = {
+  ...FRESH,
+  ore: { iron: 87, ice: 12, methane: 5 },
+  level: 3,
+  streak: 4,
+  slips: 1,
+  ships: ['scout', 'hauler'],
+  at: 'psyche',
+  reached: ['moon', 'mars', 'psyche'],
+  bases: { moon: ['pad', 'dome'], mars: ['pad'] },
+  suits: ['starter', 'rocket'],
+  wearing: 'rocket',
+  helpers: ['zib'],
+  lessons: ['disks:+', 'bonds:-'],
+  sound: false,
+  topic: '4B',
+  topicSolves: 7,
+};
+
+test('setTopic makes every topic current at a count of 0 and leaves every other field as it was', () => {
+  const { topic: _, topicSolves: __, ...rest } = farAlong;
+  for (const topic of TOPICS) {
+    const { topic: set, topicSolves, ...others } = setTopic(farAlong, topic);
+    assert.deepEqual([set, topicSolves], [topic, 0], topic);
+    assert.deepEqual(others, rest, topic);
+  }
+  assert.equal(farAlong.topic, '4B');
+  assert.equal(farAlong.topicSolves, 7);
+});
+
+test('setTopic works from every topic finished, back to an earlier topic, and on the same topic, whose count resets', () => {
+  assert.deepEqual(setTopic({ ...farAlong, topic: null, topicSolves: 0 }, '2C'), { ...farAlong, topic: '2C', topicSolves: 0 });
+  assert.deepEqual(setTopic(farAlong, '1'), { ...farAlong, topic: '1', topicSolves: 0 });
+  assert.deepEqual(setTopic(farAlong, '4B'), { ...farAlong, topic: '4B', topicSolves: 0 });
+});
+
+test('setTopic refuses anything that is not a topic, naming it and the topics', () => {
+  for (const topic of [null, '3A', '2a', 1, '', undefined]) {
+    assert.throws(() => setTopic(FRESH, topic), (e) => e instanceof RangeError
+      && e.message.includes(`Unknown topic ${topic}`) && e.message.includes(TOPICS.join(', ')), String(topic));
+  }
+});
+
+test('setTopic leaves FRESH as it was', () => {
+  const before = structuredClone(FRESH);
+  for (const topic of TOPICS) setTopic(FRESH, topic);
+  assert.deepEqual(FRESH, before);
 });
 
 test('recordSolve does not mutate its input', () => {

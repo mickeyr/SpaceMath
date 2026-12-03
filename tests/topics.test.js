@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TOPICS, nextTopic, previewProblem, reachedTopics, stopTopics, topicLabel, topicModule, topicProblem } from '../src/topics.js';
+import {
+  TOPICS, nextTopic, practicePick, previewProblem, reachedTopics, stopTopics, topicLabel, topicModule, topicProblem,
+  topicSettingLine,
+} from '../src/topics.js';
 import { dealProblem } from '../src/mine.js';
 import { countRegroups, placeRegroups, solve } from '../src/problems.js';
 import { FRESH } from '../src/progress.js';
@@ -130,6 +133,27 @@ test('the topics he has reached run in order up to his current one, and are all 
     assert.throws(() => reachedTopics(topic), (e) => e instanceof RangeError
       && /Unknown topic .*: use one of 1, 2A, 2B, 2C, 2D, 4A, 4B, 4C, 4D, 4E/.test(e.message), String(topic));
   }
+});
+
+test('the grown-ups setting\'s line names the current topic in words, or says every topic is finished', () => {
+  assert.equal(topicSettingLine('1'), 'Now: Module 1');
+  assert.equal(topicSettingLine('2A'), 'Now: Module 2, Topic A');
+  assert.equal(topicSettingLine('4E'), 'Now: Module 4, Topic E');
+  assert.equal(topicSettingLine(null), 'Every topic is finished');
+  for (const topic of ['3A', '2a', 1, '', undefined]) {
+    assert.throws(() => topicSettingLine(topic), (e) => e instanceof RangeError
+      && /Unknown topic .*: use one of 1, 2A, 2B, 2C, 2D, 4A, 4B, 4C, 4D, 4E/.test(e.message), String(topic));
+  }
+});
+
+test('Practice keeps a pick he has reached, and falls back to his current topic for one he no longer has or none', () => {
+  assert.equal(practicePick('2A', '2D'), '2A');
+  assert.equal(practicePick('2D', '2D'), '2D');
+  assert.equal(practicePick('2D', '2B'), '2B');
+  assert.equal(practicePick('4E', '1'), '1');
+  assert.equal(practicePick(null, '2C'), '2C');
+  assert.equal(practicePick(null, null), '4E');
+  for (const topic of TOPICS) assert.equal(practicePick(topic, null), topic);
 });
 
 // Each row of the design's "Where he is / Mine deals" table: who is where, on which topic, and the topics it may deal.

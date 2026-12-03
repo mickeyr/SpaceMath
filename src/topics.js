@@ -35,7 +35,7 @@ const moduleOf = (topic) => Number(topic[0]);
 const MODULE_TOPICS = Object.freeze(Object.fromEntries([...new Set(TOPICS.map(moduleOf))]
   .map((module) => [module, Object.freeze(TOPICS.filter((topic) => moduleOf(topic) === module))])));
 
-const checkTopic = (topic) => {
+export const checkTopic = (topic) => {
   if (!TOPICS.includes(topic)) throw new RangeError(`Unknown topic ${topic}: use one of ${TOPICS.join(', ')}.`);
 };
 
@@ -61,6 +61,18 @@ export function reachedTopics(topic) {
 export function topicLabel(topic) {
   const module = topicModule(topic);
   return topic.length === 1 ? `Module ${module}` : `Module ${module}, Topic ${topic.slice(1)}`;
+}
+
+// The line above the grown-ups page's topic buttons: the current topic in words, or that every one is finished (null).
+export function topicSettingLine(topic) {
+  return topic === null ? 'Every topic is finished' : `Now: ${topicLabel(topic)}`;
+}
+
+// Practice keeps its picked topic while he has reached it; once a grown-up moves him back past it, or before any pick
+// (null), Practice offers his current topic.
+export function practicePick(picked, topic) {
+  const reached = reachedTopics(topic);
+  return reached.includes(picked) ? picked : reached.at(-1);
 }
 
 // Each place's stop: its module, or null for mixed review of every topic. A new place needs its stop here. The one table

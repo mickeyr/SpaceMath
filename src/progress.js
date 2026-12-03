@@ -1,6 +1,6 @@
 import { FREE_SUIT, START_PLACE, HELPERS, HELPER_DATA } from './world.js';
 import { oreAt } from './universe.js';
-import { nextTopic } from './topics.js';
+import { checkTopic, nextTopic } from './topics.js';
 
 const { freeze } = Object;
 
@@ -87,4 +87,11 @@ export function recordSolve(progress, { firstTry, topic = null }) {
 
 export function setSound(progress, on) {
   return { ...progress, sound: on };
+}
+
+// A grown-up's pick: the topic becomes current with a fresh count, even when it is the current one already. Earlier
+// topics count as finished and later ones as not, since "finished" means "before the current topic" everywhere.
+export function setTopic(progress, topic) {
+  checkTopic(topic);
+  return { ...progress, topic, topicSolves: 0 };
 }

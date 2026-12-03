@@ -268,8 +268,15 @@ picked topic there too, and a lesson's shows the ore part alone. Practice's
 Topic choice offers `reachedTopics(progress.topic)` (`src/topics.js`),
 starting on the last, and deals through `practiceProblem` in `src/mine.js`,
 which draws from the picked topic until the picked tool can show the problem;
-the pick is kept for the page load and never changes the save. A choice row
-of six or more buttons, the Topic row, has its own
+the pick never changes the save, and `practicePick` in `src/topics.js` keeps
+it while he has reached it and falls back to the current topic once a
+grown-up moves him back past it. The grown-ups page's "Module and topic"
+setting sits under its sound switch: a line from `topicSettingLine` in
+`src/topics.js` and one button per topic in `TOPICS`, drawn through `choice`
+in `src/main.js`, which takes the screen it redraws. A press sets the topic
+through `setTopic` in `src/progress.js` (the topic with a count of 0, nothing
+else) and saves at once. A choice row
+of six or more buttons, the Topic row or the grown-ups setting, has its own
 `.choice-row:has(> :nth-child(6))` rules in `style.css`: one row from 584px
 wide, two rows of five below that, with the Practice screen tightened so
 Start stays wherever five levels left it on screen. The saved `level` is no

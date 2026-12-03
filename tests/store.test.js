@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FRESH } from '../src/progress.js';
+import { FRESH, setTopic } from '../src/progress.js';
 import { KEY, STORY_KEY, load, loadStorySeen, save, saveStorySeen } from '../src/store.js';
 import { buildModule, buyHelper, buySuit, wearSuit } from '../src/universe.js';
 import { HELPERS, LESSONS } from '../src/world.js';
@@ -270,6 +270,19 @@ test('a save at Module 2, Topic C with 7 counted round-trips unchanged', () => {
   const progress = { ...FRESH, at: 'mars', reached: ['moon', 'mars'], topic: '2C', topicSolves: 7 };
   assert.equal(save(storage, progress), true);
   assert.deepEqual(load(storage), { progress, status: 'loaded' });
+});
+
+test('a save set back or on by a grown-up\'s topic pick saves and loads unchanged', () => {
+  const finished = { ...FRESH, ships: CRUISER, at: 'europa', reached: ['moon', 'mars', 'psyche', 'europa'], topic: null };
+  const counting = { ...FRESH, ships: CRUISER, at: 'psyche', reached: ['moon', 'mars', 'psyche'], topic: '4C', topicSolves: 6 };
+  for (const from of [finished, counting]) {
+    for (const topic of ['1', '2C', '4E']) {
+      const storage = fake();
+      const progress = setTopic(from, topic);
+      assert.equal(save(storage, progress), true);
+      assert.deepEqual(load(storage), { progress, status: 'loaded' }, `${from.topic} to ${topic}`);
+    }
+  }
 });
 
 test('unknown top-level fields are not copied', () =>

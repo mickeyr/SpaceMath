@@ -4,7 +4,7 @@ import { METHOD_LABELS, cantShow, dealProblem, pickMethod, practiceProblem } fro
 import { fits, newBond } from '../src/bonds.js';
 import { countRegroups } from '../src/problems.js';
 import { say } from '../src/messages.js';
-import { FRESH } from '../src/progress.js';
+import { FRESH, recordSolve, setTopic } from '../src/progress.js';
 import { topicLabel, topicProblem } from '../src/topics.js';
 import { PLACES, TOPICS } from '../src/world.js';
 import { PREVIEW_FITS } from './previews.js';
@@ -269,6 +269,14 @@ test('the method labels are the Eureka Math² names of the tools', () => {
 
 test('picking an unknown method is a caller bug and throws', () =>
   assert.throws(() => pickMethod('abacus', { a: 47, b: 38, op: '+' }, FRESH), /abacus/));
+
+test('after a grown-up sets Mars at 4B back to 2B, Mine deals 2B and ten first-try solves of it move on to 2C', () => {
+  let progress = setTopic({ ...FRESH, at: 'mars', reached: ['moon', 'mars'], topic: '4B', topicSolves: 5 }, '2B');
+  const deal = dealProblem(progress, seeded(1400));
+  assert.deepEqual([deal.topic, deal.label, deal.review], ['2B', 'Module 2, Topic B', false]);
+  for (let i = 0; i < 10; i++) progress = recordSolve(progress, { firstTry: true, topic: '2B' }).progress;
+  assert.deepEqual([progress.topic, progress.topicSolves], ['2C', 0]);
+});
 
 // Deals one save after another from one generator, threading the count through as showMine does, and keeps the count
 // each deal was given.
