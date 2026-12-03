@@ -10,6 +10,9 @@ export const PLACES = ['1s', '10s', '100s'];
 const PLACE_WORDS = [['one', 'ones'], ['ten', 'tens'], ['hundred', 'hundreds']];
 const placeWord = (col, n) => PLACE_WORDS[col][n === 1 ? 0 : 1];
 const placeKind = (col) => PLACE_WORDS[col][1];
+const leftToTake = (table) => digits(table.problem.b).map((d, i) => d - table.taken[i]);
+// Where a place with too few gets more: the lowest place above it whose unbundle the rules accept.
+const giverFor = (table, col) => [1, 2].find((c) => c > col && unbundle(table, c, c - 1).ok);
 
 export function newTable(problem) {
   return {
@@ -69,7 +72,7 @@ export function unbundle(table, col, dropCol) {
   if (table.phase !== 'work' || table.problem.op !== '-') return refuse('wrong-phase');
   if (table.cols[col] === 0) return refuse('nothing-there');
   if (col === 0 || dropCol !== col - 1) return refuse('wrong-column', { to: 'right' });
-  const left = digits(table.problem.b).map((d, i) => d - table.taken[i]);
+  const left = leftToTake(table);
   const spare = (cols) => cols.reduce((s, i) => s * 10 + table.cols[i] - left[i], 0);
   // An unbundle must leave this column and those above it enough to cover what is still to be taken, or the problem dead-ends.
   if (spare([2, 1, 0].filter((i) => i >= col)) < 1) return refuse('needed-here');
@@ -82,12 +85,25 @@ export function takeDisk(table, col) {
   if (table.phase !== 'work' || table.problem.op !== '-') return refuse('wrong-phase');
   if (digits(table.problem.b)[col] === 0) return refuse('nothing-to-take', { col });
   if (table.taken[col] === digits(table.problem.b)[col]) return refuse('took-enough');
-  if (table.cols[col] === 0) return refuse('nothing-there');
+  // A place with too few is refused before any disk leaves it, so he checks for enough before taking.
+  const need = leftToTake(table)[col];
+  if (table.cols[col] < need) return refuse('not-enough', { col, need, from: giverFor(table, col) });
   return ok({
     ...table,
     cols: withCol(table.cols, col, -1),
     taken: withCol(table.taken, col, 1),
   });
+}
+
+// Whether the lowest place with something still to take has enough, ones first; null when nothing is left to take.
+export function placeCheck(table) {
+  if (table.phase !== 'work' || table.problem.op !== '-') return null;
+  const left = leftToTake(table);
+  const col = left.findIndex((n) => n > 0);
+  if (col === -1) return null;
+  const have = table.cols[col];
+  const need = left[col];
+  return { col, have, need, from: have >= need ? null : giverFor(table, col) };
 }
 
 // The refusal any total would get on a work-phase table, or null once a total would be checked.
@@ -146,6 +162,14 @@ export function countsLine(table) {
   return `${counts}. Took ${took.join(', ')}.`;
 }
 
+function checkLine(check) {
+  if (!check) return 'Now tap Count it.';
+  const { col, have, need, from } = check;
+  const asked = `${have} ${placeWord(col, have)}, ${need} to take.`;
+  if (from === null) return `${asked} Enough! Take away ${need} ${placeWord(col, need)}.`;
+  return `${asked} Not enough! Unbundle a ${placeWord(from, 1)}.`;
+}
+
 // The line beside the table. `counting` is whether the Count it button is pressed.
 export function promptLine(table, counting) {
   const { problem } = table;
@@ -153,13 +177,17 @@ export function promptLine(table, counting) {
   if (table.phase === 'build-b') return `Now show ${problem.b} under it.`;
   if (table.phase === 'done') return 'You got it!';
   if (counting) return problem.op === '+' ? 'Find the total.' : 'How many are left?';
-  if (problem.op === '-') return countBlocker(table) ? `Take away ${problem.b}. Tap a disk to take it.` : 'Now tap Count it.';
+  if (problem.op === '-') return checkLine(placeCheck(table));
   return table.cols.some((n) => n >= 10) ? 'Bundle 10: circle them and drag them left. Then count.' : 'Count the disks.';
 }
 
-// What an accepted keyboard or switch move says, on the table after it. Only the take that finishes taking away
-// adds what to do next; with Count it already pressed, that would tell him to un-press it.
+// What an accepted keyboard or switch move says, on the table after it. In taking away, an unbundle or a take that
+// finished a place adds what to do next; with Count it already pressed, that would tell him to un-press it.
+// The view passes no column, so a take finished a place when no place is left part-way taken.
 export function pressLine(table, move, counting) {
-  const ready = move === 'take' && !counting && countBlocker(table) === null;
-  return ready ? `${countsLine(table)} Now tap Count it.` : countsLine(table);
+  if (table.problem.op !== '-' || counting) return countsLine(table);
+  const want = digits(table.problem.b);
+  const partWay = table.taken.some((n, i) => n > 0 && n < want[i]);
+  const next = move === 'unbundle' || (move === 'take' && !partWay);
+  return next ? `${countsLine(table)} ${promptLine(table, false)}` : countsLine(table);
 }

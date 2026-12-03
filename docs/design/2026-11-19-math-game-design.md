@@ -177,6 +177,17 @@ not fit taking away.
 - Subtraction: he builds the first number only, then removes disks for the
   second. When a column has too few, he drags one disk from the next column
   up into it, where it splits into ten disks. *(Agreed.)*
+  - Before he takes away, the line beside the chart checks one place at a
+    time, ones first, naming what the place has and what is still to take
+    from it: "2 ones, 5 to take. Not enough! Unbundle a ten." or "12 ones, 5
+    to take. Enough! Take away 5 ones." A place with too few says to
+    unbundle from the next place up, or from the hundreds when the tens are
+    empty. A tap on a place with too few is refused before any disk leaves
+    it, and the message names the unbundle to make ("Not enough ones to take
+    5. Unbundle a ten."). A place with enough can be taken from in any
+    order. Eureka Math² asks whether a place can be subtracted before it
+    unbundles (`docs/research/eureka-math-squared-grade-2.md`, Disk table,
+    difference 3).
   - Where disks are drawn smaller than a 44-point touch target, a press
     anywhere in a column counts as a press on one of its disks, to tap away
     or drag up, because in taking away every disk in a column is the same.
@@ -184,7 +195,9 @@ not fit taking away.
     the blank space beside the drawing does nothing. *(My call.)*
   - Once he has taken away every disk he needs, the line beside the chart
     says "Now tap Count it." instead of what to take away. A keyboard or
-    switch press that takes the last disk says so after the counts.
+    switch press that unbundles, or that takes the last disk a place needs
+    while no other place is part-way taken, says the next check after the
+    counts, or "Now tap Count it." once everything is taken.
 - Where the disks are drawn too small for a bold "100" at 14px to fit inside
   one, no disk shows its number; the column heading and the disk's colour
   still tell its value. *(Agreed.)*

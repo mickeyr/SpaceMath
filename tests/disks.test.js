@@ -6,7 +6,9 @@ import { writtenForm } from '../src/written.js';
 import { seeded } from './rng.js';
 import {
   newTable, addDisk, removeDisk, confirmBuild, bundle, bundleColumn, unbundle, takeDisk, submitTotal, countBlocker, diskControls, moveDisk, countsLine, promptLine, pressLine,
+  placeCheck,
 } from '../src/disks.js';
+import { say } from '../src/messages.js';
 
 function build(table, n) {
   let t = table;
@@ -146,13 +148,42 @@ test('countBlocker lets any total through on a ready table', () => {
 // 52 - 38 with the ten unbundled and every disk taken: 8 ones and 3 tens.
 const allTaken52 = () => times(times(unbundle(sub(52, 38), 1, 0).table, 8, (t) => takeDisk(t, 0)), 3, (t) => takeDisk(t, 1));
 
-test('promptLine says take away while any disk is still to take', () => {
-  const t = sub(52, 38);
-  assert.equal(promptLine(t, false), 'Take away 38. Tap a disk to take it.');
-  const unbundled = unbundle(t, 1, 0).table;
-  assert.equal(promptLine(unbundled, false), 'Take away 38. Tap a disk to take it.');
-  const partWay = times(times(unbundled, 8, (x) => takeDisk(x, 0)), 2, (x) => takeDisk(x, 1));
-  assert.equal(promptLine(partWay, false), 'Take away 38. Tap a disk to take it.');
+// 32 - 15 just built, then with the ten unbundled, then with the 5 ones taken.
+const built32 = () => sub(32, 15);
+const unbundled32 = () => unbundle(built32(), 1, 0).table;
+const onesTaken32 = () => times(unbundled32(), 5, (t) => takeDisk(t, 0));
+
+test('placeCheck asks about the lowest place with something still to take, ones first', () => {
+  assert.deepEqual(placeCheck(built32()), { col: 0, have: 2, need: 5, from: 1 });
+  assert.deepEqual(placeCheck(unbundled32()), { col: 0, have: 12, need: 5, from: null });
+  assert.deepEqual(placeCheck(onesTaken32()), { col: 1, have: 2, need: 1, from: null });
+  assert.equal(placeCheck(takeDisk(onesTaken32(), 1).table), null);
+});
+
+test('placeCheck names the hundreds when the tens are empty, and skips a place with nothing to take', () => {
+  const t = sub(302, 15);
+  assert.deepEqual(placeCheck(t), { col: 0, have: 2, need: 5, from: 2 });
+  assert.deepEqual(placeCheck(unbundle(t, 2, 1).table), { col: 0, have: 2, need: 5, from: 1 });
+  assert.deepEqual(placeCheck(sub(52, 30)), { col: 1, have: 5, need: 3, from: null });
+});
+
+test('placeCheck is null outside taking away work', () => {
+  assert.equal(placeCheck(newTable({ a: 32, b: 15, op: '-' })), null);
+  assert.equal(placeCheck(t15), null);
+});
+
+test('promptLine says whether the place being asked about has enough, and what to do', () => {
+  assert.equal(promptLine(built32(), false), '2 ones, 5 to take. Not enough! Unbundle a ten.');
+  assert.equal(promptLine(unbundled32(), false), '12 ones, 5 to take. Enough! Take away 5 ones.');
+  assert.equal(promptLine(onesTaken32(), false), '2 tens, 1 to take. Enough! Take away 1 ten.');
+  assert.equal(promptLine(takeDisk(onesTaken32(), 1).table, false), 'Now tap Count it.');
+});
+
+test('promptLine says unbundle a hundred when the tens are empty, then a ten', () => {
+  const t = sub(302, 15);
+  assert.equal(promptLine(t, false), '2 ones, 5 to take. Not enough! Unbundle a hundred.');
+  assert.equal(promptLine(unbundle(t, 2, 1).table, false), '2 ones, 5 to take. Not enough! Unbundle a ten.');
+  assert.equal(promptLine(sub(52, 30), false), '5 tens, 3 to take. Enough! Take away 3 tens.');
 });
 
 test('promptLine says Now tap Count it. once every disk is taken', () => {
@@ -162,7 +193,7 @@ test('promptLine says Now tap Count it. once every disk is taken', () => {
 test('promptLine says Now tap Count it. with no tens taken when the tens digit of b is 0', () => {
   let t = sub(405, 305);
   t = times(t, 5, (x) => takeDisk(x, 0));
-  assert.equal(promptLine(t, false), 'Take away 305. Tap a disk to take it.');
+  assert.equal(promptLine(t, false), '4 hundreds, 3 to take. Enough! Take away 3 hundreds.');
   t = times(t, 3, (x) => takeDisk(x, 2));
   assert.deepEqual(t.taken, [5, 0, 3]);
   assert.equal(promptLine(t, false), 'Now tap Count it.');
@@ -194,11 +225,23 @@ test('pressLine adds Now tap Count it. after the take that finishes taking away'
   assert.equal(pressLine(t, 'take', false), '0 hundreds, 1 ten, 4 ones. Took 3 of 3 tens, 8 of 8 ones. Now tap Count it.');
 });
 
-test('pressLine says only the counts after an earlier take, an unbundle or an addition bundle', () => {
-  const unbundled = unbundle(sub(52, 38), 1, 0).table;
-  assert.equal(pressLine(unbundled, 'unbundle', false), countsLine(unbundled));
-  const earlier = takeDisk(unbundled, 0).table;
+test('pressLine adds the next question after an unbundle and after the take that finishes a place', () => {
+  assert.equal(pressLine(unbundled32(), 'unbundle', false),
+    '0 hundreds, 2 tens, 12 ones. Took 0 of 1 ten, 0 of 5 ones. 12 ones, 5 to take. Enough! Take away 5 ones.');
+  assert.equal(pressLine(onesTaken32(), 'take', false),
+    '0 hundreds, 2 tens, 7 ones. Took 0 of 1 ten, 5 of 5 ones. 2 tens, 1 to take. Enough! Take away 1 ten.');
+  const tenFirst = takeDisk(built32(), 1).table;
+  assert.equal(pressLine(tenFirst, 'take', false),
+    '0 hundreds, 2 tens, 2 ones. Took 1 of 1 ten, 0 of 5 ones. 2 ones, 5 to take. Not enough! Unbundle a ten.');
+  assert.equal(pressLine(takeDisk(onesTaken32(), 1).table, 'take', false),
+    '0 hundreds, 1 ten, 7 ones. Took 1 of 1 ten, 5 of 5 ones. Now tap Count it.');
+});
+
+test('pressLine says only the counts after an earlier take, while counting and after an addition bundle', () => {
+  const earlier = takeDisk(unbundled32(), 0).table;
   assert.equal(pressLine(earlier, 'take', false), countsLine(earlier));
+  assert.equal(pressLine(unbundled32(), 'unbundle', true), countsLine(unbundled32()));
+  assert.equal(pressLine(onesTaken32(), 'take', true), countsLine(onesTaken32()));
   const bundled = bundleColumn(t15, 0).table;
   assert.equal(pressLine(bundled, 'bundle', false), countsLine(bundled));
 });
@@ -226,7 +269,20 @@ test('unbundle and takeDisk refusals', () => {
   assert.equal(unbundle(t, 0, -1).reason, 'nothing-there');
   assert.deepEqual(unbundle(t, 2, 2), { ok: false, reason: 'wrong-column', to: 'right' });
   assert.deepEqual(unbundle(sub(52, 38), 1, 2), { ok: false, reason: 'wrong-column', to: 'right' });
-  assert.equal(takeDisk(t, 0).reason, 'nothing-there');
+  assert.deepEqual(takeDisk(t, 0), { ok: false, reason: 'not-enough', col: 0, need: 3, from: 2 });
+});
+
+test('takeDisk refuses a place with too few before any disk leaves it, naming the unbundle to make', () => {
+  assert.deepEqual(takeDisk(built32(), 0), { ok: false, reason: 'not-enough', col: 0, need: 5, from: 1 });
+  assert.deepEqual(takeDisk(sub(302, 15), 0), { ok: false, reason: 'not-enough', col: 0, need: 5, from: 2 });
+  assert.deepEqual(takeDisk(sub(312, 125), 1), { ok: false, reason: 'not-enough', col: 1, need: 2, from: 2 });
+});
+
+test('takeDisk accepts a take from a place with enough in any order', () => {
+  const t = takeDisk(built32(), 1);
+  assert.equal(t.ok, true);
+  assert.deepEqual(t.table.cols, [2, 2, 0]);
+  assert.deepEqual(t.table.taken, [0, 1, 0]);
 });
 
 test('takeDisk says there is nothing to take from a column whose digit of b is 0', () => {
@@ -264,12 +320,13 @@ test('87 - 23 needs no unbundling and refuses any', () => {
   assert.deepEqual(t, before);
 });
 
-test('73 - 47 may unbundle after the ones run out', () => {
-  const t = times(sub(73, 47), 3, (x) => takeDisk(x, 0));
-  assert.deepEqual(t.cols, [0, 7, 0]);
+test('73 - 47 refuses the 3 ones, and may unbundle after the tens are taken', () => {
+  assert.deepEqual(takeDisk(sub(73, 47), 0), { ok: false, reason: 'not-enough', col: 0, need: 7, from: 1 });
+  const t = times(sub(73, 47), 4, (x) => takeDisk(x, 1));
+  assert.deepEqual(t.cols, [3, 3, 0]);
   const next = unbundle(t, 1, 0);
   assert.equal(next.ok, true);
-  assert.deepEqual(next.table.cols, [10, 6, 0]);
+  assert.deepEqual(next.table.cols, [13, 2, 0]);
 });
 
 test('512 - 123 may unbundle a hundred first, then a ten', () => {
@@ -340,6 +397,10 @@ test('refusals leave the table unchanged', () => {
   submitTotal(t15, 85);
   takeDisk(t15, 0);
   assert.deepEqual(t15, before);
+  const short = built32();
+  const shortBefore = structuredClone(short);
+  assert.equal(takeDisk(short, 0).reason, 'not-enough');
+  assert.deepEqual(short, shortBefore);
   const t = newTable({ a: 47, b: 38, op: '+' });
   const snapshot = structuredClone(t);
   removeDisk(t, 0);
@@ -378,6 +439,54 @@ test('every allowed order of unbundles and take-aways reaches an honest written 
           assert.equal((w.renamed[c] ?? w.top[c]) - w.bottom[c], answer[c], `${problem.a} - ${problem.b} column ${c} at ${key}`);
         }
       }
+      for (const r of moves) visit(r.table);
+    };
+    visit(sub(problem.a, problem.b));
+  }
+});
+
+// The longest line p.dk-prompt shows while adding, and the longest disk refusal, before the check was added.
+const LONGEST_PROMPT = 'Bundle 10: circle them and drag them left. Then count.'.length;
+const LONGEST_REFUSAL = 'A column has 10 or more. Bundle 10 of them first.'.length;
+
+// The same search as above: at every reachable state with something left to take, the check names a move the rules
+// accept, a short place is refused with an unbundle that is accepted, and the words fit where they are shown.
+test('every reachable take-away state asks about a place whose answer is a move the rules accept', () => {
+  const rng = seeded(2026);
+  const fixed = [[32, 15], [73, 47], [302, 15], [302, 105], [312, 125], [400, 123], [512, 123], [100, 1]];
+  const problems = [
+    ...Array.from({ length: 300 }, (_, k) => topicProblem(TOPICS[k % TOPICS.length], '-', rng)),
+    ...fixed.map(([a, b]) => ({ a, b, op: '-' })),
+  ];
+  for (const problem of problems) {
+    const seen = new Set();
+    const visit = (t) => {
+      const key = `${t.cols}|${t.taken}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const where = `${problem.a} - ${problem.b} at ${key}`;
+      const prompt = promptLine(t, false);
+      assert.ok(prompt.length <= LONGEST_PROMPT, `${where}: "${prompt}"`);
+      for (const col of [0, 1, 2]) {
+        const r = takeDisk(t, col);
+        if (r.reason !== 'not-enough') continue;
+        assert.ok(unbundle(t, r.from, r.from - 1).ok, `${where}: take from ${col} names ${r.from}`);
+        assert.ok(say(r).length <= LONGEST_REFUSAL, `${where}: "${say(r)}"`);
+      }
+      const check = placeCheck(t);
+      if (check === null) {
+        assert.equal(countBlocker(t), null, where);
+        return;
+      }
+      const { col, have, need, from } = check;
+      if (have >= need) {
+        assert.equal(from, null, where);
+        assert.ok(takeDisk(t, col).ok, where);
+      } else {
+        assert.ok(unbundle(t, from, from - 1).ok, where);
+        assert.equal(takeDisk(t, col).reason, 'not-enough', where);
+      }
+      const moves = [unbundle(t, 1, 0), unbundle(t, 2, 1), takeDisk(t, 0), takeDisk(t, 1), takeDisk(t, 2)].filter((r) => r.ok);
       for (const r of moves) visit(r.table);
     };
     visit(sub(problem.a, problem.b));

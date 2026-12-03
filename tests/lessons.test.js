@@ -1410,7 +1410,7 @@ const diff = LESSON_DATA[TAKE].problem;
 const takeLine = (table, counting = false) => lessonLine(TAKE, { table, counting });
 const takeStepOf = (table, counting = false) => diskStep(diff, { table, counting }).step;
 const TAKE_BUILD = 'Show 32. Then tap Built it.';
-const TAKE_BREAK = 'Unbundle a ten: drag it to the ones.';
+const TAKE_BREAK = 'Not enough ones! Unbundle: drag a ten to the ones.';
 const takeAway = (n, place) => `Take away ${n} from the ${place}. Tap a disk.`;
 const TAKE_COUNT = 'Now count what is left. Tap Count it.';
 const TAKE_TYPE = 'Type how many are left, then tap ✓.';
@@ -1464,13 +1464,12 @@ test('disk table take away lesson off script: taking the ten before breaking one
   assert.equal(takeLine(broken), takeAway(5, 'ones'));
 });
 
-test('disk table take away lesson off script: taking the two ones before breaking still asks for the break, then for the 3 ones left', () => {
-  const t = took(takeDisk(took(takeDisk(diffWork(), 0)), 0));
-  assert.deepEqual(t.cols, [0, 3, 0]);
+test('disk table take away lesson off script: taking a one before breaking is refused and the line still asks for the break', () => {
+  const t = diffWork();
+  const before = structuredClone(t);
+  assert.deepEqual(takeDisk(t, 0), { ok: false, reason: 'not-enough', col: 0, need: 5, from: 1 });
+  assert.deepEqual(t, before);
   assert.equal(takeLine(t), TAKE_BREAK);
-  const broken = took(unbundle(t, 1, 0));
-  assert.deepEqual(broken.cols, [10, 2, 0]);
-  assert.equal(takeLine(broken), takeAway(3, 'ones'));
 });
 
 test('disk table take away lesson off script: once the ten is broken, a second break is refused and never asked for', () => {
@@ -1486,7 +1485,7 @@ test('disk table take away lesson off script: once the ten is broken, a second b
 });
 
 test('the take away lesson\'s unbundle line names a hundred when the break is from the hundreds', () => {
-  assert.equal(LESSON_DATA[TAKE].lines.unbundle({ from: 'hundreds', to: 'tens' }), 'Unbundle a hundred: drag it to the tens.');
+  assert.equal(LESSON_DATA[TAKE].lines.unbundle({ from: 'hundreds', to: 'tens' }), 'Not enough tens! Unbundle: drag a hundred to the tens.');
 });
 
 test('diskStep for taking away names the break and the take with the places and what is left to take', () => {

@@ -103,7 +103,13 @@ the wide drawing's controls always stand beside it. Focus stays on the
 pressed control, and each press is announced through `#announcer`: the column
 counts from `countsLine`, which in subtraction after the first number is built
 also gives each column's "took N of M" tally. A refused press announces its
-refusal instead. The drawing's label uses the same line. `countsLine` and the
+refusal instead. The drawing's label uses the same line. In taking away, the
+line beside the table comes from `placeCheck` in `src/disks.js` through
+`promptLine`: the lowest place with something still to take, whether it has
+enough, and the unbundle to make when it doesn't. A take from a place with too
+few is refused `not-enough`, naming that unbundle. `pressLine` adds that line
+after the counts on an accepted unbundle, and on a take that leaves no place
+part-way taken, so it finished one (the view doesn't pass the column). `countsLine` and the
 controls' names say the places as words ("2 tens", "1 one", "Add a tens
 disk"), from `PLACE_WORDS` in `src/disks.js`, while the drawn column headings
 keep the short `PLACES` labels `100s`, `10s`, `1s`. Their size is

@@ -5,6 +5,7 @@ import { say } from '../src/messages.js';
 const REASONS = [
   'bad-size', 'mixed-places', 'off-line', 'wrong-landing', 'column-full', 'nothing-there', 'wrong-build',
   'mixed-columns', 'not-ten', 'fewer-than-ten', 'wrong-column', 'took-enough', 'nothing-to-take', 'regroup-first', 'take-first', 'wrong-total', 'needed-here', 'not-needed',
+  'not-enough',
   'wrong-part', 'needs-regroup', 'needs-give', 'wrong-place', 'wrong-combine', 'wrong-hop-total',
   'wrong-gap', 'wrong-round', 'wrong-rest', 'bond-round-hundred', 'bond-too-small', 'bond-round-too-big', 'bond-not-close',
   'breakapart-not-yet',
@@ -29,6 +30,12 @@ test('names the column and the count wanted', () => {
   assert.equal(say({ ok: false, reason: 'nothing-to-take', col: 0 }), 'Nothing to take from the ones.');
   assert.equal(say({ ok: false, reason: 'nothing-to-take', col: 1 }), 'Nothing to take from the tens.');
   assert.equal(say({ ok: false, reason: 'nothing-to-take', col: 2 }), 'Nothing to take from the hundreds.');
+});
+
+test('names the place with too few, what is still to take from it and the unbundle to make', () => {
+  assert.equal(say({ ok: false, reason: 'not-enough', col: 0, need: 5, from: 1 }), 'Not enough ones to take 5. Unbundle a ten.');
+  assert.equal(say({ ok: false, reason: 'not-enough', col: 0, need: 5, from: 2 }), 'Not enough ones to take 5. Unbundle a hundred.');
+  assert.equal(say({ ok: false, reason: 'not-enough', col: 1, need: 2, from: 2 }), 'Not enough tens to take 2. Unbundle a hundred.');
 });
 
 test('fixed sentences', () => {

@@ -308,7 +308,8 @@ const TOOLS = {
     reasons: ({ problem }) => (problem.op === '+'
       ? ['column-full', 'nothing-there', 'wrong-build', 'mixed-columns', 'not-ten', 'wrong-column', 'regroup-first',
         'wrong-total']
-      : ['nothing-there', 'wrong-build', 'wrong-column', 'took-enough', 'nothing-to-take', 'take-first', 'not-needed', 'wrong-total']),
+      : ['nothing-there', 'wrong-build', 'wrong-column', 'took-enough', 'nothing-to-take', 'take-first', 'not-needed', 'not-enough',
+        'wrong-total']),
   },
   breakapart: {
     open: ({ problem }) => ({ tree: newTree(problem) }),

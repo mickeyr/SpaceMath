@@ -119,7 +119,7 @@ export const LESSON_DATA = deepFreeze({
     problem: { a: 32, b: 15, op: '-' },
     lines: {
       'build-a': ({ a }) => `Show ${a}. Then tap Built it.`,
-      unbundle: ({ from, to }) => `Unbundle a ${from.slice(0, -1)}: drag it to the ${to}.`,
+      unbundle: ({ from, to }) => `Not enough ${to}! Unbundle: drag a ${from.slice(0, -1)} to the ${to}.`,
       take: ({ from, toTake }) => `Take away ${toTake} from the ${from}. Tap a disk.`,
       count: () => 'Now count what is left. Tap Count it.',
       type: () => 'Type how many are left, then tap ✓.',

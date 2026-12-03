@@ -21,6 +21,7 @@ const SENTENCES = {
   'wrong-total': () => 'Count the disks again.',
   'needed-here': () => 'You still need those to take away.',
   'not-needed': () => 'That column already has enough. Take away first.',
+  'not-enough': ({ col, need, from }) => `Not enough ${COLUMNS[col]} to take ${need}. Unbundle a ${ROUND_NAMES[10 ** from]}.`,
   'wrong-part': ({ whole, place }) => `Not quite. What is the ${COLUMNS[place]} part of ${whole}?`,
   'needs-regroup': ({ have, take }) => `You can't take away ${take} from ${have}. Unbundle one from a bigger place.`,
   'needs-give': () => 'A place to the right needs more. Unbundle one from here.',
