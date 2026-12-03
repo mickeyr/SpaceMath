@@ -245,7 +245,7 @@ test('break apart and number bonds draw the compact tree on upright windows 462p
 });
 
 test('break apart\'s compact viewBox is at most 416 units tall', () => {
-  // At 360x640 a three-line "Split 985 so you can take away 196" prompt leaves the tree 116.5px tall, and 50-unit text
+  // At 360x640 a three-line "Unbundle to take away 196 from 985" prompt leaves the tree 116.5px tall, and 50-unit text
   // reaches 14px there only when the viewBox is 116.5 * 50 / 14 = 416 units tall or less.
   const view = readFileSync(new URL('../src/ui/breakapart-view.js', import.meta.url), 'utf8');
   const H = Number(/const COMPACT = \{[^}]*?\bH: (\d+)/.exec(view)[1]);

@@ -210,8 +210,8 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
 - Subtraction first uses the plain split, as the worksheet has it: `87 − 23`
   splits into `80` and `7`, `20` and `3`, then `80 − 20 = 60`, `7 − 3 = 4`,
   `60 + 4 = 64`. Its lesson teaches that split only.
-- Taking away with regrouping splits the first number so every place can be
-  subtracted: `52 − 17` splits `52` into `40` and `12`, then `40 − 10 = 30`,
+- Taking away with regrouping unbundles a ten (or a hundred) in the first number so every place can be
+  subtracted: `52 − 17` unbundles a ten so `52` is `40` and `12`, then `40 − 10 = 30`,
   `12 − 7 = 5`, `30 + 5 = 35`. Its lesson on `52 − 17` is a Module 2 lesson,
   taught in the tutorial on first reaching Mars, and in Mine it unlocks once
   Mars has been reached too.
@@ -220,7 +220,7 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
   another tool. In Practice it draws again from the picked topic until the
   take-away needs no regrouping.
 - If he enters the plain part (`70` in `73 − 47`) on a problem that needs
-  the regrouped one, the game says he can't take `7` from `3` and to move one over, without
+  the regrouped one, the game says he can't take `7` from `3` and to unbundle one from a bigger place, without
   giving the numbers. *(My call.)*
 - On a sideways phone or small sideways tablet where the wide tree's numbers would be under 14px (up to 647px wide
   or 421px tall, or, from 501px tall, up to 725px wide or 540px tall), on an upright phone narrower than 462px, and on
@@ -244,8 +244,8 @@ Drawn as a tree, top to bottom, with a bubble for every number he works out:
 A whole with two parts beneath it, used to reach a round number.
 
 - Addition, "make the next ten": the addend closer to its next ten makes it
-  and the other is broken apart. In `25 + 38` he says how far `38` is from the
-  next ten (`2`), splits `25` into `2` and `23`, then `38 + 2 = 40`, then
+  and the other is broken apart. In `25 + 38` he is asked
+  `38 + what makes the next ten?` (`2`), breaks `25` apart into `2` and `23`, then `38 + 2 = 40`, then
   `40 + 23 = 63`. When both are as close (`46 + 36`), or either number is a
   round ten, the first number makes it; when the first number is a round ten,
   he makes the next hundred instead (`290 + 137` → `10` and `127`). The
@@ -254,7 +254,8 @@ A whole with two parts beneath it, used to reach a round number.
   (`docs/research/eureka-math-squared-grade-2.md`, Number bonds, difference 1,
   2A lesson 5).
 - Subtraction, "take from the ten": `73 − 47`. He names the ten just above
-  `47` (`50`), splits `73` into `50` and `23`, then `50 − 47 = 3`, then
+  `47` (`50`), which the lesson calls the benchmark number, breaks `73` apart
+  into `50` and `23`, then `50 − 47 = 3`, then
   `3 + 23 = 26`. The bond takes from the next ten only when the number taken
   away ends in 7, 8 or 9. It takes from the next hundred when that number is
   90 to 99 past a hundred (`145 − 94` → `100` and `45`, then `100 − 94 = 6`,

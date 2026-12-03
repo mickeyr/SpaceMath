@@ -101,8 +101,8 @@ test('every lesson id is listed, its tool has a reader, its problem can be shown
 
 // On a 568×320 phone held sideways, beside the speaker and the widest stats style.css measured it with (Level 5 · Methane
 // 9999; a lesson's stats are now the ore part alone, narrower still), the lesson line is at least 142px wide. The
-// longest line measured there to take three lines, "Tens are easy to add. Count up from 38 to the next ten.", has 55
-// characters; a line much longer takes a fourth and runs into the tool below.
+// longest line measured there to take three lines, the earlier "Tens are easy to add. Count up from 38 to the next
+// ten.", has 55 characters; a line much longer takes a fourth and runs into the tool below.
 const LONGEST_LINE = 55;
 
 test('every lesson line is short enough to take three lines beside the bar on a short phone held sideways', () => {
@@ -635,12 +635,12 @@ test('finishing the count-up lesson survives a save', () => {
 const BA = 'breakapart:+';
 const baProblem = LESSON_DATA[BA].problem;
 const BA_LINES = [
-  'Split 43 into tens and ones. Type the tens part.',
-  'Split 43 into tens and ones. Type the ones part.',
-  'Now split 25 into tens and ones. Type the tens part.',
-  'Now split 25 into tens and ones. Type the ones part.',
-  'Add the tens together.',
-  'Add the ones together.',
+  'Break apart 43. Type the tens part.',
+  'Break apart 43. Type the ones part.',
+  'Now break apart 25. Type the tens part.',
+  'Now break apart 25. Type the ones part.',
+  'Add like units: tens.',
+  'Add like units: ones.',
   'Now add the parts together.',
   'You did it! 43 + 25 = 68.',
 ];
@@ -649,10 +649,10 @@ const BA_STEPS = ['split-a', 'split-a', 'split-b', 'split-b', 'place', 'place', 
 const BA_TAKE = 'breakapart:-';
 const baTakeProblem = LESSON_DATA[BA_TAKE].problem;
 const BA_TAKE_LINES = [
-  'Split 87 into tens and ones. Type the tens part.',
-  'Split 87 into tens and ones. Type the ones part.',
-  'Now split 23 into tens and ones. Type the tens part.',
-  'Now split 23 into tens and ones. Type the ones part.',
+  'Break apart 87. Type the tens part.',
+  'Break apart 87. Type the ones part.',
+  'Now break apart 23. Type the tens part.',
+  'Now break apart 23. Type the ones part.',
   'Take away the tens.',
   'Take away the ones.',
   'Now add the parts together.',
@@ -663,10 +663,10 @@ const BA_TAKE_STEPS = ['split-a', 'split-a', 'split-b', 'split-b', 'place', 'pla
 const BA_REGROUP = 'breakapart:regroup';
 const baRegroupProblem = LESSON_DATA[BA_REGROUP].problem;
 const BA_REGROUP_LINES = [
-  '52 has too few ones. Move a ten. Type the tens part.',
+  '52 has too few ones. Unbundle a ten. Tens part?',
   'Add that ten to the ones. Type the ones part.',
-  'Now split 17 into tens and ones. Type the tens part.',
-  'Now split 17 into tens and ones. Type the ones part.',
+  'Now break apart 17. Type the tens part.',
+  'Now break apart 17. Type the ones part.',
   'Take away the tens.',
   'Take away the ones.',
   'Now add the parts together.',
@@ -879,9 +879,9 @@ test('break apart plain take away lines never give the number to type or move a 
 const NB = 'bonds:+';
 const nbProblem = LESSON_DATA[NB].problem;
 const NB_LINES = [
-  'Tens are easy to add. Count up from 38 to the next ten.',
-  'Split 25. One part makes the ten. Type the other.',
-  'Add the first part to 38 to reach the next ten.',
+  'Tens are easy to add. Make the next ten from 38.',
+  'Break apart 25 to make the ten. Type the rest.',
+  'Add the first part to 38 to make the next ten.',
   'Adding to a ten is easy. Add the other part.',
   'You did it! 38 + 25 = 63.',
 ];
@@ -889,8 +889,8 @@ const NB_LINES = [
 const NB_TAKE = 'bonds:-';
 const nbTakeProblem = LESSON_DATA[NB_TAKE].problem;
 const NB_TAKE_LINES = [
-  'Taking from a ten is easy. Find the ten just after 17.',
-  'Split 52. One part is that ten. Type the other part.',
+  'Take from the benchmark number, the ten after 17.',
+  'Break apart 52. One part is that ten. Type the rest.',
   'Now take 17 away from the ten.',
   'Add what is left of the ten to the other part.',
   'You did it! 52 − 17 = 35.',
@@ -978,12 +978,23 @@ test('the adding lines name the number that makes the ten and the number split, 
     const values = bondStep(problem, { bond });
     return LESSON_DATA[NB].lines[values.step](values);
   }), [
-    'Tens are easy to add. Count up from 38 to the next ten.',
-    'Split 25. One part makes the ten. Type the other.',
-    'Add the first part to 38 to reach the next ten.',
+    'Tens are easy to add. Make the next ten from 38.',
+    'Break apart 25 to make the ten. Type the rest.',
+    'Add the first part to 38 to make the next ten.',
     'Adding to a ten is easy. Add the other part.',
     'You did it! 25 + 38 = 63.',
   ]);
+});
+
+test('break apart and number bond lessons use the Eureka Math² words, never split or move', () => {
+  const lines = [
+    ...[[BA, baProblem], [BA_TAKE, baTakeProblem], [BA_REGROUP, baRegroupProblem]]
+      .flatMap(([id, problem]) => baTrees(problem).map((tree) => lessonLine(id, { tree }))),
+    ...[[NB, nbProblem], [NB_TAKE, nbTakeProblem]]
+      .flatMap(([id, problem]) => bonds(problem).map((bond) => lessonLine(id, { bond }))),
+  ];
+  for (const sentence of lines) assert.doesNotMatch(sentence, /\bsplit\b|\bmove\b/i);
+  assert.ok(bonds(nbTakeProblem).some((bond) => lessonLine(NB_TAKE, { bond }).includes('benchmark number')));
 });
 
 test('bondStep reads the empty bond and leaves a frozen state alone', () => {

@@ -26,7 +26,7 @@ const SENTENCES = {
   'needs-give': () => 'A place to the right needs more. Unbundle one from here.',
   'wrong-place': ({ x, y, op }) => `Check ${x} ${op === '+' ? '+' : '−'} ${y} again.`,
   'wrong-combine': () => 'Add your parts together again.',
-  'wrong-gap': ({ from, unit }) => `Not quite. Count up from ${from} to the next ${ROUND_NAMES[unit]}.`,
+  'wrong-gap': ({ from, unit }) => `Not quite. ${from} + what makes the next ${ROUND_NAMES[unit]}?`,
   'wrong-round': ({ after, unit }) => `Not quite. Which ${ROUND_NAMES[unit]} comes just after ${after}?`,
   'wrong-rest': ({ whole, part }) => `${whole} is ${part} and what? Try again.`,
   'bond-round-hundred': ({ n }) => `${n} is already a round hundred. Try another way.`,

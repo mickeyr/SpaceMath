@@ -138,7 +138,7 @@ export function mountBreakApart(el, problem, { onSolved, onStep }) {
     const step = steps[tree.filled.length];
     const place = PLACE_NAMES[step.place];
     if (step.kind === 'split-a' && borrows) {
-      return `Split ${problem.a} so you can take away ${problem.b}. ${place[0].toUpperCase()}${place.slice(1)} part?`;
+      return `Unbundle to take away ${problem.b} from ${problem.a}. ${place[0].toUpperCase()}${place.slice(1)} part?`;
     }
     if (step.kind === 'split-a') return `What is the ${place} part of ${problem.a}?`;
     if (step.kind === 'split-b') return `What is the ${place} part of ${problem.b}?`;

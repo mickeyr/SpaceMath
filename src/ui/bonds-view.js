@@ -87,7 +87,7 @@ export function mountBonds(el, problem, { onSolved, onStep }) {
   const ask = () => {
     if (isDone(bond)) return 'All done!';
     const step = steps[bond.filled.length];
-    if (step.kind === 'gap') return `How many from ${step.from} to the next ${ROUND_NAMES[step.unit]}?`;
+    if (step.kind === 'gap') return `${step.from} + what makes the next ${ROUND_NAMES[step.unit]}?`;
     if (step.kind === 'round') return `Which ${ROUND_NAMES[step.unit]} comes just after ${step.after}?`;
     if (step.kind === 'rest') return `${step.whole} is ${step.part} and what?`;
     return `${step.x} ${sign(step.op)} ${step.y} = ?`;

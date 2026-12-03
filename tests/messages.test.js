@@ -54,8 +54,8 @@ test('break apart sentences', () => {
 });
 
 test('number bond sentences', () => {
-  assert.equal(say({ ok: false, reason: 'wrong-gap', from: 47, unit: 10 }), 'Not quite. Count up from 47 to the next ten.');
-  assert.equal(say({ ok: false, reason: 'wrong-gap', from: 290, unit: 100 }), 'Not quite. Count up from 290 to the next hundred.');
+  assert.equal(say({ ok: false, reason: 'wrong-gap', from: 47, unit: 10 }), 'Not quite. 47 + what makes the next ten?');
+  assert.equal(say({ ok: false, reason: 'wrong-gap', from: 290, unit: 100 }), 'Not quite. 290 + what makes the next hundred?');
   assert.equal(say({ ok: false, reason: 'wrong-round', after: 47, unit: 10 }), 'Not quite. Which ten comes just after 47?');
   assert.equal(say({ ok: false, reason: 'wrong-round', after: 90, unit: 100 }), 'Not quite. Which hundred comes just after 90?');
   assert.equal(say({ ok: false, reason: 'wrong-rest', whole: 38, part: 3 }), '38 is 3 and what? Try again.');
