@@ -8,7 +8,7 @@ import { PLACES, START_PLACE } from './world.js';
 export const TUTORIAL = Object.freeze([
   'numberline:+', 'numberline:-', 'breakapart:+', 'breakapart:-',
   'numberline:benchmark+', 'numberline:benchmark-', 'numberline:countup', 'disks:+', 'disks:-', 'breakapart:regroup',
-  'bonds:+', 'bonds:-',
+  'bonds:+', 'bonds:-', 'numberline:hundreds+', 'numberline:hundreds-',
 ]);
 
 for (const [id, { module }] of Object.entries(LESSON_DATA)) {

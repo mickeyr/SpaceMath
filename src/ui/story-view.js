@@ -235,24 +235,27 @@ const door = () => svg('story-door', '0 0 70 120', '<path class="story-roof" d="
   + '<rect class="story-doorway" x="20" y="46" width="30" height="74"/>'
   + '<path class="story-door-leaf" d="M20 46 L8 52 V120 H20 Z"/>', 'xMinYMax meet');
 
-const DRAW = {
+const flight = () => [drawSpace(), earthGlobe(), drawPlace('moon'), drawShip()];
+
+export const DRAW = Object.freeze({
   bed: (suitId) => [room(false, suitId), ground(FLOOR, '')],
   signal: (suitId) => [room(true, suitId), ground(FLOOR, '')],
   yard: (suitId) => [earthSky(), ground(EARTH_GROUND, ''), door(), explorer(suitId), readyRow(0)],
   ready: () => readyScene(TRIP_LESSONS.length),
   liftoff: () => [earthSky(), ground(EARTH_GROUND, ''), rocketRow(fromMarkup(countdownMarkup()))],
-  flight: () => [drawSpace(), earthGlobe(), drawPlace('moon'), drawShip()],
+  flight,
   landing: () => [drawSpace(), moonGround(), rocketRow(fromMarkup(gaugeMarkup(0)))],
   radio: (suitId) => [drawSpace(), moonGround(), earthGlobe(), explorer(suitId), radio()],
   orders: () => [drawSpace(), moonGround(), signal(), base(), ore(), drawShip()],
   touchdown: (suitId) => [drawSpace(), marsGround(), explorer(suitId), landedRocket()],
   cargo: () => [drawSpace(), marsGround(), landedRocket(), ore()],
   'new-ways': (suitId) => [drawSpace(), marsGround(), base(), explorer(suitId), signal()],
+  'even-bigger': flight,
   found: () => [drawSpace(), signalHere(), drawShip()],
   song: () => [drawSpace(), dreamGround(), helper('zib'), helper('tumble'), helper('puff'), notes()],
   friends: (suitId) => [drawSpace(), dreamGround(), helper('zib'), explorer(suitId), helper('tumble')],
   more: () => [drawSpace(), dreamGround(), drawShip(), helper('zib'), helper('puff')],
-};
+});
 
 export const STORY_PICTURES = Object.keys(DRAW);
 

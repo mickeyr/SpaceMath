@@ -130,7 +130,7 @@ come from `startScreen` in `src/start.js`, and its backdrop is `drawSpace` in
 `src/ui/space-view.js`, kept apart there for other screens to reuse. The start
 screen and the Mission screen both show the mission line from `missionLine` in
 `src/story.js`. Story text (the `STORY` and `ENDING` panels, the `BREAKS`
-panels, the `READY` lines, Module 1's and Module 2's, the mission line, the done
+panels, the `READY` lines, Module 1's, Module 2's and Module 4's, the mission line, the done
 mission and story lines and the story moments in `src/story.js`) is plain
 fiction with no "Imagined" badge and is read aloud as written.
 `showStory` in `src/main.js` plays the opening story, a module's story break
@@ -158,8 +158,9 @@ lesson done; the gauge's drawing is the pure `gaugeMarkup`, one cell per
 Module 1 lesson (`TRIP_LESSONS` in `src/tutorial.js`) inside a tank whose shape
 matches the `.ready-gauge` `aspect-ratio` in `style.css`. A ready screen shows
 its lesson's `READY` line while the farthest place reached is its module's stop,
-so Mars ready screens show Module 2's lines (with no gauge), and otherwise a plain
-line naming the tool; only the trip shows the gauge.
+so Mars ready screens show Module 2's lines and Psyche ready screens Module 4's
+(with no gauge), and otherwise a plain line naming the tool; only the trip
+shows the gauge.
 The first landing on a later module's stop plays its story break, the panels in
 `BREAKS` in `src/story.js` keyed by module number, after the fact card's OK and
 before its first ready screen: `breakOnArrival` in `src/tutorial.js` decides it,
@@ -168,7 +169,11 @@ nothing is saved for it. `checkStory` in `src/tutorial.js` throws at load when a
 lesson has no `READY` line or a module with lessons whose stop is not
 `START_PLACE` has no `BREAKS` entry, so a new module's stop needs its `BREAKS`
 panels, each with a picture in `DRAW` in `src/ui/story-view.js`, and its
-lessons' `READY` lines once it has lessons.
+lessons' `READY` lines once it has lessons. `BREAKS[4]`, Psyche's, is one
+stand-in panel, `even-bigger`, whose `DRAW` entry is the `flight` picture's
+own function and whose `.story-panel-even-bigger` rules sit beside every
+`.story-panel-flight` rule in `style.css`, until #521 gives Psyche its own
+break.
 Every speaker button is named by `speakerLabel` in `src/speech.js`: "Read
 aloud: " plus the first four words its line shows. A caller whose spoken words
 differ from the shown words passes the shown words as `speakerButton`'s second
@@ -306,8 +311,10 @@ Every lesson is taught in the tutorial once it is due: not done, and its
 module's stop reached. `MODULE_STOPS`, from the one stops table `STOPS` in
 `src/topics.js`, gives each module's stop (Module 1 the Moon, Module 2 Mars,
 Module 4 Psyche), and a stop counts as reached once it or any later place in
-`PLACES` is. So a new save learns Module 1's lessons on the trip and Module 2's
-after first reaching Mars, `TUTORIAL` order putting an earlier module's lessons
+`PLACES` is. So a new save learns Module 1's lessons on the trip, Module 2's
+after first reaching Mars and Module 4's (`numberline:hundreds+` and
+`numberline:hundreds-`, 440 + 240 and 760 − 230) after first reaching Psyche,
+`TUTORIAL` order putting an earlier module's lessons
 first. `showMission` in `src/main.js` draws `showTutorial` instead while
 `nextTutorial` (`src/tutorial.js`) finds a lesson due, so every way into the
 game passes through it. Each tutorial
@@ -328,6 +335,14 @@ mode with no Module 1 lesson offers no Show me how. The two benchmark lessons, `
 back on problems `benchmarkPath` suits, while `numberline:+` and
 `numberline:-` teach by place; `numberLineStep` suggests the path's next hop
 while the hops so far follow it.
+A `LESSON_DATA` entry may name a `topic` of its own module (`checkTopics` in
+`src/lessons.js` throws at load otherwise): it teaches the problems that fit
+that topic's rule, `fitsTopic` in `src/topics.js`, the same rule Mine deals
+by. `lessonFor` offers a reached topic entry only for a problem that fits it,
+and then ahead of the entries with no topic, the earliest topic in `TOPICS`
+first, so once Psyche is reached a 4A problem on the open number line gets
+`numberline:hundreds+` or `numberline:hundreds-`, which hint the hundreds hop
+and then the tens, and every other problem the lesson it got before.
 
 The game's design is `docs/design/2026-11-19-math-game-design.md`: who it is
 for, its goals and anti-goals, and how each tool and mode should behave. Read

@@ -145,6 +145,13 @@ not fit taking away.
   lesson early (#484). Before Mars, a problem that suits the benchmark path
   gets the by-place lesson, and a tool or mode with no Module 1 lesson (count
   up, the disks, the number bond) offers no Show me how.
+- Once he has reached Psyche, Show me how on the open number line offers the
+  Module 4 lesson, `numberline:hundreds+` or `numberline:hundreds-`, for a
+  problem that fits 4A's rule (plain tens, no ten or hundred composed or
+  decomposed), and the lesson it offered before for every other problem. A
+  lesson names its topic in `LESSON_DATA` (`src/lessons.js`), and
+  `fitsTopic` in `src/topics.js` tests a problem against the same rule Mine
+  deals by.
 - Free play still accepts any correct path, as before. Once he has hopped past
   the answer, the hint says so and how to get back: "You went past the
   answer. Tap Hop to hop back." It names no number, so it never gives a hop
@@ -372,13 +379,18 @@ is the one from class.
 - **On the play screen.** Outside a lesson, a "How does this work?" link sits
   in the row with "Show me how", and stays there when the open number line
   switches mode. During a lesson it is a small "?" in the top bar beside the
-  stats, because the lesson row has no room for it without moving the tool. On
-  screens 500px tall or less it is hidden for the lesson and comes back once
-  the lesson is skipped or finished. There the bar and the lesson row mostly
-  share the top line and a link there pushed the keypad's bottom row off
-  screen; on an upright phone 450px tall or more every tool puts the lesson
-  row under the bar instead. The link opens the method's Eureka
-  Math tip sheet in a new tab and leaves the game as it was.
+  stats, because the lesson row has no room for it without moving the tool.
+  On a phone, upright or on its side, a lesson's stats may break between the
+  ore and its amount, so a three-digit Module 4 problem leaves room for the
+  link and for the lesson line beside the bar. From 501px tall, up to 407px
+  wide, the bar's spacing also narrows and the problem shrinks, so it fits
+  beside the link down to 320px wide. On screens 500px tall or less the link is
+  hidden for the lesson and comes back once the lesson is skipped or finished.
+  There the bar and the lesson row mostly share the top line and a link there
+  pushed the keypad's bottom row off screen; on an upright phone 450px tall or
+  more every tool puts the lesson row under the bar instead. The link opens
+  the method's Eureka Math tip sheet in a new tab and leaves the game as it
+  was.
 - **A page for grown-ups.** "For grown-ups", a smaller button below Practice
   on the home screen, opens "How each method works": the six entries in
   order, each with its standards and explanation, then one paragraph naming
@@ -514,11 +526,16 @@ topic's label, and the levels are gone, so a lesson's play screen shows only
 his ore. Lessons are
 taught by module (`TUTORIAL` in `src/tutorial.js`): the four Module 1
 lessons on the trip to the Moon, and each later module's lessons once he
-first reaches its stop, so Module 2's eight wait for Mars. The first landing on
+first reaches its stop, so Module 2's eight wait for Mars and Module 4's two
+for Psyche. The first landing on
 Mars plays Module 2's story break, a few story panels after the fact card
 saying why bigger numbers need new ways to solve them, and each Module 2
 lesson's ready screen has its own story line, a job there, while Mars is the
-farthest stop he has reached. The grown-ups setting is built.
+farthest stop he has reached. The first landing on Psyche plays one stand-in
+panel with the flight's picture, saying the numbers get even bigger, until
+#521 gives Psyche its own break, and each Module 4 lesson's ready screen has
+a job on the asteroid while Psyche is the farthest stop he has reached. The
+grown-ups setting is built.
 
 Every fact about Eureka Math² used here comes from
 `docs/research/eureka-math-squared-grade-2.md`, cited by topic: 2B is
@@ -722,6 +739,8 @@ before the topic that brings it: composing a ten comes in 2A, a hundred in
 | `breakapart:regroup` | 52 − 17 | Module 2, 2D | Yes: decomposes a ten |
 | `bonds:+` | 38 + 25 | Module 2, 2A | Yes: composes a ten, sum 63 |
 | `bonds:-` | 52 − 17 | Module 2, 2C | Yes: decomposes a ten |
+| `numberline:hundreds+` | 440 + 240 | Module 4, 4A | Yes: plain tens, sum 680, no regrouping |
+| `numberline:hundreds-` | 760 − 230 | Module 4, 4A | Yes: plain tens, the bigger first, no regrouping |
 
 - No lesson's problem falls outside its module's range or regrouping.
 - The four Module 1 lessons teach grade 1's ways that Module 1 builds on (add
@@ -731,7 +750,10 @@ before the topic that brings it: composing a ten comes in 2A, a hundred in
 - `numberline:countup` is placed in 2C, the topic of subtracting strategies,
   although the research file found no Eureka Math² source for counting up to
   subtract.
-- Module 4 has no lesson: every lesson's problem is within 200.
+- Module 4's two 4A lessons, adding and taking away hundreds and then tens
+  on the open number line, are taught at Psyche. Whether 4A's tens compose
+  or decompose a hundred is unverified in the research file, so neither
+  lesson's problem does.
 
 ### Old saves
 

@@ -50,6 +50,8 @@ export const READY = Object.freeze({
   'breakapart:regroup': ready('Unload some ore from the ship. Break the numbers apart to find how much stays.'),
   'bonds:+': ready('Add more ore to the big pile. Make a ten with a number bond to add it fast.'),
   'bonds:-': ready('Some ore rolls off the pile. Use a number bond to find how much is still there.'),
+  'numberline:hundreds+': ready('Load iron ore onto the ship. On the open number line, hop the hundreds first.'),
+  'numberline:hundreds-': ready('Unload some ore onto the asteroid. Hop back on the open number line, hundreds first.'),
 });
 
 // Played on the first landing at a later module's stop, keyed by the module, to say why new ways of solving are
@@ -59,6 +61,10 @@ export const BREAKS = Object.freeze({
     panel('touchdown', 'You climb out onto new ground. To follow the signal farther, you will need a much bigger ship.'),
     panel('cargo', 'A bigger ship carries bigger loads of ore, and bigger loads mean bigger numbers.'),
     panel('new-ways', "So here you will learn new ways to solve big numbers. Let's get to work!"),
+  ]),
+  // A stand-in with the flight's picture until #521 replaces it with Psyche's real break.
+  4: Object.freeze([
+    panel('even-bigger', 'Here the numbers get even bigger, so you will learn new ways to solve them.'),
   ]),
 });
 

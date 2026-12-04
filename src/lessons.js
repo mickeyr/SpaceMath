@@ -5,7 +5,7 @@ import { isDone as isTreeDone, unitForm } from './breakapart.js';
 import { isDone as isBondDone } from './bonds.js';
 import { COLUMNS } from './messages.js';
 import { LESSONS } from './world.js';
-import { MODULE_STOPS, hasReached } from './topics.js';
+import { MODULE_STOPS, TOPICS, fitsTopic, hasReached, topicModule } from './topics.js';
 
 const deepFreeze = (value) => {
   if (typeof value === 'object' && value !== null) {
@@ -22,6 +22,8 @@ const deepFreeze = (value) => {
 // An entry may say with `regroups` whether it teaches problems that regroup; one that says nothing teaches any problem
 // of its operation. A direct number line entry says the same with `benchmark`: whether it teaches problems that
 // benchmarkPath suits.
+// An entry may name a `topic` of its own module: it teaches the problems that fit that topic's rule (fitsTopic), and
+// Show me how offers it ahead of the entries that name none.
 // The lines suggest a hop size but never the landing or the answer, so he still does every step himself.
 export const LESSON_DATA = deepFreeze({
   'numberline:+': {
@@ -189,19 +191,70 @@ export const LESSON_DATA = deepFreeze({
       done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
     },
   },
+  'numberline:hundreds+': {
+    tool: 'numberline',
+    module: 4,
+    topic: '4A',
+    problem: { a: 440, b: 240, op: '+' },
+    lines: {
+      first: ({ b, hop }) => `Add the hundreds of ${b} first, then the tens. Type ${hop}.`,
+      land: ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
+      'land-back': ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
+      next: ({ hop }) => `Now hop ${hop}.`,
+      'wrong-way': () => 'To add, hop to the right. Tap Hop to turn around.',
+      past: () => 'You went past the answer. Tap Hop to hop back.',
+      done: ({ a, b, answer }) => `You did it! ${a} + ${b} = ${answer}.`,
+    },
+  },
+  'numberline:hundreds-': {
+    tool: 'numberline',
+    module: 4,
+    topic: '4A',
+    problem: { a: 760, b: 230, op: '-' },
+    lines: {
+      first: ({ hop }) => `Take away the hundreds first, then the tens. Type ${hop}.`,
+      land: ({ pending, at }) => `Count back ${pending} from ${at}. Type where you land.`,
+      'land-back': ({ pending, at }) => `Count on ${pending} from ${at}. Type where you land.`,
+      next: ({ hop }) => `Now hop ${hop}.`,
+      'wrong-way': () => 'To take away, hop to the left. Tap Hop to turn around.',
+      past: () => 'You went past the answer. Tap Hop to hop back.',
+      done: ({ a, b, answer }) => `You did it! ${a} − ${b} = ${answer}.`,
+    },
+  },
 });
+
+// A topic is a set of its own module's problems, so a lesson's topic and its module never disagree about where it is
+// taught.
+export function checkTopics(lessonData) {
+  for (const [id, { topic, module }] of Object.entries(lessonData)) {
+    if (topic === undefined) continue;
+    if (!TOPICS.includes(topic)) {
+      throw new Error(`Lesson "${id}" names topic ${topic}, which does not exist: use one of ${TOPICS.join(', ')}.`);
+    }
+    if (topicModule(topic) !== module) {
+      throw new Error(`Lesson "${id}" names topic ${topic}, which is in module ${topicModule(topic)}, but the lesson is in module ${module}: name a topic of module ${module}, or move the lesson to module ${topicModule(topic)}.`);
+    }
+  }
+}
+
+checkTopics(LESSON_DATA);
 
 // Show me how offers only a lesson of a module whose stop he has reached, as the tutorial does, so he never meets a
 // later module's lesson early (issue #484). Before the benchmark lessons' stop, a problem the path suits gets the
-// by-place lesson.
+// by-place lesson. A lesson with a topic is offered only for a problem that fits it, and then ahead of the ones with none,
+// the earliest topic in TOPICS first, so the choice never hangs on the order of LESSON_DATA.
 export function lessonFor(toolId, problem, progress, mode = 'direct') {
   const regroups = countRegroups(problem) > 0;
   const suits = benchmarkPath(problem) !== null;
   const offered = Object.entries(LESSON_DATA)
     .filter(([, lesson]) => lesson.tool === toolId && lesson.problem.op === problem.op && (lesson.mode ?? 'direct') === mode
       && (lesson.regroups ?? regroups) === regroups && hasReached(progress, MODULE_STOPS[lesson.module]));
-  const found = offered.find(([, lesson]) => (lesson.benchmark ?? suits) === suits)
-    ?? offered.find(([, lesson]) => lesson.benchmark === false);
+  const [topical] = offered.filter(([, { topic }]) => topic !== undefined && fitsTopic(topic, problem))
+    .sort(([, x], [, y]) => TOPICS.indexOf(x.topic) - TOPICS.indexOf(y.topic));
+  const plain = offered.filter(([, { topic }]) => topic === undefined);
+  const found = topical
+    ?? plain.find(([, lesson]) => (lesson.benchmark ?? suits) === suits)
+    ?? plain.find(([, lesson]) => lesson.benchmark === false);
   return found ? found[0] : null;
 }
 

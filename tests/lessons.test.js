@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   LESSON_DATA, STEP_READERS, lessonFor, numberLineStep, countUpStep, diskStep, breakApartStep, bondStep, lessonLine,
-  finishLesson, wayHint, benchmarkPath,
+  finishLesson, wayHint, benchmarkPath, checkTopics,
 } from '../src/lessons.js';
 import { TUTORIAL, nextTutorial } from '../src/tutorial.js';
 import { newLine, tryHop, submitTotal, isHopSize, isDone, isLanded } from '../src/numberline.js';
@@ -11,13 +11,14 @@ import { newBond, tryFill as tryBondFill } from '../src/bonds.js';
 import {
   newTable, addDisk, removeDisk, confirmBuild, bundle, unbundle, takeDisk, submitTotal as submitDiskTotal,
 } from '../src/disks.js';
-import { LESSONS } from '../src/world.js';
+import { LESSONS, PLACES } from '../src/world.js';
 import { cantShow } from '../src/mine.js';
-import { solve } from '../src/problems.js';
-import { TOPICS, topicProblem } from '../src/topics.js';
+import { countRegroups, solve } from '../src/problems.js';
+import { MODULE_STOPS, TOPICS, hasReached, topicProblem } from '../src/topics.js';
 import { FRESH } from '../src/progress.js';
 import { KEY, load, save } from '../src/store.js';
 import { seeded } from './rng.js';
+import { RULES } from './topic-rules.js';
 
 const STEPS = ['done', 'past', 'wrong-way', 'land', 'land-back', 'first', 'next'];
 const DISK_STEPS = ['build-a', 'build-b', 'bundle', 'count', 'type', 'done'];
@@ -99,8 +100,8 @@ test('every lesson id is listed, its tool has a reader, its problem can be shown
   }
 });
 
-// On a 568×320 phone held sideways, beside the speaker and the widest stats style.css measured it with (Level 5 · Methane
-// 9999; a lesson's stats are now the ore part alone, narrower still), the lesson line is at least 142px wide. The
+// On a 568×320 phone held sideways, beside the speaker, the widest lesson problem, "440 + 240", and a lesson's stats
+// broken between the ore and its amount ("Methane" over "99999"), the lesson line is at least 142px wide. The
 // longest line measured there to take three lines, the earlier "Tens are easy to add. Count up from 38 to the next
 // ten.", has 55 characters; a line much longer takes a fourth and runs into the tool below.
 const LONGEST_LINE = 55;
@@ -715,8 +716,8 @@ const ADD_WRONG_WAY = 'To add, hop to the right. Tap Hop to turn around.';
 const TAKE_WRONG_WAY = 'To take away, hop to the left. Tap Hop to turn around.';
 const TOO_FAR = 'You went past the answer. Tap Hop to hop back.';
 
-test('no line of the five number line lessons, filled with its own problem, names an arrow', () => {
-  for (const id of [ID, BACK, BENCH, BENCH_BACK, UP]) {
+test('no line of the seven number line lessons, filled with its own problem, names an arrow', () => {
+  for (const id of [ID, BACK, BENCH, BENCH_BACK, UP, 'numberline:hundreds+', 'numberline:hundreds-']) {
     const lesson = LESSON_DATA[id];
     const read = lesson.mode === 'count-up' ? countUpStep : numberLineStep;
     const opened = read(lesson.problem, OPENINGS.numberline(lesson));
@@ -841,6 +842,187 @@ test('finishing the count-up lesson survives a save', () => {
   const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
   assert.ok(save(storage, done));
   assert.deepEqual(load(storage).progress.lessons, [UP]);
+});
+
+const HUNDREDS = 'numberline:hundreds+';
+const hundreds = LESSON_DATA[HUNDREDS].problem;
+const hundredsStart = { line: newLine(hundreds), dir: 1, pending: null };
+const hundredsLine = (state) => lessonLine(HUNDREDS, state);
+const hundredsStep = (state) => numberLineStep(hundreds, state).step;
+const HUNDREDS_DONE = 'You did it! 440 + 240 = 680.';
+
+const HUNDREDS_BACK = 'numberline:hundreds-';
+const hundredsBack = LESSON_DATA[HUNDREDS_BACK].problem;
+const hundredsBackStart = { line: newLine(hundredsBack), dir: -1, pending: null };
+const hundredsBackLine = (state) => lessonLine(HUNDREDS_BACK, state);
+const hundredsBackStep = (state) => numberLineStep(hundredsBack, state).step;
+const HUNDREDS_BACK_DONE = 'You did it! 760 − 230 = 530.';
+
+const AT_PSYCHE = { ...FRESH, at: 'psyche', reached: ['moon', 'mars', 'psyche'] };
+const EVERYWHERE = { ...FRESH, reached: [...PLACES] };
+
+test('the Module 4 number line lessons are 4A\'s, on 440 + 240 and 760 − 230, by the design\'s rule', () => {
+  for (const id of [HUNDREDS, HUNDREDS_BACK]) {
+    const { tool, module, topic, problem: p, ...rest } = LESSON_DATA[id];
+    assert.deepEqual([tool, module, topic], ['numberline', 4, '4A'], id);
+    assert.deepEqual(Object.keys(rest), ['lines'], `${id} names no mode, regroups or benchmark`);
+    assert.ok(RULES['4A'][p.op](p), `${p.a} ${p.op} ${p.b}`);
+  }
+  assert.deepEqual(hundreds, { a: 440, b: 240, op: '+' });
+  assert.deepEqual(hundredsBack, { a: 760, b: 230, op: '-' });
+});
+
+test('hundreds on script: 440 + 240 walks first → land +200 → next → land +40 → done', () => {
+  let s = hundredsStart;
+  assert.equal(hundredsStep(s), 'first');
+  assert.equal(hundredsLine(s), 'Add the hundreds of 240 first, then the tens. Type 200.');
+  s = { ...s, pending: 200 };
+  assert.equal(hundredsStep(s), 'land');
+  assert.equal(hundredsLine(s), 'Count on 200 from 440. Type where you land.');
+  s = hop(s, 200, 640);
+  assert.equal(hundredsStep(s), 'next');
+  assert.equal(hundredsLine(s), 'Now hop 40.');
+  s = { ...s, pending: 40 };
+  assert.equal(hundredsStep(s), 'land');
+  assert.equal(hundredsLine(s), 'Count on 40 from 640. Type where you land.');
+  s = hop(s, 40, 680);
+  assert.equal(hundredsStep(s), 'done');
+  assert.equal(hundredsLine(s), HUNDREDS_DONE);
+});
+
+test('hundreds take away on script: 760 − 230 walks first → land −200 → next → land −30 → done', () => {
+  let s = hundredsBackStart;
+  assert.equal(hundredsBackStep(s), 'first');
+  assert.equal(hundredsBackLine(s), 'Take away the hundreds first, then the tens. Type 200.');
+  s = { ...s, pending: 200 };
+  assert.equal(hundredsBackStep(s), 'land');
+  assert.equal(hundredsBackLine(s), 'Count back 200 from 760. Type where you land.');
+  s = hop(s, 200, 560);
+  assert.equal(hundredsBackStep(s), 'next');
+  assert.equal(hundredsBackLine(s), 'Now hop 30.');
+  s = { ...s, pending: 30 };
+  assert.equal(hundredsBackStep(s), 'land');
+  assert.equal(hundredsBackLine(s), 'Count back 30 from 560. Type where you land.');
+  s = hop(s, 30, 530);
+  assert.equal(hundredsBackStep(s), 'done');
+  assert.equal(hundredsBackLine(s), HUNDREDS_BACK_DONE);
+});
+
+// The free-play hints read the by-place lessons' words, so a lesson that said otherwise would contradict them.
+test('hundreds off script: turning around and hopping past give the by-place lessons\' own words, and coming back counts back', () => {
+  assert.equal(hundredsStep(flip(hundredsStart)), 'wrong-way');
+  assert.equal(hundredsLine(flip(hundredsStart)), ADD_WRONG_WAY);
+  assert.equal(hundredsLine(flip(hundredsStart)), lessonLine(ID, flip(start)));
+  let s = hop(hundredsStart, 300, 740);
+  assert.equal(hundredsStep(s), 'past');
+  assert.equal(hundredsLine(s), TOO_FAR);
+  s = { ...flip(s), pending: 60 };
+  assert.equal(hundredsStep(s), 'land-back');
+  assert.equal(hundredsLine(s), 'Count back 60 from 740. Type where you land.');
+
+  assert.equal(hundredsBackStep(flip(hundredsBackStart)), 'wrong-way');
+  assert.equal(hundredsBackLine(flip(hundredsBackStart)), TAKE_WRONG_WAY);
+  assert.equal(hundredsBackLine(flip(hundredsBackStart)), lessonLine(BACK, flip(backStart)));
+  let b = hop(hundredsBackStart, 300, 460);
+  assert.equal(hundredsBackStep(b), 'past');
+  assert.equal(hundredsBackLine(b), TOO_FAR);
+  b = { ...flip(b), pending: 70 };
+  assert.equal(hundredsBackStep(b), 'land-back');
+  assert.equal(hundredsBackLine(b), 'Count on 70 from 460. Type where you land.');
+  for (const step of ['wrong-way', 'past']) {
+    assert.equal(LESSON_DATA[HUNDREDS].lines[step]({}), LESSON_DATA[ID].lines[step]({}), step);
+    assert.equal(LESSON_DATA[HUNDREDS_BACK].lines[step]({}), LESSON_DATA[BACK].lines[step]({}), step);
+  }
+});
+
+test('hundreds seeded random walks: every state has a line, the closing line exactly when done, and the hints agree', () => {
+  const seen = new Set();
+  const agrees = (id) => (state) => {
+    const { step } = numberLineStep(LESSON_DATA[id].problem, state);
+    const pointsAway = step === 'wrong-way' || step === 'past';
+    seen.add(`${id} ${step}`);
+    assert.equal(wayHint(LESSON_DATA[id].problem, state), pointsAway ? lessonLine(id, state) : null, `${id} ${step}`);
+  };
+  randomWalks(HUNDREDS, hundredsStart, HUNDREDS_DONE, agrees(HUNDREDS));
+  randomWalks(HUNDREDS_BACK, hundredsBackStart, HUNDREDS_BACK_DONE, agrees(HUNDREDS_BACK));
+  for (const id of [HUNDREDS, HUNDREDS_BACK]) {
+    for (const step of STEPS) assert.ok(seen.has(`${id} ${step}`), `the walks never reached ${id} ${step}`);
+  }
+});
+
+// Show me how as it chose before lessons named topics, written out here so a save short of Psyche is checked against
+// it rather than against lessonFor itself.
+function lessonBeforeTopics(toolId, p, progress, mode) {
+  const regroups = countRegroups(p) > 0;
+  const suits = benchmarkPath(p) !== null;
+  const offered = Object.entries(LESSON_DATA)
+    .filter(([, lesson]) => lesson.tool === toolId && lesson.problem.op === p.op && (lesson.mode ?? 'direct') === mode
+      && (lesson.regroups ?? regroups) === regroups && hasReached(progress, MODULE_STOPS[lesson.module]));
+  const found = offered.find(([, lesson]) => (lesson.benchmark ?? suits) === suits)
+    ?? offered.find(([, lesson]) => lesson.benchmark === false);
+  return found ? found[0] : null;
+}
+
+test('before Psyche Show me how is unchanged: 4A problems get the by-place or benchmark lesson as before', () => {
+  assert.equal(lessonFor('numberline', { a: 440, b: 240, op: '+' }, ON_MARS), 'numberline:+');
+  assert.equal(lessonFor('numberline', { a: 760, b: 230, op: '-' }, ON_MARS), 'numberline:-');
+  assert.equal(lessonFor('numberline', { a: 400, b: 190, op: '+' }, ON_MARS), BENCH);
+  const rng = seeded(582);
+  let checked = 0;
+  for (let i = 0; i < 200; i++) {
+    const p = topicProblem(TOPICS[i % TOPICS.length], i % 2 === 0 ? '+' : '-', rng);
+    for (const tool of Object.keys(STEP_READERS)) {
+      for (const mode of ['direct', 'count-up']) {
+        for (const save of [FRESH, ON_MARS]) {
+          assert.equal(lessonFor(tool, p, save, mode), lessonBeforeTopics(tool, p, save, mode), `${tool} ${mode} ${p.a} ${p.op} ${p.b}`);
+          checked++;
+        }
+      }
+    }
+  }
+  assert.equal(checked, 200 * 4 * 2 * 2);
+});
+
+test('once Psyche is reached a 4A problem on the number line gets the hundreds lesson, and every other problem the lesson it got before', () => {
+  for (const save of [AT_PSYCHE, EVERYWHERE]) {
+    assert.equal(lessonFor('numberline', { a: 440, b: 240, op: '+' }, save), HUNDREDS);
+    assert.equal(lessonFor('numberline', { a: 400, b: 190, op: '+' }, save), HUNDREDS);
+    assert.equal(lessonFor('numberline', { a: 760, b: 230, op: '-' }, save), HUNDREDS_BACK);
+    assert.equal(lessonFor('numberline', { a: 34, b: 25, op: '+' }, save), 'numberline:+');
+    assert.equal(lessonFor('numberline', { a: 57, b: 39, op: '+' }, save), BENCH);
+    assert.equal(lessonFor('numberline', { a: 70, b: 50, op: '+' }, save), 'numberline:+');
+    assert.equal(lessonFor('numberline', { a: 760, b: 230, op: '-' }, save, 'count-up'), UP);
+    assert.equal(lessonFor('disks', { a: 440, b: 240, op: '+' }, save), 'disks:+');
+  }
+  const rng = seeded(4);
+  let fours = 0;
+  for (let i = 0; i < 200; i++) {
+    const p = topicProblem(TOPICS[i % TOPICS.length], i % 2 === 0 ? '+' : '-', rng);
+    const fits = RULES['4A'][p.op](p);
+    if (fits) fours++;
+    const old = lessonBeforeTopics('numberline', p, ON_MARS, 'direct');
+    const want = fits ? { '+': HUNDREDS, '-': HUNDREDS_BACK }[p.op] : old;
+    assert.equal(lessonFor('numberline', p, AT_PSYCHE), want, `${p.a} ${p.op} ${p.b}`);
+  }
+  assert.ok(fours >= 20, `only ${fours} problems were 4A`);
+});
+
+test('a lesson whose topic is outside its module, or is no topic at all, is refused at load, naming the lesson, the topic and the module', () => {
+  assert.doesNotThrow(() => checkTopics(LESSON_DATA));
+  const entry = LESSON_DATA[HUNDREDS];
+  assert.throws(() => checkTopics({ 'numberline:x': { ...entry, topic: '2A' } }), /"numberline:x".*topic 2A.*module 2.*module 4/);
+  assert.throws(() => checkTopics({ 'numberline:x': { ...entry, topic: '3A' } }), /"numberline:x".*topic 3A.*1, 2A, 2B/);
+});
+
+test('finishing either hundreds lesson survives a save', () => {
+  const map = new Map();
+  const storage = { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => void map.set(k, v) };
+  for (const id of [HUNDREDS, HUNDREDS_BACK]) {
+    assert.ok(save(storage, finishLesson(FRESH, id)));
+    assert.deepEqual(load(storage).progress.lessons, [id]);
+  }
+  assert.ok(save(storage, [HUNDREDS, HUNDREDS_BACK].reduce(finishLesson, FRESH)));
+  assert.deepEqual(load(storage).progress.lessons, [HUNDREDS, HUNDREDS_BACK]);
 });
 
 const BA = 'breakapart:+';

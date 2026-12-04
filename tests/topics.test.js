@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  TOPICS, nextTopic, practicePick, previewProblem, reachedTopics, stopTopics, topicLabel, topicModule, topicProblem,
-  topicSettingLine,
+  TOPICS, fitsTopic, nextTopic, practicePick, previewProblem, reachedTopics, stopTopics, topicLabel, topicModule,
+  topicProblem, topicSettingLine,
 } from '../src/topics.js';
 import { dealProblem } from '../src/mine.js';
 import { countRegroups, placeRegroups, solve } from '../src/problems.js';
@@ -62,6 +62,31 @@ test('each topic deals the regrouping its rule allows, and each kind it allows t
     for (const op of ['+', '-']) {
       assert.deepEqual([...seen(topic, op, 500 + 10 * i + (op === '+' ? 1 : 2))].sort(), kinds[topic][op], `${topic} ${op}`);
     }
+  }
+});
+
+// Show me how reads the same rule as dealing, so every problem a topic deals is one its lesson is offered for.
+test('every problem a topic deals fits that topic by fitsTopic, and fitsTopic agrees with the design\'s rule', () => {
+  for (const [i, topic] of TOPICS.entries()) {
+    for (const op of ['+', '-']) {
+      for (const p of draws(topic, op, 300 + 10 * i + (op === '+' ? 1 : 2))) assert.ok(fitsTopic(topic, p), `${topic}: ${show(p)}`);
+    }
+  }
+  const rng = seeded(582);
+  for (let i = 0; i < 2000; i++) {
+    const p = topicProblem(TOPICS[i % TOPICS.length], i % 2 === 0 ? '+' : '-', rng);
+    for (const topic of TOPICS) assert.equal(fitsTopic(topic, p), RULES[topic][p.op](p), `${topic}: ${show(p)}`);
+  }
+});
+
+test('4A fits plain tens and hundreds that never compose or decompose a hundred, the bigger first when taking away', () => {
+  for (const [a, op, b] of [[440, '+', 240], [400, '+', 200], [40, '+', 40], [760, '-', 230]]) {
+    assert.equal(fitsTopic('4A', { a, b, op }), true, `${a} ${op} ${b}`);
+  }
+  // 70 + 50 composes a hundred, 530 − 260 decomposes one, 445 has ones, 500 + 500 is over 990, 34 + 25 has ones, and
+  // 230 − 760 takes the bigger away.
+  for (const [a, op, b] of [[70, '+', 50], [530, '-', 260], [445, '+', 240], [500, '+', 500], [34, '+', 25], [230, '-', 760]]) {
+    assert.equal(fitsTopic('4A', { a, b, op }), false, `${a} ${op} ${b}`);
   }
 });
 
@@ -213,6 +238,9 @@ test('an unknown place, topic or operation is a caller bug and throws, naming th
   assert.throws(() => dealProblem({ ...FRESH, at: 'venus' }), /"venus".*moon, mars, psyche, europa/);
   assert.throws(() => topicProblem('3A', '+'), /Unknown topic 3A.*1, 2A, 2B, 2C, 2D, 4A, 4B, 4C, 4D, 4E/);
   assert.throws(() => topicProblem('2A', '*'), /Unknown operation \*.*'\+' or '-'/);
+  assert.throws(() => fitsTopic('3A', { a: 40, b: 40, op: '+' }), (e) => e instanceof RangeError
+    && /Unknown topic 3A.*1, 2A, 2B, 2C, 2D, 4A, 4B, 4C, 4D, 4E/.test(e.message));
+  assert.throws(() => fitsTopic('4A', { a: 40, b: 40, op: '*' }), /Unknown operation \*.*'\+' or '-'/);
   for (const topic of ['3A', 1, '', null, undefined, '2a']) {
     for (const helper of [topicModule, nextTopic, topicLabel]) {
       assert.throws(() => helper(topic), (e) => e instanceof RangeError

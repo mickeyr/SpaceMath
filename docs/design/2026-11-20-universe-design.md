@@ -289,10 +289,13 @@ once it or any place after it is. Lessons come one at a time, in a fixed
 order, Module 1's first: number line adding and taking away, then break apart
 adding and taking away (Module 1); then number line count up, disk table
 adding and taking away, break apart taking away with regrouping, and number
-bonds adding and taking away (Module 2). So a new player learns the four
+bonds adding and taking away (Module 2); then number line adding and taking
+away by hundreds and then tens, `numberline:hundreds+` and
+`numberline:hundreds-` (Module 4, Topic A). So a new player learns the four
 Module 1 lessons after the opening story's three scenes and before the
 Mission screen, and the six Module 2 lessons the first time he reaches Mars.
-Module 4 has no lessons, so reaching Psyche adds none.
+Reaching Psyche adds Module 4's two lessons, after a one-panel story break
+that stands in until Psyche gets its own (#521).
 
 - Each tutorial problem opens on a ready screen: the lesson's problem, one line
   read aloud by its speaker button, and one Start button that opens the

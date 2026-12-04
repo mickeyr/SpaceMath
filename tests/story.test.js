@@ -166,6 +166,8 @@ test('there is one ready line for each lesson, keyed in tutorial order, each wit
     'Unload some ore from the ship. Break the numbers apart to find how much stays.',
     'Add more ore to the big pile. Make a ten with a number bond to add it fast.',
     'Some ore rolls off the pile. Use a number bond to find how much is still there.',
+    'Load iron ore onto the ship. On the open number line, hop the hundreds first.',
+    'Unload some ore onto the asteroid. Hop back on the open number line, hundreds first.',
   ]);
   assert.ok(Object.isFrozen(READY));
 });
@@ -180,17 +182,19 @@ const TOOL_WORDS = {
   'breakapart:regroup': [/break.*apart/i],
   'bonds:+': [/number bond\b/i],
   'bonds:-': [/number bond\b/i],
+  'numberline:hundreds+': [/open number line/i],
+  'numberline:hundreds-': [/open number line/i],
 };
 
 // The ready screen sizes its words for Module 1's lines, so no later line is longer than the longest of them.
-test('each Module 2 ready line names its tool, no real place at all, and is no longer than the longest Module 1 line', () => {
+test('each Module 2 and Module 4 ready line names its tool, no real place at all, and is no longer than the longest Module 1 line', () => {
   const module1 = TUTORIAL.filter((id) => LESSON_DATA[id].module === 1);
   const longest = Math.max(...module1.map((id) => READY[id].text.length));
   assert.equal(longest, 86);
-  const module2 = TUTORIAL.filter((id) => LESSON_DATA[id].module === 2);
-  assert.deepEqual(Object.keys(TOOL_WORDS), module2);
+  const later = TUTORIAL.filter((id) => LESSON_DATA[id].module !== 1);
+  assert.deepEqual(Object.keys(TOOL_WORDS), later);
   const names = Object.values(PLACE_DATA).map(({ name }) => name);
-  for (const id of module2) {
+  for (const id of later) {
     const { text } = READY[id];
     assert.ok(text.length <= longest, `${id}: ${text.length}`);
     for (const words of TOOL_WORDS[id]) assert.match(text, words, id);
@@ -345,8 +349,8 @@ test('the mission is done exactly when the last place has been reached', () => {
   assert.equal(missionDone({ reached: ['andromeda'] }), true);
 });
 
-test('the only story break is Module 2\'s, three panels in order, each with exactly its words', () => {
-  assert.deepEqual(Object.keys(BREAKS), ['2']);
+test('the story breaks are Module 2\'s, three panels in order, and Module 4\'s stand-in panel, each with exactly its words', () => {
+  assert.deepEqual(Object.keys(BREAKS), ['2', '4']);
   assert.ok(Object.isFrozen(BREAKS));
   assert.ok(Object.isFrozen(BREAKS[2]));
   assert.ok(BREAKS[2].length >= 2 && BREAKS[2].length <= 3, String(BREAKS[2].length));
@@ -354,6 +358,10 @@ test('the only story break is Module 2\'s, three panels in order, each with exac
     ['touchdown', 'You climb out onto new ground. To follow the signal farther, you will need a much bigger ship.'],
     ['cargo', 'A bigger ship carries bigger loads of ore, and bigger loads mean bigger numbers.'],
     ['new-ways', "So here you will learn new ways to solve big numbers. Let's get to work!"],
+  ]);
+  assert.ok(Object.isFrozen(BREAKS[4]));
+  assert.deepEqual(BREAKS[4].map(({ id, text }) => [id, text]), [
+    ['even-bigger', 'Here the numbers get even bigger, so you will learn new ways to solve them.'],
   ]);
 });
 

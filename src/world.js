@@ -10,6 +10,7 @@ export const HELPERS = Object.freeze(['zib', 'tumble', 'puff', 'glim']);
 export const LESSONS = Object.freeze([
   'numberline:+', 'numberline:-', 'numberline:benchmark+', 'numberline:benchmark-', 'numberline:countup',
   'disks:+', 'disks:-', 'breakapart:+', 'breakapart:-', 'breakapart:regroup', 'bonds:+', 'bonds:-',
+  'numberline:hundreds+', 'numberline:hundreds-',
 ]);
 // The design's Eureka Math² topics, in its order: each module's number, then the topic's letter after Module 1.
 export const TOPICS = Object.freeze(['1', '2A', '2B', '2C', '2D', '4A', '4B', '4C', '4D', '4E']);

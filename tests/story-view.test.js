@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BREAKS, ENDING, STORY } from '../src/story.js';
 import {
-  STORY_PICTURES, countdownMarkup, drawStoryPanel, gaugeMarkup, readyRowMarkup, roomMarkup,
+  DRAW, STORY_PICTURES, countdownMarkup, drawStoryPanel, gaugeMarkup, readyRowMarkup, roomMarkup,
 } from '../src/ui/story-view.js';
 
 test('the story pictures module loads without a document', () => {
@@ -28,6 +28,13 @@ test('every ending panel has a picture', () => {
 
 test('every story break panel has a picture', () => {
   for (const { id } of Object.values(BREAKS).flat()) assert.ok(STORY_PICTURES.includes(id), id);
+});
+
+// The stand-in break at Psyche has no picture of its own until #521 draws one, so it shows the flight's.
+test('Module 4\'s stand-in break panel draws exactly the flight\'s picture', () => {
+  assert.deepEqual(BREAKS[4].map(({ id }) => id), ['even-bigger']);
+  assert.equal(DRAW['even-bigger'], DRAW.flight);
+  assert.ok(Object.isFrozen(DRAW));
 });
 
 test('the fuel gauge has four cells, one per lesson on the trip, with exactly as many full as the steps done, and looks different for each', () => {

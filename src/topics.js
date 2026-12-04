@@ -111,22 +111,36 @@ export function stopTopics(place) {
   return module === null ? TOPICS : MODULE_TOPICS[module];
 }
 
+// Whether a problem fits one operation's rule, so dealing and the lesson chooser read the same rule.
+function fitsRule({ a: aRange, b: bRange, either = false, step = 1, max = 999, regroups }, { a, b, op }) {
+  const inRange = (n, [lo, hi]) => n % step === 0 && n >= step * lo && n <= step * hi;
+  const placed = (inRange(a, aRange) && inRange(b, bRange)) || (either && inRange(a, bRange) && inRange(b, aRange));
+  const fits = op === '+' ? a + b <= max : a > b;
+  return placed && fits && regroups(placeRegroups({ a, b, op }));
+}
+
 // Draws from one operation's rule until a problem fits it.
-function ruleProblem({ a: aRange, b: bRange, either = false, step = 1, max = 999, regroups }, op, rng) {
+function ruleProblem(rule, op, rng) {
+  const { a: aRange, b: bRange, either = false, step = 1 } = rule;
   for (;;) {
     let a = step * draw(rng, aRange);
     let b = step * draw(rng, bRange);
     if (either && rng() < 0.5) [a, b] = [b, a];
-    const fits = op === '+' ? a + b <= max : a > b;
-    if (fits && regroups(placeRegroups({ a, b, op }))) return { a, b, op };
+    if (fitsRule(rule, { a, b, op })) return { a, b, op };
   }
 }
 
-export function topicProblem(topic, op, rng = Math.random) {
+function ruleFor(topic, op) {
   if (!Object.hasOwn(RULES, topic)) throw new RangeError(`Unknown topic ${topic}: use one of ${TOPICS.join(', ')}.`);
   if (op !== '+' && op !== '-') throw new RangeError(`Unknown operation ${op}: use '+' or '-'.`);
-  return ruleProblem(RULES[topic][op], op, rng);
+  return RULES[topic][op];
 }
+
+export function topicProblem(topic, op, rng = Math.random) {
+  return ruleProblem(ruleFor(topic, op), op, rng);
+}
+
+export const fitsTopic = (topic, problem) => fitsRule(ruleFor(topic, problem.op), problem);
 
 // The design's Preview: an easy problem from the start of the next module, with no regrouping, by the current topic's
 // module. From Module 1, 2A's adding (123 + 45); from Module 2, 4A's adding or taking away two hundreds (200 + 100,

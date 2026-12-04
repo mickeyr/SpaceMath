@@ -822,11 +822,34 @@ test('outside a lesson the bar narrows beside Show me how and the link, with 16p
 
 // The lesson row sits under the bar here, so the speaker takes none of the bar's width. Square windows are left out:
 // matches counts them as sideways, where CSS counts them as upright.
-test('a lesson\'s bar keeps the one-line problem and tight stats with or without a speaker on an upright phone 450-500px tall', () => {
+// Every rule that could keep a lesson's stats part on one line: in a lesson the stats hold only the ore and its amount,
+// so letting them wrap breaks them only between the two.
+const LESSON_STATS_PART = [
+  '.play:has(.lesson .lesson-line) :is(.problem, .stats span)', '.play:has(.lesson .lesson-line) .stats span',
+  `${LESSON_BAR} .stats span`, '.stats span', '.stats',
+];
+
+test('a lesson\'s bar on its side keeps the problem on one line and breaks the stats between the ore and its amount, in two lines within Home\'s 44px', () => {
+  for (const [width, height] of [[568, 320], [600, 320], [640, 360], [667, 375], [700, 400], [740, 360], [812, 375], [844, 390], [932, 430]]) {
+    const at = `at ${width}x${height}`;
+    assert.equal(lastValue('.play:has(.lesson .lesson-line) .problem', 'white-space', width, height), 'nowrap', `the problem ${at}`);
+    for (const selector of LESSON_STATS_PART) {
+      assert.notEqual(lastValue(selector, 'white-space', width, height), 'nowrap', `${selector} ${at}`);
+    }
+    const statsLines = 2 * Number(lastValue('.play:has(.lesson .lesson-line) .stats', 'line-height', width, height))
+      * Number(/^(\d+)px$/.exec(lastValue('.stats', 'font-size', width, height))?.[1]);
+    assert.ok(statsLines <= 44, `two lines of stats take ${statsLines}px ${at}`);
+  }
+});
+
+test('a lesson\'s bar keeps the one-line problem and tight stats, broken between the ore and its amount, with or without a speaker on an upright phone 450-500px tall', () => {
   for (const [width, height] of [[320, 450], [320, 480], [320, 500], [375, 500], [390, 500], [449, 450]]) {
     const at = `at ${width}x${height}`;
-    assert.equal(lastValue('.play:has(.lesson .lesson-line) :is(.problem, .stats span)', 'white-space', width, height),
-      'nowrap', `the problem and stats parts ${at}`);
+    assert.equal(lastValue('.play:has(.lesson .lesson-line) .problem', 'white-space', width, height), 'nowrap',
+      `the problem ${at}`);
+    for (const selector of LESSON_STATS_PART) {
+      assert.notEqual(lastValue(selector, 'white-space', width, height), 'nowrap', `${selector} ${at}`);
+    }
     assert.equal(lastValue('.play:has(.lesson .lesson-line) .stats', 'line-height', width, height), '1.1', `the stats ${at}`);
     for (const { media, selector } of mediaRules(css)) {
       if (media !== null && !matches(media, width, height)) continue;
@@ -838,9 +861,12 @@ test('a lesson\'s bar keeps the one-line problem and tight stats with or without
   }
 });
 
-// Measured as HOME_WORD was: the widest of the ten lesson problems, "68 − 25", at the problem's 30px, 3.67em, taken as
-// 3.7em.
-const WIDEST_LESSON_PROBLEM_EM = 3.7;
+// Measured as HOME_WORD was: the widest of the lesson problems, "440 + 240", at the problem's 30px, 5.04em, taken as
+// 5.1em, and the widest part of a lesson's stats broken between the ore and its amount, "Methane", at 16px.
+const WIDEST_LESSON_PROBLEM_EM = 5.1;
+const WIDEST_LESSON_STATS = 59.6;
+// The "?" link beside a lesson's stats from 501px tall.
+const LESSON_LINK = 44;
 // Home's 4px ring, at no offset on a window this short, and the problem's 4px ring 3px out from its words.
 const BAR_RING_ROOM = 11;
 
@@ -849,7 +875,7 @@ test('a lesson\'s bar keeps Home\'s word inside its pill and fits the widest les
   const isUsual = (bar) => bar.gap === 12 && bar.left === 12 && bar.right === 12 && bar.home === 18;
   // Two rings closer than BAR_RING_ROOM would overlap, so a narrower gap leaves the rest on each side of the problem.
   // The stats take the width left over, so only the problem's own padding keeps that room beside its words.
-  const needs = (bar, font) => bar.left + bar.right + 2 * bar.gap + HOME_WORD + 2 * bar.home + WIDEST_STATS
+  const needs = (bar, font) => bar.left + bar.right + 2 * bar.gap + HOME_WORD + 2 * bar.home + WIDEST_LESSON_STATS
     + WIDEST_LESSON_PROBLEM_EM * font + 2 * Math.max(0, BAR_RING_ROOM - bar.gap);
   const problemPadding = (width, height) =>
     Number(/(\d+)px$/.exec(lastValue(`${LESSON_BAR} .problem`, 'padding', width, height) ?? '0px')[1]);
@@ -880,6 +906,39 @@ test('a lesson\'s bar keeps Home\'s word inside its pill and fits the widest les
     for (const [width, height] of [[319, 480], [320, 449], [320, 501], [390, 844], [568, 320], [480, 450]]) {
       assert.ok(!matches(media, width, height), `${selector} reaches ${width}x${height}`);
     }
+  }
+});
+
+test('a lesson\'s bar breaks its stats between the ore and its amount and fits the widest lesson problem beside the link on an upright phone 320-500px wide and 501px tall or more', () => {
+  const usual = { gap: 12, left: 12, right: 12, home: 18 };
+  const isUsual = (bar) => bar.gap === 12 && bar.left === 12 && bar.right === 12 && bar.home === 18;
+  const needs = (bar, font) => bar.left + bar.right + 3 * bar.gap + HOME_WORD + 2 * bar.home + WIDEST_LESSON_STATS + LESSON_LINK
+    + WIDEST_LESSON_PROBLEM_EM * font + 2 * Math.max(0, BAR_RING_ROOM - bar.gap);
+  const problemPadding = (width, height) =>
+    Number(/(\d+)px$/.exec(lastValue(`${LESSON_BAR} .problem`, 'padding', width, height) ?? '0px')[1]);
+  for (const height of [501, 568, 640, 844, 1000]) {
+    for (let width = 320; width <= 500; width++) {
+      const at = `at ${width}x${height}`;
+      assert.equal(barValue(' .stats span', 'white-space', width, height, [LESSON_BAR]), 'normal', `the stats part ${at}`);
+      assert.equal(barValue(' .problem', 'white-space', width, height, [LESSON_BAR]), 'nowrap', `the problem ${at}`);
+      // Two lines of stats stay within Home's 44px, so they never make the bar taller.
+      const statsLines = 2 * Number(barValue(' .stats', 'line-height', width, height, [LESSON_BAR]))
+        * Number(/^(\d+)px$/.exec(lastValue('.stats', 'font-size', width, height))?.[1]);
+      assert.ok(statsLines <= 44, `two lines of stats take ${statsLines}px ${at}`);
+      const bar = barSpacing(width, height, [LESSON_BAR]);
+      assert.ok(bar.home >= 4, `Home has ${bar.home}px either side of its word ${at}`);
+      assert.ok(needs(bar, bar.font) <= width, `the bar needs ${needs(bar, bar.font)}px ${at}`);
+      assert.ok(bar.gap + problemPadding(width, height) >= BAR_RING_ROOM, `the problem's words are too close to Home ${at}`);
+      if (isUsual(bar)) assert.equal(bar.font, 30, `the problem is ${bar.font}px with the usual spacing ${at}`);
+      // The narrow spacing only where the usual spacing and a 30px problem would not fit.
+      else assert.ok(needs(usual, 30) > width, `the bar narrows ${at}`);
+    }
+  }
+  assert.ok(barSpacing(320, 568, [LESSON_BAR]).font >= 21, `the problem is ${barSpacing(320, 568, [LESSON_BAR]).font}px at 320px`);
+  assert.equal(barSpacing(366, 568, [LESSON_BAR]).font, 30);
+  for (const [width, height] of [[501, 900], [320, 500], [568, 320], [1024, 768]]) {
+    assert.equal(lastValue(`${LESSON_BAR} .stats span`, 'white-space', width, height) === 'normal', false,
+      `the stats break reaches ${width}x${height}`);
   }
 });
 

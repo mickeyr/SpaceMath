@@ -15,13 +15,16 @@ import { load, save } from '../src/store.js';
 const MODULE_OF = {
   'numberline:+': 1, 'numberline:-': 1, 'breakapart:+': 1, 'breakapart:-': 1,
   'numberline:benchmark+': 2, 'numberline:benchmark-': 2, 'numberline:countup': 2, 'disks:+': 2, 'disks:-': 2, 'breakapart:regroup': 2, 'bonds:+': 2, 'bonds:-': 2,
+  'numberline:hundreds+': 4, 'numberline:hundreds-': 4,
 };
 const MODULE_1 = ['numberline:+', 'numberline:-', 'breakapart:+', 'breakapart:-'];
 const MODULE_2 = [
   'numberline:benchmark+', 'numberline:benchmark-', 'numberline:countup', 'disks:+', 'disks:-', 'breakapart:regroup',
   'bonds:+', 'bonds:-',
 ];
-const ORDER = [...MODULE_1, ...MODULE_2];
+const MODULE_4 = ['numberline:hundreds+', 'numberline:hundreds-'];
+const UP_TO_MARS = [...MODULE_1, ...MODULE_2];
+const ORDER = [...UP_TO_MARS, ...MODULE_4];
 
 const PLAIN = {
   'numberline:+': 'Solve this one on the open number line.',
@@ -36,6 +39,8 @@ const PLAIN = {
   'breakapart:regroup': 'Solve this one by breaking the numbers apart.',
   'bonds:+': 'Solve this one with a number bond.',
   'bonds:-': 'Solve this one with a number bond.',
+  'numberline:hundreds+': 'Solve this one on the open number line.',
+  'numberline:hundreds-': 'Solve this one on the open number line.',
 };
 
 const done = (ids, reached = ['moon']) => ids.reduce(finishLesson, { ...FRESH, reached });
@@ -70,15 +75,17 @@ test('every lesson\'s module has a stop: the Moon for Module 1, Mars for Module 
   assert.ok(Object.isFrozen(MODULE_STOPS));
 });
 
-test('the tutorial holds every lesson once, Module 1\'s and then Module 2\'s, and cannot be changed', () => {
+test('the tutorial holds every lesson once, Module 1\'s, then Module 2\'s, then Module 4\'s, and cannot be changed', () => {
   assert.deepEqual(TUTORIAL, ORDER);
+  assert.deepEqual(TUTORIAL.slice(-4), ['bonds:+', 'bonds:-', 'numberline:hundreds+', 'numberline:hundreds-']);
+  for (const id of MODULE_4) assert.ok(LESSONS.includes(id), id);
   assert.deepEqual([...TUTORIAL].sort(), [...LESSONS].sort());
   assert.ok(Object.isFrozen(TUTORIAL));
   assert.deepEqual(TRIP_LESSONS, MODULE_1);
   assert.ok(Object.isFrozen(TRIP_LESSONS));
 });
 
-test('a new save learns the four Module 1 lessons on the trip, lands after the fourth and leaves Module 2 for Mars', () => {
+test('a new save learns the four Module 1 lessons on the trip, lands after the fourth and leaves Module 2 for Mars and Module 4 for Psyche', () => {
   const { screens, end } = walk(FRESH);
   assert.deepEqual(screens, MODULE_1.map((lesson, step) => ({
     lesson,
@@ -92,7 +99,7 @@ test('a new save learns the four Module 1 lessons on the trip, lands after the f
   assert.equal(nextTutorial(end), null);
   assert.equal(grownUpsHome(end), 'mission');
   assert.equal(onTrip(end), false);
-  assert.equal(ORDER.filter((id) => !end.lessons.includes(id)).length, 8);
+  assert.deepEqual(ORDER.filter((id) => !end.lessons.includes(id)), [...MODULE_2, ...MODULE_4]);
 });
 
 test('first reaching Mars teaches the eight Module 2 lessons in order with their story lines, no step and no landing', () => {
@@ -143,11 +150,11 @@ test('a Moon save with every Module 1 lesson done and some of Module 2 has no le
 
 // Module 1's lines are jobs on Earth before the trip, so a Module 1 lesson left over at Mars gets the plain line.
 test('a save whose farthest place is Mars gets its due lessons in tutorial order, story lines for Module 2 and plain lines for Module 1', () => {
-  assert.equal(nextTutorial(atMars(ORDER)), null);
+  assert.equal(nextTutorial(atMars(UP_TO_MARS)), null);
   const had = ['breakapart:-', 'numberline:countup', 'bonds:+'];
   for (const reached of [['moon', 'mars'], ['mars', 'moon']]) {
     const { screens } = walk(done(had, reached));
-    assert.deepEqual(screens.map(({ lesson }) => lesson), ORDER.filter((id) => !had.includes(id)), reached.join(', '));
+    assert.deepEqual(screens.map(({ lesson }) => lesson), UP_TO_MARS.filter((id) => !had.includes(id)), reached.join(', '));
     for (const screen of screens) {
       const text = MODULE_1.includes(screen.lesson) ? PLAIN[screen.lesson] : READY[screen.lesson].text;
       assert.equal(screen.text, text, `${reached.join(', ')} ${screen.lesson}`);
@@ -157,14 +164,16 @@ test('a save whose farthest place is Mars gets its due lessons in tutorial order
   }
 });
 
-test('a save that has reached Psyche or beyond, with or without Mars, gets its due lessons in tutorial order with plain lines', () => {
+// Module 4's lines are jobs at Psyche, so only a save whose farthest place is Psyche gets them.
+test('a save that has reached Psyche or beyond, with or without Mars, gets its due lessons in tutorial order, story lines only for Module 4 at Psyche', () => {
   for (const reached of [['moon', 'mars', 'psyche'], ['moon', 'mars', 'psyche', 'europa'], ['moon', 'psyche']]) {
     assert.equal(nextTutorial(done(ORDER, reached)), null, reached.join(', '));
     for (const had of [[], ['breakapart:-', 'numberline:countup', 'bonds:+'], MODULE_1]) {
       const { screens } = walk(done(had, reached));
       assert.deepEqual(screens.map(({ lesson }) => lesson), ORDER.filter((id) => !had.includes(id)), reached.join(', '));
       for (const screen of screens) {
-        assert.equal(screen.text, PLAIN[screen.lesson], `${reached.join(', ')} ${screen.lesson}`);
+        const story = MODULE_4.includes(screen.lesson) && !reached.includes('europa');
+        assert.equal(screen.text, story ? READY[screen.lesson].text : PLAIN[screen.lesson], `${reached.join(', ')} ${screen.lesson}`);
         assert.equal(screen.step, null, `${reached.join(', ')} ${screen.lesson}`);
         assert.equal(screen.arrives, false, `${reached.join(', ')} ${screen.lesson}`);
       }
@@ -175,7 +184,28 @@ test('a save that has reached Psyche or beyond, with or without Mars, gets its d
 test('a save that has reached Psyche without Mars counts Mars as reached, so Module 2 lessons are due', () => {
   const p = done(MODULE_1, ['moon', 'psyche']);
   assert.equal(nextTutorial(p), 'numberline:benchmark+');
-  assert.deepEqual(walk(p).screens.map(({ lesson }) => lesson), MODULE_2);
+  assert.deepEqual(walk(p).screens.map(({ lesson }) => lesson), [...MODULE_2, ...MODULE_4]);
+});
+
+test('Module 4\'s lessons wait for Psyche, then come in order with their story lines, and past Psyche with the plain line', () => {
+  assert.equal(nextTutorial(atMars(UP_TO_MARS)), null);
+  const atPsyche = done(UP_TO_MARS, ['moon', 'mars', 'psyche']);
+  assert.equal(nextTutorial(atPsyche), 'numberline:hundreds+');
+  assert.equal(tutorialScreen(atPsyche).text, READY['numberline:hundreds+'].text);
+  const { screens, end } = walk(atPsyche);
+  assert.deepEqual(screens, MODULE_4.map((lesson) => ({
+    lesson,
+    tool: 'numberline',
+    problem: LESSON_DATA[lesson].problem,
+    text: READY[lesson].text,
+    step: null,
+    home: 'start',
+    arrives: false,
+  })));
+  assert.equal(nextTutorial(end), null);
+  const pastPsyche = done(UP_TO_MARS, ['moon', 'mars', 'psyche', 'europa']);
+  assert.equal(nextTutorial(pastPsyche), 'numberline:hundreds+');
+  assert.equal(tutorialScreen(pastPsyche).text, 'Solve this one on the open number line.');
 });
 
 test('a Mars save that finished every lesson before the benchmark ones gets the two benchmark lessons, then nothing', () => {
@@ -196,6 +226,9 @@ test('the next lesson due is the same after the save is written and read back', 
     [MODULE_1, ['moon', 'mars'], 'numberline:benchmark+'],
     [['numberline:+', 'disks:+'], ['moon', 'mars', 'psyche'], 'numberline:-'],
     [ORDER, ['moon', 'mars'], null],
+    [UP_TO_MARS, ['moon', 'mars'], null],
+    [UP_TO_MARS, ['moon', 'mars', 'psyche'], 'numberline:hundreds+'],
+    [[...UP_TO_MARS, 'numberline:hundreds+'], ['moon', 'mars', 'psyche'], 'numberline:hundreds-'],
   ]) {
     const storage = memoryStorage();
     assert.ok(save(storage, done(ids, reached)));
@@ -262,14 +295,23 @@ test('Module 2\'s story break plays on the first landing on Mars, from a save th
   assert.equal(breakOnArrival(atMars(MODULE_1), 'mars'), null);
   assert.equal(breakOnArrival(done(MODULE_1, ['moon', 'psyche']), 'mars'), null);
   assert.equal(breakOnArrival(done(ORDER, [...PLACES]), 'mars'), null);
-  for (const id of ['moon', 'psyche', 'europa', 'andromeda']) assert.equal(breakOnArrival(done(MODULE_1), id), null, id);
+  for (const id of ['moon', 'europa', 'andromeda']) assert.equal(breakOnArrival(done(MODULE_1), id), null, id);
 });
 
-test('Watch the story plays the story, then Mars\'s break once Mars or any later place is reached', () => {
+test('Module 4\'s story break plays on the first landing on Psyche, from a save that has reached nothing at or past it', () => {
+  assert.equal(breakOnArrival(atMars(UP_TO_MARS), 'psyche'), BREAKS[4]);
+  assert.equal(breakOnArrival(done(MODULE_1), 'psyche'), BREAKS[4]);
+  assert.equal(breakOnArrival(done(UP_TO_MARS, ['moon', 'mars', 'psyche']), 'psyche'), null);
+  assert.equal(breakOnArrival(done(UP_TO_MARS, ['moon', 'mars', 'europa']), 'psyche'), null);
+  assert.equal(breakOnArrival(done(ORDER, [...PLACES]), 'psyche'), null);
+});
+
+test('Watch the story plays the story, then Mars\'s break once Mars or any later place is reached, then Psyche\'s once Psyche is', () => {
   assert.deepEqual(storyReplay(FRESH), [...STORY]);
   assert.deepEqual(storyReplay(done(MODULE_1)), [...STORY]);
-  for (const reached of [['moon', 'mars'], ['moon', 'psyche'], [...PLACES]]) {
-    assert.deepEqual(storyReplay(done(MODULE_1, reached)), [...STORY, ...BREAKS[2]], reached.join(', '));
+  assert.deepEqual(storyReplay(done(MODULE_1, ['moon', 'mars'])), [...STORY, ...BREAKS[2]]);
+  for (const reached of [['moon', 'mars', 'psyche'], ['moon', 'psyche'], [...PLACES]]) {
+    assert.deepEqual(storyReplay(done(MODULE_1, reached)), [...STORY, ...BREAKS[2], ...BREAKS[4]], reached.join(', '));
   }
   assert.ok(Object.isFrozen(storyReplay(FRESH)));
   assert.ok(Object.isFrozen(storyReplay(atMars([]))));
@@ -289,8 +331,9 @@ test('a module taught past the start with no story break is refused, naming it, 
 });
 
 test('a module with no lessons needs no ready lines and no story break', () => {
-  assert.ok(!Object.values(LESSON_DATA).some(({ module }) => module === 4));
-  assert.ok(!Object.hasOwn(BREAKS, 4));
   const onlyModule1 = Object.fromEntries(MODULE_1.map((id) => [id, LESSON_DATA[id]]));
   assert.doesNotThrow(() => checkStory(onlyModule1, READY, {}));
+  const upToMars = Object.fromEntries(UP_TO_MARS.map((id) => [id, LESSON_DATA[id]]));
+  assert.doesNotThrow(() => checkStory(upToMars, READY, { 2: BREAKS[2] }));
+  assert.throws(() => checkStory(LESSON_DATA, READY, { 2: BREAKS[2] }), /Module 4.*psyche.*BREAKS in src\/story\.js/);
 });
